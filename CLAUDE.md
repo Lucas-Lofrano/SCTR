@@ -7,7 +7,7 @@ nesta pasta (raiz do repositório): é daqui que ele lê `.claude/settings.json`
 
 - `latex/`: TR-01 — fonte LaTeX (`main.tex`, `secoes/`, `scripts/`) e PDF compilado (`main.pdf`)
 - `docs/`: `CONTEXTO_PROJETO.md`
-- `docs/referencias/`: `ESP32_C6_MINI_Sch.pdf`, manual do FNIRSI 2C53P, `Metodologia.pdf`,
+- `docs/referencias/`: `WeActStudio_ESP32-C6-MINI/` (esquemático, contorno, STEP), manual do FNIRSI 2C53P, `Metodologia.pdf`,
   exemplo de requisitos (`ex_mod1/`)
 - `datasheets/`: PDFs dos componentes (fonte citável de todo limite usado)
 - `hardware/`: PCB em KiCad — regras em `hardware/CLAUDE.md`
@@ -31,7 +31,7 @@ nesta pasta (raiz do repositório): é daqui que ele lê `.claude/settings.json`
 1. **TR-01** (`latex/main.pdf`; fonte em `latex/`): requisitos com ID e critérios de aceitação. Prevalece.
    Se o PDF parecer desatualizado em relação ao `main.tex`/`secoes/`, avisar antes de usar.
 2. **docs/CONTEXTO_PROJETO.md** (Seção 6.3 para hardware).
-3. **docs/referencias/ESP32_C6_MINI_Sch.pdf**: esquemático da WeAct ESP32-C6-Mini.
+3. **docs/referencias/WeActStudio_ESP32-C6-MINI/ESP32_C6_MINI_Sch.pdf**: esquemático da WeAct ESP32-C6-Mini.
 4. **Datasheets** (`datasheets/`). Todo valor que dependa de datasheet cita arquivo e página/tabela.
    Sem acesso à fonte: dizer isso e pedir o dado. Nunca usar valor "típico" de memória como limite.
 

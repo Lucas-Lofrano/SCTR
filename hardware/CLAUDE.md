@@ -91,4 +91,6 @@ requisito → elemento do esquemático/layout → como verificar.
 
 ## Estado atual
 
-- Etapa 1 ainda não iniciada.
+- Etapas 1 e 2 concluídas (`hardware/etapa1_levantamento.md`, rev. 2; decisões K1–K10 fechadas).
+- Etapa 2: o esquemático será entregue como **instruções para desenhar no KiCad** (o usuário desenha).
+- Próxima: etapa 3 (esquemático por folhas), usando as decisões da Seção 4 do levantamento.
