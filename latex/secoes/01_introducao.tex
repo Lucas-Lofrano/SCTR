@@ -1,0 +1,132 @@
+% =====================================================================
+\section{Introdução}
+\label{sec:intro}
+% =====================================================================
+
+\subsection{Propósito}
+Este documento especifica os requisitos do \textbf{Módulo~1} do projeto da disciplina
+Sistemas Computacionais em Tempo Real (SCTR): uma \textbf{Unidade de Medição (MU)
+trifásica de corrente}, composta por placa de circuito impresso (PCB), módulos
+eletrônicos e firmware. O documento serve de base para o projeto de hardware (KiCad),
+para o desenvolvimento do firmware, para os ensaios de validação e para a integração
+com os demais módulos do sistema.
+
+A estrutura segue a ISO/IEC/IEEE 29148:2018~\cite{iso29148}, que substitui a
+IEEE~830 citada na metodologia da disciplina~\cite{metodologia}. Além dos requisitos,
+o documento responde, com números, à pergunta central de um sistema de tempo real:
+\emph{em quanto tempo o sistema garante a resposta?} (Seção~\ref{sec:temporal}).
+
+\subsection{Escopo}
+\label{sec:escopo}
+O Módulo~1 mede as correntes das fases A, B e C, calcula valores RMS, identifica
+variações abruptas de corrente e publica telemetria, por Wi-Fi, para os outros módulos
+do sistema SCTR. Em regime normal, publica pacotes periódicos com intervalo máximo de
+\SI{100}{\milli\second}; ao detectar uma variação abrupta, passa a publicar pacotes de
+evento com intervalo máximo de \SI{1}{\milli\second}, até que a condição cesse ou que o
+Módulo~2 encerre o evento. Os tempos, os limiares do detector e a calibração são
+parametrizáveis remotamente, com confirmação (ACK/NACK).
+
+\subsubsection{Fronteiras do Módulo~1}
+\label{sec:fronteiras}
+\begin{itemize}
+  \item O Módulo~1 \textbf{não decide que existe um curto-circuito}. O detector indica
+        apenas ``mudança abrupta detectada''; a confirmação ou o descarte da
+        ocorrência elétrica é responsabilidade do Módulo~2.
+  \item O Módulo~1 \textbf{não aciona atuadores}; a atuação (abertura ou fechamento)
+        é responsabilidade do Módulo~6.
+  \item O compromisso temporal do Módulo~1 termina na \textbf{colocação do pacote na fila
+        da interface de comunicação} (enfileiramento), conforme a §10.1 do
+        contexto~\cite{ctx} e as decisões DEC-24 e DEC-26. A transmissão por Wi-Fi, o
+        processamento do Módulo~2 e o do Módulo~6 compõem o restante do orçamento de
+        \Fsys{} (Seção~\ref{sec:orcamento}). A transmissão e a recepção são medidas e
+        registradas (\rref{RD-06}), sem critério de aprovação atribuído ao Módulo~1.
+\end{itemize}
+
+\subsubsection{Fora do escopo desta versão}
+\begin{itemize}
+  \item Medição de tensão (opcional, fora da linha de base).
+  \item Classificação de curto-circuito, funções de proteção (50/51) e comando de
+        abertura ou fechamento.
+  \item Conformidade completa com IEC~61850 \textit{Sampled Values}.
+  \item Ligação direta à rede elétrica: a PCB não possui fonte CA/CC nem ponto ligado
+        à rede; a única interface com o circuito de potência é o sensor SCT-013,
+        isolado.
+  \item Bateria interna e carregador.
+  \item Interfaces cabeadas (Ethernet, CAN, RS-485).
+  \item Mais de uma MU no sistema (há uma única MU, identificada por \pr{idMU}).
+\end{itemize}
+
+\subsection{Definições}
+\label{sec:definicoes}
+\begin{description}[style=nextline,leftmargin=1.2cm]
+  \item[Amostra] Valor de corrente de uma fase após filtragem FIR, decimação, remoção
+        de offset e calibração, à taxa efetiva de \fs.
+  \item[Quadro] Bloco de dados entregue pelo DMA do ADC contendo 3 amostras decimadas
+        por fase (12 conversões brutas por canal); período \Pq.
+  \item[Avaliação] Execução do detector sobre o RMS rápido mais recente, feita uma vez
+        por quadro.
+  \item[RMS rápido] RMS das últimas 32 amostras de uma fase (meio-ciclo de \fzero).
+  \item[RMS periódico] RMS das últimas $N$ amostras de uma fase, com
+        $N = \pr{nPeriodico} \in \{32, 64, 128\}$.
+  \item[$I_{\mathrm{ref},p}$] Referência estável da fase $p$, obtida por média móvel
+        exponencial do RMS rápido.
+  \item[Evento] Intervalo em que a MU está no estado \st{EVENTO}, iniciado pela
+        confirmação do detector e terminado por $T_{\mathrm{clear}}$ ou pelo comando do
+        Módulo~2.
+  \item[Enfileiramento] Instante em que o pacote é entregue à fila da tarefa de
+        transmissão (fim da responsabilidade temporal do Módulo~1).
+  \item[Publicar] Neste documento, \emph{publicar} um pacote significa enfileirá-lo para
+        transmissão. Requisitos de publicação são verificados no enfileiramento; a
+        chegada ao receptor é medida e registrada (\rref{RD-06}).
+  \item[Cliente de configuração] Qualquer aplicação (Módulo~3, ferramenta de bancada
+        etc.) que envia parametrização ou comandos à MU.
+  \item[Pior caso] Maior valor possível de uma grandeza temporal sob as hipóteses
+        declaradas; nunca a média.
+\end{description}
+
+\subsection{Siglas}
+\begin{longtable}{@{}lL{12cm}@{}}
+\toprule
+\textbf{Sigla} & \textbf{Significado}\\
+\midrule
+\endhead
+ACK / NACK & Confirmação positiva / negativa\\
+ADC & Conversor analógico-digital\\
+CA / CC & Corrente alternada / corrente contínua\\
+DHCP & Protocolo de configuração dinâmica de endereços IP\\
+DMA & Acesso direto à memória\\
+EMA & Média móvel exponencial (\textit{exponential moving average})\\
+FIR & Filtro de resposta ao impulso finita\\
+GPIO & Pino de entrada e saída de uso geral\\
+IRAM & Memória RAM interna de instruções do ESP32-C6\\
+ISR & Rotina de serviço de interrupção\\
+JSON & \textit{JavaScript Object Notation}\\
+LED & Diodo emissor de luz\\
+MoSCoW & \textit{Must, Should, Could, Won't} (método de priorização)\\
+MU & Unidade de medição (\textit{measurement/merging unit})\\
+NVS & Armazenamento não volátil do ESP-IDF (\textit{non-volatile storage})\\
+PCB & Placa de circuito impresso\\
+RMS & Valor eficaz (\textit{root mean square})\\
+RTA & Análise de tempo de resposta (\textit{response time analysis})\\
+SCTR & Sistemas Computacionais em Tempo Real\\
+STA & Modo estação do Wi-Fi\\
+TC & Transformador de corrente\\
+SSID & Nome da rede Wi-Fi\\
+TCP / UDP & Protocolos de transporte \textit{Transmission Control} / \textit{User Datagram}\\
+TVS & Diodo supressor de transientes\\
+VT & Ensaio de validação\\
+WCET & Tempo de execução de pior caso (\textit{worst-case execution time})\\
+\bottomrule
+\end{longtable}
+\addtocounter{table}{-1}% a tabela de siglas não tem legenda numerada
+
+\subsection{Visão geral do documento}
+A Seção~\ref{sec:refs} lista as referências. A Seção~\ref{sec:descricao} descreve o
+produto, suas relações com os Módulos~2 e~6, usuários, restrições, premissas e
+dependências. A Seção~\ref{sec:requisitos} contém os requisitos específicos em fichas.
+A Seção~\ref{sec:temporal} apresenta a justificativa temporal (pior caso, tarefas,
+escalonabilidade, orçamento e garantia de entrega). A Seção~\ref{sec:estados} detalha a
+máquina de estados. A Seção~\ref{sec:verificacao} define os métodos e ensaios de
+verificação e a Seção~\ref{sec:rastreabilidade} traz a matriz de rastreabilidade. Os
+apêndices registram premissas, pontos em aberto, decisões, o código Mermaid da máquina
+de estados e o formato completo dos pacotes.

@@ -1,0 +1,113 @@
+% =====================================================================
+\section{Máquina de estados}
+\label{sec:estados}
+% =====================================================================
+A máquina de estados usa os estados do contexto (§9): \st{INICIALIZACAO},
+\st{DESABILITADO}, \st{NORMAL}, \st{EVENTO} e \st{ERRO}. Os três estados de operação
+estão agrupados porque compartilham a transição por falha de aquisição. A perda de Wi-Fi
+não é um estado (\rref{RE-13}). O código Mermaid equivalente está no
+Apêndice~\ref{ap:mermaid}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize, lb/.style={font=\scriptsize, align=center, inner sep=2pt}]
+% estados
+\node[estado, minimum width=3.3cm] (ini) at (3.0,0) {INICIALIZACAO};
+\node[estado, fill=red!12, draw=red!60!black, minimum width=2.4cm] (err) at (12.2,0) {ERRO};
+\node[estado] (des) at (1.0,-4.6) {DESABILITADO};
+\node[estado, fill=green!12, draw=green!40!black] (nor) at (6.9,-4.6) {NORMAL};
+\node[estado, fill=eventobox, draw=eventoborda] (eve) at (12.2,-4.6) {EVENTO};
+% início
+\fill (-0.4,0) circle (3pt) coordinate (s0);
+\draw[trans] (s0) -- node[lb, above]{T01} (ini);
+% INICIALIZACAO <-> ERRO
+\draw[trans] ([yshift=6pt]err.west) -- node[lb, above]{T12: \pk{CMD} RECUPERAR ou reinicialização} ([yshift=6pt]ini.east);
+\draw[trans] ([yshift=-6pt]ini.east) -- node[lb, below]{T02: autodiagnóstico falhou\\ ou configuração inválida} ([yshift=-6pt]err.west);
+% INICIALIZACAO -> DESABILITADO / NORMAL
+\draw[trans] ([xshift=-1.0cm]ini.south) -- node[lb, left, xshift=-3pt]{T03: ok e\\ habilitado = falso} (des.north);
+\draw[trans] ([xshift=1.0cm]ini.south) -- node[lb, right, pos=0.45]{T04: ok e\\ habilitado = verdadeiro} (nor.north);
+% DESABILITADO <-> NORMAL
+\draw[trans] ([yshift=6pt]des.east) -- node[lb, above]{T05: CFG habilitado\\ = verdadeiro} ([yshift=6pt]nor.west);
+\draw[trans] ([yshift=-6pt]nor.west) -- node[lb, below]{T06: CFG habilitado\\ = falso} ([yshift=-6pt]des.east);
+% NORMAL <-> EVENTO
+\draw[trans] ([yshift=6pt]nor.east) -- node[lb, above]{T07: detector\\ confirma} ([yshift=6pt]eve.west);
+\draw[trans] ([yshift=-6pt]eve.west) -- node[lb, below]{T08: $T_{\mathrm{clear}}$\\ T09: \pk{CMD} FIM\_EVENTO} ([yshift=-6pt]nor.east);
+% laço em EVENTO
+\draw[trans] ([xshift=0.5cm]eve.south) .. controls +(0.3,-1.0) and +(-0.3,-1.0) .. ([xshift=-0.5cm]eve.south);
+\node[lb] (t10) at (12.0,-6.25) {T10: CFG habilitado = falso / NACK};
+% grupo operação
+\begin{scope}[on background layer]
+\node[draw=gray!70, dashed, rounded corners=6pt, fit=(des)(nor)(eve)(t10), inner xsep=10pt,
+  inner ysep=10pt] (op) {};
+\end{scope}
+\node[font=\scriptsize\itshape, anchor=north west] at (op.north west) {Operação};
+% operação -> ERRO
+\draw[trans] (op.north -| err.south) -- node[lb, left]{T11: sem quadro $>$ \SI{5}{\milli\second}\\ ou estouro do DMA} (err.south);
+\end{tikzpicture}
+\caption{Máquina de estados do Módulo~1.}
+\label{fig:estados}
+\end{figure}
+
+\subsection{Tabela de transições}
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}l L{1.9cm} L{2.2cm} L{2.4cm} L{2.7cm} L{1.9cm} L{1.4cm} L{0.8cm}@{}}
+\caption{Transições: origem, evento, condição, ação, destino, requisito e verificação.}
+\label{tab:transicoes}\\
+\toprule
+\textbf{ID} & \textbf{Origem} & \textbf{Evento} & \textbf{Condição} & \textbf{Ação} & \textbf{Destino} & \textbf{Req.} & \textbf{VT}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Origem} & \textbf{Evento} & \textbf{Condição} & \textbf{Ação} & \textbf{Destino} & \textbf{Req.} & \textbf{VT}\\
+\midrule
+\endhead
+T01 & -- & energização, reinicialização ou \textit{watchdog} & -- & iniciar ADC, Wi-Fi e LED azul & \st{INICIALIZACAO} & \rref{RE-01}, \rref{RA-01} & 11, 12\\
+T02 & \st{INICIALIZACAO} & fim do autodiagnóstico & ADC sem quadros ou configuração corrompida/inválida & registrar \pr{causaErro}, LED vermelho & \st{ERRO} & \rref{RE-02} & 11\\
+T03 & \st{INICIALIZACAO} & fim do autodiagnóstico & ok, buffers completos, \pr{habilitado} = falso & LED branco & \st{DESABILITADO} & \rref{RE-03} & 11\\
+T04 & \st{INICIALIZACAO} & fim do autodiagnóstico & ok, buffers completos, \pr{habilitado} = verdadeiro (com ou sem Wi-Fi) & $I_{\mathrm{ref}} \leftarrow I_{\mathrm{rap}}$, iniciar \texttt{T\_PER}, LED verde & \st{NORMAL} & \rref{RE-04} & 11, 12\\
+T05 & \st{DESABILITADO} & \pk{CFG\_ESCRITA} com \pr{habilitado} = verdadeiro & configuração válida e buffers completos & ACK; $I_{\mathrm{ref}} \leftarrow I_{\mathrm{rap}}$; iniciar \texttt{T\_PER} & \st{NORMAL} & \rref{RE-05} & 07\\
+T06 & \st{NORMAL} & \pk{CFG\_ESCRITA} com \pr{habilitado} = falso & configuração válida & ACK; parar telemetria; gravar NVS (\rref{RP-06}) & \st{DESABILITADO} & \rref{RE-06} & 07\\
+T07 & \st{NORMAL} & avaliação do quadro & $D_p \geq L_p$ em 2 avaliações consecutivas & congelar $I_{\mathrm{ref}}$; enfileirar 1º \pk{MED\_EVENTO}; LED amarelo & \st{EVENTO} & \rref{RE-07}, \rref{RF-08} & 05, 06\\
+T08 & \st{EVENTO} & avaliação do quadro & $D_p \leq H_p$ em todas as fases durante $T_{\mathrm{clear}}$ & retomar \pk{MED\_PERIODICA}; LED verde & \st{NORMAL} & \rref{RE-08}, \rref{RF-09} & 06\\
+T09 & \st{EVENTO} & \pk{CMD} \pk{FIM\_EVENTO} & comando válido & ACK; $I_{\mathrm{ref}} \leftarrow I_{\mathrm{rap}}$; retomar \pk{MED\_PERIODICA} & \st{NORMAL} & \rref{RE-08}, \rref{RF-10} & 06\\
+T10 & \st{EVENTO} & \pk{CFG\_ESCRITA} com \pr{habilitado} = falso & sempre & NACK \texttt{EM\_EVENTO}; nada é alterado & \st{EVENTO} & \rref{RE-09} & 07\\
+T11 & \st{NORMAL}, \st{EVENTO}, \st{DESABILITADO} & monitor de aquisição & sem quadro por $> \SI{5}{\milli\second}$ ou estouro, fora da pausa de gravação & registrar \pr{causaErro}; LED vermelho & \st{ERRO} & \rref{RE-10} & 11\\
+T12 & \st{ERRO} & \pk{CMD} \pk{RECUPERAR} ou reinicialização & comando válido & ACK; reiniciar por software & \st{INICIALIZACAO} & \rref{RE-12} & 11\\
+\bottomrule
+\end{longtable}}
+
+\noindent Eventos não listados para um estado são ignorados quanto à transição; comandos
+fora do estado válido recebem NACK com causa \texttt{ESTADO\_INVALIDO}
+(\pk{FIM\_EVENTO} fora de \st{EVENTO}, \pk{RECUPERAR} fora de \st{ERRO}). A queda do Wi-Fi
+mantém o estado (\rref{RE-13}, VT-12).
+
+\subsection{Ações permitidas por estado}
+\begin{table}[H]
+\centering
+\caption{Ações permitidas (\checkmark) e proibidas (--) em cada estado.}
+\label{tab:acoes}
+\small
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+\textbf{Ação} & \textbf{INIC.} & \textbf{DESAB.} & \textbf{NORMAL} & \textbf{EVENTO} & \textbf{ERRO}\\
+\midrule
+Aquisição, FIR, buffers & \checkmark & \checkmark\textsuperscript{a} & \checkmark & \checkmark & --\textsuperscript{b}\\
+Avaliar detector & -- & -- & \checkmark & \checkmark & --\\
+Atualizar $I_{\mathrm{ref}}$ (EMA) & -- & -- & \checkmark & -- (congelada) & --\\
+Publicar \pk{MED\_PERIODICA} & -- & -- & \checkmark & -- & \checkmark\ (RMS \texttt{null})\\
+Publicar \pk{MED\_EVENTO} & -- & -- & -- & \checkmark & --\\
+Aceitar \pk{CFG\_ESCRITA} & -- & \checkmark & \checkmark & \checkmark\textsuperscript{c} & \checkmark\\
+Gravar NVS & -- & \checkmark & -- & -- & --\\
+\pk{CMD} \pk{FIM\_EVENTO} & -- & NACK & NACK & \checkmark & NACK\\
+\pk{CMD} \pk{RECUPERAR} & -- & NACK & NACK & NACK & \checkmark\\
+\pk{CMD} \pk{DEGRAU} & -- & \checkmark & \checkmark & \checkmark & NACK\\
+Cor do LED & azul & branco & verde & amarelo & vermelho\\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\footnotesize
+\textsuperscript{a} pausada durante a gravação na NVS;
+\textsuperscript{b} a aquisição falhou; nenhum dado é apresentado como válido;
+\textsuperscript{c} exceto \pr{habilitado} = falso (NACK).
+\end{table}

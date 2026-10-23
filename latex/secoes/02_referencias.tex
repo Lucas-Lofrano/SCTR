@@ -1,0 +1,57 @@
+% =====================================================================
+\section{Referências}
+\label{sec:refs}
+% =====================================================================
+As referências abaixo são citadas no texto. Quando há conflito entre fontes, vale a
+ordem de prioridade: (1) requisitos do professor RQ-01 a RQ-08~\cite{ctx}; (2) documento
+de contexto do projeto~\cite{ctx}; (3) diagramas e estrutura do modelo~\cite{modelo};
+(4) metodologia da disciplina~\cite{metodologia}, que está desatualizada quanto às
+decisões do Módulo~1 e só é usada quando não há substituto nas fontes anteriores
+(DEC-01).
+
+\begingroup
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}\small
+\bibitem{iso29148} ISO/IEC/IEEE. \textit{ISO/IEC/IEEE 29148:2018 -- Systems and software
+  engineering -- Life cycle processes -- Requirements engineering}. 2.\,ed. Genebra: ISO, 2018.
+\bibitem{ctx} LOFRANO, L.~C. \textit{CONTEXTO\_PROJETO.md -- Contexto do projeto Módulo~1
+  SCTR}. Documento interno do projeto, rev.\ de 20/10/2026. Seção~4 (RQ-01 a RQ-08):
+  requisitos do professor para esta oferta da disciplina.
+\bibitem{metodologia} PINHEIRO, A.~P. \textit{Sugestões de trabalho para disciplina de
+  ``Sistemas em Tempo Real''}. Versão 1.0. Uberlândia: FEELT/UFU, 2023.
+\bibitem{modelo} PINHEIRO, A.~P. \textit{TR-01: Reporte técnico de sistema MU para
+  disciplina de STR (modelo de requisitos -- exemplo módulo~1)}. Versão 1.0.
+  Uberlândia: LRI/UFU, 2024. Figuras 3.4.1.1 e 3.4.2.1 usadas como padrão de notação
+  dos diagramas de sequência.
+\bibitem{weact} WEACT STUDIO. \textit{ESP32-C6-MINI -- esquemático} (ESP32\_C6\_MINI\_Sch.pdf).
+\bibitem{esp32c6ds} ESPRESSIF SYSTEMS. \textit{ESP32-C6 Series Datasheet}. Versão 1.5.
+  Disponível em: \url{https://documentation.espressif.com/esp32-c6_datasheet_en.pdf}.
+  Acesso em: 23 out. 2026. (Núcleo HP RV32IMAC até 160\,MHz, sem extensão de ponto
+  flutuante; ADC SAR de 12 bits com 7 canais.)
+\bibitem{esp32c6trm} ESPRESSIF SYSTEMS. \textit{ESP32-C6 Technical Reference Manual}.
+  Disponível em:
+  \url{https://www.espressif.com/sites/default/files/documentation/esp32-c6_technical_reference_manual_en.pdf}.
+  Acesso em: 23 out. 2026.
+\bibitem{espidf} ESPRESSIF SYSTEMS. \textit{ESP-IDF Programming Guide (ESP32-C6)}, versão
+  de referência v5.2.2. Disponível em:
+  \url{https://docs.espressif.com/projects/esp-idf/en/v5.2.2/esp32c6/}. Valores citados de
+  \texttt{components/soc/esp32c6/include/soc/soc\_caps.h}:
+  \texttt{SOC\_ADC\_SAMPLE\_FREQ\_THRES\_HIGH} = \num{83333};
+  \texttt{SOC\_ADC\_DIGI\_RESULT\_BYTES} = 4. Acesso em: 23 out. 2026. Tópicos:
+  ADC \textit{continuous mode}, FreeRTOS, Wi-Fi, NVS, \textit{Task Watchdog Timer},
+  lwIP e operações em flash SPI.
+\bibitem{sct013} YHDC. \textit{SCT-013-000 Split Core Current Transformer -- datasheet}
+  (100\,A\,:\,50\,mA). Disponível em:
+  \url{https://cdn.sparkfun.com/assets/d/0/e/9/9/SCT-013-000-2.pdf}. Acesso em: 23 out. 2026.
+\bibitem{fnirsi} FNIRSI. \textit{2C53P -- Manual do usuário (osciloscópio, multímetro e
+  gerador de funções)}.
+\bibitem{liu73} LIU, C.~L.; LAYLAND, J.~W. Scheduling algorithms for multiprogramming in a
+  hard-real-time environment. \textit{Journal of the ACM}, v.~20, n.~1, p.~46--61, 1973.
+\bibitem{joseph86} JOSEPH, M.; PANDYA, P. Finding response times in a real-time system.
+  \textit{The Computer Journal}, v.~29, n.~5, p.~390--395, 1986.
+\bibitem{buttazzo} BUTTAZZO, G.~C. \textit{Hard Real-Time Computing Systems}. 3.\,ed.
+  Nova York: Springer, 2011.
+\bibitem{oppenheim} OPPENHEIM, A.~V.; SCHAFER, R.~W. \textit{Discrete-Time Signal
+  Processing}. 3.\,ed. Upper Saddle River: Pearson, 2010.
+\end{thebibliography}
+\endgroup

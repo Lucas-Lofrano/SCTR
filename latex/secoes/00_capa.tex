@@ -1,0 +1,86 @@
+% ---------------------------------------------------------------------
+% Capa simples e histórico de versões
+% ---------------------------------------------------------------------
+\begin{titlepage}
+\centering
+\begin{minipage}[c]{0.3\textwidth}\raggedright
+  \includegraphics[height=2.0cm]{fig/UFU_logo.jpg}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.3\textwidth}\raggedleft
+  \includegraphics[height=2.0cm]{fig/FEELT_logo.jpg}
+\end{minipage}
+
+\vspace{1.2cm}
+{\large Universidade Federal de Uberlândia\\
+Faculdade de Engenharia Elétrica\\
+Engenharia de Computação\par}
+
+\vspace{0.6cm}
+{\large Sistemas Computacionais em Tempo Real (SCTR)\par}
+
+\vspace{2.6cm}
+{\color{ufuazul}\rule{\linewidth}{1.2pt}\par\vspace{0.4cm}
+{\LARGE\bfseries Especificação de Requisitos do Módulo 1\par}
+\vspace{0.3cm}
+{\Large Unidade de Medição (MU) trifásica de corrente\par}
+\vspace{0.4cm}\rule{\linewidth}{1.2pt}\par}
+
+\vspace{0.8cm}
+{\large Documento \textbf{TR-01} -- Versão \versaodoc\par}
+\vspace{0.2cm}
+{\normalsize Elaborado conforme a ISO/IEC/IEEE 29148:2018\par}
+
+\vfill
+\begin{tabular}{rl}
+\textbf{Autor:} & \autor\\
+\textbf{Matrícula:} & \matricula\\
+\textbf{Professor:} & \professor\\
+\textbf{Data:} & \datadoc
+\end{tabular}
+
+\vspace{1.2cm}
+{\large Uberlândia -- MG\\ 2026\par}
+\end{titlepage}
+
+\section*{Histórico de versões}
+\addcontentsline{toc}{section}{Histórico de versões}
+
+\begin{table}[H]
+\centering
+\caption{Histórico de versões deste documento.}
+\label{tab:historico}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Versão} & \textbf{Data} & \textbf{Modificações}\\
+\midrule
+1.0 & 20/10/2026 & Versão inicial: requisitos funcionais, de tempo, de interface, de
+parametrização, de projeto, de segurança elétrica e atributos; justificativa
+temporal; máquina de estados; plano de verificação e matriz de rastreabilidade.\\
+1.1 & 23/10/2026 & Revisão após análise crítica: no máximo 2 destinos UDP (RI-07);
+valores iniciais provisórios do detector (Tabela~\ref{tab:parametros}); definição de
+``publicar'' e aplicabilidade de RQ-04; garantia temporal condicionada às premissas;
+endereço IP fixo e portas (RI-06, RI-08); cadeia de conversão e calibração
+(Seção~\ref{sec:conversao}, RP-08); instrumentação dos ensaios com analisador lógico e
+estatística no firmware; referências com versão e endereço; numeração das tabelas.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Convenções deste documento}
+\begin{itemize}
+  \item Cada requisito é apresentado em uma ficha com: identificador, enunciado
+        (``O Módulo~1 deve\ldots''), justificativa, origem, prioridade, critério de
+        aceitação mensurável e método de verificação.
+  \item Prioridade segundo o método MoSCoW: \prioM; \prioS; \prioC. Não há requisitos
+        da classe \textit{Won't} nesta versão; os itens excluídos estão na
+        Seção~\ref{sec:fronteiras}.
+  \item Métodos de verificação (ISO/IEC/IEEE 29148): \textbf{I} -- inspeção;
+        \textbf{A} -- análise; \textbf{D} -- demonstração; \textbf{T} -- teste.
+  \item Valores marcados com \est{} são \emph{estimativas a confirmar por medição}.
+  \item Separador decimal: vírgula. Tempos em \si{\milli\second} ou \si{\micro\second};
+        correntes em ampères RMS (\si{\ampere}) salvo indicação contrária.
+  \item Origem: \textbf{RQ-xx} = requisito do professor (Tabela~\ref{tab:rqprof});
+        \textbf{§x.y} = seção do documento de contexto do projeto~\cite{ctx};
+        \textbf{DEC-xx} = decisão registrada no Apêndice~\ref{ap:decisoes}.
+\end{itemize}
+\clearpage

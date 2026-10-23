@@ -1,0 +1,176 @@
+% =====================================================================
+\section{Descrição geral}
+\label{sec:descricao}
+% =====================================================================
+
+\subsection{Perspectiva do produto}
+\label{sec:perspectiva}
+O Módulo~1 é a fonte de medições do sistema SCTR. Ele publica telemetria para o
+Módulo~2 (identificação de curto-circuito e funções de proteção), que decide se há
+uma ocorrência elétrica e, se houver, comanda o Módulo~6 (dispositivo atuador). A
+cadeia Módulo~1 $\rightarrow$ Módulo~2 $\rightarrow$ Módulo~6 deve responder em no
+máximo \Fsys{} (RQ-08). A Figura~\ref{fig:contexto} mostra o contexto e as interfaces.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  bloco/.style={draw=ufuazul, thick, rounded corners=3pt, fill=linhatab, align=center,
+    minimum height=1.0cm, minimum width=2.4cm, font=\footnotesize},
+  ext/.style={draw=black!60, thick, rounded corners=3pt, fill=white, align=center,
+    minimum height=1.0cm, minimum width=2.3cm, font=\footnotesize},
+  lig/.style={thick,->},
+  lab/.style={font=\scriptsize, align=center, inner sep=1.5pt}]
+\node[bloco] (mu) at (0,0) {\textbf{Módulo 1 -- MU}\\ ESP32-C6 (Wi-Fi STA)};
+\node[ext] (rot) at (5.6,0) {\textbf{Roteador Wi-Fi}\\ 2,4\,GHz dedicado};
+\node[ext] (m2) at (9.9,1.9) {\textbf{Módulo 2}\\ identificação/proteção};
+\node[ext] (m6) at (9.9,-1.9) {\textbf{Módulo 6}\\ atuador};
+\node[ext] (cli) at (5.6,-2.9) {\textbf{Cliente de configuração}\\ (Módulo 3 ou bancada)};
+\node[ext, minimum width=2.3cm] (sens) at (-3.3,0.85) {SCT-013-000\\ fases A, B, C};
+\node[ext, minimum width=2.3cm] (ger) at (-3.3,-0.85) {Gerador de\\ funções (teste)};
+\draw[lig] (sens.east) -- (mu.west |- sens.east);
+\draw[lig] (ger.east) -- (mu.west |- ger.east);
+\draw[lig, <->] (mu) -- node[lab, above]{UDP: \pk{MED\_*}} node[lab, below]{TCP: \pk{CMD}, \pk{CFG}} (rot);
+\draw[lig, <->] (rot) -- node[lab, sloped, above]{\pk{MED\_*}, \pk{CMD}} (m2.west);
+\draw[lig, <->] (rot) -- node[lab, sloped, above, pos=0.5]{M2--M6 (fora do escopo)} (m6.west);
+\draw[lig, <->] (rot) -- node[lab, right]{\pk{CFG}, \pk{CMD}} (cli);
+\draw[lig, dashed] (m2) -- node[lab, right]{comando\\ de trip} (m6);
+\begin{scope}[on background layer]
+\node[draw=gray, dashed, rounded corners, fit=(sens)(ger)(mu), inner sep=7pt,
+  label={[font=\scriptsize]above:Escopo do Módulo 1}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Contexto do Módulo~1 e interfaces externas.}
+\label{fig:contexto}
+\end{figure}
+
+A comunicação usa somente Wi-Fi, com um roteador dedicado gerenciando a rede (DEC-03,
+DEC-10). A telemetria segue por UDP endereçado (\textit{unicast}) a cada destino
+configurado, porque o TCP bloquearia todos os pacotes seguintes durante a
+retransmissão de um segmento perdido; parametrização e comandos seguem por TCP, que
+tem baixa taxa e exige confiabilidade. A MU usa endereço IP fixo, aceita conexões TCP
+na porta 5000 e envia a telemetria, por padrão, à porta 5001 do Módulo~2 (DEC-40). Os formatos dos pacotes trocados com o
+Módulo~2 e com o cliente de configuração são definidos por este documento
+(Apêndice~\ref{ap:pacotes}).
+
+\subsubsection{Arquitetura interna}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  b/.style={draw=ufuazul, thick, fill=linhatab, rounded corners=2pt, align=center,
+    font=\scriptsize, minimum height=0.85cm, minimum width=2.1cm, inner sep=3pt},
+  hw/.style={b, fill=white, draw=black!70},
+  a/.style={->, thick}]
+\node[hw] (sct) at (0,1.1) {SCT-013-000\\ A/B/C};
+\node[hw] (bur) at (2.5,1.1) {Burden\\ 180\,$\Omega$};
+\node[hw] (gen) at (0,-0.6) {Gerador\\ (degrau)};
+\node[hw] (buf) at (2.5,-0.6) {Buffer\\ MCP6002};
+\node[hw] (jp) at (4.9,0.25) {Jumper\\ SCT/GER};
+\node[hw] (rc) at (7.3,0.25) {RC 7,2\,kHz\\ + grampo};
+\node[hw] (adc) at (9.7,0.25) {ADC interno\\ DMA 15.360/s};
+\node[b] (fir) at (9.7,-1.5) {FIR 17 coef.\\ + decimação 4};
+\node[b] (cal) at (7.3,-1.5) {offset +\\ calibração};
+\node[b] (bufc) at (4.9,-1.5) {buffer circular\\ por fase};
+\node[b] (rmsp) at (1.4,-3.3) {RMS periódico\\ ($N$)};
+\node[b] (det) at (4.2,-3.3) {RMS rápido (32)\\ + detector};
+\node[b] (me) at (6.95,-3.3) {máquina de\\ estados};
+\node[b] (pkt) at (9.7,-3.3) {\pk{MED\_EVENTO}\\ (\texttt{T\_PROC})};
+\node[b] (per) at (1.4,-4.8) {\pk{MED\_PERIODICA}\\ (\texttt{T\_PER})};
+\node[b] (cfg) at (5.5,-4.8) {gerenciador de\\ parâmetros (TCP)};
+\node[b] (tx) at (9.7,-6.1) {fila e transmissão\\ Wi-Fi (\texttt{T\_TX})};
+\draw[a] (sct) -- (bur); \draw[a] (gen) -- (buf);
+\draw[a] (bur) -- (jp); \draw[a] (buf) -- (jp);
+\draw[a] (jp) -- (rc); \draw[a] (rc) -- (adc); \draw[a] (adc) -- (fir);
+\draw[a] (fir) -- (cal); \draw[a] (cal) -- (bufc);
+\draw[a] (bufc) -| (rmsp); \draw[a] (bufc.south) ++(-0.4,0) -- ++(0,-0.97);
+\draw[a] (det) -- (me); \draw[a] (me) -- (pkt);
+\draw[a] (rmsp) -- (per);
+\draw[a] (per) |- (tx);
+\draw[a] (pkt) -- (tx);
+\draw[a] (cfg) -| (me);
+\draw[a] (cfg) -| (det);
+\end{tikzpicture}
+\caption{Arquitetura de referência do Módulo~1: blocos brancos são hardware analógico; blocos azuis são firmware.}
+\label{fig:arquitetura}
+\end{figure}
+
+\subsection{Funções do produto}
+\begin{enumerate}[label=\textbf{F\arabic*.}]
+  \item Adquirir as correntes das fases A, B e C pelo SCT-013-000 ou pela entrada de
+        teste (gerador), com sobreamostragem, filtragem FIR e decimação para \fs.
+  \item Calcular o RMS periódico com janela de 32, 64 ou 128 amostras e o RMS rápido
+        de 32 amostras a cada quadro.
+  \item Detectar mudança abrupta de corrente por fase, com confirmação em duas
+        avaliações consecutivas e histerese de retorno.
+  \item Publicar telemetria periódica (\pk{MED\_PERIODICA}) e de evento
+        (\pk{MED\_EVENTO}) com número de sequência e \textit{timestamp} monotônico.
+  \item Receber parametrização (\pk{CFG\_ESCRITA}) e comandos (\pk{CMD}) e responder
+        com ACK/NACK.
+  \item Executar a máquina de estados e indicar o estado no LED RGB.
+  \item Gerar um degrau de teste controlado (botão ou comando remoto).
+\end{enumerate}
+
+\subsection{Usuários e partes interessadas}
+\begin{table}[H]
+\centering
+\caption{Usuários e partes interessadas.}
+\begin{tabularx}{\linewidth}{@{}L{3.6cm}X@{}}
+\toprule
+\textbf{Usuário} & \textbf{Interesse / interação}\\
+\midrule
+Módulo~2 & Consome \pk{MED\_PERIODICA} e \pk{MED\_EVENTO}; envia \pk{CMD} \pk{FIM\_EVENTO}.\\
+Módulo~6 & Não recebe pacotes do Módulo~1; depende do tempo $T_{M1}$ dentro do orçamento de \Fsys.\\
+Cliente de configuração & Envia \pk{CFG\_ESCRITA} e \pk{CMD} (\pk{RECUPERAR}, \pk{DEGRAU}); recebe as respostas.\\
+Operador de bancada & Monta o ensaio (sensor ou gerador), calibra, aplica degraus e mede tempos com osciloscópio.\\
+Professor / avaliador & Verifica a conformidade com RQ-01 a RQ-08 e a justificativa temporal.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Restrições}
+\begin{itemize}
+  \item Plataforma: placa WeAct ESP32-C6-Mini (SoC ESP32-C6FH4, núcleo RISC-V único de
+        alto desempenho RV32IMAC, \textbf{sem unidade de ponto flutuante}~\cite{esp32c6ds}), ADC interno de
+        12~bits, firmware em ESP-IDF com FreeRTOS (\rref{RR-01}, \rref{RR-07}).
+  \item Comunicação somente por Wi-Fi 2,4\,GHz (\rref{RR-02}).
+  \item Fabricação caseira da PCB em CNC a laser, 2 faces (\rref{RR-06}).
+  \item Alimentação por USB-C (5\,V) e/ou entrada externa de 9 a 18\,V CC; sem fonte
+        ligada à rede e sem bateria interna (\rref{RS-01}, \rref{RS-03}).
+  \item Instrumentação disponível: FNIRSI 2C53P (2 canais, terra comum, gerador de
+        0,1 a 3,0\,V) e geradores de bancada.
+\end{itemize}
+
+\subsection{Premissas e dependências}
+As premissas usadas nos cálculos estão no Apêndice~\ref{ap:premissas} e os pontos em
+aberto no Apêndice~\ref{ap:abertos}. As dependências externas são:
+\begin{itemize}
+  \item \textbf{Roteador Wi-Fi} dedicado, 2,4\,GHz, sem outro tráfego relevante durante
+        os ensaios de tempo.
+  \item \textbf{Módulo~2} implementando os formatos do Apêndice~\ref{ap:pacotes} e
+        enviando \pk{CMD} \pk{FIM\_EVENTO} quando reconhecer o evento.
+  \item \textbf{Módulos~2 e~6} respeitando, juntos com a rede, o saldo de
+        \SI{20}{\milli\second} do orçamento (Seção~\ref{sec:orcamento}).
+\end{itemize}
+
+\subsection{Cenários de operação}
+\label{sec:cenarios}
+\paragraph{Cenário 1 -- operação normal.} A MU adquire continuamente, atualiza
+$I_{\mathrm{ref}}$, avalia o detector a cada quadro (\Pqc) e publica
+\pk{MED\_PERIODICA} a cada $T_{\mathrm{normal}}$ (padrão \Tnormaldef, máximo
+\Tnormalmax).
+
+\paragraph{Cenário 2 -- mudança abrupta.} O detector encontra $D_p \geq L_p$ em uma fase
+em duas avaliações consecutivas. A MU entra em \st{EVENTO}, congela $I_{\mathrm{ref}}$ e
+publica \pk{MED\_EVENTO} a cada quadro (intervalo máximo de \SI{1}{\milli\second}), com
+as amostras instantâneas, até que todas as fases fiquem abaixo do limiar de retorno
+durante $T_{\mathrm{clear}}$ ou até que o Módulo~2 envie \pk{CMD} \pk{FIM\_EVENTO}. A
+decisão sobre curto-circuito é do Módulo~2.
+
+\paragraph{Cenário 3 -- parametrização remota.} O cliente de configuração envia
+\pk{CFG\_ESCRITA} com uma nova versão de configuração. A MU valida, aplica de uma vez na
+fronteira do próximo quadro e responde \pk{CFG\_RESPOSTA} (ACK ou NACK com causa) em até
+\SI{10}{\milli\second}. A gravação em flash ocorre apenas no estado \st{DESABILITADO}.
+
+\paragraph{Cenário 4 -- falha.} Sem quadros do ADC por mais de \SI{5}{\milli\second} ou
+com estouro do buffer, a MU vai para \st{ERRO}, publica \pk{MED\_PERIODICA} com estado
+\st{ERRO} e causa, sem valores de medição, e aguarda \pk{CMD} \pk{RECUPERAR} ou
+reinicialização.

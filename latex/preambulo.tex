@@ -1,0 +1,169 @@
+% =====================================================================
+% Preâmbulo do documento TR-01 -- Requisitos do Módulo 1 (MU trifásica)
+% Compilar com pdfLaTeX (TeXstudio: F5 / "Compilar e ver").
+% Pacotes Fedora: texlive-collection-latexrecommended, -latexextra,
+% -pictures, -science, -langportuguese, -fontsrecommended.
+% =====================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.2cm,headheight=28pt]{geometry}
+
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{
+  output-decimal-marker = {,},
+  group-separator = {.},
+  group-minimum-digits = 4,
+  group-digits = integer,
+  per-mode = symbol,
+  range-phrase = { a },
+  list-final-separator = { e },
+  list-pair-separator = { e }
+}
+
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{array,booktabs,tabularx,longtable,multirow,makecell}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=endash}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{pdflscape}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,shapes.misc,
+  fit,backgrounds,decorations.pathreplacing,patterns}
+
+\usepackage{xurl}
+\usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
+
+% ---------------------------------------------------------------------
+% Cores (mesma linguagem visual dos diagramas do professor)
+% ---------------------------------------------------------------------
+\definecolor{ufuazul}{HTML}{1F3864}
+\definecolor{cabtab}{HTML}{8EAADB}     % cabeçalho de tabela (estilo do modelo)
+\definecolor{linhatab}{HTML}{DEEAF6}
+\definecolor{eventobox}{HTML}{FFF2CC}  % caixas amarelas de evento
+\definecolor{eventoborda}{HTML}{D6B656}
+\definecolor{cenario}{HTML}{E2EFDA}    % faixas de cenário
+\definecolor{cenarioborda}{HTML}{82B366}
+\definecolor{estimativa}{HTML}{C55A11}
+\definecolor{reqfundo}{HTML}{F7F9FC}
+
+% ---------------------------------------------------------------------
+% Cabeçalho e rodapé
+% ---------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{TR-01} -- Especificação de Requisitos do Módulo 1 (MU trifásica)}
+\fancyhead[R]{\small Versão \versaodoc\ -- \datadoc}
+\fancyfoot[L]{\footnotesize SCTR -- Eng. de Computação -- FEELT/UFU}
+\fancyfoot[R]{\footnotesize Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ---------------------------------------------------------------------
+% Metadados
+% ---------------------------------------------------------------------
+\newcommand{\versaodoc}{1.1}
+\newcommand{\datadoc}{23/10/2026}
+\newcommand{\autor}{Lucas Campos Lofrano}
+\newcommand{\matricula}{12221ECP007}
+\newcommand{\professor}{Prof. Alan Petrônio Pinheiro}
+
+% ---------------------------------------------------------------------
+% Constantes de projeto (alterar aqui propaga para todo o texto)
+% ---------------------------------------------------------------------
+\newcommand{\fzero}{\SI{60}{\hertz}}
+\newcommand{\fsval}{\num{3840}}                 % amostras/s por canal (efetiva)
+\newcommand{\fs}{\fsval~amostras/s}
+\newcommand{\fos}{\num{15360}~amostras/s}       % sobreamostragem por canal
+\newcommand{\Tsms}{\SI{0,2604}{\milli\second}}   % 1/fs
+\newcommand{\Tsus}{\SI{260,4}{\micro\second}}
+\newcommand{\Pq}{\SI{0,78125}{\milli\second}}    % período do quadro = 3 Ts
+\newcommand{\Pqc}{\SI{0,781}{\milli\second}}
+\newcommand{\Rmax}{\SI{0,200}{\milli\second}}    % orçamento de resposta de T_PROC
+\newcommand{\TMum}{\SI{12}{\milli\second}}       % meta interna do Módulo 1
+\newcommand{\TMumcalc}{\SI{11,16}{\milli\second}}% pior caso calculado
+\newcommand{\Tnormaldef}{\SI{50}{\milli\second}}
+\newcommand{\Tnormalmax}{\SI{90}{\milli\second}}
+\newcommand{\Fsys}{\SI{32}{\milli\second}}
+
+% Marcação de valores estimados (ainda não medidos)
+\newcommand{\est}{\textsuperscript{\textcolor{estimativa}{\textbf{(e)}}}}
+
+% Prioridade MoSCoW
+\newcommand{\prioM}{\textbf{M} -- \textit{Must} (deve)}
+\newcommand{\prioS}{\textbf{S} -- \textit{Should} (deveria)}
+\newcommand{\prioC}{\textbf{C} -- \textit{Could} (poderia)}
+
+% Referência a requisito com hiperlink
+\newcommand{\rref}[1]{\hyperref[req:#1]{#1}}
+
+% Nomes de estados e pacotes
+\newcommand{\st}[1]{\textsc{\MakeLowercase{#1}}}
+\newcommand{\pk}[1]{\texttt{#1}}
+\newcommand{\pr}[1]{\texttt{#1}}  % parâmetro
+
+% ---------------------------------------------------------------------
+% Ficha de requisito
+% \req{ID}{Enunciado}{Justificativa}{Origem}{Prioridade}{Critério}{Verificação}
+% ---------------------------------------------------------------------
+\tcbset{reqbox/.style={
+  enhanced, breakable, colback=reqfundo, colframe=ufuazul,
+  coltitle=white, fonttitle=\small\bfseries, boxrule=0.6pt, arc=1.5pt,
+  left=4pt, right=4pt, top=3pt, bottom=3pt, before skip=6pt, after skip=6pt}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newlength{\reqlab}\setlength{\reqlab}{3.8cm}
+\newcommand{\reqrow}[2]{%
+  \par\noindent\hangindent=\reqlab\hangafter=1%
+  \makebox[\reqlab][l]{\bfseries #1}#2\par\vspace{2pt}}
+\newcommand{\req}[7]{%
+\begin{tcolorbox}[reqbox,title={#1\hfill\normalfont Prioridade: #5}]%
+\phantomsection\label{req:#1}%
+\small\raggedright
+\reqrow{Enunciado}{#2}%
+\reqrow{Justificativa}{#3}%
+\reqrow{Origem}{#4}%
+\reqrow{Critério de aceitação}{#6}%
+\reqrow{Verificação}{#7}%
+\end{tcolorbox}}
+
+% ---------------------------------------------------------------------
+% Tabelas no estilo do modelo
+% ---------------------------------------------------------------------
+\newcommand{\cab}[1]{\cellcolor{cabtab}\textbf{#1}}
+\renewcommand{\arraystretch}{1.15}
+
+% Listagens (Mermaid e JSON)
+\lstdefinestyle{codigo}{
+  basicstyle=\ttfamily\footnotesize, breaklines=true, columns=fullflexible,
+  frame=single, rulecolor=\color{gray!60}, backgroundcolor=\color{gray!5},
+  showstringspaces=false, inputencoding=utf8, extendedchars=true,
+  literate={á}{{\'a}}1 {ã}{{\~a}}1 {â}{{\^a}}1 {à}{{\`a}}1 {é}{{\'e}}1
+           {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1
+           {ú}{{\'u}}1 {ç}{{\c c}}1 {Ç}{{\c C}}1 {≤}{{$\le$}}1 {≥}{{$\ge$}}1
+           {µ}{{$\mu$}}1 {→}{{$\to$}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1}
+\lstset{style=codigo}
+
+% Estilos TikZ comuns
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  estado/.style={rounded corners=4pt, draw=ufuazul, thick, fill=linhatab,
+    minimum width=2.9cm, minimum height=0.95cm, font=\small\bfseries, align=center},
+  trans/.style={->, thick, draw=black!80},
+  rot/.style={font=\scriptsize, fill=white, inner sep=1.2pt, align=center},
+  vida/.style={draw, thick, minimum width=2.6cm, minimum height=0.6cm,
+    font=\small\bfseries, fill=white},
+  evbox/.style={fill=eventobox, draw=eventoborda, font=\scriptsize, align=center},
+  msg/.style={->, thick},
+  msgl/.style={font=\scriptsize, above, sloped},
+}

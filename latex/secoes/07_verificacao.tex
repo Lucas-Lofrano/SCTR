@@ -1,0 +1,59 @@
+% =====================================================================
+\section{Verificação}
+\label{sec:verificacao}
+% =====================================================================
+Cada requisito tem um método de verificação (ISO/IEC/IEEE 29148): \textbf{inspeção} (I)
+de documentos, esquemático, \textit{layout} ou código; \textbf{análise} (A) por cálculo ou
+modelo; \textbf{demonstração} (D) de funcionamento observável sem medição quantitativa;
+\textbf{teste} (T) com medição e critério numérico. Os ensaios VT-01 a VT-10 vêm do
+contexto (§11); VT-11 e VT-12 foram acrescentados para cobrir a máquina de estados e a
+robustez. A Seção~\ref{sec:rastreabilidade} liga cada requisito ao seu ensaio.
+
+\subsection{Instrumentação e regras gerais}
+\begin{itemize}
+  \item Osciloscópio FNIRSI 2C53P na bateria, terras no GND da placa (\rref{RS-06}).
+  \item Gerador do 2C53P (0,1 a \SI{3,0}{\volt}) ou gerador de bancada na entrada de teste,
+        amplitude no barramento de no máximo \SI{2,5}{\volt} pico a pico.
+  \item Receptor de teste no PC (mesmo roteador) que registra todos os pacotes com hora de
+        recepção, valida o formato do Apêndice~\ref{ap:pacotes} e calcula as estatísticas.
+  \item Analisador lógico WeAct Studio com PulseView (sigrok) em captura contínua, para os
+        pulsos de GPIO21, GPIO22 e GPIO23 nos ensaios longos; requisito do instrumento:
+        pelo menos \SI{1}{\mega\hertz} de amostragem e \SI{600}{\second} de captura contínua
+        em 2 canais (PA-13). O osciloscópio fica para a latência (VT-05), que exige o sinal
+        analógico do barramento.
+  \item Tempos internos por \texttt{esp\_timer} (resolução de \SI{1}{\micro\second}) e
+        estatística de intervalos publicada no log (\rref{RI-05}), que serve de evidência
+        contínua e de conferência cruzada com o analisador lógico.
+  \item Firmware de teste com injeção de falhas (parada do ADC, NVS corrompida, laço
+        infinito) usado somente em VT-11 e VT-12.
+  \item Todos os critérios são de pior caso: máximo, mínimo e contagem de falhas, nunca
+        apenas a média.
+\end{itemize}
+
+\subsection{Ensaios}
+\small
+\begin{longtable}{@{}l L{3.0cm} L{10.6cm}@{}}
+\caption{Ensaios de validação.}\label{tab:vt}\\
+\toprule
+\textbf{ID} & \textbf{Objetivo} & \textbf{Montagem, procedimento e evidência}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Objetivo} & \textbf{Montagem, procedimento e evidência}\\
+\midrule
+\endhead
+VT-01 & Três fases identificadas & Gerador em amplitudes 1\,:\,2\,:\,3 (ou sensor com 1, 2 e 3 voltas), permutando as ligações; log de pacotes com RMS e amostras por fase.\\
+VT-02 & RMS para $N$ = 32, 64 e 128 & Senoide de \fzero{} equivalente a 1, 5 e \SI{10}{\ampere}; compara com o RMS de referência (multímetro do 2C53P ou valor do gerador); 100 valores consecutivos por caso para a variação pico a pico; troca de $N$ em regime; saturação acima do fundo de escala.\\
+VT-03 & Banda, \textit{aliasing} e taxa & (a) Senoide de \SI{600}{\hertz}; (b) dente de serra de \fzero{} (10ª harmônica $\approx$ 10\,\% da fundamental); (c) carga real com harmônicas pelo SCT-013; (d) senoide de \SI{3,5}{\kilo\hertz}; (e) período do pulso a cada 1280 quadros medido no osciloscópio; (f) corte inferior da entrada CA; (g) $\pm\SI{10}{\volt}$ na entrada de teste.\\
+VT-04 & Telemetria normal & \SI{10}{\minute} com $T_{\mathrm{normal}} = \SI{90}{\milli\second}$; GPIO22 no analisador lógico (captura contínua) e estatística do firmware (\rref{RI-05}); log do receptor; máximo do intervalo, sequência e formato.\\
+VT-05 & Latência e cadência de evento & Degrau pelo circuito da §6.3.2 (botão ou \pk{CMD} \pk{DEGRAU}); canal~1 no barramento de teste, canal~2 em GPIO21. 20 degraus com $\Delta I_{\mathrm{rel}}$ próximo do tamanho do degrau (pior caso): tempo até o primeiro pulso. 20 eventos de pelo menos \SI{1}{\second}: máximo entre pulsos de GPIO21 no analisador lógico e na estatística do firmware.\\
+VT-06 & Limiar, histerese, $T_{\mathrm{clear}}$ e encerramento & Degraus de $0{,}9 L$ e $1{,}1 L$ (20 cada); remoção do degrau e medição do retorno; \pk{CMD} \pk{FIM\_EVENTO} com perturbação mantida; degraus em duas fases; teste unitário do detector com sequências sintéticas.\\
+VT-07 & Parametrização remota & 100 escritas válidas cobrindo todos os grupos, inclusive em \st{EVENTO}; valores fora de faixa para cada parâmetro; reenvio de mesma versão e versão menor; desabilitar em \st{EVENTO}; 3 destinos (NACK); 1000 trocas de $N$; tempos de resposta; \pr{persistida}.\\
+VT-08 & Parcelas temporais e escalonabilidade & WCET de cada tarefa por \texttt{esp\_timer} e contador de ciclos (máximo de $10^5$ ativações); utilização por estatística do FreeRTOS em \st{EVENTO} e \st{NORMAL} com 1 e 2 destinos; recálculo da RTA e da Tabela~\ref{tab:piorcaso} com os tempos medidos; estatísticas do receptor (mínimo, máximo, desvio, perdas). Tempo de rede registrado; ensaio ponta a ponta na integração.\\
+VT-09 & Calibração & Por fase: \pr{offsetRms} medido com o primário sem corrente; ganho ajustado contra referência em 1, 5 e \SI{10}{\ampere}; registro do instrumento de referência e do erro final; teste de ganho 1,1.\\
+VT-10 & Alimentação & USB, entrada externa (9, 12 e \SI{18}{\volt}) e ambas simultâneas; corrente reversa na USB; polaridade invertida.\\
+VT-11 & Máquina de estados e falhas & Exercita T01 a T12 com firmware de injeção de falhas; verifica LED, log, pacotes por estado, tempos de \rref{RE-01} e \rref{RE-10}, \pk{RECUPERAR}, configuração inicial e persistência.\\
+VT-12 & Robustez & Roteador desligado por \SI{30}{\second} (5 vezes); MU ligada sem roteador; laço infinito injetado (\textit{watchdog}); contagem de sequência e descartes.\\
+\bottomrule
+\end{longtable}
+\normalsize

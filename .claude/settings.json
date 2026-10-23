@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "additionalDirectories": [
+      "/usr/share/kicad"
+    ],
+    "allow": [
+      "Bash(kicad-cli *)",
+      "Bash(easyeda2kicad *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "WebSearch",
+      "WebFetch(domain:ti.com)",
+      "WebFetch(domain:microchip.com)",
+      "WebFetch(domain:vishay.com)",
+      "WebFetch(domain:littelfuse.com)",
+      "WebFetch(domain:onsemi.com)",
+      "WebFetch(domain:diodes.com)",
+      "WebFetch(domain:st.com)",
+      "WebFetch(domain:nexperia.com)",
+      "WebFetch(domain:murata.com)",
+      "WebFetch(domain:bourns.com)",
+      "WebFetch(domain:espressif.com)",
+      "WebFetch(domain:lcsc.com)",
+      "WebFetch(domain:jlcpcb.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:docs.kicad.org)"
+    ],
+    "deny": [
+      "Edit(//usr/share/kicad/**)"
+    ]
+  }
+}

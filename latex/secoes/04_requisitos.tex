@@ -1,0 +1,1049 @@
+% =====================================================================
+\section{Requisitos específicos}
+\label{sec:requisitos}
+% =====================================================================
+Os requisitos do professor (Tabela~\ref{tab:rqprof}) prevalecem sobre qualquer outra
+fonte. Os requisitos deste documento os detalham de forma singular, sem ambiguidade,
+viável e verificável. A rastreabilidade completa está na
+Seção~\ref{sec:rastreabilidade}.
+
+\begin{table}[H]
+\centering
+\caption{Requisitos do professor para o Módulo~1 (Seção~4 do contexto~\cite{ctx}).}
+\label{tab:rqprof}
+\small
+\begin{tabularx}{\linewidth}{@{}l L{3.6cm} X@{}}
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Critério objetivo}\\
+\midrule
+RQ-01 & Medir correntes trifásicas. & Produzir medições identificadas das fases A, B e C.\\
+RQ-02 & Calcular RMS. & Janela configurável com $N \in \{32, 64, 128\}$ amostras.\\
+RQ-03 & Cobrir pelo menos a 10ª harmônica. & Frequência de Nyquist da cadeia $\geq$ \SI{600}{\hertz} para rede de \fzero.\\
+RQ-04 & Publicar telemetria normal. & Ao menos um pacote com RMS e \pr{idMU} em qualquer intervalo contínuo de \SI{100}{\milli\second}.\\
+RQ-05 & Publicar telemetria de evento. & Após a detecção, um pacote a cada \SI{1}{\milli\second} enquanto o evento estiver ativo, até a condição de retorno ou o comando do Módulo~2.\\
+RQ-06 & Detectar mudança abrupta. & Detector por fase, sem afirmar que ocorreu curto-circuito.\\
+RQ-07 & Permitir parametrização remota. & Alterar remotamente tempos, habilitação e calibração dos canais, com confirmação de aplicação.\\
+RQ-08 & Respeitar o orçamento do sistema. & Módulo~1 + Módulo~2 + Módulo~6 $\leq$ \Fsys.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Símbolos usados nos enunciados: $p \in \{A,B,C\}$ é a fase;
+$P_q = 3/f_s = \Pq$ é o período do quadro; $I_{\mathrm{rap},p}$ é o RMS rápido;
+$D_p = |I_{\mathrm{rap},p} - I_{\mathrm{ref},p}|$;
+$L_p = \max(\Delta I_{\mathrm{abs}},\ \Delta I_{\mathrm{rel}} \cdot \max(I_{\mathrm{ref},p}, I_{\min}))$
+é o limiar de disparo; $H_p = \max(H_{\mathrm{abs}},\ H_{\mathrm{rel}} \cdot \max(I_{\mathrm{ref},p}, I_{\min}))$
+é o limiar de retorno.
+
+\paragraph{Aplicabilidade de RQ-04.}
+RQ-04 aplica-se com a MU habilitada e sem falha de aquisição, isto é, nos estados
+\st{NORMAL} (atendido por \pk{MED\_PERIODICA}) e \st{EVENTO} (atendido por
+\pk{MED\_EVENTO}, que também contém RMS e \pr{idMU}). Em \st{DESABILITADO} a telemetria é
+suspensa por comando, como permite RQ-07; em \st{INICIALIZACAO} ainda não há medição
+válida; em \st{ERRO} o pacote periódico é apenas diagnóstico e não conta para RQ-04.
+
+\paragraph{Cadeia de conversão e calibração.}\phantomsection\label{sec:conversao}
+Para cada fase $p$, a corrente publicada e usada no detector é obtida, nesta ordem, por
+(DEC-41):
+\begin{enumerate}[label=\arabic*.,leftmargin=*]
+  \item FIR e decimação sobre os códigos brutos $x_p$ do ADC:
+  \begin{equation}\label{eq:c1}
+  y_p[m] = \textstyle\sum_{k=0}^{16} h[k]\, x_p[4m-k].
+  \end{equation}
+  \item Conversão para milivolts pela calibração do ADC do ESP-IDF~\cite{espidf}:
+  \begin{equation}\label{eq:c2}
+  u_p[m] = c\big(y_p[m]\big).
+  \end{equation}
+  \item Remoção do offset CC por média móvel exponencial com
+  $\tau_{\mathrm{off}} \geq \SI{1}{\second}$ (ou pela leitura de Vmid):
+  \begin{equation}\label{eq:c3}
+  \hat u_p[m] = \hat u_p[m-1] + \beta\,\big(u_p[m] - \hat u_p[m-1]\big),
+  \qquad \beta = 1 - e^{-T_s/\tau_{\mathrm{off}}}.
+  \end{equation}
+  \item Corrente no primário, com o ganho de calibração $G_p$ ($u_p$ e $\hat u_p$ em volts):
+  \begin{equation}\label{eq:c4}
+  i_p[m] = G_p \cdot K \cdot \big(u_p[m] - \hat u_p[m]\big),
+  \qquad K = \frac{2000}{\SI{180}{\ohm}} = \SI{11,11}{\ampere\per\volt}.
+  \end{equation}
+  \item RMS sobre $N$ amostras (periódico) ou 32 amostras (rápido) e remoção do ruído de
+  fundo $O_p$ em quadratura:
+  \begin{equation}\label{eq:c5}
+  I_{\mathrm{rms},p} = \sqrt{\tfrac{1}{N}\textstyle\sum i_p^2[m]}, \qquad
+  I_{\mathrm{cal},p} = \sqrt{\max\!\big(I_{\mathrm{rms},p}^2 - O_p^2,\ 0\big)}.
+  \end{equation}
+\end{enumerate}
+\noindent As amostras publicadas em \pk{MED\_EVENTO} são
+$i_p[m]$; os valores RMS publicados e usados no detector são $I_{\mathrm{cal},p}$. O ganho
+$G_p$ (adimensional) corrige a sensibilidade do canal (sensor, burden e ADC). O offset de
+calibração $O_p$ (em A, sempre subtraído) é o RMS medido com o primário sem corrente;
+como o ruído não é correlacionado com o sinal, ele se soma em quadratura e é removido em
+quadratura. O nível CC é removido apenas por~\eqref{eq:c3}, antes do ganho, de modo que
+nenhum parâmetro de calibração soma componente contínua ao sinal.
+
+% ---------------------------------------------------------------------
+\subsection{Requisitos funcionais}
+\label{sec:rf}
+% ---------------------------------------------------------------------
+
+\req{RF-01}
+{O Módulo~1 deve adquirir continuamente as correntes das fases A, B e C, cada uma em
+um canal dedicado do ADC (GPIO0, GPIO1 e GPIO2, respectivamente), e identificar cada
+valor publicado pela fase de origem.}
+{Atende à medição trifásica identificada exigida pelo professor.}
+{RQ-01; §6.3.5}
+{\prioM}
+{Com sinais senoidais de \fzero{} de amplitudes distintas na razão 1\,:\,2\,:\,3 aplicados
+às fases A, B e C, os campos \pr{rmsA}, \pr{rmsB} e \pr{rmsC} mantêm a mesma ordem; ao
+permutar as ligações físicas (3 permutações), os valores acompanham a fase física em
+100\,\% dos pacotes analisados.}
+{T -- VT-01.}
+
+\req{RF-02}
+{O Módulo~1 deve remover o offset de cada canal, antes da aplicação do ganho, subtraindo
+uma estimativa obtida por média móvel exponencial com constante de tempo de pelo menos
+\SI{1}{\second} ou pela leitura do canal Vmid (GPIO3), conforme~\eqref{eq:c3}, e não deve
+usar a média da própria janela RMS para essa remoção.}
+{Subtrair a média da janela distorce o RMS em janelas curtas (32 amostras) quando há
+componente transitória; a estimativa de longo prazo preserva o degrau na medição.}
+{§5.4; DEC-38; DEC-41}
+{\prioM}
+{(a) Inspeção do código confirma o método e a ordem da cadeia de conversão. (b) Com o primário sem corrente, a média das
+amostras publicadas em qualquer janela de \SI{1}{\second} satisfaz
+$|\bar{\imath}| \leq \SI{0,1}{\ampere}$ (1\,\% do fundo de escala).}
+{I; T -- VT-02.}
+
+\req{RF-03}
+{O Módulo~1 deve filtrar cada canal, amostrado a \fos, com um filtro FIR passa-baixas de
+fase linear de 17 coeficientes e decimar o resultado por 4, produzindo \fs{} por fase.}
+{O FIR rejeita as frequências que se rebateriam sobre a banda de 0 a \SI{600}{\hertz}
+após a decimação, complementando o RC analógico.}
+{RQ-03; §5.4}
+{\prioM}
+{(a) Coeficientes simétricos, $h[k] = h[16-k]$, e razão de decimação 4 (inspeção).
+(b) Resposta medida atende \rref{RD-02}.}
+{I, A; T -- VT-03.}
+
+\req{RF-04}
+{O Módulo~1 deve manter, para cada fase, um buffer circular com as 128 amostras mais
+recentes.}
+{O buffer de 128 amostras atende à maior janela de RQ-02 e permite trocar $N$ sem
+período de reaquecimento.}
+{RQ-02; §5.3}
+{\prioM}
+{Após alterar \pr{nPeriodico} de 32 para 128 em regime senoidal, o primeiro
+\pk{MED\_PERIODICA} seguinte já informa \pr{janelaRms}~=~128 e valor RMS dentro da
+tolerância de \rref{RA-04}.}
+{I; T -- VT-02.}
+
+\req{RF-05}
+{O Módulo~1 deve calcular o RMS periódico de cada fase como
+$I_{\mathrm{rms},p} = \sqrt{\tfrac{1}{N}\sum_{n=0}^{N-1} i_p^2[n]}$ sobre as $N$ amostras
+mais recentes, com $N = \pr{nPeriodico} \in \{32, 64, 128\}$.}
+{Cálculo exigido pelo professor; com \fs{} as três janelas contêm número inteiro de
+meios-ciclos de \fzero{} (Seção~\ref{sec:fund-rms}).}
+{RQ-02; §5.2; §5.3}
+{\prioM}
+{Para senoide de \fzero{} equivalente a 1, 5 e \SI{10}{\ampere} RMS: erro dentro de
+\rref{RA-04} para $N$ = 32, 64 e 128, e variação pico a pico de 100 valores consecutivos
+$\leq 2\,\%$ do valor médio (ausência da oscilação de fase de janela).}
+{T -- VT-02.}
+
+\req{RF-06}
+{O Módulo~1 deve calcular, a cada quadro, o RMS rápido $I_{\mathrm{rap},p}$ das 32
+amostras mais recentes de cada fase, independentemente do valor de \pr{nPeriodico}.}
+{A janela de meio-ciclo limita a latência de detecção; escolher uma janela periódica
+longa não pode atrasar a resposta ao evento.}
+{RQ-06; RQ-08; §5.3; §7.2; DEC-30}
+{\prioM}
+{(a) Contagem de avaliações em \SI{60}{\second} igual a $\num{76800} \pm 0{,}17\,\%$.
+(b) Com \pr{nPeriodico}~=~128, a latência medida em VT-05 atende \rref{RD-03}.}
+{T -- VT-05, VT-08.}
+
+\req{RF-07}
+{O Módulo~1 deve manter, por fase, a referência
+$I_{\mathrm{ref},p}[k] = I_{\mathrm{ref},p}[k-1] + \alpha\,(I_{\mathrm{rap},p}[k] - I_{\mathrm{ref},p}[k-1])$,
+com $\alpha = 1 - e^{-P_q/\tau_{\mathrm{ref}}}$, inicializada com $I_{\mathrm{rap},p}$ ao
+entrar em \st{NORMAL}, atualizada apenas no estado \st{NORMAL} e apenas nas avaliações em
+que nenhuma fase apresenta $D_p \geq L_p$.}
+{A referência estável acompanha variações lentas de carga e fica congelada durante a
+confirmação e durante o evento, para não mascarar a alteração detectada.}
+{RQ-06; §7.2; DEC-13}
+{\prioM}
+{(a) Durante todo um evento, $I_{\mathrm{ref},p}$ publicado em \pk{MED\_EVENTO} não
+varia. (b) Com um degrau abaixo do limiar mantido em \st{NORMAL}, $I_{\mathrm{ref},p}$
+atinge 63\,\% do degrau em $\tau_{\mathrm{ref}} \pm P_q$. (c) Em teste unitário com
+sequência sintética, uma avaliação isolada com $D_p \geq L_p$ não altera
+$I_{\mathrm{ref},p}$.}
+{T -- VT-06; teste unitário.}
+
+\req{RF-08}
+{O Módulo~1 deve sinalizar mudança abrupta quando existir ao menos uma fase com
+$D_p \geq L_p$ em duas avaliações consecutivas (separadas por $P_q$).}
+{Detector definido no contexto; a dupla confirmação rejeita perturbações isoladas.
+O resultado significa apenas mudança abrupta, nunca curto-circuito.}
+{RQ-06; §7.3; DEC-30}
+{\prioM}
+{Em 20 degraus por condição: disparo em 100\,\% quando a variação é $\geq 1{,}1\,L_p$ e em
+0\,\% quando é $\leq 0{,}9\,L_p$; em teste unitário, uma única avaliação com
+$D_p \geq L_p$ não dispara.}
+{T -- VT-06; teste unitário.}
+
+\req{RF-09}
+{O Módulo~1 deve encerrar o evento quando, para todas as fases, $D_p \leq H_p$ em todas
+as avaliações de um intervalo contínuo de duração $T_{\mathrm{clear}}$.}
+{Condição de retorno com histerese ($H < L$) para impedir alternância rápida entre
+\st{NORMAL} e \st{EVENTO}.}
+{RQ-05; §7.4}
+{\prioM}
+{Após remover o degrau, a transição para \st{NORMAL} (último \pk{MED\_EVENTO}) ocorre
+entre $T_{\mathrm{clear}}$ e $T_{\mathrm{clear}} + \SI{1}{\milli\second}$ depois da
+primeira avaliação que satisfaz a condição; se qualquer fase voltar a $D_p > H_p$ antes
+de completar $T_{\mathrm{clear}}$, não há transição.}
+{T -- VT-06.}
+
+\req{RF-10}
+{O Módulo~1 deve, ao receber \pk{CMD} \pk{FIM\_EVENTO} válido no estado \st{EVENTO},
+fazer $I_{\mathrm{ref},p} = I_{\mathrm{rap},p}$ nas três fases e voltar ao estado
+\st{NORMAL} na fronteira do próximo quadro.}
+{O Módulo~2 reconheceu o evento; reiniciar a referência evita que a perturbação ainda
+presente dispare um novo evento logo em seguida.}
+{RQ-05; §7.4; DEC-14}
+{\prioM}
+{(a) Nenhum \pk{MED\_EVENTO} com \textit{timestamp} posterior a
+$t_{\mathrm{recepção}} + \SI{1}{\milli\second}$. (b) Com a perturbação mantida, nenhum
+novo evento em \SI{1}{\second} após o comando. (c) \pk{CMD\_RESPOSTA} ACK conforme
+\rref{RI-12}.}
+{T -- VT-06.}
+
+\req{RF-11}
+{O Módulo~1 não deve emitir classificação de curto-circuito nem comando de atuação.}
+{Fronteira do produto: a confirmação é do Módulo~2 e a atuação é do Módulo~6.}
+{RQ-06; §3}
+{\prioM}
+{Os formatos do Apêndice~\ref{ap:pacotes} não contêm campos de classificação ou de
+comando de atuação; nenhum GPIO aciona carga externa (GPIO23 comanda apenas a chave
+interna de teste).}
+{I.}
+
+\req{RF-12}
+{O Módulo~1 deve publicar \pk{MED\_PERIODICA} a cada $T_{\mathrm{normal}}$ nos estados
+\st{NORMAL} e \st{ERRO}, e não deve publicá-lo nos estados \st{INICIALIZACAO},
+\st{DESABILITADO} e \st{EVENTO}.}
+{Telemetria normal exigida pelo professor; no \st{EVENTO} o pacote de evento a substitui
+e no \st{ERRO} o pacote informa a falha. A aplicabilidade de RQ-04 por estado está
+definida no início desta seção.}
+{RQ-04; §9; DEC-12; DEC-42}
+{\prioM}
+{No log de VT-04 e VT-11, todo pacote periódico contém \pr{idMU} e RMS das três fases
+(ou \texttt{null} em \st{ERRO}); nenhum pacote periódico aparece nos estados excluídos.}
+{T -- VT-04, VT-11.}
+
+\req{RF-13}
+{O Módulo~1 deve publicar um \pk{MED\_EVENTO} a cada quadro enquanto estiver no estado
+\st{EVENTO}.}
+{Telemetria de evento exigida pelo professor, com a maior taxa disponível (um pacote por
+quadro de 3 amostras).}
+{RQ-05; §7.5; DEC-30}
+{\prioM}
+{Em cada evento de duração $T_{ev}$, o número de \pk{MED\_EVENTO} gerados (sequência)
+é $T_{ev}/P_q \pm 1$.}
+{T -- VT-05.}
+
+\req{RF-14}
+{O Módulo~1 deve informar em cada \pk{MED\_EVENTO} as fases que dispararam desde o início
+do evento (\pr{fasesDisparadas}, acumulativo) e as fases com $D_p \geq L_p$ na avaliação
+corrente (\pr{fasesAtivas}).}
+{Permite ao Módulo~2 identificar a fase afetada e a evolução do evento.}
+{RQ-06; §7.5; DEC-15}
+{\prioM}
+{Degrau na fase A seguido de degrau na fase B durante o evento: após o segundo degrau,
+\pr{fasesDisparadas}~=~[A,B] em 100\,\% dos pacotes; \pr{fasesAtivas} contém somente as
+fases acima do limiar naquela avaliação.}
+{T -- VT-06.}
+
+\req{RF-15}
+{O Módulo~1 deve alternar a chave de degrau (GPIO23) a cada acionamento do botão
+(GPIO7) e acioná-la conforme \pk{CMD} \pk{DEGRAU} (\texttt{LIGAR} ou \texttt{DESLIGAR}).}
+{Gera um degrau de +100\,\% reprodutível e com referência temporal para os ensaios de
+latência.}
+{§6.3.2; DEC-27}
+{\prioC}
+{GPIO23 muda de nível até \SI{30}{\milli\second} após o acionamento do botão (incluindo
+filtro de \SI{20}{\milli\second}) e até \SI{10}{\milli\second} após a recepção do
+comando; a amplitude no barramento de teste dobra ($+100\,\% \pm 10\,\%$).}
+{D -- VT-05.}
+
+\req{RF-16}
+{O Módulo~1 deve indicar o estado no LED RGB (GPIO8) com as cores: \st{INICIALIZACAO}
+azul; \st{NORMAL} verde; \st{EVENTO} amarelo; \st{ERRO} vermelho; \st{DESABILITADO}
+branco de baixa intensidade.}
+{Diagnóstico visual imediato durante os ensaios.}
+{§9; DEC-23}
+{\prioS}
+{Em todas as transições exercitadas em VT-11, a cor corresponde ao estado até
+\SI{100}{\milli\second} após a transição.}
+{D -- VT-11.}
+
+% ---------------------------------------------------------------------
+\subsubsection{Comportamento por estado e transições}
+\label{sec:re}
+% ---------------------------------------------------------------------
+Cada transição da máquina de estados (Seção~\ref{sec:estados}) corresponde a um
+requisito desta subseção.
+
+\req{RE-01}
+{O Módulo~1 deve, no estado \st{INICIALIZACAO}, verificar a chegada de quadros do ADC
+(128 quadros em \SI{100}{\milli\second}, $\pm 1$), verificar a integridade e a validade
+da configuração armazenada, iniciar a conexão Wi-Fi sem aguardá-la e preencher os buffers
+com 128 amostras por fase, sem publicar pacotes \pk{MED\_*}.}
+{Nenhum dado de medição pode ser apresentado como válido antes de o hardware e os
+parâmetros estarem verificados.}
+{§9}
+{\prioM}
+{Nenhum \pk{MED\_*} antes da saída de \st{INICIALIZACAO}; a saída ocorre até
+\SI{2}{\second} após a energização ou reinicialização (sem contar a conexão Wi-Fi).}
+{T -- VT-11.}
+
+\req{RE-02}
+{O Módulo~1 deve passar de \st{INICIALIZACAO} para \st{ERRO} se a verificação do ADC
+falhar ou se a configuração armazenada estiver corrompida ou inválida.}
+{Impede a operação com hardware defeituoso ou parâmetros incoerentes.}
+{§9; DEC-18}
+{\prioM}
+{Com configuração corrompida injetada na NVS (ensaio) ou ADC desabilitado por firmware
+de teste, a MU entra em \st{ERRO} com \pr{causaErro} correspondente em 100\,\% das
+tentativas (5 de cada).}
+{T -- VT-11.}
+
+\req{RE-03}
+{O Módulo~1 deve passar de \st{INICIALIZACAO} para \st{DESABILITADO} quando a verificação
+for bem-sucedida e \pr{habilitado}~=~falso.}
+{Respeita a configuração persistida pelo operador.}
+{§9}
+{\prioM}
+{Com \pr{habilitado}~=~falso gravado, após reinicialização a MU fica em
+\st{DESABILITADO}, sem publicar \pk{MED\_*}, e responde a \pk{CFG\_ESCRITA}.}
+{T -- VT-11.}
+
+\req{RE-04}
+{O Módulo~1 deve passar de \st{INICIALIZACAO} para \st{NORMAL} quando a verificação for
+bem-sucedida e \pr{habilitado}~=~verdadeiro, independentemente de a conexão Wi-Fi estar
+estabelecida.}
+{A medição e a detecção não dependem da rede; a falta de rede é tratada por
+\rref{RE-13}.}
+{§9; DEC-20}
+{\prioM}
+{Com o roteador desligado, a MU entra em \st{NORMAL} (LED verde, log) e passa a publicar
+assim que o roteador é ligado, sem reinicialização.}
+{T -- VT-11, VT-12.}
+
+\req{RE-05}
+{O Módulo~1 deve, no estado \st{DESABILITADO}, manter a aquisição, os buffers e o
+canal de controle ativos, sem publicar \pk{MED\_*}, e passar para \st{NORMAL} ao aplicar
+\pk{CFG\_ESCRITA} válida com \pr{habilitado}~=~verdadeiro, assim que os buffers
+estiverem completos.}
+{A aquisição contínua permite voltar a \st{NORMAL} sem reaquecimento; o canal de
+controle permite reabilitar a MU remotamente.}
+{§9; DEC-21}
+{\prioM}
+{Nenhum \pk{MED\_*} em \st{DESABILITADO}; após o ACK de habilitação, primeiro
+\pk{MED\_PERIODICA} em até $T_{\mathrm{normal}} + \SI{34}{\milli\second}$.}
+{T -- VT-07.}
+
+\req{RE-06}
+{O Módulo~1 deve passar de \st{NORMAL} para \st{DESABILITADO} ao aplicar
+\pk{CFG\_ESCRITA} válida com \pr{habilitado}~=~falso.}
+{Desabilitação remota exigida pelo professor.}
+{RQ-07; §9}
+{\prioM}
+{Nenhum \pk{MED\_*} com \textit{timestamp} posterior ao quadro de aplicação.}
+{T -- VT-07.}
+
+\req{RE-07}
+{O Módulo~1 deve passar de \st{NORMAL} para \st{EVENTO} na avaliação que confirma o
+disparo (\rref{RF-08}) e enfileirar o primeiro \pk{MED\_EVENTO} no processamento desse
+mesmo quadro.}
+{Entrada no modo de evento sem esperar um quadro adicional.}
+{RQ-05; RQ-06; §9}
+{\prioM}
+{O \textit{timestamp} do primeiro \pk{MED\_EVENTO} é o do quadro da confirmação
+(diferença de $P_q$ para o quadro da primeira avaliação acima do limiar).}
+{T -- VT-05.}
+
+\req{RE-08}
+{O Módulo~1 deve passar de \st{EVENTO} para \st{NORMAL} somente pela condição de
+\rref{RF-09} ou pelo comando de \rref{RF-10}.}
+{O evento não termina por outro motivo, o que garante que o Módulo~2 receba a
+perturbação completa.}
+{RQ-05; §9}
+{\prioM}
+{Em VT-06, todas as saídas de \st{EVENTO} observadas têm como causa uma das duas
+condições (registrada no log); após a saída, \pk{MED\_PERIODICA} retorna em até
+$T_{\mathrm{normal}}$.}
+{T -- VT-06.}
+
+\req{RE-09}
+{O Módulo~1 deve rejeitar com NACK (causa \texttt{EM\_EVENTO}) toda \pk{CFG\_ESCRITA}
+recebida no estado \st{EVENTO} que contenha \pr{habilitado}~=~falso, sem alterar nenhum
+parâmetro.}
+{Não interromper a telemetria de evento enquanto o Módulo~2 analisa a ocorrência.}
+{§9; DEC-19}
+{\prioM}
+{Em 10 tentativas durante eventos: 10 NACK com causa \texttt{EM\_EVENTO}, versão de
+configuração inalterada e cadência de \rref{RD-04} mantida.}
+{T -- VT-07.}
+
+\req{RE-10}
+{O Módulo~1 deve passar de \st{NORMAL}, \st{EVENTO} ou \st{DESABILITADO} para \st{ERRO}
+quando nenhum quadro do ADC chegar por mais de \SI{5}{\milli\second} ou quando ocorrer
+estouro do buffer do DMA, exceto durante a pausa autorizada de gravação em flash
+(\rref{RP-06}).}
+{Dados de aquisição ausentes ou perdidos invalidam o RMS e o detector.}
+{§9; DEC-18}
+{\prioM}
+{Com a aquisição interrompida por firmware de teste, a transição ocorre entre
+\SI{5}{\milli\second} e \SI{7}{\milli\second} depois do último quadro, com
+\pr{causaErro} = \texttt{ADC\_SEM\_QUADRO} (ou \texttt{ADC\_ESTOURO}).}
+{T -- VT-11.}
+
+\req{RE-11}
+{O Módulo~1 deve, no estado \st{ERRO}, registrar a causa no log, publicar
+\pk{MED\_PERIODICA} com \pr{estado}~=~\texttt{ERRO}, valores RMS \texttt{null} e
+\pr{causaErro} preenchida, e não publicar \pk{MED\_EVENTO}.}
+{Sinaliza o diagnóstico sem apresentar dados de medição como válidos.}
+{§9}
+{\prioM}
+{Em VT-11, 100\,\% dos pacotes em \st{ERRO} têm RMS \texttt{null} e causa preenchida.}
+{T -- VT-11.}
+
+\req{RE-12}
+{O Módulo~1 deve, ao receber \pk{CMD} \pk{RECUPERAR} válido no estado \st{ERRO},
+responder ACK e reiniciar por software, retornando ao estado \st{INICIALIZACAO}; em
+outros estados, deve responder NACK com causa \texttt{ESTADO\_INVALIDO}.}
+{Saída controlada do estado de erro, sem nova tentativa automática.}
+{§9; DEC-22}
+{\prioM}
+{ACK recebido antes da reinicialização; a MU volta a \st{NORMAL} ou \st{DESABILITADO}
+conforme \rref{RE-01}; \pk{RECUPERAR} fora de \st{ERRO} gera NACK em 100\,\% das
+tentativas.}
+{T -- VT-11.}
+
+\req{RE-13}
+{O Módulo~1 deve, ao perder a conexão Wi-Fi, permanecer no estado em que está,
+continuar a aquisição, a detecção e a numeração de sequência, contar os pacotes não
+transmitidos e tentar reconectar automaticamente.}
+{A falta de rede não invalida a medição; a lacuna na sequência e o contador permitem ao
+receptor quantificar a perda.}
+{§9; DEC-20}
+{\prioM}
+{Desligando o roteador por \SI{30}{\second}: o estado não muda; após religar, o primeiro
+pacote recebido tem \pr{sequencia} e \pr{pacotesDescartados} coerentes com a duração da
+falta ($\pm 1$ pacote).}
+{T -- VT-12.}
+
+% ---------------------------------------------------------------------
+\subsection{Requisitos de desempenho e tempo}
+\label{sec:rd}
+% ---------------------------------------------------------------------
+
+\req{RD-01}
+{O Módulo~1 deve operar com taxa efetiva de \fs{} por fase, com desvio máximo de
+$\pm 0{,}17\,\%$.}
+{Com \fs, as janelas de 32, 64 e 128 amostras cobrem ½, 1 e 2 ciclos de \fzero; o desvio
+de 0,17\,\% equivale a $\pm \SI{0,1}{\hertz}$ em \fzero{}, cujo erro residual de RMS é
+inferior a 0,1\,\%.}
+{RQ-02; RQ-03; §5.1; §5.2; DEC-34}
+{\prioM}
+{Com GPIO de teste alternado a cada 1280 quadros (1~s nominal), o período medido pelo
+osciloscópio está em $\SI{1,000}{\second} \pm 0{,}17\,\%$.}
+{T -- VT-03.}
+
+\req{RD-02}
+{O Módulo~1 deve ter frequência de Nyquist de pelo menos \SI{600}{\hertz}, atenuação
+máxima de 10\,\% em \SI{600}{\hertz} relativa a \fzero{} e rejeição mínima de
+\SI{40}{\decibel} entre \SI{3240}{\hertz} e \SI{7680}{\hertz}.}
+{Cobertura da 10ª harmônica; a faixa de rejeição é a que se rebateria sobre 0 a
+\SI{600}{\hertz} após a decimação.}
+{RQ-03; §5.4; DEC-34}
+{\prioM}
+{(a) $f_N = f_s/2 = \SI{1920}{\hertz}$ (análise). (b) Senoide de \SI{600}{\hertz}:
+RMS publicado $\geq 0{,}90$ do RMS de uma senoide de \fzero{} de mesma amplitude.
+(c) Senoide de \SI{3500}{\hertz}: RMS publicado $\leq 1\,\%$ do RMS equivalente de
+entrada. (d) Resposta calculada dos coeficientes $\leq \SI{-40}{\decibel}$ na faixa de
+rejeição.}
+{A; T -- VT-03.}
+
+\req{RD-03}
+{O Módulo~1 deve enfileirar o primeiro \pk{MED\_EVENTO} em no máximo \TMum{} após o
+início de uma mudança de corrente que satisfaça a condição de disparo.}
+{Parcela do Módulo~1 no orçamento de \Fsys{} (RQ-08). O pior caso calculado é
+\TMumcalc{} (Seção~\ref{sec:piorcaso}) sob as premissas PR-05 e PR-06; ele só é declarado
+garantido após VT-03 (taxa real do ADC) e VT-08 (tempos de execução medidos).}
+{RQ-08; §10.1; DEC-24}
+{\prioM}
+{(a) Análise da Seção~\ref{sec:piorcaso}, refeita com os tempos medidos em VT-08,
+$\leq$ \TMum. (b) Em 20 degraus com
+$\Delta I_{\mathrm{rel}}$ ajustado próximo ao tamanho do degrau (pior caso), o intervalo
+entre o degrau no barramento (canal~1) e o primeiro pulso de GPIO21 (canal~2) é
+$\leq$ \TMum{} em 100\,\% dos casos.}
+{A; T -- VT-05.}
+
+\req{RD-04}
+{O Módulo~1 deve manter intervalo máximo de \SI{1}{\milli\second} entre enfileiramentos
+consecutivos de \pk{MED\_EVENTO} durante todo o evento.}
+{Cadência de evento exigida pelo professor, com critério de pior caso (máximo), não de
+média. O período nominal é $P_q = \Pq$.}
+{RQ-05; §10.3; DEC-26; DEC-30}
+{\prioM}
+{Em pelo menos 20 eventos com duração mínima de \SI{1}{\second} cada, medido em GPIO21
+pelo analisador lógico e pela estatística do firmware (\rref{RI-05}): intervalo máximo
+$\leq \SI{1}{\milli\second}$ e nenhuma falha de enfileiramento.}
+{A; T -- VT-05.}
+
+\req{RD-05}
+{O Módulo~1 deve manter intervalo máximo de \SI{100}{\milli\second} entre enfileiramentos
+consecutivos de \pk{MED\_PERIODICA} nos estados \st{NORMAL} e \st{ERRO}.}
+{Telemetria normal exigida pelo professor (aplicável em \st{NORMAL}; em \st{ERRO} mantém
+a cadência do pacote de diagnóstico); $T_{\mathrm{normal}} \leq \Tnormalmax$ reserva
+\SI{10}{\milli\second} para a variação do tempo de resposta.}
+{RQ-04; DEC-26; DEC-31}
+{\prioM}
+{Ensaio de pelo menos \SI{10}{\minute} com $T_{\mathrm{normal}} = \Tnormalmax$, medido
+em GPIO22 pelo analisador lógico e pela estatística do firmware (\rref{RI-05}): intervalo
+máximo $\leq \SI{100}{\milli\second}$ e nenhuma falha.}
+{A; T -- VT-04.}
+
+\req{RD-06}
+{O Módulo~1 deve permitir ao receptor registrar intervalo mínimo, máximo, desvio padrão
+e perdas dos pacotes recebidos, por meio de \pr{sequencia}, \textit{timestamp} e
+\pr{pacotesDescartados}.}
+{O desempenho do Wi-Fi não é garantido por cálculo; ele é medido e registrado, sem
+critério de aprovação.}
+{RQ-05; §10.3; DEC-26}
+{\prioS}
+{Relatório de VT-08 contém as quatro estatísticas para a telemetria normal e para a de
+evento, obtidas apenas dos campos dos pacotes.}
+{T -- VT-08.}
+
+\req{RD-07}
+{O Módulo~1 deve ter conjunto de tarefas escalonável: toda tarefa da
+Tabela~\ref{tab:tarefas} com tempo de resposta de pior caso menor ou igual ao seu prazo e
+utilização total do processador de no máximo 70\,\%.}
+{Garante por análise (RTA) a resposta do firmware e reserva capacidade para a pilha
+Wi-Fi.}
+{RQ-08; DEC-34; DEC-37}
+{\prioM}
+{(a) RTA da Seção~\ref{sec:rta} com WCET medidos atende todos os prazos.
+(b) Utilização medida por estatística de tempo de execução do FreeRTOS em
+\st{EVENTO} $\leq 70\,\%$.}
+{A; T -- VT-08.}
+
+\req{RD-08}
+{O Módulo~1 deve amostrar fases adjacentes com desvio temporal máximo de
+\SI{22}{\micro\second}.}
+{O desvio de $1/\num{46080}$\,s ($\approx 0{,}5^\circ$ em \fzero) é irrelevante para o RMS
+e para o detector.}
+{§6.1}
+{\prioC}
+{Análise da sequência de conversão configurada no ADC (padrão A, B, C).}
+{A.}
+
+% ---------------------------------------------------------------------
+\subsection{Requisitos de interface}
+\label{sec:ri}
+% ---------------------------------------------------------------------
+\subsubsection{Hardware e sensor}
+
+\req{RI-01}
+{O Módulo~1 deve aceitar, em cada fase, um SCT-013-000 (100\,A\,:\,50\,mA) por jack P2
+de 3,5\,mm, com burden de \SI{180}{\ohm} $\pm 1\,\%$ e fundo de escala de
+\SI{10}{\ampere} RMS senoidal (fator de crista até 1,8).}
+{Faixa escolhida para a bancada; a excursão no ADC fica em
+$\SI{1,65}{\volt} \pm \SI{1,27}{\volt}$.}
+{RQ-01; §6.3.1}
+{\prioM}
+{(a) Inspeção da lista de materiais e do esquemático. (b) Com \SI{10}{\ampere} RMS no
+primário, nenhuma amostra satura (código ADC entre 1 e 4094).}
+{I; T -- VT-09.}
+
+\req{RI-02}
+{O Módulo~1 deve permitir selecionar, por fase, a entrada do sensor ou o barramento de
+teste por jumper de 3 pinos.}
+{Permite ensaios reproduzíveis com gerador e ensaios com carga real.}
+{§6.2; §6.3.3}
+{\prioM}
+{Cada combinação de jumpers seleciona a fonte esperada (sinal observado no RMS da fase).}
+{I; D -- VT-01.}
+
+\subsubsection{Gerador e pontos de teste}
+
+\req{RI-03}
+{O Módulo~1 deve aceitar na entrada de teste um gerador com terra no GND da placa,
+acoplamento CA e escala nominal de \SI{2,5}{\volt} pico a pico no barramento de teste.}
+{O acoplamento CA recentra o sinal em Vmid sem curto-circuitar a polarização.}
+{§6.3.2}
+{\prioM}
+{Corte inferior medido $\leq \SI{1,6}{\hertz}$; senoide de \SI{2,5}{\volt} pico a pico
+publicada como $\approx \SI{9,8}{\ampere}$ RMS dentro de \rref{RA-04}.}
+{T -- VT-03.}
+
+\req{RI-04}
+{O Módulo~1 deve disponibilizar no conector J7 os pontos de teste GPIO21 (pulso a cada
+enfileiramento de \pk{MED\_EVENTO}), GPIO22 (pulso a cada enfileiramento de
+\pk{MED\_PERIODICA}), GPIO23 (comando do degrau) e GND, com pulsos de largura mínima de
+\SI{5}{\micro\second}.}
+{Medição externa dos tempos com o osciloscópio e o analisador lógico, sem depender do
+relógio da MU; a largura mínima garante a detecção com amostragem de \SI{1}{\mega\hertz}.}
+{§6.3.5; §11; DEC-42}
+{\prioM}
+{Inspeção do conector e observação dos pulsos (largura $\geq \SI{5}{\micro\second}$) no
+osciloscópio e no analisador lógico.}
+{I; D -- VT-04, VT-05.}
+
+\req{RI-05}
+{O Módulo~1 deve registrar no log serial (GPIO16/17) as transições de estado com causa,
+os erros, as respostas de configuração e, a cada \SI{10}{\second}, as estatísticas de
+intervalo entre enfileiramentos de \pk{MED\_EVENTO} e de \pk{MED\_PERIODICA} (mínimo,
+máximo e contagem, medidos com \texttt{esp\_timer}); a tarefa de processamento de quadros
+apenas acumula as estatísticas, sem chamadas de log.}
+{Rastreabilidade dos ensaios sem interferir no caminho crítico; evidência contínua dos
+intervalos em ensaios longos, que o osciloscópio não registra.}
+{§6.3.5; DEC-42}
+{\prioM}
+{Log de VT-11 contém 100\,\% das transições exercitadas; em VT-04 e VT-05, o máximo
+registrado pelo firmware difere em no máximo \SI{10}{\micro\second} do medido pelo
+analisador lógico.}
+{D -- VT-11; T -- VT-04, VT-05.}
+
+\subsubsection{Wi-Fi}
+
+\req{RI-06}
+{O Módulo~1 deve conectar-se como estação Wi-Fi de 2,4\,GHz a um roteador dedicado, com
+nome de rede, senha e endereço IPv4 estático (fora da faixa DHCP do roteador) definidos no
+firmware e economia de energia do rádio desativada.}
+{O modo de economia de energia acrescenta latência de dezenas de milissegundos à
+recepção; o IP fixo permite ao Módulo~2 e ao cliente de configuração abrir a conexão TCP
+sem mecanismo de descoberta; credenciais fixas simplificam a versão~1.}
+{§6.1; DEC-03; DEC-10; DEC-40}
+{\prioM}
+{Inspeção da configuração (modo STA, IP estático, economia de energia desativada); em
+VT-12, o IP da MU é o configurado após 5 reinicializações e 5 quedas do roteador.}
+{I; D -- VT-12.}
+
+\req{RI-07}
+{O Módulo~1 deve enviar \pk{MED\_PERIODICA} e \pk{MED\_EVENTO} por UDP, endereçados
+individualmente ao Módulo~2 (destino obrigatório) e a no máximo 1 destino opcional
+configurável.}
+{O UDP não bloqueia pacotes novos para retransmitir um perdido; o endereçamento
+individual evita a retenção de \textit{broadcast} pelo roteador; com no máximo 2 destinos a
+utilização estimada fica abaixo de 70\,\% em todos os cenários (Tabela~\ref{tab:rta},
+\rref{RD-07}).}
+{RQ-04; RQ-05; RD-07; DEC-03; DEC-04}
+{\prioM}
+{Captura nos receptores mostra os pacotes em cada destino configurado e em nenhum outro;
+\pk{CFG\_ESCRITA} com 3 destinos recebe NACK.}
+{T -- VT-04, VT-07.}
+
+\req{RI-08}
+{O Módulo~1 deve receber \pk{CMD} e \pk{CFG\_ESCRITA} e enviar \pk{CMD\_RESPOSTA} e
+\pk{CFG\_RESPOSTA} por TCP, na porta 5000, uma mensagem JSON por linha (terminada em
+\texttt{\textbackslash n}, até \num{1024} bytes), com até 2 conexões simultâneas.}
+{Parametrização e comandos exigem entrega confiável e têm taxa baixa.}
+{RQ-07; DEC-03; DEC-40}
+{\prioM}
+{Mensagens válidas recebem resposta; linhas acima de \num{1024} bytes recebem NACK
+\texttt{FORMATO\_INVALIDO}; uma terceira conexão é recusada sem afetar as outras.}
+{T -- VT-07.}
+
+\subsubsection{Pacotes}
+
+\req{RI-09}
+{O Módulo~1 deve incluir em todo pacote os campos \pr{versao}, \pr{tipo} e \pr{idMU} e,
+nos pacotes \pk{MED\_*}, \pr{sequencia} (inteiro de 32 bits, crescente de 1 em 1 por MU,
+comum aos dois tipos) e \pr{timestampMonotonicUs} (inteiro de 64 bits, relógio
+monotônico da MU).}
+{Identificação, detecção de perdas e reordenação e medição de latência.}
+{RQ-04; §8.1}
+{\prioM}
+{Em VT-04 e VT-05, sequência sem repetição nem retrocesso e \textit{timestamps}
+estritamente crescentes em 100\,\% dos pacotes.}
+{I; T -- VT-04, VT-05.}
+
+\req{RI-10}
+{O Módulo~1 deve incluir em \pk{MED\_PERIODICA} os campos do
+Apêndice~\ref{ap:pacotes}: \pr{estado}, \pr{janelaRms}, \pr{rmsA}, \pr{rmsB}, \pr{rmsC},
+\pr{iref}, \pr{saturado}, \pr{versaoConfig}, \pr{pacotesDescartados}, \pr{causaErro} e \pr{causaReinicio}.}
+{Conteúdo mínimo exigido (RMS e \pr{idMU}) e informação de diagnóstico.}
+{RQ-04; §8.2; DEC-12}
+{\prioM}
+{Validação automática de 100\,\% dos pacotes de VT-04 contra o formato.}
+{I; T -- VT-04.}
+
+\req{RI-11}
+{O Módulo~1 deve incluir em \pk{MED\_EVENTO} os campos do Apêndice~\ref{ap:pacotes},
+incluindo todas as amostras de cada fase produzidas desde o pacote anterior (3 por fase)
+e o índice da primeira amostra, com cada pacote cabendo em um único datagrama de até
+\num{1472} bytes.}
+{O Módulo~2 recebe a forma de onda contínua, sem lacunas, e detecta amostras faltantes
+pelo índice.}
+{RQ-05; §7.5; DEC-11}
+{\prioM}
+{Validação automática de 100\,\% dos pacotes de VT-05; índices de amostra contínuos
+entre pacotes consecutivos recebidos; maior pacote $\leq \num{1472}$ bytes.}
+{I; T -- VT-05.}
+
+\req{RI-12}
+{O Módulo~1 deve aceitar \pk{CMD} com \pr{comando} $\in$ \{\texttt{FIM\_EVENTO},
+\texttt{RECUPERAR}, \texttt{DEGRAU}\} e responder a cada um com \pk{CMD\_RESPOSTA}
+(ACK ou NACK com causa) em até \SI{10}{\milli\second} após a recepção.}
+{Interface de controle do Módulo~2 e do cliente de configuração, com confirmação.}
+{RQ-05; RQ-07; DEC-06}
+{\prioM}
+{Em VT-06, VT-07 e VT-11: 100\,\% dos comandos com resposta; tempo entre recepção e
+envio da resposta (\textit{timestamps} da MU) $\leq \SI{10}{\milli\second}$.}
+{T -- VT-06, VT-07.}
+
+\req{RI-13}
+{O Módulo~1 deve aceitar \pk{CFG\_ESCRITA} e responder com \pk{CFG\_RESPOSTA} contendo
+\pr{resultado} (ACK/NACK), \pr{versaoConfigAplicada}, \pr{causa} e \pr{persistida}.}
+{Confirmação de aplicação exigida pelo professor.}
+{RQ-07; §8.3}
+{\prioM}
+{Validação automática de 100\,\% das respostas de VT-07 contra o formato.}
+{I; T -- VT-07.}
+
+% ---------------------------------------------------------------------
+\subsection{Requisitos de parametrização remota}
+\label{sec:rp}
+% ---------------------------------------------------------------------
+
+\req{RP-01}
+{O Módulo~1 deve aceitar remotamente os parâmetros da Tabela~\ref{tab:parametros}.}
+{Parametrização de tempos, habilitação, detector e calibração exigida pelo professor.}
+{RQ-07; §8.3}
+{\prioM}
+{Cada parâmetro da tabela é alterado com ACK e o efeito é observado nos pacotes.}
+{T -- VT-07.}
+
+\begin{table}[H]
+\centering
+\caption{Parâmetros remotos, faixas válidas e valores iniciais.}
+\label{tab:parametros}
+\small
+\begin{tabularx}{\linewidth}{@{}l l L{3.6cm} L{2.2cm} X@{}}
+\toprule
+\textbf{Grupo} & \textbf{Parâmetro} & \textbf{Faixa válida} & \textbf{Inicial} & \textbf{Observação}\\
+\midrule
+Operação & \pr{habilitado} & verdadeiro / falso & verdadeiro & DEC-09\\
+ & \pr{idMU} & texto, 1 a 16 caracteres & \texttt{MU-01} & DEC-29\\
+ & \pr{tNormalMs} & inteiro, 1 a 90 & 50 & DEC-31\\
+ & \pr{tEventoMs} & somente 1 & 1 & máximo; nominal $P_q$ (DEC-31)\\
+ & \pr{destinos} & 1 ou 2 pares IP:porta; o 1º é o Módulo~2 & IP do Módulo~2, porta 5001 & DEC-04, DEC-40\\
+RMS & \pr{nPeriodico} & 32, 64 ou 128 & 64 & RQ-02\\
+Detector & \pr{deltaIAbs} & $0 < x \leq 10$ (A) & 0,5 & provisório (PA-03)\\
+ & \pr{deltaIRel} & $0 \leq x \leq 10$ & 0,5 & provisório (PA-03)\\
+ & \pr{iMin} & $0 < x \leq 10$ (A) & 1,0 & provisório (PA-03)\\
+ & \pr{hAbs} & $0 \leq x <$ \pr{deltaIAbs} (A) & 0,25 & provisório (PA-03)\\
+ & \pr{hRel} & $0 \leq x <$ \pr{deltaIRel} (ou 0) & 0,25 & provisório (PA-03)\\
+ & \pr{tClearMs} & inteiro, 1 a \num{10000} & 100 & provisório (PA-03)\\
+ & \pr{tauRefMs} & inteiro, 10 a \num{60000} & \num{1000} & provisório (PA-03)\\
+Calibração & \pr{ganho}$_{A,B,C}$ ($G_p$) & 0,5 a 2,0 & 1,0 & por fase; eq.~\eqref{eq:c4}\\
+ & \pr{offsetRms}$_{A,B,C}$ ($O_p$) & 0 a 0,5 (A) & 0,0 & por fase; eq.~\eqref{eq:c5}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\req{RP-02}
+{O Módulo~1 deve validar a configuração resultante de cada \pk{CFG\_ESCRITA} contra as
+faixas da Tabela~\ref{tab:parametros} e, se algum valor for inválido, responder NACK com a
+causa e não alterar nenhum parâmetro.}
+{Configurações inválidas não podem afetar a operação (inclui $N \notin \{32,64,128\}$).}
+{RQ-02; RQ-07; §8.3}
+{\prioM}
+{Para cada parâmetro, um valor abaixo e um acima da faixa geram NACK com causa que nomeia
+o parâmetro; \pr{versaoConfigAplicada} e comportamento inalterados.}
+{T -- VT-07.}
+
+\req{RP-03}
+{O Módulo~1 deve aplicar cada configuração aceita de uma só vez, na fronteira do
+próximo quadro, nunca durante o cálculo de um quadro.}
+{Evita RMS ou detector calculados com parâmetros misturados.}
+{RQ-07; §8.1; DEC-07}
+{\prioM}
+{Inspeção: troca atômica do ponteiro de configuração no início do processamento do
+quadro. Teste: 1000 alterações alternadas de $N$ durante regime senoidal sem nenhum valor
+RMS fora de \rref{RA-04}.}
+{I; T -- VT-07.}
+
+\req{RP-04}
+{O Módulo~1 deve enviar \pk{CFG\_RESPOSTA} em até \SI{10}{\milli\second} após a recepção
+completa de \pk{CFG\_ESCRITA}.}
+{Confirmação rápida para o cliente decidir sobre retransmissão.}
+{RQ-07; DEC-07}
+{\prioM}
+{Diferença entre os \textit{timestamps} de recepção e de envio $\leq
+\SI{10}{\milli\second}$ em 100\,\% das 100 escritas de VT-07, inclusive em \st{EVENTO}.}
+{A; T -- VT-07.}
+
+\req{RP-05}
+{O Módulo~1 deve responder ACK sem reaplicar a configuração quando receber
+\pk{CFG\_ESCRITA} com \pr{versaoConfig} igual à versão em uso, e NACK com causa
+\texttt{VERSAO\_ANTIGA} quando a versão for menor.}
+{Torna a retransmissão pelo cliente segura (idempotência).}
+{RQ-07; DEC-07}
+{\prioM}
+{Reenvio da mesma versão: ACK e nenhuma reaplicação (log); versão menor: NACK.}
+{T -- VT-07.}
+
+\req{RP-06}
+{O Módulo~1 deve gravar a configuração em vigor na NVS somente no estado
+\st{DESABILITADO}, ao entrar nele ou ao aceitar nele uma configuração, pausando a
+aquisição durante a gravação e reiniciando buffers e somas ao retomar.}
+{A gravação em flash suspende o escalonador; restringi-la ao estado sem telemetria
+preserva as garantias de tempo em \st{NORMAL} e \st{EVENTO}.}
+{RQ-07; DEC-08; DEC-36}
+{\prioM}
+{(a) \pr{persistida}~=~falso nas respostas fora de \st{DESABILITADO} e verdadeiro após a
+gravação. (b) Após reinicialização, a configuração carregada é a última gravada. (c) Em
+\st{NORMAL} e \st{EVENTO}, nenhuma escrita em flash (instrumentação do log).}
+{T -- VT-07, VT-11.}
+
+\req{RP-07}
+{O Módulo~1 deve usar os valores iniciais da Tabela~\ref{tab:parametros} quando não
+houver configuração gravada.}
+{Comportamento completamente definido na primeira energização, inclusive do detector,
+com valores provisórios conservadores até a medição de ruído (PA-03).}
+{DEC-09; DEC-39}
+{\prioM}
+{Após apagar a NVS, os pacotes mostram \pr{janelaRms}~=~64, período de
+\SI{50}{\milli\second} e estado \st{NORMAL}; em um degrau que dispare o detector, o campo
+\pr{limiar} de \pk{MED\_EVENTO} vale $\max(0{,}5;\ 0{,}5 \cdot \max(I_{\mathrm{ref},p}; 1{,}0))$
+\si{\ampere}.}
+{I; T -- VT-11.}
+
+\req{RP-08}
+{O Módulo~1 deve aplicar, por fase, o ganho $G_p$ às amostras após a remoção do offset
+CC, conforme~\eqref{eq:c4}, e remover o offset de calibração $O_p$ do RMS em quadratura,
+conforme~\eqref{eq:c5}.}
+{Calibração dos canais exigida pelo professor, com ordem, unidade e sinal definidos: o
+ganho corrige a sensibilidade; $O_p$ remove o ruído de fundo sem somar nível CC.}
+{RQ-07; §8.3; DEC-41}
+{\prioM}
+{(a) Alterando o ganho de uma fase de 1,0 para 1,1, o RMS dessa fase aumenta
+$10\,\% \pm 0{,}5\,\%$ e o das demais não muda. (b) Teste unitário de~\eqref{eq:c5}:
+$I_{\mathrm{rms}} = \SI{1,000}{\ampere}$ e $O_p = \SI{0,100}{\ampere}$ resultam em
+\SI{0,995}{\ampere}; $I_{\mathrm{rms}} = \SI{0,050}{\ampere}$ e $O_p = \SI{0,100}{\ampere}$
+resultam em \SI{0}{\ampere}.}
+{T -- VT-09; teste unitário.}
+
+% ---------------------------------------------------------------------
+\subsection{Restrições de projeto}
+\label{sec:rr}
+% ---------------------------------------------------------------------
+
+\req{RR-01}
+{O Módulo~1 deve usar a placa WeAct ESP32-C6-Mini e o ADC interno do ESP32-C6.}
+{Plataforma adotada; ADC externo descartado por custo.}
+{§6.1}
+{\prioM}
+{Inspeção do esquemático e da lista de materiais.}
+{I.}
+
+\req{RR-02}
+{O Módulo~1 deve usar somente Wi-Fi como interface de comunicação.}
+{Decisão de projeto; não há interfaces cabeadas.}
+{§3.2; §6.1}
+{\prioM}
+{Inspeção do esquemático e do firmware.}
+{I.}
+
+\req{RR-03}
+{O Módulo~1 deve operar o ADC em modo contínuo com DMA, atenuação de \SI{12}{\decibel},
+\fos{} por canal (\num{46080} conversões/s com 3 canais) e quadro de 36 conversões
+(3 amostras decimadas por fase, \Pq).}
+{Sobreamostragem por 4 para o FIR e quadro curto para a avaliação sincronizada com a
+amostragem; taxa abaixo do limite de cerca de \SI{83,3}{\kilo\hertz} do modo contínuo.}
+{§5.4; DEC-30}
+{\prioM}
+{Inspeção da configuração do driver; taxa confirmada por \rref{RD-01}.}
+{I; T -- VT-03.}
+
+\req{RR-04}
+{O Módulo~1 deve condicionar cada fase com resistor de \SI{1}{\kilo\ohm} em série,
+capacitor de \SI{22}{\nano\farad} C0G no pino do ADC e grampeamento com BAT85, com Vmid
+gerado por divisor e buffer MCP6002 e alimentação analógica 3V3A filtrada por ferrite.}
+{Anti-\textit{aliasing} parcial ($f_c \approx \SI{7,2}{\kilo\hertz}$), proteção do ADC e
+isolamento do ruído do Wi-Fi.}
+{§6.3.3; §6.3.4}
+{\prioM}
+{Inspeção do esquemático e da lista de materiais.}
+{I.}
+
+\req{RR-05}
+{O Módulo~1 deve seguir o mapa de pinos da §6.3.5 do contexto, sem carga externa nos
+pinos de \textit{strapping} (GPIO4, 5, 9 e 15) e sem uso dos pinos USB (GPIO12 e 13).}
+{Evita conflitos de inicialização e com a USB.}
+{§6.3.5}
+{\prioM}
+{Inspeção do esquemático.}
+{I.}
+
+\req{RR-06}
+{O Módulo~1 deve ter PCB de 2 faces fabricável em CNC a laser, com componentes SMD em
+0805, SOIC-8 ou SOT-23-5, diodos THT, face inferior como plano de GND e sem cobre sob a
+antena da WeAct.}
+{Processo de fabricação disponível e desempenho do rádio.}
+{§6.3.8}
+{\prioS}
+{Inspeção do \textit{layout} (KiCad) e da placa fabricada.}
+{I.}
+
+\req{RR-07}
+{O Módulo~1 deve ter firmware desenvolvido em ESP-IDF, com o FreeRTOS fornecido por ele.}
+{Plataforma oficial com drivers de ADC contínuo, Wi-Fi, NVS e \textit{watchdog}.}
+{DEC-32}
+{\prioM}
+{Inspeção do projeto de firmware.}
+{I.}
+
+\req{RR-08}
+{O Módulo~1 deve configurar o ESP-IDF com \textit{tick} do FreeRTOS de \SI{1}{\kilo\hertz},
+gerenciamento de energia desativado, ISR do ADC em IRAM e as prioridades da
+Tabela~\ref{tab:tarefas}.}
+{Hipóteses da análise de escalonabilidade (Seção~\ref{sec:rta}).}
+{DEC-37}
+{\prioM}
+{Inspeção do \texttt{sdkconfig} e da criação das tarefas.}
+{I.}
+
+% ---------------------------------------------------------------------
+\subsection{Requisitos de segurança elétrica}
+\label{sec:rs}
+% ---------------------------------------------------------------------
+
+\req{RS-01}
+{O Módulo~1 não deve ter nenhum ponto ligado à rede elétrica; a única interface com o
+circuito de potência deve ser o SCT-013, isolado.}
+{Segurança do operador e da bancada.}
+{§3.2}
+{\prioM}
+{Inspeção do esquemático: ausência de fonte CA/CC e de conexão à rede.}
+{I.}
+
+\req{RS-02}
+{O Módulo~1 deve manter o burden sempre ligado ao jack do sensor, e o procedimento de
+ensaio deve proibir desconectar o sensor com corrente no primário.}
+{O secundário aberto de um TC com saída em corrente gera tensões perigosas.}
+{§6.3.1}
+{\prioM}
+{Inspeção do esquemático (burden entre os terminais do jack) e do procedimento de VT-03 e
+VT-09.}
+{I.}
+
+\req{RS-03}
+{O Módulo~1 deve proteger a entrada externa de 9 a 18\,V com PTC de \SI{500}{\milli\ampere},
+diodo de polaridade 1N5819 e TVS P6KE22A.}
+{Proteção contra sobrecorrente, inversão de polaridade e transientes.}
+{§6.3.6}
+{\prioM}
+{(a) Inspeção. (b) Com a polaridade invertida a 12\,V, a placa não liga e não sofre
+dano; com 9 e 18\,V, opera normalmente.}
+{I; T -- VT-10.}
+
+\req{RS-04}
+{O Módulo~1 não deve injetar corrente da entrada externa na porta USB.}
+{Proteção do computador conectado.}
+{§6.3.6; §12}
+{\prioM}
+{Com USB e entrada externa ligadas ao mesmo tempo, corrente reversa na USB $\leq
+\SI{1}{\milli\ampere}$; até a confirmação do U4 (PA-01), o jumper EXT permanece aberto com
+a USB ligada a um PC.}
+{T -- VT-10.}
+
+\req{RS-05}
+{O Módulo~1 deve suportar até $\pm \SI{10}{\volt}$ na entrada de teste sem dano e manter os
+pinos do ADC entre GND e 3V3A por grampeamento.}
+{Proteção contra erro de ajuste do gerador.}
+{§6.3.2; §6.3.3}
+{\prioM}
+{Aplicando $\pm \SI{10}{\volt}$ por \SI{10}{\second}: tensão no pino do ADC entre
+\SI{-0,3}{\volt} e \SI{3,6}{\volt} e placa funcional após o ensaio.}
+{A; T -- VT-03.}
+
+\req{RS-06}
+{O procedimento de bancada do Módulo~1 deve exigir o terra do gerador e das duas pontas
+do osciloscópio no GND da placa e o 2C53P operando pela bateria interna.}
+{Os canais do 2C53P compartilham o terra e o manual proíbe carregá-lo pela USB do
+equipamento sob teste.}
+{§6.2}
+{\prioS}
+{Inspeção do procedimento dos ensaios.}
+{I.}
+
+% ---------------------------------------------------------------------
+\subsection{Atributos de qualidade}
+\label{sec:ra}
+% ---------------------------------------------------------------------
+
+\req{RA-01}
+{O Módulo~1 deve supervisionar as tarefas da Tabela~\ref{tab:tarefas} por
+\textit{watchdog} com prazo de \SI{1}{\second} e, ao estourar, reiniciar e informar a
+causa da reinicialização no log e no primeiro pacote após a inicialização.}
+{Recuperação de travamentos de software.}
+{DEC-28}
+{\prioM}
+{Com laço infinito injetado em uma tarefa por firmware de teste, a reinicialização
+ocorre entre 1 e \SI{2}{\second} e a causa é registrada.}
+{T -- VT-12.}
+
+\req{RA-02}
+{O Módulo~1 deve tentar reconectar o Wi-Fi automaticamente após a perda de conexão, sem
+interromper a aquisição e a detecção.}
+{Disponibilidade da telemetria.}
+{DEC-20}
+{\prioM}
+{Reconexão em até \SI{30}{\second} após o retorno do roteador em 5 de 5 tentativas.}
+{T -- VT-12.}
+
+\req{RA-03}
+{O Módulo~1 deve enfileirar pacotes sem bloquear o processamento de quadros e, quando a
+fila estiver cheia ou não houver rede, descartar o pacote, consumir o número de
+sequência e incrementar \pr{pacotesDescartados}.}
+{O receptor distingue perdas na origem de perdas na rede; o caminho crítico nunca espera
+pela rede.}
+{§8.1; DEC-20}
+{\prioM}
+{Em VT-12, $\Delta\pr{sequencia} = $ recebidos $+$ perdas na rede $+$
+$\Delta\pr{pacotesDescartados}$.}
+{T -- VT-12.}
+
+\req{RA-04}
+{O Módulo~1 deve publicar RMS com erro máximo de 10\,\% da leitura entre 1 e
+\SI{10}{\ampere} RMS, após calibração.}
+{A precisão não é o foco do trabalho; a tolerância permite integrar todas as ferramentas
+com a cadeia proposta.}
+{RQ-02; DEC-17}
+{\prioS}
+{Em VT-02 e VT-09, comparação com a referência em 1, 5 e \SI{10}{\ampere} por fase: erro
+$\leq 10\,\%$.}
+{T -- VT-02, VT-09.}
+
+\req{RA-05}
+{O Módulo~1 deve permitir alterar a faixa de medição trocando apenas os resistores de
+burden e alterar parâmetros sem reprogramação.}
+{Manutenibilidade.}
+{§6.3.1; RQ-07}
+{\prioS}
+{Inspeção do esquemático e dos parâmetros remotos.}
+{I.}
+
+\req{RA-06}
+{O Módulo~1 deve indicar no campo \pr{saturado} as fases com pelo menos uma amostra no
+limite do ADC (código 0 ou 4095) na janela do pacote.}
+{Acima de \SI{10}{\ampere} RMS ou do fator de crista 1,8 o RMS publicado fica incorreto;
+o indicador evita interpretá-lo como válido.}
+{§6.3.1}
+{\prioC}
+{Com sinal acima do fundo de escala pelo gerador, 100\,\% dos pacotes indicam a fase
+saturada; abaixo, nenhum.}
+{T -- VT-02.}

@@ -1,0 +1,291 @@
+% =====================================================================
+\section{Premissas}
+\label{ap:premissas}
+% =====================================================================
+Premissas usadas nos cálculos. Se alguma deixar de valer, os cálculos afetados devem ser
+refeitos e registrados no contexto do projeto (§14 do contexto).
+
+\begin{longtable}{@{}l L{8.2cm} L{4.6cm}@{}}
+\caption{Premissas.}\label{tab:premissas}\\
+\toprule
+\textbf{ID} & \textbf{Premissa} & \textbf{Afeta}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Premissa} & \textbf{Afeta}\\
+\midrule
+\endhead
+PR-01 & Frequência fundamental $f_0 = \fzero \pm \SI{0,1}{\hertz}$. & Janelas RMS, $f_s$, Tabela~\ref{tab:piorcaso}.\\
+PR-02 & Corrente até \SI{10}{\ampere} RMS com fator de crista até 1,8. & \rref{RI-01}, \rref{RA-04}, \rref{RA-06}.\\
+PR-03 & Conteúdo espectral da entrada em torno de \SI{15,36}{\kilo\hertz} é desprezível (o RC é anti-\textit{aliasing} parcial nessa faixa). & \rref{RD-02}.\\
+PR-04 & Harmônicas pares pequenas (cargas com simetria de meia onda). & Exatidão do RMS rápido de 32 amostras.\\
+PR-05 & Tempos de execução e bloqueio da Tabela~\ref{tab:tarefas} são estimativas até VT-08. & Tabelas~\ref{tab:piorcaso} (P6) e~\ref{tab:rta}.\\
+PR-06 & Prioridades padrão do ESP-IDF: tarefa wifi 23 e tiT (lwIP) 18. & Tabela~\ref{tab:rta}.\\
+PR-07 & Os clientes enviam no máximo uma mensagem \pk{CFG}/\pk{CMD} a cada \SI{10}{\milli\second}. & RTA de \texttt{T\_CFG}, \rref{RP-04}.\\
+PR-08 & Roteador dedicado, sem tráfego concorrente relevante durante os ensaios de tempo. & VT-05, VT-08, PA-05.\\
+PR-09 & Uma única MU no sistema. & \pr{idMU}, carga da rede.\\
+PR-10 & A rede Wi-Fi é protegida pelo WPA2 do roteador dedicado; não há autenticação na camada de aplicação. & \rref{RI-06}, \rref{RI-08}.\\
+PR-11 & A curva de calibração do ADC do ESP-IDF é aproximadamente linear, de modo que aplicá-la após a decimação (eq.~\eqref{eq:c2}) não altera o resultado dentro de \rref{RA-04}. & VT-09.\\
+\bottomrule
+\end{longtable}
+
+% =====================================================================
+\section{Pontos em aberto}
+\label{ap:abertos}
+% =====================================================================
+\begin{longtable}{@{}l L{5.4cm} L{7.4cm}@{}}
+\caption{Pontos em aberto e condição para fechá-los.}\label{tab:abertos}\\
+\toprule
+\textbf{ID} & \textbf{Ponto} & \textbf{Condição para fechar}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Ponto} & \textbf{Condição para fechar}\\
+\midrule
+\endhead
+PA-01 & Comportamento do U4 da WeAct (sem marcação). & Medir a queda VBUS $\rightarrow$ 5V: 0,2 a \SI{0,4}{\volt} indica diodo; perto de zero indica ligação direta (manter jumper EXT aberto com USB em PC).\\
+PA-02 & Taxa real do ADC (\fos{} por canal). & VT-03(e); registrar desvio e efeito nas janelas.\\
+PA-03 & Ruído da cadeia e valores do detector ($\Delta I_{\mathrm{abs}}$, $\Delta I_{\mathrm{rel}}$, $I_{\min}$, $H_{\mathrm{abs}}$, $H_{\mathrm{rel}}$, $T_{\mathrm{clear}}$, $\tau_{\mathrm{ref}}$). & Valores provisórios já definidos (DEC-39). Medir o ruído em repouso e com Wi-Fi ativo; ajustar os valores com margem sobre o ruído; atualizar a Tabela~\ref{tab:parametros}.\\
+PA-04 & Resposta em frequência do SCT-013-000. & VT-03(c).\\
+PA-05 & Desempenho do Wi-Fi (\num{1280} pacotes/s e saldo de \SI{20}{\milli\second}). & VT-08 e ensaio de integração; se não houver máximo repetível, reabrir a decisão de comunicação.\\
+PA-06 & Valores concretos de SSID, senha, IP da MU e do Módulo~2, máscara e \textit{gateway} (portas já definidas: DEC-40). & Definir na instalação do roteador e registrar no firmware e no contexto.\\
+PA-07 & WCET das tarefas e prioridades reais da pilha do ESP-IDF. & VT-08; recalcular a Tabela~\ref{tab:rta}.\\
+PA-08 & Utilização com 2 destinos em \st{EVENTO} estimada em 68,4\,\% (margem de 1,6 ponto percentual sobre o limite). & VT-08; se ultrapassar 70\,\%, limitar a 1 destino em \st{EVENTO} ou reduzir o custo de \texttt{T\_TX}.\\
+PA-09 & Interface Módulo~2 $\rightarrow$ Módulo~6 e tempos $T_{M2}$, $T_{M6}$. & Fora do escopo; necessária para declarar RQ-08 no sistema.\\
+PA-10 & Coeficientes do FIR de 17 taps. & Projetar (por exemplo, janela de Kaiser) e verificar \rref{RD-02}(d).\\
+PA-11 & Valores e critérios propostos neste documento (DEC-35 a DEC-38). & Aprovação do autor.\\
+PA-12 & Medição de tensão (opcional). & Somente com requisitos próprios de segurança, isolamento e calibração.\\
+PA-13 & Capacidade do analisador lógico WeAct Studio (taxa e duração de captura contínua). & Confirmar $\geq \SI{1}{\mega\hertz}$ e $\geq \SI{600}{\second}$ em 2 canais no PulseView; se não atender, a estatística do firmware (\rref{RI-05}) passa a ser a evidência principal de VT-04.\\
+\bottomrule
+\end{longtable}
+
+% =====================================================================
+\section{Registro de decisões}
+\label{ap:decisoes}
+% =====================================================================
+Decisões tomadas na elaboração deste documento, além das já registradas no contexto.
+``Aprovada'' indica decisão confirmada pelo autor; ``Proposta'' indica decisão deste
+documento que aguarda confirmação (PA-11).
+
+{\small
+\begin{longtable}{@{}l L{11.4cm} L{1.7cm}@{}}
+\caption{Registro de decisões.}\label{tab:decisoes}\\
+\toprule
+\textbf{ID} & \textbf{Decisão} & \textbf{Situação}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Decisão} & \textbf{Situação}\\
+\midrule
+\endhead
+DEC-01 & RQ-01 a RQ-08 são os requisitos do professor; o contexto do projeto é a referência principal; a metodologia está desatualizada quanto ao Módulo~1 (10\,ms, \num{4800}~amostras/s, UDP \textit{broadcast}, IEC~61850) e só é usada sem substituto direto. & Aprovada\\
+DEC-02 & Estrutura conforme ISO/IEC/IEEE 29148:2018 (substitui a IEEE~830 citada na metodologia). & Aprovada\\
+DEC-03 & Telemetria por UDP endereçado a cada destino; parametrização e comandos por TCP; roteador dedicado. & Aprovada\\
+DEC-04 & Destinos UDP: Módulo~2 obrigatório e no máximo 1 opcional (revisado em 23/10/2026: 3 destinos violariam \rref{RD-07}); o Módulo~6 não recebe pacotes do Módulo~1. & Aprovada\\
+DEC-05 & A parametrização vem de um cliente de configuração genérico. & Aprovada\\
+DEC-06 & Todo \pk{CMD} recebe \pk{CMD\_RESPOSTA}; um único pacote \pk{CMD} com \pr{comando} $\in$ \{FIM\_EVENTO, RECUPERAR, DEGRAU\}. & Aprovada\\
+DEC-07 & ACK/NACK em até \SI{10}{\milli\second}; aplicação na fronteira do próximo quadro; versão repetida recebe ACK sem reaplicar. & Aprovada\\
+DEC-08 & Gravação na NVS somente em \st{DESABILITADO}; a configuração vale na RAM após o ACK; \pk{CFG\_RESPOSTA} informa \pr{persistida}. & Aprovada\\
+DEC-09 & Valores iniciais: \pr{habilitado} = verdadeiro, $T_{\mathrm{normal}}$ = \SI{50}{\milli\second}, $T_{\mathrm{evento}}$ = \SI{1}{\milli\second}, $N$ = 64. & Aprovada\\
+DEC-10 & Nome e senha da rede Wi-Fi fixos no firmware na versão~1; economia de energia do rádio desativada. & Aprovada\\
+DEC-11 & \pk{MED\_EVENTO} leva todas as amostras desde o pacote anterior e o índice da primeira amostra. & Aprovada\\
+DEC-12 & Em \st{EVENTO}, \pk{MED\_EVENTO} substitui \pk{MED\_PERIODICA} e leva RMS rápido e RMS de $N$. & Aprovada\\
+DEC-13 & $I_{\mathrm{ref}}$ por média móvel exponencial com $\tau_{\mathrm{ref}}$ configurável, atualizada só em \st{NORMAL} e congelada na primeira avaliação acima do limiar. & Aprovada\\
+DEC-14 & No \pk{FIM\_EVENTO}, $I_{\mathrm{ref}} \leftarrow I_{\mathrm{rap}}$ para evitar novo disparo. & Aprovada\\
+DEC-15 & \pr{fasesDisparadas} acumulativo e \pr{fasesAtivas} instantâneo. & Aprovada\\
+DEC-16 & Limiares, $T_{\mathrm{clear}}$ e $\tau_{\mathrm{ref}}$ ajustados após medir o ruído, partindo dos valores provisórios de DEC-39; critérios escritos em função dos valores configurados. & Aprovada\\
+DEC-17 & Tolerância de RMS de 10\,\% da leitura entre 1 e \SI{10}{\ampere}, após calibração. & Aprovada\\
+DEC-18 & \st{ERRO} somente por falha de aquisição ($>$ \SI{5}{\milli\second} sem quadro ou estouro) ou configuração armazenada inválida; removida a transição por ``parâmetro inconsistente''. & Aprovada\\
+DEC-19 & Desabilitar durante \st{EVENTO} recebe NACK. & Aprovada\\
+DEC-20 & Perda de Wi-Fi não é estado: medição continua, sequência continua, reconexão automática. & Aprovada\\
+DEC-21 & Aquisição continua em \st{DESABILITADO}. & Aprovada\\
+DEC-22 & Saída de \st{ERRO} somente por \pk{RECUPERAR} ou reinicialização. & Aprovada\\
+DEC-23 & Cores do LED: azul, verde, amarelo, vermelho e branco fraco. & Aprovada\\
+DEC-24 & O documento garante apenas $T_{M1} \leq \SI{12}{\milli\second}$; os \SI{20}{\milli\second} restantes ficam para os Módulos~2 e~6. & Aprovada\\
+DEC-25 & Conformidade do sistema por ensaio ponta a ponta com osciloscópio, sem sincronizar relógios. & Aprovada\\
+DEC-26 & Critérios de pior caso: 20 eventos de pelo menos \SI{1}{\second} e \SI{10}{\minute} de telemetria normal, sem falhas; perdas no Wi-Fi apenas registradas. & Aprovada\\
+DEC-27 & Degrau de teste por botão e comando remoto, prioridade \textit{Could}. & Aprovada\\
+DEC-28 & \textit{Watchdog} de tarefas com prazo de \SI{1}{\second}. & Aprovada\\
+DEC-29 & Uma única MU; \pr{idMU} em texto (\texttt{MU-01}). & Aprovada\\
+DEC-30 & Quadro de 3 amostras por fase ($P_q$ = \Pq); detector e \pk{MED\_EVENTO} a cada quadro, sincronizados com a amostragem (substitui o ``a cada \SI{1}{\milli\second}'' das §7.2 e §7.3 do contexto; aprovada pelo autor em 20/10/2026; o contexto deve ser atualizado). & Aprovada\\
+DEC-31 & $T_{\mathrm{evento}}$ fixo em \SI{1}{\milli\second} (máximo); $T_{\mathrm{normal}}$ de 1 a \SI{90}{\milli\second}. & Aprovada\\
+DEC-32 & Firmware em ESP-IDF (extensão oficial do VS Code) com FreeRTOS. & Aprovada\\
+DEC-33 & Priorização MoSCoW; diagramas em TikZ; nomes de pacotes \pk{MED\_PERIODICA}, \pk{MED\_EVENTO}, \pk{CMD}, \pk{CMD\_RESPOSTA}, \pk{CFG\_ESCRITA}, \pk{CFG\_RESPOSTA}. & Aprovada\\
+DEC-34 & Valores: desvio de taxa $\leq 0{,}17\,\%$; rejeição $\geq \SI{40}{\decibel}$; utilização $\leq 70\,\%$; \SI{5}{\milli\second} sem quadro; \textit{watchdog} \SI{1}{\second}; tolerância válida a partir de \SI{1}{\ampere}. & Aprovada\\
+DEC-35 & Processamento em ponto fixo (o ESP32-C6 não tem FPU); correntes nos pacotes em ampères com 3 casas decimais. & Proposta\\
+DEC-36 & Durante a gravação na NVS, a aquisição é pausada, o monitor de \rref{RE-10} é desarmado e buffers e somas são reiniciados ao retomar; \st{DESABILITADO}$\to$\st{NORMAL} aguarda buffers completos. & Proposta\\
+DEC-37 & Arquitetura de tarefas e prioridades da Tabela~\ref{tab:tarefas}; orçamento $R_{\mathrm{PROC}} \leq \Rmax$; \textit{tick} de \SI{1}{\kilo\hertz}. & Proposta\\
+DEC-38 & Critérios e faixas secundários: offset por EMA $\geq \SI{1}{\second}$ e $|\bar\imath| \leq \SI{0,1}{\ampere}$; variação de RMS $\leq 2\,\%$; ensaio do detector em $0{,}9L$/$1{,}1L$; filtro do botão de \SI{20}{\milli\second}; saída de \st{INICIALIZACAO} em até \SI{2}{\second}; linha TCP de até \num{1024} bytes e 2 conexões; faixas de parâmetros da Tabela~\ref{tab:parametros}; pulsos de teste $\geq \SI{5}{\micro\second}$; corrente reversa na USB $\leq \SI{1}{\milli\ampere}$; reconexão em até \SI{30}{\second}. & Proposta\\
+DEC-39 & Valores iniciais provisórios do detector: $\Delta I_{\mathrm{abs}} = \SI{0,5}{\ampere}$; $\Delta I_{\mathrm{rel}} = 0{,}5$; $I_{\min} = \SI{1,0}{\ampere}$; $H_{\mathrm{abs}} = \SI{0,25}{\ampere}$; $H_{\mathrm{rel}} = 0{,}25$; $T_{\mathrm{clear}} = \SI{100}{\milli\second}$; $\tau_{\mathrm{ref}} = \SI{1000}{\milli\second}$; revisão após PA-03. & Aprovada\\
+DEC-40 & IP fixo da MU definido no firmware, fora da faixa DHCP do roteador; servidor TCP na porta 5000; destino UDP padrão na porta 5001 do Módulo~2. & Aprovada (delegada)\\
+DEC-41 & Cadeia de conversão: FIR e decimação sobre códigos $\rightarrow$ mV pela calibração do ESP-IDF $\rightarrow$ remoção de offset CC (EMA ou Vmid) $\rightarrow$ ganho $G_p$ e $K = \SI{11,11}{\ampere\per\volt}$ $\rightarrow$ RMS $\rightarrow$ remoção do ruído de fundo $O_p$ em quadratura; parâmetro \pr{offsetRms} substitui o offset somado às amostras. & Aprovada (delegada)\\
+DEC-42 & ``Publicar'' significa enfileirar para transmissão; RQ-04 aplica-se a \st{NORMAL} e \st{EVENTO}; ensaios longos com analisador lógico e estatística de intervalos no firmware; pulsos de teste $\geq \SI{5}{\micro\second}$. & Aprovada\\
+\bottomrule
+\end{longtable}}
+
+% =====================================================================
+\section{Máquina de estados em Mermaid}
+\label{ap:mermaid}
+% =====================================================================
+Código equivalente à Figura~\ref{fig:estados}, para uso em ferramentas que renderizam
+Mermaid.
+
+\begin{lstlisting}
+stateDiagram-v2
+    [*] --> INICIALIZACAO: T01 energização / reinicialização
+    INICIALIZACAO --> ERRO: T02 autodiagnóstico falhou ou configuração inválida
+    INICIALIZACAO --> DESABILITADO: T03 ok e habilitado = falso
+    INICIALIZACAO --> NORMAL: T04 ok e habilitado = verdadeiro
+
+    state OPERACAO {
+        DESABILITADO --> NORMAL: T05 CFG habilitado = verdadeiro
+        NORMAL --> DESABILITADO: T06 CFG habilitado = falso
+        NORMAL --> EVENTO: T07 detector confirma
+        EVENTO --> NORMAL: T08 T_clear
+        EVENTO --> NORMAL: T09 CMD FIM_EVENTO
+        EVENTO --> EVENTO: T10 CFG habilitado = falso / NACK
+    }
+
+    OPERACAO --> ERRO: T11 sem quadro > 5 ms ou estouro do DMA
+    ERRO --> INICIALIZACAO: T12 CMD RECUPERAR ou reinicialização
+\end{lstlisting}
+
+% =====================================================================
+\section{Formato dos pacotes}
+\label{ap:pacotes}
+% =====================================================================
+Todos os pacotes são objetos JSON em UTF-8. Telemetria: um objeto por datagrama UDP.
+Comandos e configuração: um objeto por linha TCP (terminada em \texttt{\textbackslash n}).
+Correntes em ampères com 3 casas decimais; \textit{timestamps} em microssegundos do
+relógio monotônico da MU (\texttt{esp\_timer}). Campos desconhecidos são ignorados;
+campos obrigatórios ausentes geram NACK \texttt{FORMATO\_INVALIDO}.
+
+\subsection{Campos comuns}
+\begin{table}[H]
+\centering\small
+\caption{Campos comuns.}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Significado}\\
+\midrule
+\pr{versao} & inteiro & Versão do formato (1).\\
+\pr{tipo} & texto & \pk{MED\_PERIODICA}, \pk{MED\_EVENTO}, \pk{CMD}, \pk{CMD\_RESPOSTA}, \pk{CFG\_ESCRITA} ou \pk{CFG\_RESPOSTA}.\\
+\pr{idMU} & texto & Identificador da MU (origem nos pacotes da MU; destino nos pacotes recebidos).\\
+\pr{sequencia} & inteiro 32 bits & Somente \pk{MED\_*}: contador por MU, comum aos dois tipos, incrementado em 1 a cada pacote gerado (inclusive descartados).\\
+\pr{timestampMonotonicUs} & inteiro 64 bits & \pk{MED\_*}: instante do último quadro usado; respostas: instante de envio.\\
+\pr{idRequisicao} & inteiro 32 bits & \pk{CMD}, \pk{CFG\_ESCRITA} e respostas: escolhido pelo cliente e repetido na resposta.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{\pk{MED\_PERIODICA}}
+\begin{table}[H]
+\centering\small
+\caption{Campos específicos de \pk{MED\_PERIODICA}.}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Significado}\\
+\midrule
+\pr{estado} & texto & \texttt{NORMAL} ou \texttt{ERRO}.\\
+\pr{janelaRms} & inteiro & $N$ usado (32, 64 ou 128).\\
+\pr{rmsA}, \pr{rmsB}, \pr{rmsC} & real ou \texttt{null} & RMS periódico por fase; \texttt{null} em \st{ERRO}.\\
+\pr{iref} & objeto & $I_{\mathrm{ref}}$ por fase (\texttt{A}, \texttt{B}, \texttt{C}).\\
+\pr{saturado} & lista & Fases com amostra no limite do ADC na janela.\\
+\pr{versaoConfig} & inteiro & Versão da configuração em uso.\\
+\pr{pacotesDescartados} & inteiro & Total de pacotes descartados na origem desde a inicialização.\\
+\pr{causaErro} & texto ou \texttt{null} & \texttt{AUTODIAGNOSTICO\_ADC}, \texttt{CFG\_INVALIDA}, \texttt{ADC\_SEM\_QUADRO} ou \texttt{ADC\_ESTOURO}.\\
+\pr{causaReinicio} & texto ou \texttt{null} & Só no primeiro pacote após a inicialização: \texttt{ENERGIA}, \texttt{SOFTWARE}, \texttt{WATCHDOG}, \texttt{BROWNOUT} ou \texttt{OUTRO}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}
+{"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":1042,
+ "timestampMonotonicUs":123456789,"estado":"NORMAL","janelaRms":64,
+ "rmsA":2.310,"rmsB":2.280,"rmsC":2.350,
+ "iref":{"A":2.305,"B":2.279,"C":2.351},"saturado":[],
+ "versaoConfig":8,"pacotesDescartados":0,"causaErro":null,"causaReinicio":null}
+\end{lstlisting}
+
+\subsection{\pk{MED\_EVENTO}}
+\begin{table}[H]
+\centering\small
+\caption{Campos específicos de \pk{MED\_EVENTO}.}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Campo} & \textbf{Tipo} & \textbf{Significado}\\
+\midrule
+\pr{estado} & texto & \texttt{EVENTO}.\\
+\pr{fasesDisparadas} & lista & Fases que dispararam desde o início do evento.\\
+\pr{fasesAtivas} & lista & Fases com $D_p \geq L_p$ na avaliação deste quadro.\\
+\pr{rmsRapido} & objeto & RMS de 32 amostras por fase.\\
+\pr{janelaRms}, \pr{rmsJanela} & inteiro, objeto & $N$ e RMS de $N$ amostras por fase.\\
+\pr{iref} & objeto & $I_{\mathrm{ref}}$ congelada por fase.\\
+\pr{limiar} & objeto & $L_p$ aplicado por fase (motivo do disparo).\\
+\pr{periodoNominalUs} & inteiro & 781 ($P_q$).\\
+\pr{indicePrimeiraAmostra} & inteiro 32 bits & Índice (contador de amostras decimadas) da primeira amostra do pacote.\\
+\pr{amostras} & objeto & Listas de 3 amostras instantâneas por fase (\texttt{A}, \texttt{B}, \texttt{C}).\\
+\pr{saturado}, \pr{versaoConfig}, \pr{pacotesDescartados} & -- & Como em \pk{MED\_PERIODICA}.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}
+{"versao":1,"tipo":"MED_EVENTO","idMU":"MU-01","sequencia":1043,
+ "timestampMonotonicUs":123457570,"estado":"EVENTO",
+ "fasesDisparadas":["A"],"fasesAtivas":["A"],
+ "rmsRapido":{"A":5.870,"B":2.290,"C":2.340},
+ "janelaRms":64,"rmsJanela":{"A":4.120,"B":2.285,"C":2.348},
+ "iref":{"A":2.305,"B":2.279,"C":2.351},
+ "limiar":{"A":0.576,"B":0.570,"C":0.588},
+ "periodoNominalUs":781,"indicePrimeiraAmostra":31203,
+ "amostras":{"A":[7.912,8.105,8.214],"B":[-3.101,-3.012,-2.915],
+             "C":[-0.402,-0.611,-0.815]},
+ "saturado":[],"versaoConfig":8,"pacotesDescartados":0}
+\end{lstlisting}
+\noindent Tamanho do exemplo: cerca de 540 bytes, abaixo do limite de \num{1472} bytes
+de \rref{RI-11}.
+
+\subsection{\pk{CMD} e \pk{CMD\_RESPOSTA}}
+\begin{lstlisting}
+{"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":77,
+ "comando":"FIM_EVENTO","parametros":{}}
+{"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":78,
+ "comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+{"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":77,
+ "resultado":"ACK","causa":null,"estado":"NORMAL",
+ "timestampMonotonicUs":123460002}
+\end{lstlisting}
+
+\subsection{\pk{CFG\_ESCRITA} e \pk{CFG\_RESPOSTA}}
+\pk{CFG\_ESCRITA} pode conter qualquer subconjunto dos parâmetros da
+Tabela~\ref{tab:parametros}; a configuração resultante (atual com as alterações) é
+validada inteira.
+\begin{lstlisting}
+{"versao":1,"tipo":"CFG_ESCRITA","idMU":"MU-01","idRequisicao":12,
+ "versaoConfig":9,
+ "parametros":{"nPeriodico":128,"tNormalMs":50,"deltaIRel":0.25,
+   "calibracao":{"A":{"ganho":1.020,"offsetRms":0.000}}}}
+{"versao":1,"tipo":"CFG_RESPOSTA","idMU":"MU-01","idRequisicao":12,
+ "resultado":"ACK","versaoConfigAplicada":9,"causa":null,
+ "persistida":false,"estado":"NORMAL","timestampMonotonicUs":123470310}
+\end{lstlisting}
+
+\subsection{Causas de NACK}
+\begin{table}[H]
+\centering\small
+\caption{Causas de NACK.}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Causa} & \textbf{Quando}\\
+\midrule
+\texttt{FORMATO\_INVALIDO} & JSON malformado, campo obrigatório ausente ou linha acima de \num{1024} bytes.\\
+\texttt{IDMU\_DIFERENTE} & \pr{idMU} não corresponde ao da MU.\\
+\texttt{COMANDO\_DESCONHECIDO} & \pr{comando} fora do conjunto definido.\\
+\texttt{ESTADO\_INVALIDO} & Comando não aplicável ao estado atual (Tabela~\ref{tab:acoes}).\\
+\texttt{EM\_EVENTO} & \pr{habilitado} = falso recebido em \st{EVENTO}.\\
+\texttt{VERSAO\_ANTIGA} & \pr{versaoConfig} menor que a versão em uso.\\
+\texttt{FORA\_DE\_FAIXA: <parâmetro>} & Valor fora da faixa da Tabela~\ref{tab:parametros}.\\
+\bottomrule
+\end{tabularx}
+\end{table}

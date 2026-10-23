@@ -1,0 +1,94 @@
+# Hardware – PCB do Módulo 1 em KiCad
+
+Caminhos abaixo são relativos à raiz do repositório.
+
+## Ambiente
+
+- Fedora 44. KiCad **10.0.7** (pacote dnf); `kicad-cli` em `/usr/bin/kicad-cli`.
+  Todo arquivo gerado (`.kicad_sch`, `.kicad_pcb`, `.kicad_sym`, `.kicad_mod`) deve estar no formato do KiCad 10.
+- Bibliotecas padrão do KiCad: `/usr/share/kicad/` (somente leitura; nunca editar).
+- `easyeda2kicad` 1.0.1 (pipx). O `--output` recebe o caminho-base da biblioteca:
+  `easyeda2kicad --full --lcsc_id=CXXXX --output hardware/lib/easyeda/easyeda --project-relative`
+- Plugins no KiCad: Import-LIB-KiCad-Plugin, Interactive HTML BOM.
+
+## Pastas
+
+```
+hardware/modulo1/        projeto KiCad (.kicad_pro/.kicad_sch/.kicad_pcb, tabelas de biblioteca)
+hardware/lib/            biblioteca do projeto: sctr.kicad_sym, sctr.pretty/, 3dmodels/
+hardware/lib/easyeda/    peças importadas da LCSC (revisar antes de usar)
+hardware/calc/           scripts Python que conferem os cálculos de verificação
+hardware/fab/            saídas para fabricação na CNC e BOM interativa
+hardware/_arquivo/       projeto vazio antigo + bibliotecas da abordagem descartada (antena chip, BQ25185, JST): só consulta
+```
+
+## Regras para editar arquivos do KiCad
+
+- Antes de editar um arquivo do KiCad, confirmar com o usuário que ele está **fechado no KiCad**
+  (o KiCad sobrescreve o arquivo ao salvar).
+- Footprints e símbolos próprios ou ajustados vão para `hardware/lib/`; nunca alterar `/usr/share/kicad/`.
+- Depois de editar: rodar `kicad-cli sch erc` / `kicad-cli pcb drc` e relatar o resultado.
+- Toda escolha de componente é justificada por cálculo e rastreada até um requisito.
+
+## Requisitos de hardware que a placa deve atender (TR-01)
+
+RI-01 a RI-04 (sensor, jumpers SCT/gerador, entrada do gerador, conector J7), RR-01 a RR-06 (plataforma, ADC,
+condicionamento, mapa de pinos, fabricação), RS-01 a RS-05 (segurança elétrica), RA-05 (troca de faixa só pelo
+burden) e o suporte de hardware a RF-15 e RF-16 (degrau e LED). Entregar tabela
+requisito → elemento do esquemático/layout → como verificar.
+
+## Escopo do circuito (detalhe na Seção 6.3 do contexto)
+
+- 3 canais: jack P2 → burden 180 Ω 1 % sempre ligado ao jack → jumper SCT/barramento de teste
+  → 1 kΩ + 22 nF C0G → GPIO0/1/2, com BAT85 para 3V3A e GND.
+- Vmid: divisor 2 × 10 kΩ + buffer MCP6002-A, 100 Ω + 10 µF; opção 0 Ω para GPIO3.
+- Entrada do gerador: laços para garra (GEN, GND) → 10 µF → R_s 10 kΩ (com SN74LVC1G66 em paralelo, comando
+  GPIO23 com pull-down 100 kΩ) → nó B (R_b 10 kΩ para Vmid, BAT85) → buffer MCP6002-B → barramento de teste.
+  Botão no GPIO7.
+- 3V3A: 3V3 da WeAct → ferrite → 10 µF + 100 nF.
+- Alimentação: USB-C da WeAct e entrada externa 9 a 18 V (borne → PTC 500 mA → 1N5819 → P6KE22A →
+  100 µF/25 V → Mini560 5 V → 1N5819 → jumper EXT → pino 5V).
+- Conectores: barras fêmea para a WeAct, J7 (GPIO21, GPIO22, GPIO23, GND).
+
+## Verificações de cálculo obrigatórias (mostrar a conta; conferir com script em hardware/calc/)
+
+1. Excursão no ADC a 10 A RMS e fator de crista 1,8 (RI-01): códigos entre 1 e 4094.
+2. Tensão máxima no pino do ADC nos piores casos (RS-05: entre −0,3 V e 3,6 V): gerador a ±10 V e sobrecorrente
+   no SCT acima do fundo de escala, usando a curva Vf × If do BAT85 e a corrente limitada pelos resistores.
+   Confirmar que o 3V3A absorve a corrente de grampeamento sem subir.
+3. Limites de entrada do MCP6002 e do SN74LVC1G66 durante sobretensão no nó B.
+4. Frequências de corte: RC do ADC (≈ 7,2 kHz; atenuação em 600 Hz) e acoplamento CA da entrada do gerador
+   (≤ 1,6 Hz, RI-03).
+5. Estabilidade do buffer Vmid com 100 Ω + 10 µF e capacidade de corrente do MCP6002.
+6. Degrau de +100 % (RF-15) e ausência de salto de nível CC ao chavear.
+7. Orçamento de corrente em 5 V e 3V3 (com picos do Wi-Fi), PTC de 500 mA, dissipação nos diodos, faixa de
+   entrada do Mini560 com as quedas, tensão de trabalho do P6KE22A.
+8. Retorno de corrente para a USB (RS-04, ≤ 1 mA) considerando que o U4 da WeAct ainda é desconhecido (PA-01).
+
+## Restrições de fabricação (RR-06)
+
+- CNC a laser caseira, 2 faces, sem furo metalizado. Trilha/isolação mínimas, diâmetros de furo e método de via:
+  **perguntar ao usuário**. Minimizar vias.
+- Sem metalização, pinos THT só são soldados com facilidade na face oposta ao corpo do componente: rotear as
+  ligações de THT (barras fêmea, jack P2, borne, botão) pela face inferior sempre que possível e apontar cada exceção.
+- SMD em 0805, SOIC-8 e SOT-23-5; diodos THT.
+- Face inferior como plano de GND; antena da WeAct para fora da borda ou sem cobre nas duas faces; trilhas
+  analógicas curtas e afastadas da antena e do Mini560.
+- Serigrafia: fases A/B/C, posição dos jumpers, GEN/GND, EXT, polaridade e faixa da entrada externa, e o aviso
+  "não desconectar SCT com carga".
+
+## Etapas
+
+1. Confirmar as fontes, listar conflitos e as informações necessárias do usuário (medidas mecânicas, peças,
+   regras da CNC). Não desenhar nada ainda.
+2. Perguntar como entregar o esquemático: instruções para desenhar no KiCad ou arquivos/script gerados.
+3. Esquemático por folhas: Alimentação; Canal de medição (repetido A/B/C); Vmid e 3V3A; Entrada do gerador e
+   degrau; Controlador e conectores. Nomes de rede explícitos (ADC_A, VMID, BUS_TESTE, 3V3A…).
+4. Cálculos de verificação, BOM com footprint e valor nominal/tensão/tolerância, tabela de rastreabilidade.
+5. Layout: posicionamento, regras de projeto, roteamento e checklist de revisão (ERC, DRC, conferência dos
+   footprints com as peças reais).
+6. Apontar o que precisaria mudar no CONTEXTO_PROJETO.md ou no TR-01.
+
+## Estado atual
+
+- Etapa 1 ainda não iniciada.

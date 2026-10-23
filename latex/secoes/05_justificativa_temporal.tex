@@ -1,0 +1,553 @@
+% =====================================================================
+\section{Justificativa temporal}
+\label{sec:temporal}
+% =====================================================================
+Esta seção responde, com números, à pergunta: \emph{o sistema garante resposta em
+quanto tempo?} A resposta é dividida em duas partes, com naturezas diferentes:
+
+\begin{itemize}
+  \item \textbf{Módulo~1 -- determinado por cálculo, sob premissas declaradas.} Do
+        início de uma mudança de corrente até o enfileiramento do primeiro
+        \pk{MED\_EVENTO}, o pior caso calculado é \TMumcalc{}, dentro da meta de \TMum{}
+        (Seção~\ref{sec:piorcaso}). As parcelas dependentes da amostragem são exatas,
+        dado o desvio de taxa de \rref{RD-01}; a parcela de processamento usa tempos de
+        execução estimados (PR-05, PR-06), protegidos por um orçamento verificado por RTA
+        (Seção~\ref{sec:rta}). O valor passa a ser uma garantia somente depois de
+        confirmados a taxa real do ADC (VT-03) e os tempos de execução medidos (VT-08);
+        até lá, é uma meta sustentada por cálculo.
+  \item \textbf{Rede, Módulo~2 e Módulo~6 -- dependem de medição.} O Wi-Fi não é
+        determinístico; seus tempos são medidos e registrados. O saldo de
+        \SI{20}{\milli\second} do orçamento de \Fsys{} pertence aos Módulos~2 e~6
+        (Seção~\ref{sec:orcamento}).
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\subsection{Fundamentos}
+% ---------------------------------------------------------------------
+\subsubsection{Amostragem e critério de Nyquist}
+\label{sec:fund-nyquist}
+Pelo teorema da amostragem, um sinal de banda limitada a $f_{\max}$ é representado sem
+ambiguidade se $f_s > 2 f_{\max}$. Para cobrir a 10ª harmônica de \fzero:
+\begin{equation}
+f_{10} = 10 \cdot f_0 = \SI{600}{\hertz}, \qquad
+f_N = \frac{f_s}{2} = \frac{\num{3840}}{2} = \SI{1920}{\hertz} > \SI{600}{\hertz}.
+\end{equation}
+A maior harmônica teoricamente observável é a 32ª, mas o requisito declarado é a 10ª
+(\rref{RD-02}). O período de amostragem é $T_s = 1/f_s = \Tsms$ e há 64 amostras por
+ciclo de \fzero.
+
+O ADC opera com sobreamostragem por 4 ($f_{os} = \fos$ por canal; \num{46080}
+conversões/s para 3 canais, abaixo do limite de \num{83333} conversões/s do modo
+contínuo, \texttt{SOC\_\allowbreak ADC\_\allowbreak SAMPLE\_\allowbreak FREQ\_\allowbreak THRES\_\allowbreak HIGH}~\cite{espidf}). Após a decimação por 4, toda componente em
+$f = k \cdot f_s \pm f_b$, com $f_b \in [0; 600]\,\si{\hertz}$, se rebate sobre a banda
+útil. A primeira faixa perigosa é
+\begin{equation}
+[f_s - 600;\ f_s + 600] = [\num{3240};\ \num{4440}]\,\si{\hertz},
+\end{equation}
+e, na taxa sobreamostrada, as faixas perigosas vão até $f_{os}/2 = \SI{7680}{\hertz}$.
+Por isso o FIR deve rejeitar \SIrange{3240}{7680}{\hertz} (\rref{RD-02}). O RC analógico
+($f_c = 1/(2\pi \cdot \SI{1}{\kilo\ohm} \cdot \SI{22}{\nano\farad}) \approx
+\SI{7,23}{\kilo\hertz}$) atenua o que estiver em torno de $f_{os}$ e afeta apenas
+$1 - 1/\sqrt{1+(600/7234)^2} \approx 0{,}34\,\%$ em \SI{600}{\hertz}.
+
+\subsubsection{RMS em meio-ciclo}
+\label{sec:fund-rms}
+Para $x[n] = A \sin(2\pi f_0 n / f_s + \varphi)$:
+\begin{equation}
+\frac{1}{N}\sum_{n=0}^{N-1} x^2[n] = \frac{A^2}{2}
+ - \frac{A^2}{2N}\sum_{n=0}^{N-1}\cos\!\left(2\pi\,\frac{2f_0}{f_s}\,n + 2\varphi\right).
+\end{equation}
+A soma de cossenos é nula para qualquer $\varphi$ quando a janela contém um número
+inteiro de períodos de $2f_0$, isto é, quando $N \cdot 2f_0/f_s \in \mathbb{Z}$. Com
+$f_s = \num{3840}$, $2f_0/f_s = 1/32$, e as janelas de 32, 64 e 128 amostras cobrem
+exatamente ½, 1 e 2 ciclos de \fzero: o RMS de uma senoide pura não oscila com a fase de
+início da janela. A Tabela~\ref{tab:oscilacao} compara com a taxa de
+\num{4800}~amostras/s da metodologia antiga.
+
+\begin{table}[H]
+\centering
+\caption{Oscilação teórica do RMS de senoide pura em função da taxa de amostragem.}
+\label{tab:oscilacao}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\textbf{Janela} & \textbf{Ciclos a \num{4800}/s} & \textbf{Oscilação} & \textbf{Ciclos a \num{3840}/s} & \textbf{Oscilação}\\
+\midrule
+32 & 0,4 & $\pm 12\,\%$ & 0,5 & 0\\
+64 & 0,8 & $\pm 9\,\%$ & 1 & 0\\
+128 & 1,6 & $\pm 3\,\%$ & 2 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Com harmônicas, os termos cruzados entre as harmônicas $h$ e $m$ oscilam em
+$(h \pm m) f_0$. Na janela de 64 ou 128 amostras eles se anulam para qualquer par. Na
+janela de 32 amostras, eles se anulam apenas quando $h \pm m$ é par; a combinação da
+fundamental com harmônicas pares deixa um resíduo. Em cargas com simetria de meia onda as
+harmônicas pares são pequenas (premissa PR-04). Por isso a janela de 32 amostras é usada no
+detector rápido, enquanto a telemetria pode usar 64 ou 128.
+
+A taxa \fs{} é a maior em que a janela de 32 amostras ainda cobre meio-ciclo inteiro:
+uma taxa maior tornaria a janela rápida menor que meio-ciclo e, portanto, inexata.
+
+\subsubsection{Filtro FIR: atraso de grupo e acomodação}
+\label{sec:fund-fir}
+Um FIR de $M$ coeficientes simétricos ($h[k] = h[M-1-k]$) tem fase linear e atraso de
+grupo constante:
+\begin{equation}
+\tau_g = \frac{M-1}{2 f_{os}} = \frac{16}{2 \cdot \num{15360}} = \SI{0,521}{\milli\second}.
+\end{equation}
+Esse é o atraso do ``centro'' da resposta ao degrau. A saída só fica totalmente acomodada
+após $M-1$ amostras de entrada:
+\begin{equation}
+t_{\mathrm{acom}} = \frac{M-1}{f_{os}} = \frac{16}{\num{15360}} = \SI{1,042}{\milli\second}.
+\end{equation}
+O contexto usava $\tau_g$; esta análise adota $t_{\mathrm{acom}}$ por ser o pior caso
+(o degrau no limiar só é detectado quando toda a janela contém amostras acomodadas).
+A viabilidade de 17 coeficientes para \rref{RD-02} é confirmada pela estimativa de Kaiser
+para a atenuação alcançável com largura de transição normalizada
+$\Delta f = (3240-600)/\num{15360} = 0{,}172$:
+\begin{equation}
+A \approx 14{,}36\,(M-1)\,\Delta f + 7{,}95 = 14{,}36 \cdot 16 \cdot 0{,}172 + 7{,}95
+\approx \SI{47}{\decibel} \geq \SI{40}{\decibel}.
+\end{equation}
+Os coeficientes finais ainda devem ser projetados e verificados (PA-10).
+
+\subsubsection{Quadro, avaliação e cadência sincronizados com a amostragem}
+\label{sec:fund-quadro}
+O DMA entrega um quadro de 36 conversões (12 por canal, 3 amostras decimadas por fase) a
+cada
+\begin{equation}
+P_q = \frac{3}{f_s} = 3 \cdot \Tsms = \Pq \quad (\num{1280}~\text{quadros/s}).
+\end{equation}
+A tarefa \texttt{T\_PROC} é ativada pela chegada do quadro, processa as 3 amostras de cada
+fase, avalia o detector e, em \st{EVENTO}, monta e enfileira um \pk{MED\_EVENTO}. Como a
+ativação vem do relógio do ADC, não há espera adicional por um temporizador assíncrono e
+cada pacote contém exatamente 3 amostras novas por fase (DEC-30). Um quadro de 4 amostras
+duraria \SI{1,042}{\milli\second} e violaria a cadência de \SI{1}{\milli\second}.
+
+% ---------------------------------------------------------------------
+\subsection{Pior caso do Módulo 1}
+\label{sec:piorcaso}
+% ---------------------------------------------------------------------
+\paragraph{Por que a janela inteira é o pior caso.} Se uma fração $\alpha$ da janela
+rápida contém amostras após um degrau de $I_1$ para $I_2$, o RMS rápido é, de forma
+aproximada, $I_{\mathrm{rap}} \approx \sqrt{(1-\alpha) I_1^2 + \alpha I_2^2}$. O
+disparo exige $|I_{\mathrm{rap}} - I_{\mathrm{ref}}| \geq L$. Para um degrau grande
+o limiar é atingido com $\alpha$ pequeno: com $I_2 = 2 I_1$ e
+$\Delta I_{\mathrm{rel}} = 0{,}25$, basta $\alpha \geq ((1{,}25)^2 - 1)/3 \approx 0{,}19$,
+ou seja, cerca de 6 amostras (\SI{1,6}{\milli\second}). Para um degrau
+\emph{no limiar}, porém, $\alpha \to 1$: a janela precisa estar inteira com amostras
+após a mudança. O pior caso, portanto, inclui a janela completa.
+
+\paragraph{Parcelas.} A Tabela~\ref{tab:piorcaso} soma as parcelas desde o instante da
+mudança no sinal até o enfileiramento do primeiro \pk{MED\_EVENTO}; a
+Figura~\ref{fig:temp-latencia} mostra a mesma sequência no tempo.
+
+\begin{table}[H]
+\centering
+\caption{Pior caso do Módulo~1: mudança de corrente $\rightarrow$ enfileiramento do primeiro \pk{MED\_EVENTO}.}
+\label{tab:piorcaso}
+\small
+\begin{tabularx}{\linewidth}{@{}l L{3.2cm} L{2.6cm} r X@{}}
+\toprule
+\textbf{\#} & \textbf{Parcela} & \textbf{Conta} & \textbf{ms} & \textbf{Teoria e natureza}\\
+\midrule
+P1 & Alinhamento da primeira amostra & $T_s = 1/f_s$ & 0,2604 & A mudança ocorre logo após uma amostra. Cálculo exato.\\
+P2 & Acomodação do FIR & $(M-1)/f_{os} = 16/\num{15360}$ & 1,0417 & Resposta ao degrau do FIR de 17 coeficientes (Seção~\ref{sec:fund-fir}). Cálculo exato.\\
+P3 & Janela RMS rápida & $32 \cdot T_s$ & 8,3333 & Meio-ciclo de \fzero; pior caso com a janela inteira após a mudança. Cálculo exato (conservador: P1 e P3 se sobrepõem em $T_s$).\\
+P4 & Fechamento do quadro & $2 \cdot T_s$ & 0,5208 & A última amostra necessária pode ser a primeira do quadro. Cálculo exato.\\
+P5 & Confirmação & $P_q = 3 \cdot T_s$ & 0,7813 & Segunda avaliação consecutiva com $D_p \geq L_p$ (\rref{RF-08}). Cálculo exato.\\
+P6 & Resposta de \texttt{T\_PROC} & $R_{\mathrm{PROC}} \leq \Rmax$ & 0,2000 & Processamento, montagem e enfileiramento, com interferências (RTA: \SI{0,145}{\milli\second}\est). Orçamento garantido por RTA com WCET a medir.\\
+\midrule
+ & \multicolumn{2}{l}{Subtotal P1--P5 (relógio nominal)} & 10,9375 & \\
+ & \multicolumn{2}{l}{Subtotal P1--P5 com desvio de $+0{,}17\,\%$ (\rref{RD-01})} & 10,9561 & Período de amostra mais longo no pior caso.\\
+ & \multicolumn{2}{l}{\textbf{Total do Módulo~1}} & \textbf{11,1561} & \textbf{$\leq$ \TMum{} (margem de \SI{0,84}{\milli\second})}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Comparado ao contexto (\SI{11,447}{\milli\second} com avaliação a cada
+\SI{1}{\milli\second} e atraso de grupo), a avaliação sincronizada com o quadro reduz o
+agendamento e a confirmação de \SI{2}{\milli\second} para \SI{1,30}{\milli\second}, o que
+compensa o uso da acomodação completa do FIR em vez do atraso de grupo.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.0cm, y=1cm, font=\scriptsize]
+% eixos e linhas
+\def\L{-0.3}
+\foreach \y/\t in {0/{Corrente na entrada}, -1/{Saída do FIR}, -2/{Janela de 32 amostras},
+                   -3/{Quadros ($P_q$)}, -4/{Avaliações}, -5/{GPIO21 (enfileiramento)}}
+  {\node[anchor=east, align=right] at (\L,\y+0.25) {\t};
+   \draw[gray!40] (0,\y) -- (12,\y);}
+% entrada: degrau em t=0
+\draw[thick] (-0.2,0) -- (0,0) -- (0,0.5) -- (12,0.5);
+% FIR: rampa 0.26 -> 1.30
+\draw[thick] (-0.2,-1) -- (0.26,-1) -- (1.30,-0.5) -- (12,-0.5);
+% janela 1.30 -> 9.64
+\draw[fill=eventobox, draw=eventoborda] (1.30,-2) rectangle (9.64,-1.55);
+\node at (5.47,-1.78) {32 amostras $\times\ T_s$ = \SI{8,333}{\milli\second}};
+% quadros
+\foreach \k in {0,...,15} {\draw ($(\k*0.78125,-3)$) -- ++(0,0.3);}
+% avaliações
+\draw[fill=red!15] (10.16,-4) rectangle ++(0.12,0.5);
+\node[above, align=center] at (10.10,-3.5) {1ª};
+\draw[fill=red!40] (10.94,-4) rectangle ++(0.12,0.5);
+\node[above, align=center] at (11.05,-3.5) {2ª};
+% GPIO21
+\draw[thick] (-0.2,-5) -- (11.14,-5) -- (11.14,-4.5) -- (11.4,-4.5) -- (11.4,-5) -- (12,-5);
+% chaves das parcelas
+\def\yb{-5.6}
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0,\yb) -- (0.26,\yb) node[midway,below=5pt]{P1};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0.26,\yb) -- (1.30,\yb) node[midway,below=5pt]{P2};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (1.30,\yb) -- (9.64,\yb) node[midway,below=5pt]{P3};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (9.64,\yb) -- (10.16,\yb) node[midway,below=5pt]{P4};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (10.16,\yb) -- (10.94,\yb) node[midway,below=5pt]{P5};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (10.94,\yb) -- (11.14,\yb) node[midway,below=5pt]{P6};
+% total
+\draw[<->, thick] (0,-6.5) -- node[fill=white]{$T_{M1} \leq \SI{11,16}{\milli\second} \leq \TMum$} (11.14,-6.5);
+\foreach \x in {0,2,...,12} {\node[below] at (\x,-6.8) {\x};}
+\node[below] at (6,-7.1) {tempo após a mudança (ms)};
+\draw[dashed, gray] (0,0.6) -- (0,-6.5);
+\draw[dashed, gray] (11.14,-4.4) -- (11.14,-6.5);
+\end{tikzpicture}
+\caption{Diagrama de temporização do pior caso do Módulo~1 (escala aproximada).}
+\label{fig:temp-latencia}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Tarefas do firmware}
+\label{sec:tarefas}
+% ---------------------------------------------------------------------
+O ESP32-C6 tem um único núcleo de alto desempenho (RISC-V RV32IMAC, até
+\SI{160}{\mega\hertz}), sem a extensão de ponto flutuante~\cite{esp32c6ds}; o processamento usa aritmética de ponto fixo (DEC-35). O
+escalonamento é o preemptivo por prioridade fixa do FreeRTOS (prioridade maior = número
+maior; máximo 24). A Tabela~\ref{tab:tarefas} define as tarefas do Módulo~1 e as da pilha
+de rede do ESP-IDF que interferem nelas (DEC-37).
+
+\begin{table}[H]
+\centering
+\caption{Tarefas e interrupções: período ($T$), prazo relativo ($D$), prioridade e tempo
+de execução de pior caso ($C$). Valores \est{} são estimativas a confirmar em VT-08.}
+\label{tab:tarefas}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.55cm} X L{1.3cm} L{1.25cm} L{1.0cm} c L{1.75cm}@{}}
+\toprule
+\textbf{Tarefa} & \textbf{Função} & \textbf{Ativação} & \textbf{$T$ (ms)} & \textbf{$D$ (ms)} & \textbf{Prio.} & \textbf{$C$ (ms)}\\
+\midrule
+ISR\_ADC & Fim de quadro do DMA; notifica \texttt{T\_PROC}; registra instante do quadro (monitor de \rref{RE-10}) & hardware (ADC) & 0,78125 & -- & ISR & 0,010\est\\
+ISR\_TICK & \textit{Tick} do FreeRTOS; verifica ausência de quadro $> \SI{5}{\milli\second}$ & periódica & 1 & -- & ISR & 0,005\est\\
+ISR\_WIFI & Interrupções do rádio & por quadro Wi-Fi & $P_q/n_d$ & -- & ISR & 0,010\est\\
+\texttt{T\_PROC} & Lê quadro, FIR e decimação, offset, calibração, buffers, RMS rápido, detector, máquina de estados; em \st{EVENTO} monta e enfileira \pk{MED\_EVENTO} e pulsa GPIO21 & quadro & 0,78125 & 0,200 & 24 & 0,100\est{} (\st{EVENTO}) 0,040\est{} (\st{NORMAL})\\
+wifi (ESP-IDF) & Pilha Wi-Fi & por pacote & $P_q/n_d$ & -- & 23\est & 0,050\est\\
+\texttt{T\_PER} & RMS periódico; monta e enfileira \pk{MED\_PERIODICA}; pulsa GPIO22 & periódica & $T_{\mathrm{normal}}$ (1 a 90) & $D_{\mathrm{PER}}$\textsuperscript{b} & 20 & 0,080\est\\
+\texttt{T\_TX} & Retira da fila e envia por UDP a cada destino & por pacote & $P_q/n_d$ & -- (rede) & 19 & 0,100\est{} por envio\\
+tiT (lwIP) & Pilha TCP/IP & por pacote & $P_q/n_d$ & -- & 18\est & 0,030\est\\
+\texttt{T\_CFG} & Servidor TCP; valida, aplica e responde \pk{CFG}/\pk{CMD}; grava NVS só em \st{DESABILITADO} & esporádica & $\geq 10$\textsuperscript{c} & 10 & 17 & 0,500\est\\
+\texttt{T\_LED} & LED, log e estatísticas & periódica & 100 & 100 & 5 & 0,200\est\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent Notas: $n_d$ é o número de destinos UDP (1 ou 2, \rref{RI-07}; o caso
+$n_d = 3$ aparece na Tabela~\ref{tab:rta} apenas para justificar esse limite).
+\textsuperscript{b}~$D_{\mathrm{PER}} = \min(T_{\mathrm{normal}},\ 100 - T_{\mathrm{normal}})$\,ms, o que garante
+intervalo máximo de \SI{100}{\milli\second}.
+\textsuperscript{c}~Intervalo mínimo entre mensagens (premissa PR-07). As prioridades das tarefas
+wifi e tiT são as padrão do ESP-IDF e devem ser confirmadas na versão usada (PA-07). A
+tarefa \texttt{T\_TX} e a pilha de rede não têm prazo do Módulo~1: seus tempos compõem
+$T_{\mathrm{rede}}$. O bloqueio máximo por seções não preemptíveis (drivers e núcleo) é
+$B = \SI{0,020}{\milli\second}$\est. Em \st{EVENTO}, \texttt{T\_PER} não publica
+(\rref{RF-12}).
+
+% ---------------------------------------------------------------------
+\subsection{Utilização e tempo de resposta (escalonabilidade)}
+\label{sec:rta}
+% ---------------------------------------------------------------------
+A utilização é $U = \sum_i C_i / T_i$. Com prioridades fixas, uma condição suficiente é o
+limite de Liu e Layland~\cite{liu73}, $U \leq n(2^{1/n}-1)$; por ser pessimista e não
+tratar prazos menores que o período, usa-se a análise exata de tempo de
+resposta~\cite{joseph86,buttazzo}, iterando até convergir:
+\begin{equation}
+R_i^{(k+1)} = C_i + B + \sum_{j \in hp(i)} \left\lceil \frac{R_i^{(k)}}{T_j} \right\rceil C_j,
+\qquad R_i^{(0)} = C_i + B,
+\end{equation}
+em que $hp(i)$ inclui as ISRs e as tarefas de prioridade maior que $i$. A tarefa é
+escalonável se $R_i \leq D_i$. Exemplo para \texttt{T\_PROC} em \st{EVENTO} com $n_d = 1$:
+\begin{equation}
+R_{\mathrm{PROC}} = 0{,}100 + 0{,}020 + \underbrace{0{,}010}_{\mathrm{ADC}}
+ + \underbrace{0{,}005}_{\mathrm{tick}} + \underbrace{0{,}010}_{\mathrm{Wi\text{-}Fi}}
+ = \SI{0,145}{\milli\second} \leq \SI{0,200}{\milli\second}.
+\end{equation}
+Como \texttt{T\_PROC} é a tarefa de maior prioridade, seu tempo de resposta não depende das
+tarefas de rede, apenas das interrupções. A Tabela~\ref{tab:rta} resume os cenários.
+
+\begin{table}[H]
+\centering
+\caption{Resultado da RTA com os tempos estimados (ms).}
+\label{tab:rta}
+\small
+\begin{tabular}{@{}l c r r r r r c@{}}
+\toprule
+\textbf{Cenário} & $n_d$ & $U$ & $R_{\mathrm{PROC}}$ & $R_{\mathrm{PER}}$ & $R_{\mathrm{CFG}}$ & $R_{\mathrm{LED}}$ & $U \leq 70\,\%$\\
+\midrule
+\st{EVENTO} & 1 & 44,1\,\% & 0,145 & -- & 1,130 & 1,330 & sim\\
+\st{EVENTO} & 2 & 68,4\,\% & 0,145 & -- & 1,510 & 2,205 & sim\\
+\st{EVENTO} & 3\textsuperscript{*} & 92,7\,\% & 0,145 & -- & 4,625 & 6,195 & \textbf{não}\\
+\st{NORMAL}, $T_{\mathrm{normal}} = 50$ & 1 ou 2 & 12,6 a 13,0\,\% & 0,085 & 0,215 & 0,895 & 1,100 & sim\\
+\st{NORMAL}, $T_{\mathrm{normal}} = 1$ & 2 & 58,1\,\% & 0,085 & 0,215 & 1,360 & 1,800 & sim\\
+\st{NORMAL}, $T_{\mathrm{normal}} = 1$ & 3\textsuperscript{*} & 77,1\,\% & 0,085 & 0,215 & 1,980 & 2,885 & \textbf{não}\\
+\midrule
+Prazo $D$ & & & 0,200 & $\geq 1$ & 10 & 100 & \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+{\footnotesize \textsuperscript{*} Configuração não permitida (\rref{RI-07}); mostrada
+para justificar o limite de 2 destinos.}
+\end{table}
+
+\paragraph{Conclusões.}
+\begin{enumerate}
+  \item Todas as tarefas cumprem os prazos em todos os cenários; em particular,
+        $R_{\mathrm{PROC}} = \SI{0,145}{\milli\second}$\est{} cabe no orçamento de \Rmax{}
+        usado nas Seções~\ref{sec:piorcaso} e~\ref{sec:cadencias}.
+  \item O limite de utilização de 70\,\% (\rref{RD-07}) é respeitado em todos os
+        cenários permitidos: o pior é \st{EVENTO} com 2 destinos (68,4\,\%). Com 3
+        destinos as estimativas o ultrapassariam, porque o custo de envio cresce com o
+        número de destinos; por isso \rref{RI-07} limita a 2 destinos e
+        \pk{CFG\_ESCRITA} com 3 destinos recebe NACK. A margem de 1,6 ponto percentual é
+        pequena e deve ser confirmada com os tempos medidos em VT-08 (PA-08). O tempo do
+        Módulo~1 não é afetado, pois \texttt{T\_PROC} tem a maior prioridade.
+  \item A gravação em flash suspende o escalonador; por isso só ocorre em
+        \st{DESABILITADO}, com a aquisição pausada (\rref{RP-06}), e não entra nesta
+        análise.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\subsection{Orçamento do sistema}
+\label{sec:orcamento}
+% ---------------------------------------------------------------------
+O requisito RQ-08 impõe, do início da mudança de corrente até o comando de atuação na
+saída do Módulo~6 (sem o tempo mecânico do relé):
+\begin{equation}
+T_{M1} + T_{\mathrm{rede},1\to2} + T_{M2} + T_{\mathrm{rede},2\to6} + T_{M6} \leq \Fsys.
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.45cm, font=\scriptsize]
+\draw[fill=linhatab, draw=ufuazul, thick] (0,0) rectangle (12,0.8);
+\node[align=center] at (6,0.4) {\textbf{$T_{M1} \leq 12$}\\ (cálculo: 11,16)};
+\draw[fill=eventobox, draw=eventoborda, thick] (12,0) rectangle (32,0.8);
+\node[align=center] at (22,0.4) {$T_{\mathrm{rede},1\to2} + T_{M2} + T_{\mathrm{rede},2\to6} + T_{M6} \leq 20$\\ (Módulos 2 e 6; medido)};
+\foreach \x in {0,4,...,32} {\draw (\x,0) -- (\x,-0.15) node[below]{\x};}
+\node[below] at (16,-0.6) {ms};
+\end{tikzpicture}
+\caption{Divisão do orçamento de \Fsys{} entre o Módulo~1 e o restante do sistema.}
+\label{fig:orcamento}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Natureza de cada parcela do orçamento.}
+\label{tab:orcamento}
+\small
+\begin{tabularx}{\linewidth}{@{}l r X@{}}
+\toprule
+\textbf{Parcela} & \textbf{Limite} & \textbf{Como é garantida}\\
+\midrule
+$T_{M1}$ & \TMum & \textbf{Cálculo sob premissas} (Tabela~\ref{tab:piorcaso}: \TMumcalc), confirmado por VT-03, VT-05 e VT-08. Responsabilidade do Módulo~1.\\
+$T_{\mathrm{rede},1\to2}$ & -- & \textbf{Medição.} Inclui \texttt{T\_TX}, lwIP, Wi-Fi da MU, roteador e recepção no Módulo~2. Não determinístico.\\
+$T_{M2}$, $T_{\mathrm{rede},2\to6}$, $T_{M6}$ & -- & Responsabilidade dos Módulos~2 e~6, que dividem entre si o saldo de \SI{20}{\milli\second} (DEC-24).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A conformidade do sistema só pode ser declarada após o ensaio de integração ponta a
+ponta (DEC-25): canal~1 do osciloscópio no barramento de teste do Módulo~1 e canal~2 na
+saída de comando do Módulo~6. Essa medição dispensa a sincronização de relógios entre os
+módulos; o tempo de rede é obtido por diferença com os tempos internos de cada módulo.
+Se o Wi-Fi não sustentar limites máximos repetíveis, ele não poderá ser usado para
+comprovar RQ-08 e a decisão de comunicação deverá ser reaberta (PA-05).
+
+% ---------------------------------------------------------------------
+\subsection{Cadências de publicação}
+\label{sec:cadencias}
+% ---------------------------------------------------------------------
+O critério é sempre o \textbf{máximo} do intervalo entre enfileiramentos, não a média. O
+intervalo entre dois pacotes consecutivos é o período de ativação somado à diferença entre
+os tempos de resposta das duas ativações:
+\begin{equation}
+\Delta_k = P + R_{k+1} - R_k \;\leq\; P_{\max} + R_{\max} - R_{\min}
+\;\leq\; P_{\max} + R_{\max}.
+\end{equation}
+
+\paragraph{Evento.} $P_{\max} = P_q \cdot (1 + 0{,}0017) = \SI{0,7826}{\milli\second}$ e
+$R_{\max} = \Rmax$:
+\begin{equation}
+\Delta_{\mathrm{evento}} \leq 0{,}7826 + 0{,}200 = \SI{0,983}{\milli\second} \leq \SI{1}{\milli\second}.
+\end{equation}
+É por isso que o período nominal é $P_q$ e não \SI{1}{\milli\second}: com período de
+\SI{1}{\milli\second}, qualquer variação no tempo de resposta faria o intervalo máximo
+passar de \SI{1}{\milli\second} (DEC-30). A Figura~\ref{fig:temp-cadencia} ilustra.
+
+\paragraph{Normal.} \texttt{T\_PER} é liberada por \texttt{vTaskDelayUntil}, em múltiplos
+exatos do \textit{tick} de \SI{1}{\milli\second}; a variação de liberação é limitada pelo
+bloqueio $B$:
+\begin{equation}
+\Delta_{\mathrm{normal}} \leq T_{\mathrm{normal}} + R_{\mathrm{PER}} + B
+ \leq 90 + 0{,}215 + 0{,}020 = \SI{90,24}{\milli\second} \leq \SI{100}{\milli\second}.
+\end{equation}
+Na transição \st{EVENTO}$\to$\st{NORMAL}, o último \pk{MED\_EVENTO} (que também contém RMS
+e \pr{idMU}) e o primeiro \pk{MED\_PERIODICA} distam no máximo
+$T_{\mathrm{normal}} + R_{\mathrm{PER}}$, e RQ-04 continua atendido.
+
+\paragraph{Variação e perdas.} A variação (\textit{jitter}) e as perdas no Wi-Fi não têm
+critério de aprovação: são medidas no receptor e registradas (mínimo, máximo, desvio e
+perdas; \rref{RD-06}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=4.1cm, font=\scriptsize]
+\foreach \y/\t in {0/{Quadros (ISR\_ADC)}, -1.1/{\texttt{T\_PROC}}, -2.2/{GPIO21}}
+  {\node[anchor=east] at (-0.05,\y+0.2) {\t}; \draw[gray!40] (0,\y) -- (3.2,\y);}
+\foreach \k in {0,1,2,3,4} {\draw[thick] ($(\k*0.78125,0)$) -- ++(0,0.45);
+  \node[above] at ($(\k*0.78125,0.45)$) {$q_{\k}$};}
+\foreach \k/\r in {0/0.10,1/0.18,2/0.06,3/0.15}{
+  \draw[fill=linhatab, draw=ufuazul] ($(\k*0.78125,-1.1)$) rectangle ++(\r,0.4);
+  \draw[thick] ($(\k*0.78125+\r,-2.2)$) -- ++(0,0.4);}
+\draw[<->] ($(0.10,-2.6)$) -- node[below]{$\Delta_0 = P_q + R_1 - R_0$} ($(0.78125+0.18,-2.6)$);
+\draw[<->] ($(0.78125+0.18,-2.6)$) -- node[below]{$\Delta_1$} ($(1.5625+0.06,-2.6)$);
+\draw[<->] ($(1.5625+0.06,-2.6)$) -- node[below]{$\Delta_2$} ($(2.34375+0.15,-2.6)$);
+\node[align=center] at (1.6,-3.35) {$\Delta_k \leq P_q(1{+}0{,}0017) + R_{\max} - R_{\min} \leq \SI{0,983}{\milli\second} \leq \SI{1}{\milli\second}$};
+\end{tikzpicture}
+\caption{Diagrama de temporização da cadência de evento: ativação pelo quadro, tempo de
+resposta $R_k \leq \Rmax$ de \texttt{T\_PROC} e intervalo entre enfileiramentos.}
+\label{fig:temp-cadencia}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Garantia de entrega}
+\label{sec:entrega}
+% ---------------------------------------------------------------------
+Os diagramas a seguir seguem a notação dos diagramas do professor~\cite{modelo}: linhas de
+vida verticais, caixas amarelas para eventos e faixas laterais para cenários. Os
+mecanismos de garantia são:
+\begin{itemize}
+  \item \textbf{Sequência monotônica} (\pr{sequencia}, comum a \pk{MED\_PERIODICA} e
+        \pk{MED\_EVENTO}): o receptor detecta perda (salto), duplicação (repetição) e
+        reordenação (retrocesso).
+  \item \textbf{\textit{Timestamp} monotônico} (\pr{timestampMonotonicUs}): mede
+        intervalos na origem, independente do relógio de parede.
+  \item \textbf{Contador \pr{pacotesDescartados}}: separa perdas na origem (fila cheia ou
+        sem rede) de perdas na rede.
+  \item \textbf{Índice de amostra} (\pr{indicePrimeiraAmostra}): garante a continuidade
+        da forma de onda entre pacotes \pk{MED\_EVENTO} consecutivos.
+  \item \textbf{ACK/NACK com versão} na parametrização e resposta a todo comando, com
+        reenvio idempotente pelo cliente.
+\end{itemize}
+
+% Estilo dos diagramas de sequência
+\newcommand{\vidas}[4]{% x1, nome1, x2, nome2  (linhas até y=#5 definido por \yfim)
+  \node[vida] (v1) at (#1,0) {#2};
+  \node[vida] (v2) at (#3,0) {#4};
+  \draw[thick] (v1.south) -- (#1,\yfim);
+  \draw[thick] (v2.south) -- (#3,\yfim);}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\def\yfim{-9.2}
+\vidas{1.6}{MU (Módulo 1)}{11.6}{Módulo 2}
+% faixas de cenário
+\draw[fill=cenario, draw=cenarioborda] (-0.9,-0.6) rectangle (-0.3,-3.0);
+\node[rotate=90, align=center] at (-0.6,-1.8) {OPERAÇÃO\\NORMAL};
+\draw[fill=cenario, draw=cenarioborda] (-0.9,-3.2) rectangle (-0.3,-9.0);
+\node[rotate=90, align=center] at (-0.6,-6.1) {MUDANÇA ABRUPTA\\(EVENTO)};
+\draw[dashed, gray] (-0.9,-3.1) -- (12.6,-3.1);
+% eventos
+\node[evbox, minimum width=1.9cm, minimum height=2.2cm] at (1.6,-1.8) {Evento 1:\\envio periódico\\(\texttt{T\_PER})};
+\node[evbox, minimum width=1.9cm, minimum height=1.6cm] at (1.6,-4.3) {Evento 2:\\detector\\confirma\\(\rref{RF-08})};
+\node[evbox, minimum width=1.9cm, minimum height=1.4cm] at (11.6,-6.2) {Evento 3:\\Módulo 2\\reconhece};
+\node[evbox, minimum width=1.9cm, minimum height=1.0cm] at (1.6,-7.3) {volta a\\\st{NORMAL}};
+% mensagens
+\draw[msg] (2.55,-0.9) -- node[msgl]{\pk{MED\_PERIODICA} \{seq=$n$, $t_0$\}} (11.6,-0.9);
+\node at (7.1,-1.65) {\textit{\ldots{} repete a cada $T_{\mathrm{normal}}$ ($\leq$ \SI{90}{\milli\second}) \ldots}};
+\draw[msg] (2.55,-2.5) -- node[msgl]{\pk{MED\_PERIODICA} \{seq=$n{+}1$, $t_0{+}T_{\mathrm{normal}}$\}} (11.6,-2.5);
+\draw[msg] (2.55,-3.8) -- node[msgl]{\pk{MED\_EVENTO} \{seq=$n{+}2$, $t_1$, 3 amostras/fase\}} (11.6,-3.8);
+\node at (7.1,-4.4) {\textit{\ldots{} um por quadro: $P_q$ = \SI{0,781}{\milli\second} (máx. \SI{1}{\milli\second}) \ldots}};
+\draw[msg] (1.6,-5.25) -- node[msgl]{\pk{MED\_EVENTO} \{seq=$n{+}k$, $t_1{+}(k{-}2)P_q$\}} (11.6,-5.25);
+\draw[msg] (10.65,-6.2) -- node[msgl]{\pk{CMD} \{FIM\_EVENTO\}} (1.6,-6.2);
+\draw[msg] (1.6,-6.85) -- node[msgl]{\pk{CMD\_RESPOSTA} \{ACK\} ($\leq$ \SI{10}{\milli\second})} (10.65,-6.85);
+\draw[msg] (1.6,-8.2) -- node[msgl]{\pk{MED\_PERIODICA} \{seq=$n{+}k{+}1$\} ($\leq T_{\mathrm{normal}}$)} (11.6,-8.2);
+\node at (7.1,-8.75) {\textit{\ldots{} repete a cada $T_{\mathrm{normal}}$ \ldots}};
+\end{tikzpicture}
+\caption{Diagrama de sequência das mensagens de medição: cenários normal e de evento, com
+encerramento pelo Módulo~2.}
+\label{fig:seq-medicao}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\def\yfim{-8.4}
+\vidas{1.6}{MU (Módulo 1)}{11.6}{Módulo 2 (receptor)}
+\draw[fill=cenario, draw=cenarioborda] (-0.9,-0.6) rectangle (-0.3,-4.1);
+\node[rotate=90, align=center] at (-0.6,-2.35) {PERDA NA\\REDE};
+\draw[fill=cenario, draw=cenarioborda] (-0.9,-4.3) rectangle (-0.3,-8.2);
+\node[rotate=90, align=center] at (-0.6,-6.25) {PERDA NA\\ORIGEM (SEM REDE)};
+\draw[dashed, gray] (-0.9,-4.2) -- (12.6,-4.2);
+\draw[msg] (1.6,-1.0) -- node[msgl]{seq=1041, descartados=0, amostra=3120} (11.6,-1.0);
+\draw[thick] (1.6,-1.8) -- node[msgl]{seq=1042, descartados=0, amostra=3123} (7.6,-1.8);
+\node[red, font=\large\bfseries] at (7.75,-1.8) {$\times$};
+\draw[msg] (1.6,-2.6) -- node[msgl]{seq=1043, descartados=0, amostra=3126} (11.6,-2.6);
+\node[evbox, minimum width=2.6cm, minimum height=1.3cm] at (11.6,-3.45) {salto 1041$\to$1043:\\1 perdido na rede\\(descartados inalterado)};
+\node[evbox, minimum width=2.4cm, minimum height=1.6cm] at (1.6,-5.4) {Wi-Fi caiu:\\seq 1044 a 1300\\descartados $+$257\\(\rref{RE-13}, \rref{RA-03})};
+\draw[msg] (1.6,-6.8) -- node[msgl]{seq=1301, descartados=257} (11.6,-6.8);
+\node[evbox, minimum width=2.6cm, minimum height=1.2cm] at (11.6,-7.65) {$1301-1043-1 = 257$\\faltantes = 257 na origem\\+ 0 na rede};
+\end{tikzpicture}
+\caption{Diagrama de sequência da detecção de perdas: sequência, índice de amostra e
+contador de descartes.}
+\label{fig:seq-perda}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\def\yfim{-11.1}
+\vidas{1.6}{MU (Módulo 1)}{11.6}{Cliente de configuração}
+\foreach \ya/\yb/\t in {-0.6/-3.35/ACEITA, -3.55/-5.5/REENVIO, -5.7/-7.4/INVÁLIDA, -7.6/-11.0/PERSISTÊNCIA}{
+  \draw[fill=cenario, draw=cenarioborda] (-0.9,\ya) rectangle (-0.3,\yb);
+  \node[rotate=90] at (-0.6,{(\ya+\yb)/2}) {\t};}
+\foreach \y in {-3.45,-5.6,-7.5} {\draw[dashed, gray] (-0.9,\y) -- (12.9,\y);}
+% ACEITA
+\node[evbox, minimum width=2.6cm, minimum height=0.8cm] at (11.6,-1.0) {Evento 1:\\nova configuração};
+\draw[msg] (11.6,-1.75) -- node[msgl]{\pk{CFG\_ESCRITA} \{versaoConfig=8, nPeriodico=128\}} (1.6,-1.75);
+\node[evbox, minimum width=2.6cm, minimum height=0.8cm] at (1.6,-2.3) {Evento 2: valida e\\aplica no próximo quadro};
+\draw[msg] (1.6,-3.15) -- node[msgl]{\pk{CFG\_RESPOSTA} \{ACK, aplicada=8, persistida=falso\} ($\leq$ \SI{10}{\milli\second})} (11.6,-3.15);
+% REENVIO
+\node[evbox, minimum width=2.6cm, minimum height=0.8cm] at (11.6,-4.0) {sem resposta?\\reenvia a mesma versão};
+\draw[msg] (11.6,-4.65) -- node[msgl]{\pk{CFG\_ESCRITA} \{versaoConfig=8\} (reenvio)} (1.6,-4.65);
+\draw[msg] (1.6,-5.25) -- node[msgl]{\pk{CFG\_RESPOSTA} \{ACK, aplicada=8\}: sem reaplicar (\rref{RP-05})} (11.6,-5.25);
+% INVÁLIDA
+\draw[msg] (11.6,-6.1) -- node[msgl]{\pk{CFG\_ESCRITA} \{versaoConfig=9, nPeriodico=100\}} (1.6,-6.1);
+\draw[msg] (1.6,-6.85) -- node[msgl]{\pk{CFG\_RESPOSTA} \{NACK, aplicada=8\}}
+  node[font=\scriptsize, below, midway]{causa = FORA\_DE\_FAIXA: nPeriodico} (11.6,-6.85);
+% PERSISTÊNCIA
+\draw[msg] (11.6,-8.0) -- node[msgl]{\pk{CFG\_ESCRITA} \{versaoConfig=10, habilitado=falso\}} (1.6,-8.0);
+\draw[msg] (1.6,-8.6) -- node[msgl]{\pk{CFG\_RESPOSTA} \{ACK, aplicada=10, persistida=falso\}} (11.6,-8.6);
+\node[evbox, minimum width=2.6cm, minimum height=0.9cm] at (1.6,-9.35) {\st{DESABILITADO}:\\pausa ADC e grava NVS};
+\draw[msg] (11.6,-10.1) -- node[msgl]{\pk{CFG\_ESCRITA} \{versaoConfig=10\} (consulta)} (1.6,-10.1);
+\draw[msg] (1.6,-10.7) -- node[msgl]{\pk{CFG\_RESPOSTA} \{ACK, aplicada=10, persistida=verdadeiro\}} (11.6,-10.7);
+\end{tikzpicture}
+\caption{Diagrama de sequência da parametrização remota com ACK/NACK, reenvio idempotente
+e persistência.}
+\label{fig:seq-cfg}
+\end{figure}
+
+A política de reenvio é do cliente (por exemplo, até 3 reenvios a cada
+\SI{100}{\milli\second}, como no modelo~\cite{modelo}); o Módulo~1 garante que o reenvio
+seja seguro (\rref{RP-05}) e que a resposta saia em até \SI{10}{\milli\second}
+(\rref{RP-04}).
