@@ -82,8 +82,11 @@ requisito → elemento do esquemático/layout → como verificar.
 1. Confirmar as fontes, listar conflitos e as informações necessárias do usuário (medidas mecânicas, peças,
    regras da CNC). Não desenhar nada ainda.
 2. Perguntar como entregar o esquemático: instruções para desenhar no KiCad ou arquivos/script gerados.
-3. Esquemático por folhas: Alimentação; Canal de medição (repetido A/B/C); Vmid e 3V3A; Entrada do gerador e
-   degrau; Controlador e conectores. Nomes de rede explícitos (ADC_A, VMID, BUS_TESTE, 3V3A…).
+3. Esquemático em **uma única folha A3** (decisão do usuário na etapa 2), com labels de rede para as ligações
+   entre subcircuitos. Instruções separadas por subcircuito: Alimentação; Canal de medição (A/B/C);
+   Vmid e 3V3A; Entrada do gerador e degrau; Controlador e conectores. Nomes de rede explícitos
+   (ADC_A, VMID, BUS_TESTE, 3V3A…). O usuário desenha; eu gero o projeto vazio e as peças fora da biblioteca
+   padrão, e confiro o desenho com ERC e comparação de netlist.
 4. Cálculos de verificação, BOM com footprint e valor nominal/tensão/tolerância, tabela de rastreabilidade.
 5. Layout: posicionamento, regras de projeto, roteamento e checklist de revisão (ERC, DRC, conferência dos
    footprints com as peças reais).
@@ -91,6 +94,14 @@ requisito → elemento do esquemático/layout → como verificar.
 
 ## Estado atual
 
-- Etapas 1 e 2 concluídas (`hardware/etapa1_levantamento.md`, rev. 2; decisões K1–K10 fechadas).
-- Etapa 2: o esquemático será entregue como **instruções para desenhar no KiCad** (o usuário desenha).
-- Próxima: etapa 3 (esquemático por folhas), usando as decisões da Seção 4 do levantamento.
+- Etapa 1 concluída; etapa 2 concluída (`hardware/etapa1_levantamento.md`, rev. 2; decisões K1–K10 fechadas).
+- Etapa 2 (decisões do usuário):
+  - Esquemático plano, **uma folha A3**, com labels de rede; sem hierarquia.
+  - Instruções em `hardware/esquematico/`, **um arquivo por subcircuito**: componentes (ref., símbolo,
+    valor, footprint, datasheet), ligações pino → rede e croqui da disposição na folha.
+  - **Eu gero** o projeto vazio `hardware/modulo1/` e a biblioteca `hardware/lib/` (`sctr.kicad_sym`,
+    `sctr.pretty/`) com as peças fora da biblioteca padrão: WeAct 2×15 a 17,73 mm (pelo STEP), PTC MF-R050
+    (pelo datasheet da Bourns) e Mini560 (símbolo; o footprint espera a peça comprada, sem cotas oficiais).
+    Símbolo do TVS: `Device:D_TVS` (não há P6KE na biblioteca padrão).
+  - Conferência do desenho: `kicad-cli sch erc` + comparação da netlist exportada com a netlist de referência.
+- Próxima: etapa 3, usando as decisões da Seção 4 do levantamento.
