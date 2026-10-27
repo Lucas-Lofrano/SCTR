@@ -62,6 +62,19 @@ O comparador exporta a sua netlist e confere, para cada componente, valor e foot
 o conjunto exato de pinos (`netlist_referencia.csv`). A leitura não altera o arquivo, mas qualquer correção
 minha só é feita com o KiCad fechado.
 
+## Folha gerada
+
+A folha atual foi gerada por `gera_esquematico.py` (decisão do usuário em 27/10/2026), com a mesma netlist
+de `circuito.py` e a disposição descrita acima. Para regenerar (com o KiCad fechado; reescreve a folha
+inteira, preservando o bloco de título):
+
+```bash
+python3 hardware/esquematico/gera_esquematico.py
+```
+
+Ajustes feitos à mão no KiCad se perdem ao regenerar; depois de mexer na folha pelo KiCad, mudar o
+circuito pelo KiCad e conferir com `compara_netlist.py`.
+
 ## Números do esquemático
 
 - 72 componentes (sem contar PWR_FLAG), 39 redes.

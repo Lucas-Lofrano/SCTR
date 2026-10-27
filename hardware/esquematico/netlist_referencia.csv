@@ -91,7 +91,7 @@ GND,D2,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
 GND,D4,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
 GND,D6,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
 GND,D8,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
-GND,J4,2,VIN 9-18V,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+GND,J4,2,VIN 9-18V,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
 GND,J7,4,TESTE TEMPO,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
 GND,J8,1,UART (opc.),Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
 GND,M1,2,Mini560_5V,
@@ -141,7 +141,7 @@ UART_RX,U3,22,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
 UART_TX,J8,2,UART (opc.),Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
 UART_TX,U3,23,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
 VIN_EXT,F1,1,MF-R050,sctr:Fuse_Bourns_MF-R050
-VIN_EXT,J4,1,VIN 9-18V,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+VIN_EXT,J4,1,VIN 9-18V,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
 VIN_F,D9,2,1N5819,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal
 VIN_F,F1,2,MF-R050,sctr:Fuse_Bourns_MF-R050
 VIN_P,C12,1,100u/25V,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm
