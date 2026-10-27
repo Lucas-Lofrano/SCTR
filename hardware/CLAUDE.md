@@ -62,7 +62,21 @@ requisito → elemento do esquemático/layout → como verificar.
 5. Estabilidade do buffer Vmid com 100 Ω + 10 µF e capacidade de corrente do MCP6002.
 6. Degrau de +100 % (RF-15) e ausência de salto de nível CC ao chavear.
 7. Orçamento de corrente em 5 V e 3V3 (com picos do Wi-Fi), PTC de 500 mA, dissipação nos diodos, faixa de
-   entrada do Mini560 com as quedas, tensão de trabalho do P6KE22A.
+   entrada do Mini560 com as quedas, tensão de trabalho do P6KE22A. Incluir os três pontos abaixo, levantados
+   depois da etapa 3:
+   - Faixa sem proteção para o Mini560: entrada testada só até 20 V (relatório Gogo:Tronics; não há datasheet
+     oficial), e o P6KE22A só começa a conduzir com VBR mín. = 20,9 V (Vishay 88369, tabela de características).
+     De 20 V a ~21 V em VIN_P nada protege o conversor. Decidir se aceita (com a regra de não passar de 18 V na
+     entrada) ou se troca o TVS.
+   - C12 de 25 V contra o grampeamento do TVS: VC máx. = 30,6 V a IPPM = 19,6 A (10/1000 µs; Vishay 88369).
+     Num transiente forte, o C12 fica acima da tensão nominal. Conferir a tensão de surto no datasheet da peça
+     comprada, ou trocar por 35 V.
+   - Dissipação do TVS com sobretensão CC (ex.: fonte de 24 V): PD = 5,0 W em regime, com dissipador infinito
+     (Vishay 88369), e o MF-R050 leva até 4,0 s para desarmar a 2,5 A (Bourns MF-R). Com cerca de 22 V × 1 a
+     2,5 A = 22 a 55 W por até 4 s, o TVS pode queimar antes de o PTC desarmar; com uma fonte limitada abaixo de
+     1 A (I_trip do MF-R050), o PTC pode nem desarmar e o TVS fica dissipando. O
+     TVS protege só contra transientes, não contra fonte errada. Registrar a regra de procedimento (fonte
+     ≤ 18 V e com limite de corrente) e avaliar se precisa de proteção de sobretensão CC.
 8. Retorno de corrente para a USB (RS-04, ≤ 1 mA) considerando que o U4 da WeAct ainda é desconhecido (PA-01).
 
 ## Restrições de fabricação (RR-06)
@@ -108,5 +122,10 @@ requisito → elemento do esquemático/layout → como verificar.
   - Prontos: projeto vazio `hardware/modulo1/` (A3, bloco de título, tabelas de biblioteca), biblioteca
     `hardware/lib/` (gerada por `gera_pecas.py`) e instruções em `hardware/esquematico/` (geradas de
     `circuito.py` por `gera_instrucoes.py`; netlist de referência em `netlist_referencia.csv`).
-  - Aguardando o usuário desenhar a folha. Depois: `kicad-cli sch erc` e `compara_netlist.py`.
-  - Para mudar o circuito: editar `circuito.py` e rodar `gera_instrucoes.py` (não editar os .md).
+  - Folha desenhada (27/10/2026): o usuário começou os subcircuitos 01 e 05 e pediu que eu montasse o
+    resto. A folha inteira passou a ser gerada por `gera_esquematico.py` (lê `circuito.py`; usa `sexpr.py`),
+    com as referências e os labels das instruções. Borne J4: Phoenix MPT 2,54 mm (escolha do usuário).
+    ERC: 0 violações; `compara_netlist.py`: 0 divergências.
+  - Para mudar o circuito antes de qualquer edição manual da folha: editar `circuito.py` e rodar
+    `gera_instrucoes.py` e `gera_esquematico.py` (não editar os .md). Depois de o usuário editar a folha no
+    KiCad, não regenerar: mudar pelo KiCad e conferir com `compara_netlist.py`.

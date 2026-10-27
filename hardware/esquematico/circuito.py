@@ -45,9 +45,9 @@ def c(ref, simbolo, valor, footprint, ligacoes, sub, datasheet="", nota="", dnp=
 COMPONENTES = [
     # ------------------------------------------------------------------ 01 Alimentação
     c("J4", "Connector:Screw_Terminal_01x02", "VIN 9-18V",
-      "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
+      "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",
       {"1": "VIN_EXT", "2": "GND"}, "01_alimentacao",
-      nota="Borne 2 vias, passo 5,08 mm (KF301/KRE). Pino 1 = +."),
+      nota="Borne 2 vias, passo 2,54 mm (Phoenix MPT 0,5 ou equivalente; escolha do usuário). Pino 1 = +."),
     c("F1", "Device:Polyfuse", "MF-R050", "sctr:Fuse_Bourns_MF-R050",
       {"1": "VIN_EXT", "2": "VIN_F"}, "01_alimentacao", DS + "MF-R_Bourns.pdf",
       "0,5 A hold / 1,0 A trip / 60 V."),

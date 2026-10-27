@@ -20,7 +20,7 @@ M1 OUT+ ── 5V_EXT ──|>|── 5V_EXT_D ── JP4 (EXT) ── +5V      
 
 | Ref. | Símbolo | Valor | Footprint | Observação |
 |---|---|---|---|---|
-| J4 | `Connector:Screw_Terminal_01x02` | VIN 9-18V | `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal` | Borne 2 vias, passo 5,08 mm (KF301/KRE). Pino 1 = +. |
+| J4 | `Connector:Screw_Terminal_01x02` | VIN 9-18V | `TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal` | Borne 2 vias, passo 2,54 mm (Phoenix MPT 0,5 ou equivalente; escolha do usuário). Pino 1 = +. |
 | F1 | `Device:Polyfuse` | MF-R050 | `sctr:Fuse_Bourns_MF-R050` | 0,5 A hold / 1,0 A trip / 60 V. |
 | D9 | `Diode:1N5819` | 1N5819 | `Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal` | Proteção de polaridade (K = VIN_P). |
 | D11 | `Device:D_Zener` | P6KE22A | `Diode_THT:D_DO-15_P12.70mm_Horizontal` | TVS unidirecional (símbolo de Zener; K = VIN_P, A = GND). |
