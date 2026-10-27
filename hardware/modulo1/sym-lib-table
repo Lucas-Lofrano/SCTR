@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "sctr") (type "KiCad") (uri "${KIPRJMOD}/../lib/sctr.kicad_sym") (options "") (descr "Biblioteca do projeto SCTR (gerada por hardware/lib/gera_pecas.py)"))
+)

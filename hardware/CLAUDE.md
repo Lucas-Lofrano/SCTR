@@ -102,6 +102,11 @@ requisito → elemento do esquemático/layout → como verificar.
   - **Eu gero** o projeto vazio `hardware/modulo1/` e a biblioteca `hardware/lib/` (`sctr.kicad_sym`,
     `sctr.pretty/`) com as peças fora da biblioteca padrão: WeAct 2×15 a 17,73 mm (pelo STEP), PTC MF-R050
     (pelo datasheet da Bourns) e Mini560 (símbolo; o footprint espera a peça comprada, sem cotas oficiais).
-    Símbolo do TVS: `Device:D_TVS` (não há P6KE na biblioteca padrão).
+    Símbolo do TVS: `Device:D_Zener` (unidirecional; o `D_TVS` do KiCad é bidirecional e não há P6KE).
   - Conferência do desenho: `kicad-cli sch erc` + comparação da netlist exportada com a netlist de referência.
-- Próxima: etapa 3, usando as decisões da Seção 4 do levantamento.
+- Etapa 3 em andamento:
+  - Prontos: projeto vazio `hardware/modulo1/` (A3, bloco de título, tabelas de biblioteca), biblioteca
+    `hardware/lib/` (gerada por `gera_pecas.py`) e instruções em `hardware/esquematico/` (geradas de
+    `circuito.py` por `gera_instrucoes.py`; netlist de referência em `netlist_referencia.csv`).
+  - Aguardando o usuário desenhar a folha. Depois: `kicad-cli sch erc` e `compara_netlist.py`.
+  - Para mudar o circuito: editar `circuito.py` e rodar `gera_instrucoes.py` (não editar os .md).

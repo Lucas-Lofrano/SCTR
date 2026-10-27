@@ -32,3 +32,6 @@ sdkconfig.old
 
 # KiCad 10: histórico local (repositório git próprio)
 .history/
+
+# Python
+__pycache__/

@@ -1,0 +1,170 @@
+rede,ref,pino,valor,footprint
++3.3VA,C10,1,10u,Capacitor_SMD:C_0805_2012Metric
++3.3VA,C11,1,100n,Capacitor_SMD:C_0805_2012Metric
++3.3VA,C6,1,100n,Capacitor_SMD:C_0805_2012Metric
++3.3VA,C9,1,100n,Capacitor_SMD:C_0805_2012Metric
++3.3VA,D1,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
++3.3VA,D12,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
++3.3VA,D3,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
++3.3VA,D5,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
++3.3VA,D7,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
++3.3VA,FB1,2,BLM21PG221SN1D,Inductor_SMD:L_0805_2012Metric
++3.3VA,R7,1,10k 1%,Resistor_SMD:R_0805_2012Metric
++3.3VA,TP5,1,3V3A,Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical
++3.3VA,U1,8,MCP6002-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
++3.3VA,U2,5,SN74LVC1G66DBVR,Package_TO_SOT_SMD:SOT-23-5
++3V3,FB1,1,BLM21PG221SN1D,Inductor_SMD:L_0805_2012Metric
++3V3,U3,12,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
++3V3,U3,13,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
++5V,JP4,2,EXT,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
++5V,U3,28,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+5V_EXT,D10,2,1N5819,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal
+5V_EXT,M1,3,Mini560_5V,
+5V_EXT_D,D10,1,1N5819,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal
+5V_EXT_D,JP4,1,EXT,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical
+ADC_A,C1,1,4n7 C0G,Capacitor_SMD:C_0805_2012Metric
+ADC_A,D1,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+ADC_A,D2,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+ADC_A,R4,2,4k7,Resistor_SMD:R_0805_2012Metric
+ADC_A,TP6,1,ADC_A,Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical
+ADC_A,U3,1,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+ADC_B,C2,1,4n7 C0G,Capacitor_SMD:C_0805_2012Metric
+ADC_B,D3,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+ADC_B,D4,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+ADC_B,R5,2,4k7,Resistor_SMD:R_0805_2012Metric
+ADC_B,TP7,1,ADC_B,Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical
+ADC_B,U3,2,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+ADC_C,C3,1,4n7 C0G,Capacitor_SMD:C_0805_2012Metric
+ADC_C,D5,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+ADC_C,D6,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+ADC_C,R6,2,4k7,Resistor_SMD:R_0805_2012Metric
+ADC_C,TP8,1,ADC_C,Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical
+ADC_C,U3,3,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+ADC_VMID,C7,1,4n7 C0G,Capacitor_SMD:C_0805_2012Metric
+ADC_VMID,R11,2,4k7,Resistor_SMD:R_0805_2012Metric
+ADC_VMID,U3,4,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+BOTAO,SW1,1,DEGRAU,Button_Switch_THT:SW_PUSH_6mm
+BOTAO,U3,8,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+BUS_TESTE,JP1,3,SCT/GER A,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+BUS_TESTE,JP2,3,SCT/GER B,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+BUS_TESTE,JP3,3,SCT/GER C,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+BUS_TESTE,TP3,1,BUS_TESTE,Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical
+BUS_TESTE,U1,6,MCP6002-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+BUS_TESTE,U1,7,MCP6002-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+DEGRAU,J7,3,TESTE TEMPO,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
+DEGRAU,R14,1,4k7,Resistor_SMD:R_0805_2012Metric
+DEGRAU,U2,4,SN74LVC1G66DBVR,Package_TO_SOT_SMD:SOT-23-5
+DEGRAU,U3,16,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+GEN_B,D7,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GEN_B,D8,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GEN_B,R13,1,10k,Resistor_SMD:R_0805_2012Metric
+GEN_B,R16,2,1k,Resistor_SMD:R_0805_2012Metric
+GEN_B,R17,1,10k,Resistor_SMD:R_0805_2012Metric
+GEN_B,U2,2,SN74LVC1G66DBVR,Package_TO_SOT_SMD:SOT-23-5
+GEN_BUF_IN,R17,2,10k,Resistor_SMD:R_0805_2012Metric
+GEN_BUF_IN,U1,5,MCP6002-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+GEN_IN,R15,1,1k,Resistor_SMD:R_0805_2012Metric
+GEN_IN,TP1,1,GEN,TestPoint:TestPoint_Loop_D3.80mm_Drill2.0mm
+GEN_M,R12,2,10k,Resistor_SMD:R_0805_2012Metric
+GEN_M,R16,1,1k,Resistor_SMD:R_0805_2012Metric
+GEN_R,C8,1,22u/50V NP,Capacitor_THT:C_Radial_D6.3mm_H11.0mm_P2.50mm
+GEN_R,R15,2,1k,Resistor_SMD:R_0805_2012Metric
+GEN_X,C8,2,22u/50V NP,Capacitor_THT:C_Radial_D6.3mm_H11.0mm_P2.50mm
+GEN_X,D12,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GEN_X,D13,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GEN_X,R12,1,10k,Resistor_SMD:R_0805_2012Metric
+GEN_X,U2,1,SN74LVC1G66DBVR,Package_TO_SOT_SMD:SOT-23-5
+GND,C1,2,4n7 C0G,Capacitor_SMD:C_0805_2012Metric
+GND,C10,2,10u,Capacitor_SMD:C_0805_2012Metric
+GND,C11,2,100n,Capacitor_SMD:C_0805_2012Metric
+GND,C12,2,100u/25V,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm
+GND,C2,2,4n7 C0G,Capacitor_SMD:C_0805_2012Metric
+GND,C3,2,4n7 C0G,Capacitor_SMD:C_0805_2012Metric
+GND,C4,2,10u,Capacitor_SMD:C_0805_2012Metric
+GND,C5,2,100n,Capacitor_SMD:C_0805_2012Metric
+GND,C6,2,100n,Capacitor_SMD:C_0805_2012Metric
+GND,C7,2,4n7 C0G,Capacitor_SMD:C_0805_2012Metric
+GND,C9,2,100n,Capacitor_SMD:C_0805_2012Metric
+GND,D11,2,P6KE22A,Diode_THT:D_DO-15_P12.70mm_Horizontal
+GND,D13,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GND,D2,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GND,D4,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GND,D6,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GND,D8,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GND,J4,2,VIN 9-18V,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+GND,J7,4,TESTE TEMPO,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
+GND,J8,1,UART (opc.),Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+GND,M1,2,Mini560_5V,
+GND,M1,4,Mini560_5V,
+GND,R14,2,4k7,Resistor_SMD:R_0805_2012Metric
+GND,R8,2,10k 1%,Resistor_SMD:R_0805_2012Metric
+GND,SW1,2,DEGRAU,Button_Switch_THT:SW_PUSH_6mm
+GND,TP10,1,GND,Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical
+GND,TP2,1,GND,TestPoint:TestPoint_Loop_D3.80mm_Drill2.0mm
+GND,TP9,1,GND,Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical
+GND,U1,4,MCP6002-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+GND,U2,3,SN74LVC1G66DBVR,Package_TO_SOT_SMD:SOT-23-5
+GND,U3,14,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+GND,U3,15,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+GND,U3,29,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+GND,U3,30,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+RING_A,J1,R,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
+RING_A,R18,1,0 DNP,Resistor_SMD:R_0805_2012Metric
+RING_B,J2,R,SCT B,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
+RING_B,R19,1,0 DNP,Resistor_SMD:R_0805_2012Metric
+RING_C,J3,R,SCT C,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
+RING_C,R20,1,0 DNP,Resistor_SMD:R_0805_2012Metric
+SCT_A,J1,T,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
+SCT_A,JP1,1,SCT/GER A,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+SCT_A,R1,1,150 1%,Resistor_SMD:R_0805_2012Metric
+SCT_A,R18,2,0 DNP,Resistor_SMD:R_0805_2012Metric
+SCT_B,J2,T,SCT B,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
+SCT_B,JP2,1,SCT/GER B,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+SCT_B,R19,2,0 DNP,Resistor_SMD:R_0805_2012Metric
+SCT_B,R2,1,150 1%,Resistor_SMD:R_0805_2012Metric
+SCT_C,J3,T,SCT C,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
+SCT_C,JP3,1,SCT/GER C,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+SCT_C,R20,2,0 DNP,Resistor_SMD:R_0805_2012Metric
+SCT_C,R3,1,150 1%,Resistor_SMD:R_0805_2012Metric
+SEL_A,JP1,2,SCT/GER A,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+SEL_A,R4,1,4k7,Resistor_SMD:R_0805_2012Metric
+SEL_B,JP2,2,SCT/GER B,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+SEL_B,R5,1,4k7,Resistor_SMD:R_0805_2012Metric
+SEL_C,JP3,2,SCT/GER C,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+SEL_C,R6,1,4k7,Resistor_SMD:R_0805_2012Metric
+T_EVENTO,J7,1,TESTE TEMPO,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
+T_EVENTO,U3,18,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+T_PERIODICO,J7,2,TESTE TEMPO,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
+T_PERIODICO,U3,17,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+UART_RX,J8,3,UART (opc.),Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+UART_RX,U3,22,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+UART_TX,J8,2,UART (opc.),Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+UART_TX,U3,23,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
+VIN_EXT,F1,1,MF-R050,sctr:Fuse_Bourns_MF-R050
+VIN_EXT,J4,1,VIN 9-18V,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+VIN_F,D9,2,1N5819,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal
+VIN_F,F1,2,MF-R050,sctr:Fuse_Bourns_MF-R050
+VIN_P,C12,1,100u/25V,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm
+VIN_P,D11,1,P6KE22A,Diode_THT:D_DO-15_P12.70mm_Horizontal
+VIN_P,D9,1,1N5819,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal
+VIN_P,M1,1,Mini560_5V,
+VMID,C4,1,10u,Capacitor_SMD:C_0805_2012Metric
+VMID,J1,S,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
+VMID,J2,S,SCT B,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
+VMID,J3,S,SCT C,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
+VMID,R1,2,150 1%,Resistor_SMD:R_0805_2012Metric
+VMID,R10,1,0,Resistor_SMD:R_0805_2012Metric
+VMID,R13,2,10k,Resistor_SMD:R_0805_2012Metric
+VMID,R2,2,150 1%,Resistor_SMD:R_0805_2012Metric
+VMID,R3,2,150 1%,Resistor_SMD:R_0805_2012Metric
+VMID,R9,2,100,Resistor_SMD:R_0805_2012Metric
+VMID,TP4,1,VMID,Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical
+VMID_BUF,R9,1,100,Resistor_SMD:R_0805_2012Metric
+VMID_BUF,U1,1,MCP6002-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+VMID_BUF,U1,2,MCP6002-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+VMID_DIV,C5,1,100n,Capacitor_SMD:C_0805_2012Metric
+VMID_DIV,R7,2,10k 1%,Resistor_SMD:R_0805_2012Metric
+VMID_DIV,R8,1,10k 1%,Resistor_SMD:R_0805_2012Metric
+VMID_DIV,U1,3,MCP6002-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+VMID_S,R10,2,0,Resistor_SMD:R_0805_2012Metric
+VMID_S,R11,1,4k7,Resistor_SMD:R_0805_2012Metric

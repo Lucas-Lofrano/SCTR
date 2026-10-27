@@ -1,0 +1,93 @@
+(footprint "Fuse_Bourns_MF-R050"
+	(version 20260206)
+	(generator "sctr_gera_pecas")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "PTC Bourns MF-R050, radial, estilo 1: passo 5,1 mm (± 0,7), corpo 7,9 x 3,1 mm máx. (MF-R_Bourns.pdf p.3). Anel de 0,6 mm (CNC).")
+	(tags "PTC polyfuse resettable radial MF-R050")
+	(property "Reference" "REF**"
+		(at 2.55 -2.95 0)
+		(layer "F.SilkS")
+		(uuid "ea590c82-9e5f-511b-800a-c4185dc1bcae")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Fuse_Bourns_MF-R050"
+		(at 2.55 2.95 0)
+		(layer "F.Fab")
+		(uuid "1d29b2f4-04fe-5217-9785-6acb8bbcdcdb")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -1.4 -1.55)
+		(end 6.5 1.55)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "917ac780-2c51-5728-8a42-9a59e00e87b0")
+	)
+	(fp_rect
+		(start -1.52 -1.67)
+		(end 6.62 1.67)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "010d2462-a7b2-5d59-82c8-2f937fcd9fd7")
+	)
+	(fp_rect
+		(start -1.77 -1.92)
+		(end 6.87 1.92)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "eea1fbfd-35eb-5f40-8f28-b1456ceeae62")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 2.55 0 0)
+		(layer "F.Fab")
+		(uuid "2ae2b7f7-ac5b-5b46-b602-d80441ff9007")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 2 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "9fec73b1-d3ec-5a04-b208-75b5d9d5fa10")
+	)
+	(pad "2" thru_hole circle
+		(at 5.1 0)
+		(size 2 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "3348d5fb-bb93-5acf-bc5a-07f46020d143")
+	)
+	(embedded_fonts no)
+)
