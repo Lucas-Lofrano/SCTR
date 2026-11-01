@@ -16,7 +16,7 @@ DS = "${KIPRJMOD}/../../datasheets/"
 
 # Redes que devem receber label (ligam subcircuitos ou precisam de nome no layout)
 LABELS = {
-    "VMID", "BUS_TESTE", "ADC_A", "ADC_B", "ADC_C", "ADC_VMID", "DEGRAU", "BOTAO",
+    "VMID", "BUS_TESTE", "ADC_A", "ADC_B", "ADC_C", "DEGRAU", "BOTAO",
     "T_EVENTO", "T_PERIODICO", "UART_TX", "UART_RX",
 }
 ALIMENTACAO = {"GND", "+5V", "+3V3", "+3.3VA"}
@@ -94,29 +94,23 @@ COMPONENTES = [
     c("R9", "Device:R", "100R", FP_R, {"1": "VMID_BUF", "2": "VMID"}, "02_vmid_3v3a",
       nota="Isolação da carga capacitiva do buffer."),
     c("C4", "Device:C", "10uF", FP_C, {"1": "VMID", "2": "GND"}, "02_vmid_3v3a"),
-    c("R10", "Device:R", "0R", FP_R, {"1": "VMID", "2": "VMID_S"}, "02_vmid_3v3a",
-      nota="Opção de medir Vmid no GPIO3 (retirar para desligar)."),
-    c("R11", "Device:R", "4K7", FP_R, {"1": "VMID_S", "2": "ADC_VMID"}, "02_vmid_3v3a"),
-    c("C7", "Device:C", "4.7nF", FP_C, {"1": "ADC_VMID", "2": "GND"}, "02_vmid_3v3a",
-      nota="C0G/NP0."),
+    # R10/R11/C7 (Vmid no GPIO3) retirados em 01/11/2026: offset pela média de longo prazo (RF-02).
 ]
 
 # ------------------------------------------------------------------ 03 Canais (A, B, C)
-_CANAL = [  # (fase, jack, R0 anel, burden, jumper, série, cap, D sup., D inf.)
-    ("A", "J1", "R18", "R1", "JP1", "R4", "C1", "D1", "D2"),
-    ("B", "J2", "R19", "R2", "JP2", "R5", "C2", "D3", "D4"),
-    ("C", "J3", "R20", "R3", "JP3", "R6", "C3", "D5", "D6"),
+_CANAL = [  # (fase, jack, burden, jumper, série, cap, D sup., D inf.)
+    ("A", "J1", "R1", "JP1", "R4", "C1", "D1", "D2"),
+    ("B", "J2", "R2", "JP2", "R5", "C2", "D3", "D4"),
+    ("C", "J3", "R3", "JP3", "R6", "C3", "D5", "D6"),
 ]
 # Valores dos jacks e jumpers como estão na folha do usuário ("SCT A" e "SCT/GER A" nas três fases).
-for f, j, r0, rb, jp, rs, cc, dh, dl in _CANAL:
-    sct, sel, adc, ring = f"SCT_{f}", f"SEL_{f}", f"ADC_{f}", f"RING_{f}"
+# R18–R20 (0 Ω DNP do anel) retirados em 01/11/2026: a folha da família SCT-013 indica o anel vazio.
+for f, j, rb, jp, rs, cc, dh, dl in _CANAL:
+    sct, sel, adc = f"SCT_{f}", f"SEL_{f}", f"ADC_{f}"
     COMPONENTES += [
         c(j, "Connector_Audio:AudioJack3", "SCT A", "Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal",
-          {"T": sct, "R": ring, "S": "VMID"}, "03_canais", DS + "SJ1-352XN_SameSky.pdf",
-          "Ponta = secundário; corpo = VMID (o SCT é isolado)."),
-        c(r0, "Device:R", "0 DNP", FP_R, {"1": ring, "2": sct}, "03_canais",
-          nota="NÃO montar (DNP). Só se a medição do plugue do SCT mostrar o secundário no anel.",
-          dnp=True),
+          {"T": sct, "S": "VMID"}, "03_canais", DS + "SJ1-352XN_SameSky.pdf",
+          "Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X)."),
         c(rb, "Device:R", "150R", FP_R, {"1": sct, "2": "VMID"}, "03_canais",
           nota="Burden 1 %: sempre ligado ao jack (RS-02)."),
         c(jp, "Connector_Generic:Conn_01x03", "SCT/GER A",
@@ -170,7 +164,7 @@ COMPONENTES += [
 
     # ------------------------------------------------------------------ 05 Controlador e conectores
     c("U3", "sctr:WeAct_ESP32-C6-Mini", "WeAct_ESP32-C6-Mini", "sctr:WeAct_ESP32-C6-Mini",
-      {"1": "ADC_A", "2": "ADC_B", "3": "ADC_C", "4": "ADC_VMID", "8": "BOTAO",
+      {"1": "ADC_A", "2": "ADC_B", "3": "ADC_C", "8": "BOTAO",
        "12": "+3V3", "13": "+3V3", "14": "GND", "15": "GND",
        "16": "DEGRAU", "17": "T_PERIODICO", "18": "T_EVENTO",
        "22": "UART_RX", "23": "UART_TX", "28": "+5V", "29": "GND", "30": "GND"},
@@ -189,7 +183,8 @@ COMPONENTES += [
 ]
 
 # Pinos da WeAct sem uso (marcador de não conexão)
-NAO_CONECTADOS = {"U3": ["5", "6", "7", "9", "10", "11", "19", "20", "21", "24", "25", "26", "27"]}
+NAO_CONECTADOS = {"U3": ["4", "5", "6", "7", "9", "10", "11", "19", "20", "21", "24", "25", "26", "27"],
+                  "J1": ["R"], "J2": ["R"], "J3": ["R"]}
 
 # Nomes dos pinos da WeAct (sctr.kicad_sym), para as instruções
 PINOS_WEACT = {

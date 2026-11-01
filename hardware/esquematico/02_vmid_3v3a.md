@@ -1,6 +1,6 @@
 # Vmid e 3V3A
 
-Alimentação analógica 3V3A (ferrite a partir do 3V3 da WeAct) e referência Vmid = 3V3A/2 com buffer MCP6002-A; opção de medir Vmid no GPIO3. Requisitos: RR-04, RF-02.
+Alimentação analógica 3V3A (ferrite a partir do 3V3 da WeAct) e referência Vmid = 3V3A/2 com buffer MCP6002-A. Requisitos: RR-04, RF-02.
 
 ## Diagrama de ligação
 
@@ -12,8 +12,7 @@ Alimentação analógica 3V3A (ferrite a partir do 3V3 da WeAct) e referência V
                                                ├── C5 100nF ── GND
                                                └── U1A +IN (3)
 
-U1A: OUT (1) ligado a −IN (2) → VMID_BUF ── R9 100R ── VMID ─┬── C4 10uF ── GND
-                                                             └── R10 0R ── VMID_S ── R11 4K7 ── ADC_VMID ── C7 4.7nF ── GND
+U1A: OUT (1) ligado a −IN (2) → VMID_BUF ── R9 100R ── VMID ── C4 10uF ── GND
 U1C (alimentação): V+ (8) = +3.3VA ; V− (4) = GND
 ```
 
@@ -32,9 +31,6 @@ U1C (alimentação): V+ (8) = +3.3VA ; V− (4) = GND
 | C6 | `Device:C` | 100nF | `Capacitor_SMD:C_0805_2012Metric` | Desacoplamento do U1, junto do pino 8. |
 | R9 | `Device:R` | 100R | `Resistor_SMD:R_0805_2012Metric` | Isolação da carga capacitiva do buffer. |
 | C4 | `Device:C` | 10uF | `Capacitor_SMD:C_0805_2012Metric` |  |
-| R10 | `Device:R` | 0R | `Resistor_SMD:R_0805_2012Metric` | Opção de medir Vmid no GPIO3 (retirar para desligar). |
-| R11 | `Device:R` | 4K7 | `Resistor_SMD:R_0805_2012Metric` |  |
-| C7 | `Device:C` | 4.7nF | `Capacitor_SMD:C_0805_2012Metric` | C0G/NP0. |
 
 ## Ligações (pino → rede)
 
@@ -66,12 +62,6 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | R9 | 2 | VMID | label |
 | C4 | 1 | VMID | label |
 | C4 | 2 | GND | símbolo de alimentação |
-| R10 | 1 | VMID | label |
-| R10 | 2 | VMID_S | fio |
-| R11 | 1 | VMID_S | fio |
-| R11 | 2 | ADC_VMID | label |
-| C7 | 1 | ADC_VMID | label |
-| C7 | 2 | GND | símbolo de alimentação |
 
 ## Campo Datasheet
 

@@ -9,8 +9,8 @@ U3 (WeAct) lado esquerdo                         U3 (WeAct) lado direito
  1 IO0      ── ADC_A                              16 IO23     ── DEGRAU
  2 IO1      ── ADC_B                              17 IO22     ── T_PERIODICO
  3 IO2      ── ADC_C                              18 IO21     ── T_EVENTO
- 4 IO3      ── ADC_VMID                           19-21 IO20, IO19, IO18: X
- 5-7 IO4..IO6: X                                  22 RX/IO17  ── UART_RX
+ 4-7 IO3..IO6: X                                  19-21 IO20, IO19, IO18: X
+                                                  22 RX/IO17  ── UART_RX
  8 IO7      ── BOTAO                              23 TX/IO16  ── UART_TX
  9 IO8, 10 IO9, 11 CHIP_PU: X                     24-27 IO15, IO14, IO13, IO12: X
 12, 13 3V3  ── +3V3                               28 5V       ── +5V
@@ -37,7 +37,6 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | U3 | 1 (IO0) | ADC_A | label |
 | U3 | 2 (IO1) | ADC_B | label |
 | U3 | 3 (IO2) | ADC_C | label |
-| U3 | 4 (IO3) | ADC_VMID | label |
 | U3 | 8 (IO7) | BOTAO | label |
 | U3 | 12 (3V3) | +3V3 | símbolo de alimentação |
 | U3 | 13 (3V3) | +3V3 | símbolo de alimentação |
@@ -59,7 +58,7 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | J8 | 2 | UART_TX | label |
 | J8 | 3 | UART_RX | label |
 
-**Marcador de não conexão (X, tecla Q) nos pinos do U3:** 5 (IO4), 6 (IO5), 7 (IO6), 9 (IO8), 10 (IO9), 11 (CHIP_PU), 19 (IO20), 20 (IO19), 21 (IO18), 24 (IO15), 25 (IO14), 26 (IO13), 27 (IO12).
+**Marcador de não conexão (X, tecla Q) nos pinos do U3:** 4 (IO3), 5 (IO4), 6 (IO5), 7 (IO6), 9 (IO8), 10 (IO9), 11 (CHIP_PU), 19 (IO20), 20 (IO19), 21 (IO18), 24 (IO15), 25 (IO14), 26 (IO13), 27 (IO12).
 
 ## Campo Datasheet
 

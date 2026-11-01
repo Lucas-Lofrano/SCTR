@@ -41,7 +41,7 @@ requisito → elemento do esquemático/layout → como verificar.
 
 - 3 canais: jack P2 → burden 180 Ω 1 % sempre ligado ao jack → jumper SCT/barramento de teste
   → 1 kΩ + 22 nF C0G → GPIO0/1/2, com BAT85 para 3V3A e GND.
-- Vmid: divisor 2 × 10 kΩ + buffer MCP6002-A, 100 Ω + 10 µF; opção 0 Ω para GPIO3.
+- Vmid: divisor 2 × 10 kΩ + buffer MCP6002-A, 100 Ω + 10 µF (a opção de medir Vmid no GPIO3 foi retirada).
 - Entrada do gerador: laços para garra (GEN, GND) → 10 µF → R_s 10 kΩ (com SN74LVC1G66 em paralelo, comando
   GPIO23 com pull-down 100 kΩ) → nó B (R_b 10 kΩ para Vmid, BAT85) → buffer MCP6002-B → barramento de teste.
   Botão no GPIO7.
@@ -131,6 +131,11 @@ requisito → elemento do esquemático/layout → como verificar.
     4.7nF/10K/150R; J2/J3 = "SCT A", JP2/JP3 = "SCT/GER A" e SW1 = "PB" (mantidos por decisão do usuário).
     A garra de terra do gerador vai no pino 4 (GND) do J7. C0G e 1 % ficam nas observações, para a BOM.
     `circuito.py` foi alinhado à folha: ERC 0 violações; `compara_netlist.py` 0 divergências.
+  - Retiradas em 01/11/2026 (decisão do usuário): R10/R11/C7 (Vmid no GPIO3; offset só pela média de longo
+    prazo) e R18–R20 (0 Ω DNP do anel; a `SCT-013_familia_YHDC.pdf` indica o anel vazio). GPIO3 e o anel de
+    J1–J3 com marcador X. Edição feita direto no `.kicad_sch` com o KiCad fechado: ERC 0 violações;
+    `compara_netlist.py` 0 divergências (58 componentes, 34 redes). Mudanças a apontar no TR-01/CONTEXTO na
+    Seção 7 do levantamento.
   - A folha agora é mantida no KiCad; `gera_esquematico.py` ficou só como registro e se recusa a rodar.
     Para mudar o circuito: no KiCad e no `circuito.py` (depois `gera_instrucoes.py`; não editar os .md),
     conferindo com `compara_netlist.py`.

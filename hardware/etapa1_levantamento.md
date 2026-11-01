@@ -23,6 +23,8 @@ Status das decisões:
 **Arquivos em `datasheets/`:**
 - `ESP32-C6/esp32-c6_datasheet_en_v1.5.pdf`, `esp32-c6_technical_reference_manual_en_v1.2.pdf`, `esp32-c6_hardware_design_guidelines_en_v1.0.pdf`
 - `SCT-013-000_YHDC.pdf`
+- `SCT-013_familia_YHDC.pdf`: folha da família SCT-013 (todos os modelos, desenho do plugue, esquema com TVS). Adicionada em 29/10/2026.
+- `SCT013-0333V_YHDC.pdf`: versão de saída 0,333 V (outro produto; só consulta). Adicionada em 29/10/2026.
 - `MCP6001-2-4_Microchip_DS20001733L.pdf`
 - `SN74LVC1G66_TI_SCES323R.pdf`
 - `BAT85S_Vishay_85513.pdf`
@@ -221,8 +223,24 @@ Premissas da tabela: 3V3A = 3,3 V; Vf máximo do BAT85S, interpolado entre 0,24 
 - As peças genéricas (BAT85, 1N5819, P6KE22A, PTC 0,5 A, Mini560, jack P2, borne KRE, botão 6×6, barras) costumam estar em lojas e marketplaces nacionais. Se o modelo exato não aparecer, a etapa 4 confere o substituto.
 
 **SCT-013-000:**
-- O datasheet diz "Φ3.5 3-core plug", mas **não diz quais contatos levam o secundário**. Preciso medir com o sensor em mãos.
-- A não linearidade de ±3 % vale de 10 a 120 % de 100 A. Abaixo de 10 A **não é especificada**; a calibração (VT-09) cobre isso.
+- O `SCT-013-000_YHDC.pdf` diz "Φ3.5 3-core plug", mas **não diz quais contatos levam o secundário**.
+- **Atualização (29/10/2026), pela `SCT-013_familia_YHDC.pdf` (p.1):**
+  - Pinagem: o desenho do plugue indica, do corpo para a ponta, "L Output", "Vacancy" e "K Output". O secundário
+    fica entre a **ponta (K) e o corpo (L)**, e o **anel fica vazio**. Bate com o esquemático (J1–J3: T = secundário,
+    S = VMID). Ainda conferir por continuidade no sensor comprado, porque o desenho é pequeno.
+  - Com isso, os R18–R20 (0 Ω DNP do anel) foram **retirados** da folha em 01/11/2026 (decisão do usuário); o anel
+    de J1–J3 recebe marcador de não conexão. Se a continuidade mostrar outra pinagem, o anel é ligado por fio.
+  - Proteção interna: o modelo de saída em corrente tem um **TVS entre K e L** ("current output type built-in
+    protective diode"). A tensão do TVS não é informada. **Manter a regra** de não desplugar o P2 com carga.
+  - Janela: **13 mm × 13 mm** (limita o número de voltas do condutor nos ensaios; depende do diâmetro externo do fio).
+  - Rigidez dielétrica (carcaça × saída): **1000 V CA/1 min** nesta folha; 6000 V CA/1 min no `SCT-013-000_YHDC.pdf`.
+    Citar o valor menor.
+  - Modelos de saída em tensão (SCT-013-005 a -060 e -000V, "0-1V", com resistor interno): a folha não diz se 1 V é
+    RMS ou pico, nem o valor do resistor. Usar um deles exigiria retirar R1–R3 e mudaria RI-01, RS-02 e RA-05.
+    **Mantido o SCT-013-000**; trocar de modelo seria decisão do usuário.
+- A não linearidade de ±3 % vale de 10 a 120 % da corrente nominal (confirmado na `SCT-013_familia_YHDC.pdf`), ou
+  seja, de 10 a 120 A no SCT-013-000. Toda a faixa do projeto (0 a 10 A) fica **abaixo da região especificada**;
+  a calibração (VT-09) cobre isso, dentro da tolerância de 10 % do RMS.
 
 ---
 
@@ -256,6 +274,11 @@ Premissas da tabela: 3V3A = 3,3 V; Vf máximo do BAT85S, interpolado entre 0,24 
 | TR-01 Apêndice de premissas | Nova premissa: sobrecorrente de projeto de 20 A RMS no primário | K5 |
 | CONTEXTO §12 / TR-01 PA-01 | Queda VBUS→5V ≈ 0 V medida; falta o teste reverso | Seção 3 |
 | `CLAUDE.md` (raiz) | Caminho do esquemático: `docs/referencias/WeActStudio_ESP32-C6-MINI/ESP32_C6_MINI_Sch.pdf` | arquivos movidos |
+| CONTEXTO §6.3.1 (Segurança) | O datasheet confirma um TVS interno no SCT-013-000, sem tensão especificada; manter o procedimento de não desplugar com carga, citando `SCT-013_familia_YHDC.pdf` | Seção 5 (SCT-013-000) |
+| CONTEXTO §6.3.3; TR-01 RI-01 | Pinagem do P2 pela folha da família: secundário em ponta e corpo, anel vazio | Seção 5 (SCT-013-000) |
+| CONTEXTO §6.2 | Janela do SCT de 13 × 13 mm para as voltas adicionais; faixa de 0–10 A abaixo da região de linearidade especificada (10–120 A) | Seção 5 (SCT-013-000) |
+| TR-01 RF-02 e texto da eq. (c3); CONTEXTO §5.4, §6.3.4, §6.3.5 e §6.3.7 | Canal Vmid no GPIO3 (R10, R11, C7) **retirado** em 01/11/2026 (decisão do usuário): offset só pela média móvel exponencial com τ ≥ 1 s; GPIO3 sem uso; taxa agregada fica em 46.080 amostras/s (some a opção de 61.440) | Decisão de 01/11/2026 |
+| CONTEXTO §6.3.7 | Sem pinos de teste além de TP1 (GEN) e TP3 (BUS_TESTE): medir em pads e terminais (ex.: terminais THT dos BAT85S para ADC_x e 3V3A, corpo do jack para VMID) | Ajustes de 27/10/2026 |
 
 ---
 
@@ -265,5 +288,6 @@ Premissas da tabela: 3V3A = 3,3 V; Vf máximo do BAT85S, interpolado entre 0,24 
 2. ~~Formato do esquemático (etapa 2)~~: **instruções para desenhar no KiCad** (netlist folha a folha), escolhido pelo usuário.
 3. Fazer o **teste reverso do U4** (Seção 3) quando possível. Não bloqueia o esquemático.
 4. Informar a **tolerância dos resistores do kit** (1 % ou 5 %; o burden pede 1 %) e se o kit tem **4,7 nF C0G/NP0** e qual a tensão nominal dos 10 µF.
-5. Quando o SCT chegar: medir quais contatos do plugue P2 levam o secundário.
+5. Quando o SCT chegar: confirmar por continuidade que o secundário está na ponta e no corpo do P2, com o anel
+   vazio (como indica a `SCT-013_familia_YHDC.pdf`).
 6. Quando medir o 2C53P: dizer se os 3,0 V do gerador são de pico ou pico a pico, e a impedância de saída.

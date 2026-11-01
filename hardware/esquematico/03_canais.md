@@ -8,9 +8,9 @@ Três canais iguais: jack P2 do SCT-013 → burden 150 Ω (sempre no jack) → j
 Canal A (repetir para B e C com as referências da tabela):
 
 J1.T ── SCT_A ─┬── R1 150R ── VMID
-               ├── JP1.1
-               └── R18 0 (DNP) ── RING_A ── J1.R
+               └── JP1.1
 J1.S ── VMID
+J1.R: X (anel vazio no plugue do SCT-013)
 
 JP1.2 ── SEL_A ── R4 4K7 ── ADC_A ─┬── C1 4.7nF ── GND
 JP1.3 ── BUS_TESTE                 ├── D1 BAT85S: A em ADC_A, K em +3.3VA
@@ -21,24 +21,21 @@ JP1.3 ── BUS_TESTE                 ├── D1 BAT85S: A em ADC_A, K em +3.
 
 | Ref. | Símbolo | Valor | Footprint | Observação |
 |---|---|---|---|---|
-| J1 | `Connector_Audio:AudioJack3` | SCT A | `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` | Ponta = secundário; corpo = VMID (o SCT é isolado). |
-| R18 | `Device:R` | 0 DNP | `Resistor_SMD:R_0805_2012Metric` | NÃO montar (DNP). Só se a medição do plugue do SCT mostrar o secundário no anel. **DNP.** |
+| J1 | `Connector_Audio:AudioJack3` | SCT A | `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` | Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X). |
 | R1 | `Device:R` | 150R | `Resistor_SMD:R_0805_2012Metric` | Burden 1 %: sempre ligado ao jack (RS-02). |
 | JP1 | `Connector_Generic:Conn_01x03` | SCT/GER A | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` | Shunt em 1-2 = sensor; 2-3 = barramento de teste (RI-02). |
 | R4 | `Device:R` | 4K7 | `Resistor_SMD:R_0805_2012Metric` |  |
 | C1 | `Device:C` | 4.7nF | `Capacitor_SMD:C_0805_2012Metric` | C0G/NP0. |
 | D1 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para 3V3A (K = 3V3A). |
 | D2 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para GND (A = GND). |
-| J2 | `Connector_Audio:AudioJack3` | SCT A | `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` | Ponta = secundário; corpo = VMID (o SCT é isolado). |
-| R19 | `Device:R` | 0 DNP | `Resistor_SMD:R_0805_2012Metric` | NÃO montar (DNP). Só se a medição do plugue do SCT mostrar o secundário no anel. **DNP.** |
+| J2 | `Connector_Audio:AudioJack3` | SCT A | `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` | Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X). |
 | R2 | `Device:R` | 150R | `Resistor_SMD:R_0805_2012Metric` | Burden 1 %: sempre ligado ao jack (RS-02). |
 | JP2 | `Connector_Generic:Conn_01x03` | SCT/GER A | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` | Shunt em 1-2 = sensor; 2-3 = barramento de teste (RI-02). |
 | R5 | `Device:R` | 4K7 | `Resistor_SMD:R_0805_2012Metric` |  |
 | C2 | `Device:C` | 4.7nF | `Capacitor_SMD:C_0805_2012Metric` | C0G/NP0. |
 | D3 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para 3V3A (K = 3V3A). |
 | D4 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para GND (A = GND). |
-| J3 | `Connector_Audio:AudioJack3` | SCT A | `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` | Ponta = secundário; corpo = VMID (o SCT é isolado). |
-| R20 | `Device:R` | 0 DNP | `Resistor_SMD:R_0805_2012Metric` | NÃO montar (DNP). Só se a medição do plugue do SCT mostrar o secundário no anel. **DNP.** |
+| J3 | `Connector_Audio:AudioJack3` | SCT A | `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` | Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X). |
 | R3 | `Device:R` | 150R | `Resistor_SMD:R_0805_2012Metric` | Burden 1 %: sempre ligado ao jack (RS-02). |
 | JP3 | `Connector_Generic:Conn_01x03` | SCT/GER A | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` | Shunt em 1-2 = sensor; 2-3 = barramento de teste (RI-02). |
 | R6 | `Device:R` | 4K7 | `Resistor_SMD:R_0805_2012Metric` |  |
@@ -53,10 +50,7 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | Ref. | Pino | Rede | Tipo |
 |---|---|---|---|
 | J1 | T | SCT_A | fio |
-| J1 | R | RING_A | fio |
 | J1 | S | VMID | label |
-| R18 | 1 | RING_A | fio |
-| R18 | 2 | SCT_A | fio |
 | R1 | 1 | SCT_A | fio |
 | R1 | 2 | VMID | label |
 | JP1 | 1 | SCT_A | fio |
@@ -71,10 +65,7 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | D2 | 1 (K) | ADC_A | label |
 | D2 | 2 (A) | GND | símbolo de alimentação |
 | J2 | T | SCT_B | fio |
-| J2 | R | RING_B | fio |
 | J2 | S | VMID | label |
-| R19 | 1 | RING_B | fio |
-| R19 | 2 | SCT_B | fio |
 | R2 | 1 | SCT_B | fio |
 | R2 | 2 | VMID | label |
 | JP2 | 1 | SCT_B | fio |
@@ -89,10 +80,7 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | D4 | 1 (K) | ADC_B | label |
 | D4 | 2 (A) | GND | símbolo de alimentação |
 | J3 | T | SCT_C | fio |
-| J3 | R | RING_C | fio |
 | J3 | S | VMID | label |
-| R20 | 1 | RING_C | fio |
-| R20 | 2 | SCT_C | fio |
 | R3 | 1 | SCT_C | fio |
 | R3 | 2 | VMID | label |
 | JP3 | 1 | SCT_C | fio |
@@ -106,6 +94,8 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | D5 | 2 (A) | ADC_C | label |
 | D6 | 1 (K) | ADC_C | label |
 | D6 | 2 (A) | GND | símbolo de alimentação |
+
+**Marcador de não conexão (X, tecla Q) no anel (R) de J1, J2 e J3.**
 
 ## Campo Datasheet
 

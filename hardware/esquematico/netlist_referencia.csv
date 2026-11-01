@@ -36,9 +36,6 @@ ADC_C,D5,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
 ADC_C,D6,1,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
 ADC_C,R6,1,4K7,Resistor_SMD:R_0805_2012Metric
 ADC_C,U3,3,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
-ADC_VMID,C7,1,4.7nF,Capacitor_SMD:C_0805_2012Metric
-ADC_VMID,R11,2,4K7,Resistor_SMD:R_0805_2012Metric
-ADC_VMID,U3,4,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
 BOTAO,SW1,1,PB,Button_Switch_THT:SW_PUSH_6mm
 BOTAO,U3,8,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
 BUS_TESTE,JP1,3,SCT/GER A,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
@@ -79,7 +76,6 @@ GND,C3,2,4.7nF,Capacitor_SMD:C_0805_2012Metric
 GND,C4,2,10uF,Capacitor_SMD:C_0805_2012Metric
 GND,C5,2,100nF,Capacitor_SMD:C_0805_2012Metric
 GND,C6,2,100nF,Capacitor_SMD:C_0805_2012Metric
-GND,C7,2,4.7nF,Capacitor_SMD:C_0805_2012Metric
 GND,C9,2,100nF,Capacitor_SMD:C_0805_2012Metric
 GND,D11,2,P6KE22A,Diode_THT:D_DO-15_P12.70mm_Horizontal
 GND,D13,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
@@ -101,23 +97,14 @@ GND,U3,14,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
 GND,U3,15,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
 GND,U3,29,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
 GND,U3,30,WeAct_ESP32-C6-Mini,sctr:WeAct_ESP32-C6-Mini
-RING_A,J1,R,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
-RING_A,R18,1,0 DNP,Resistor_SMD:R_0805_2012Metric
-RING_B,J2,R,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
-RING_B,R19,1,0 DNP,Resistor_SMD:R_0805_2012Metric
-RING_C,J3,R,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
-RING_C,R20,1,0 DNP,Resistor_SMD:R_0805_2012Metric
 SCT_A,J1,T,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
 SCT_A,JP1,1,SCT/GER A,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
 SCT_A,R1,1,150R,Resistor_SMD:R_0805_2012Metric
-SCT_A,R18,2,0 DNP,Resistor_SMD:R_0805_2012Metric
 SCT_B,J2,T,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
 SCT_B,JP2,1,SCT/GER A,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
-SCT_B,R19,2,0 DNP,Resistor_SMD:R_0805_2012Metric
 SCT_B,R2,1,150R,Resistor_SMD:R_0805_2012Metric
 SCT_C,J3,T,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
 SCT_C,JP3,1,SCT/GER A,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
-SCT_C,R20,2,0 DNP,Resistor_SMD:R_0805_2012Metric
 SCT_C,R3,1,150R,Resistor_SMD:R_0805_2012Metric
 SEL_A,JP1,2,SCT/GER A,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
 SEL_A,R4,2,4K7,Resistor_SMD:R_0805_2012Metric
@@ -146,7 +133,6 @@ VMID,J1,S,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
 VMID,J2,S,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
 VMID,J3,S,SCT A,Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal
 VMID,R1,2,150R,Resistor_SMD:R_0805_2012Metric
-VMID,R10,1,0R,Resistor_SMD:R_0805_2012Metric
 VMID,R13,2,10K,Resistor_SMD:R_0805_2012Metric
 VMID,R2,2,150R,Resistor_SMD:R_0805_2012Metric
 VMID,R3,2,150R,Resistor_SMD:R_0805_2012Metric
@@ -158,5 +144,3 @@ VMID_DIV,C5,1,100nF,Capacitor_SMD:C_0805_2012Metric
 VMID_DIV,R7,2,10K,Resistor_SMD:R_0805_2012Metric
 VMID_DIV,R8,1,10K,Resistor_SMD:R_0805_2012Metric
 VMID_DIV,U1,3,MCP6002-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
-VMID_S,R10,2,0R,Resistor_SMD:R_0805_2012Metric
-VMID_S,R11,1,4K7,Resistor_SMD:R_0805_2012Metric
