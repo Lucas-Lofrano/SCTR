@@ -40,15 +40,14 @@ Disposição sugerida (sinal da esquerda para a direita; alimentação em cima):
 3. **Valores:** no formato da folha (`4.7nF`, `10K`, `150R`…). C0G/NP0 nos capacitores do RC e 1 % no
    burden e no divisor do Vmid ficam na coluna de observação e entram na BOM da etapa 4.
 4. **Redes:**
-   - **label** (tecla L, label local): nome exato. Labels nesta placa: `ADC_A`, `ADC_B`, `ADC_C`, `ADC_VMID`, `BOTAO`, `BUS_TESTE`, `DEGRAU`, `T_EVENTO`, `T_PERIODICO`, `UART_RX`, `UART_TX`, `VMID`.
+   - **label** (tecla L, label local): nome exato. Labels nesta placa: `ADC_A`, `ADC_B`, `ADC_C`, `BOTAO`, `BUS_TESTE`, `DEGRAU`, `T_EVENTO`, `T_PERIODICO`, `UART_RX`, `UART_TX`, `VMID`.
    - **símbolos de alimentação** (tecla P): `power:GND`, `power:+5V`, `power:+3V3`, `power:+3.3VA`.
    - **fio**: ligação direta; label opcional (ajuda a ler, não muda a netlist).
 5. **PWR_FLAG** (`power:PWR_FLAG`): um em VIN_P (#FLG01), um em GND (#FLG02) e um em +3.3VA (#FLG03).
    Sem eles o ERC acusa "entrada de alimentação sem fonte", porque essas redes são alimentadas por peças
    passivas (borne, ferrite).
-6. **Não conexão:** marcador X nos pinos sem uso do U3 (lista no arquivo 05).
-7. **DNP:** R18, R19 e R20 com a opção "Não montar (DNP)" marcada nas propriedades.
-8. **MCP6002 (U1):** o símbolo tem 3 unidades. A (buffer de Vmid) e C (alimentação) no subcircuito 02;
+6. **Não conexão:** marcador X nos pinos sem uso do U3 (lista no arquivo 05) e no anel (R) de J1, J2 e J3.
+7. **MCP6002 (U1):** o símbolo tem 3 unidades. A (buffer de Vmid) e C (alimentação) no subcircuito 02;
    B (buffer do barramento) no subcircuito 04.
 
 ## Conferência depois do desenho
@@ -73,4 +72,4 @@ Mudanças de circuito: no KiCad e no `circuito.py`, conferidas com `compara_netl
 
 ## Números do esquemático
 
-- 64 componentes (sem contar PWR_FLAG), 39 redes.
+- 58 componentes (sem contar PWR_FLAG), 34 redes.

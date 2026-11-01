@@ -43,17 +43,16 @@ M1 OUT+ ── 5V_EXT ──|>|── 5V_EXT_D ── JP4 (EXT) ── +5V      
                                                ├── C5 100nF ── GND
                                                └── U1A +IN (3)
 
-U1A: OUT (1) ligado a −IN (2) → VMID_BUF ── R9 100R ── VMID ─┬── C4 10uF ── GND
-                                                             └── R10 0R ── VMID_S ── R11 4K7 ── ADC_VMID ── C7 4.7nF ── GND
+U1A: OUT (1) ligado a −IN (2) → VMID_BUF ── R9 100R ── VMID ── C4 10uF ── GND
 U1C (alimentação): V+ (8) = +3.3VA ; V− (4) = GND
 """,
     "03_canais": r"""
 Canal A (repetir para B e C com as referências da tabela):
 
 J1.T ── SCT_A ─┬── R1 150R ── VMID
-               ├── JP1.1
-               └── R18 0 (DNP) ── RING_A ── J1.R
+               └── JP1.1
 J1.S ── VMID
+J1.R: X (anel vazio no plugue do SCT-013)
 
 JP1.2 ── SEL_A ── R4 4K7 ── ADC_A ─┬── C1 4.7nF ── GND
 JP1.3 ── BUS_TESTE                 ├── D1 BAT85S: A em ADC_A, K em +3.3VA
@@ -77,8 +76,8 @@ U3 (WeAct) lado esquerdo                         U3 (WeAct) lado direito
  1 IO0      ── ADC_A                              16 IO23     ── DEGRAU
  2 IO1      ── ADC_B                              17 IO22     ── T_PERIODICO
  3 IO2      ── ADC_C                              18 IO21     ── T_EVENTO
- 4 IO3      ── ADC_VMID                           19-21 IO20, IO19, IO18: X
- 5-7 IO4..IO6: X                                  22 RX/IO17  ── UART_RX
+ 4-7 IO3..IO6: X                                  19-21 IO20, IO19, IO18: X
+                                                  22 RX/IO17  ── UART_RX
  8 IO7      ── BOTAO                              23 TX/IO16  ── UART_TX
  9 IO8, 10 IO9, 11 CHIP_PU: X                     24-27 IO15, IO14, IO13, IO12: X
 12, 13 3V3  ── +3V3                               28 5V       ── +5V
@@ -94,7 +93,7 @@ OBJETIVOS = {
                       "100 µF → Mini560 5 V → diodo → jumper EXT → pino 5V da WeAct). Requisitos: "
                       "RS-01, RS-03, RS-04.",
     "02_vmid_3v3a": "Alimentação analógica 3V3A (ferrite a partir do 3V3 da WeAct) e referência "
-                    "Vmid = 3V3A/2 com buffer MCP6002-A; opção de medir Vmid no GPIO3. "
+                    "Vmid = 3V3A/2 com buffer MCP6002-A. "
                     "Requisitos: RR-04, RF-02.",
     "03_canais": "Três canais iguais: jack P2 do SCT-013 → burden 150 Ω (sempre no jack) → "
                  "jumper SCT/barramento → RC 4,7 kΩ + 4,7 nF → pino do ADC, com grampeamento "
@@ -141,6 +140,8 @@ def md_sub(chave, titulo):
                    "| U1 | 7 (OUT B) | BUS_TESTE | label |", "",
                    "A unidade B do U1 (MCP6002) é colocada aqui; o U1 está na tabela do "
                    "subcircuito 02."]
+    if chave == "03_canais":
+        linhas += ["", "**Marcador de não conexão (X, tecla Q) no anel (R) de J1, J2 e J3.**"]
     if chave == "05_controlador_conectores":
         nc = ", ".join(f"{p} ({PINOS_WEACT[p]})" for p in NAO_CONECTADOS["U3"])
         linhas += ["", f"**Marcador de não conexão (X, tecla Q) nos pinos do U3:** {nc}."]
@@ -194,9 +195,8 @@ Disposição sugerida (sinal da esquerda para a direita; alimentação em cima):
 5. **PWR_FLAG** (`power:PWR_FLAG`): um em VIN_P (#FLG01), um em GND (#FLG02) e um em +3.3VA (#FLG03).
    Sem eles o ERC acusa "entrada de alimentação sem fonte", porque essas redes são alimentadas por peças
    passivas (borne, ferrite).
-6. **Não conexão:** marcador X nos pinos sem uso do U3 (lista no arquivo 05).
-7. **DNP:** R18, R19 e R20 com a opção "Não montar (DNP)" marcada nas propriedades.
-8. **MCP6002 (U1):** o símbolo tem 3 unidades. A (buffer de Vmid) e C (alimentação) no subcircuito 02;
+6. **Não conexão:** marcador X nos pinos sem uso do U3 (lista no arquivo 05) e no anel (R) de J1, J2 e J3.
+7. **MCP6002 (U1):** o símbolo tem 3 unidades. A (buffer de Vmid) e C (alimentação) no subcircuito 02;
    B (buffer do barramento) no subcircuito 04.
 
 ## Conferência depois do desenho

@@ -227,7 +227,9 @@ Premissas da tabela: 3V3A = 3,3 V; Vf máximo do BAT85S, interpolado entre 0,24 
 - **Atualização (29/10/2026), pela `SCT-013_familia_YHDC.pdf` (p.1):**
   - Pinagem: o desenho do plugue indica, do corpo para a ponta, "L Output", "Vacancy" e "K Output". O secundário
     fica entre a **ponta (K) e o corpo (L)**, e o **anel fica vazio**. Bate com o esquemático (J1–J3: T = secundário,
-    S = VMID) e com R18–R20 DNP. Ainda conferir por continuidade no sensor comprado, porque o desenho é pequeno.
+    S = VMID). Ainda conferir por continuidade no sensor comprado, porque o desenho é pequeno.
+  - Com isso, os R18–R20 (0 Ω DNP do anel) foram **retirados** da folha em 01/11/2026 (decisão do usuário); o anel
+    de J1–J3 recebe marcador de não conexão. Se a continuidade mostrar outra pinagem, o anel é ligado por fio.
   - Proteção interna: o modelo de saída em corrente tem um **TVS entre K e L** ("current output type built-in
     protective diode"). A tensão do TVS não é informada. **Manter a regra** de não desplugar o P2 com carga.
   - Janela: **13 mm × 13 mm** (limita o número de voltas do condutor nos ensaios; depende do diâmetro externo do fio).
@@ -275,6 +277,8 @@ Premissas da tabela: 3V3A = 3,3 V; Vf máximo do BAT85S, interpolado entre 0,24 
 | CONTEXTO §6.3.1 (Segurança) | O datasheet confirma um TVS interno no SCT-013-000, sem tensão especificada; manter o procedimento de não desplugar com carga, citando `SCT-013_familia_YHDC.pdf` | Seção 5 (SCT-013-000) |
 | CONTEXTO §6.3.3; TR-01 RI-01 | Pinagem do P2 pela folha da família: secundário em ponta e corpo, anel vazio | Seção 5 (SCT-013-000) |
 | CONTEXTO §6.2 | Janela do SCT de 13 × 13 mm para as voltas adicionais; faixa de 0–10 A abaixo da região de linearidade especificada (10–120 A) | Seção 5 (SCT-013-000) |
+| TR-01 RF-02 e texto da eq. (c3); CONTEXTO §5.4, §6.3.4, §6.3.5 e §6.3.7 | Canal Vmid no GPIO3 (R10, R11, C7) **retirado** em 01/11/2026 (decisão do usuário): offset só pela média móvel exponencial com τ ≥ 1 s; GPIO3 sem uso; taxa agregada fica em 46.080 amostras/s (some a opção de 61.440) | Decisão de 01/11/2026 |
+| CONTEXTO §6.3.7 | Sem pinos de teste além de TP1 (GEN) e TP3 (BUS_TESTE): medir em pads e terminais (ex.: terminais THT dos BAT85S para ADC_x e 3V3A, corpo do jack para VMID) | Ajustes de 27/10/2026 |
 
 ---
 
