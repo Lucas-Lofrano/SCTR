@@ -36,43 +36,41 @@ M1 OUT+ ── 5V_EXT ──|>|── 5V_EXT_D ── JP4 (EXT) ── +5V      
                   D10 1N5819                                    #FLG02 em GND
 """,
     "02_vmid_3v3a": r"""
-+3V3 ── FB1 ── +3.3VA ─┬── C10 10u ── GND          #FLG03 e TP5 em +3.3VA
-                       ├── C11 100n ── GND
-                       ├── C6 100n ── GND          (junto do pino 8 do U1)
-                       └── R7 10k ── VMID_DIV ─┬── R8 10k ── GND
-                                               ├── C5 100n ── GND
++3V3 ── FB1 ── +3.3VA ─┬── C10 10uF ── GND         #FLG03 em +3.3VA
+                       ├── C11 100nF ── GND
+                       ├── C6 100nF ── GND         (junto do pino 8 do U1)
+                       └── R7 10K ── VMID_DIV ─┬── R8 10K ── GND
+                                               ├── C5 100nF ── GND
                                                └── U1A +IN (3)
 
-U1A: OUT (1) ligado a −IN (2) → VMID_BUF ── R9 100 ── VMID ─┬── C4 10u ── GND
-                                                            ├── TP4
-                                                            └── R10 0 ── VMID_S ── R11 4k7 ── ADC_VMID ── C7 4n7 ── GND
+U1A: OUT (1) ligado a −IN (2) → VMID_BUF ── R9 100R ── VMID ─┬── C4 10uF ── GND
+                                                             └── R10 0R ── VMID_S ── R11 4K7 ── ADC_VMID ── C7 4.7nF ── GND
 U1C (alimentação): V+ (8) = +3.3VA ; V− (4) = GND
 """,
     "03_canais": r"""
 Canal A (repetir para B e C com as referências da tabela):
 
-J1.T ── SCT_A ─┬── R1 150 1% ── VMID
+J1.T ── SCT_A ─┬── R1 150R ── VMID
                ├── JP1.1
                └── R18 0 (DNP) ── RING_A ── J1.R
 J1.S ── VMID
 
-JP1.2 ── SEL_A ── R4 4k7 ── ADC_A ─┬── C1 4n7 C0G ── GND
+JP1.2 ── SEL_A ── R4 4K7 ── ADC_A ─┬── C1 4.7nF ── GND
 JP1.3 ── BUS_TESTE                 ├── D1 BAT85S: A em ADC_A, K em +3.3VA
-                                   ├── D2 BAT85S: K em ADC_A, A em GND
-                                   └── TP6
+                                   └── D2 BAT85S: K em ADC_A, A em GND
 """,
     "04_gerador_degrau": r"""
-TP1 (GEN) ── GEN_IN ── R15 1k ── GEN_R ── C8 22u NP ── GEN_X ─┬── R12 10k ── GEN_M ── R16 1k ──┬── GEN_B
+TP1 (GEN) ── GEN_IN ── R15 1K ── GEN_R ── C8 22u NP ── GEN_X ─┬── R12 10K ── GEN_M ── R16 1K ──┬── GEN_B
                                                              ├── U2 A (1)          U2 B (2) ───┤
-                                                             ├── D12: A em GEN_X, K em +3.3VA ├── R13 10k ── VMID
+                                                             ├── D12: A em GEN_X, K em +3.3VA ├── R13 10K ── VMID
                                                              └── D13: K em GEN_X, A em GND    ├── D7: A em GEN_B, K em +3.3VA
                                                                                               ├── D8: K em GEN_B, A em GND
-                                                                                              └── R17 10k ── GEN_BUF_IN ── U1B +IN (5)
+                                                                                              └── R17 10K ── GEN_BUF_IN ── U1B +IN (5)
 
 U1B: OUT (7) ligado a −IN (6) → BUS_TESTE (label) ── TP3
-U2: GND (3) = GND ; VCC (5) = +3.3VA, com C9 100n até GND ; C (4) = DEGRAU (label) ── R14 4k7 ── GND
+U2: GND (3) = GND ; VCC (5) = +3.3VA, com C9 100nF até GND ; C (4) = DEGRAU (label) ── R14 4K7 ── GND
 SW1: pino 1 = BOTAO (label) ; pino 2 = GND
-TP2 (laço GND) = GND
+Garra de terra do gerador: pino 4 (GND) do J7
 """,
     "05_controlador_conectores": r"""
 U3 (WeAct) lado esquerdo                         U3 (WeAct) lado direito
@@ -87,7 +85,7 @@ U3 (WeAct) lado esquerdo                         U3 (WeAct) lado direito
 14, 15 GND  ── GND                                29, 30 GND  ── GND
 
 J7: 1 T_EVENTO, 2 T_PERIODICO, 3 DEGRAU, 4 GND
-J8: 1 GND, 2 UART_TX, 3 UART_RX            TP9, TP10: GND
+J8: 1 GND, 2 UART_TX, 3 UART_RX
 """,
 }
 
@@ -105,7 +103,7 @@ OBJETIVOS = {
                          "pela chave SN74LVC1G66 (GPIO23) e buffer MCP6002-B que gera o barramento de "
                          "teste. Requisitos: RI-03, RS-05, RF-15.",
     "05_controlador_conectores": "WeAct ESP32-C6-Mini (barras fêmea 1×15), conector de tempos J7, "
-                                 "UART opcional J8 e pontos de GND. Requisitos: RR-01, RR-05, RI-04, "
+                                 "UART opcional J8. Requisitos: RR-01, RR-05, RI-04, "
                                  "RF-16 (LED da própria WeAct).",
 }
 
@@ -169,10 +167,10 @@ Disposição sugerida (sinal da esquerda para a direita; alimentação em cima):
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  01 Alimentação              02 Vmid e 3V3A                  05 Controlador (U3)     │
-│  (J4 … JP4)                  (FB1, U1A, R9/C4)               + J7, J8, TP9, TP10     │
+│  (J4 … JP4)                  (FB1, U1A, R9/C4)               + J7, J8                │
 │                                                                                        │
 │  03 Canal A        03 Canal B        03 Canal C              04 Gerador e degrau     │
-│  (J1 … TP6)        (J2 … TP7)        (J3 … TP8)              (TP1 … U1B, SW1)        │
+│  (J1 … D2)         (J2 … D4)         (J3 … D6)               (TP1 … U1B, SW1)        │
 │                                                                       [bloco título]  │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -187,16 +185,18 @@ Disposição sugerida (sinal da esquerda para a direita; alimentação em cima):
    e corrigir depois; a comparação da netlist é feita por referência.
 2. **Campos:** preencher Valor, Footprint e Datasheet como nas tabelas. O M1 (Mini560) fica com o footprint
    vazio até o módulo ser comprado.
-3. **Redes:**
+3. **Valores:** no formato da folha (`4.7nF`, `10K`, `150R`…). C0G/NP0 nos capacitores do RC e 1 % no
+   burden e no divisor do Vmid ficam na coluna de observação e entram na BOM da etapa 4.
+4. **Redes:**
    - **label** (tecla L, label local): nome exato. Labels nesta placa: {labels}.
    - **símbolos de alimentação** (tecla P): `power:GND`, `power:+5V`, `power:+3V3`, `power:+3.3VA`.
    - **fio**: ligação direta; label opcional (ajuda a ler, não muda a netlist).
-4. **PWR_FLAG** (`power:PWR_FLAG`): um em VIN_P (#FLG01), um em GND (#FLG02) e um em +3.3VA (#FLG03).
+5. **PWR_FLAG** (`power:PWR_FLAG`): um em VIN_P (#FLG01), um em GND (#FLG02) e um em +3.3VA (#FLG03).
    Sem eles o ERC acusa "entrada de alimentação sem fonte", porque essas redes são alimentadas por peças
    passivas (borne, ferrite).
-5. **Não conexão:** marcador X nos pinos sem uso do U3 (lista no arquivo 05).
-6. **DNP:** R18, R19 e R20 com a opção "Não montar (DNP)" marcada nas propriedades.
-7. **MCP6002 (U1):** o símbolo tem 3 unidades. A (buffer de Vmid) e C (alimentação) no subcircuito 02;
+6. **Não conexão:** marcador X nos pinos sem uso do U3 (lista no arquivo 05).
+7. **DNP:** R18, R19 e R20 com a opção "Não montar (DNP)" marcada nas propriedades.
+8. **MCP6002 (U1):** o símbolo tem 3 unidades. A (buffer de Vmid) e C (alimentação) no subcircuito 02;
    B (buffer do barramento) no subcircuito 04.
 
 ## Conferência depois do desenho
@@ -212,18 +212,12 @@ O comparador exporta a sua netlist e confere, para cada componente, valor e foot
 o conjunto exato de pinos (`netlist_referencia.csv`). A leitura não altera o arquivo, mas qualquer correção
 minha só é feita com o KiCad fechado.
 
-## Folha gerada
+## Folha mantida no KiCad
 
-A folha atual foi gerada por `gera_esquematico.py` (decisão do usuário em 27/10/2026), com a mesma netlist
-de `circuito.py` e a disposição descrita acima. Para regenerar (com o KiCad fechado; reescreve a folha
-inteira, preservando o bloco de título):
-
-```bash
-python3 hardware/esquematico/gera_esquematico.py
-```
-
-Ajustes feitos à mão no KiCad se perdem ao regenerar; depois de mexer na folha pelo KiCad, mudar o
-circuito pelo KiCad e conferir com `compara_netlist.py`.
+A primeira versão completa da folha saiu de `gera_esquematico.py` (27/10/2026). Depois disso o usuário
+reposicionou peças e retirou pontos de teste no KiCad, então a folha passou a ser mantida no KiCad. O
+`gera_esquematico.py` fica só como registro e não deve ser rodado: ele reescreveria a folha inteira.
+Mudanças de circuito: no KiCad e no `circuito.py`, conferidas com `compara_netlist.py`.
 
 ## Números do esquemático
 

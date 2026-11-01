@@ -1,6 +1,6 @@
 # Controlador e conectores
 
-WeAct ESP32-C6-Mini (barras fêmea 1×15), conector de tempos J7, UART opcional J8 e pontos de GND. Requisitos: RR-01, RR-05, RI-04, RF-16 (LED da própria WeAct).
+WeAct ESP32-C6-Mini (barras fêmea 1×15), conector de tempos J7, UART opcional J8. Requisitos: RR-01, RR-05, RI-04, RF-16 (LED da própria WeAct).
 
 ## Diagrama de ligação
 
@@ -17,7 +17,7 @@ U3 (WeAct) lado esquerdo                         U3 (WeAct) lado direito
 14, 15 GND  ── GND                                29, 30 GND  ── GND
 
 J7: 1 T_EVENTO, 2 T_PERIODICO, 3 DEGRAU, 4 GND
-J8: 1 GND, 2 UART_TX, 3 UART_RX            TP9, TP10: GND
+J8: 1 GND, 2 UART_TX, 3 UART_RX
 ```
 
 ## Componentes
@@ -25,10 +25,8 @@ J8: 1 GND, 2 UART_TX, 3 UART_RX            TP9, TP10: GND
 | Ref. | Símbolo | Valor | Footprint | Observação |
 |---|---|---|---|---|
 | U3 | `sctr:WeAct_ESP32-C6-Mini` | WeAct_ESP32-C6-Mini | `sctr:WeAct_ESP32-C6-Mini` | Montada sobre 2 barras fêmea 1x15. Pinos sem uso recebem marcador de não conexão (X). |
-| J7 | `Connector_Generic:Conn_01x04` | TESTE TEMPO | `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical` | RI-04: GPIO21, GPIO22, GPIO23, GND. |
+| J7 | `Connector_Generic:Conn_01x04` | TESTE TEMPO | `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical` | RI-04: GPIO21, GPIO22, GPIO23, GND. O pino 4 (GND) também recebe a garra de terra do gerador (o laço TP2 foi retirado). |
 | J8 | `Connector_Generic:Conn_01x03` | UART (opc.) | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` | Opcional (K6); o log padrão sai pela USB. TX = saída do ESP32. |
-| TP9 | `Connector:TestPoint` | GND | `Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical` | Perto dos pontos analógicos (BUS_TESTE/ADC). |
-| TP10 | `Connector:TestPoint` | GND | `Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical` | Perto de VMID/3V3A. |
 
 ## Ligações (pino → rede)
 
@@ -60,8 +58,6 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | J8 | 1 | GND | símbolo de alimentação |
 | J8 | 2 | UART_TX | label |
 | J8 | 3 | UART_RX | label |
-| TP9 | 1 | GND | símbolo de alimentação |
-| TP10 | 1 | GND | símbolo de alimentação |
 
 **Marcador de não conexão (X, tecla Q) nos pinos do U3:** 5 (IO4), 6 (IO5), 7 (IO6), 9 (IO8), 10 (IO9), 11 (CHIP_PU), 19 (IO20), 20 (IO19), 21 (IO18), 24 (IO15), 25 (IO14), 26 (IO13), 27 (IO12).
 

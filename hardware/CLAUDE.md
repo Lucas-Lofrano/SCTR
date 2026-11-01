@@ -126,6 +126,11 @@ requisito → elemento do esquemático/layout → como verificar.
     resto. A folha inteira passou a ser gerada por `gera_esquematico.py` (lê `circuito.py`; usa `sexpr.py`),
     com as referências e os labels das instruções. Borne J4: Phoenix MPT 2,54 mm (escolha do usuário).
     ERC: 0 violações; `compara_netlist.py`: 0 divergências.
-  - Para mudar o circuito antes de qualquer edição manual da folha: editar `circuito.py` e rodar
-    `gera_instrucoes.py` e `gera_esquematico.py` (não editar os .md). Depois de o usuário editar a folha no
-    KiCad, não regenerar: mudar pelo KiCad e conferir com `compara_netlist.py`.
+  - Ajustes do usuário no KiCad (27/10/2026): posições; retirados TP2 (laço GND), TP4, TP5, TP6–TP8, TP9 e
+    TP10 (ficaram TP1 = GEN e TP3 = BUS_TESTE); labels VIN_P e 5V_EXT retirados; valores no formato
+    4.7nF/10K/150R; J2/J3 = "SCT A", JP2/JP3 = "SCT/GER A" e SW1 = "PB" (mantidos por decisão do usuário).
+    A garra de terra do gerador vai no pino 4 (GND) do J7. C0G e 1 % ficam nas observações, para a BOM.
+    `circuito.py` foi alinhado à folha: ERC 0 violações; `compara_netlist.py` 0 divergências.
+  - A folha agora é mantida no KiCad; `gera_esquematico.py` ficou só como registro e se recusa a rodar.
+    Para mudar o circuito: no KiCad e no `circuito.py` (depois `gera_instrucoes.py`; não editar os .md),
+    conferindo com `compara_netlist.py`.

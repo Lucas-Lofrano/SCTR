@@ -41,21 +41,21 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | J4 | 2 | GND | símbolo de alimentação |
 | F1 | 1 | VIN_EXT | fio |
 | F1 | 2 | VIN_F | fio |
-| D9 | 1 (K) | VIN_P | label |
+| D9 | 1 (K) | VIN_P | fio |
 | D9 | 2 (A) | VIN_F | fio |
-| D11 | 1 (K) | VIN_P | label |
+| D11 | 1 (K) | VIN_P | fio |
 | D11 | 2 (A) | GND | símbolo de alimentação |
-| C12 | 1 (+) | VIN_P | label |
+| C12 | 1 (+) | VIN_P | fio |
 | C12 | 2 (−) | GND | símbolo de alimentação |
-| M1 | 1 (IN+) | VIN_P | label |
+| M1 | 1 (IN+) | VIN_P | fio |
 | M1 | 2 (IN−) | GND | símbolo de alimentação |
-| M1 | 3 (OUT+) | 5V_EXT | label |
+| M1 | 3 (OUT+) | 5V_EXT | fio |
 | M1 | 4 (OUT−) | GND | símbolo de alimentação |
 | D10 | 1 (K) | 5V_EXT_D | fio |
-| D10 | 2 (A) | 5V_EXT | label |
+| D10 | 2 (A) | 5V_EXT | fio |
 | JP4 | 1 | 5V_EXT_D | fio |
 | JP4 | 2 | +5V | símbolo de alimentação |
-| #FLG01 | 1 | VIN_P | label |
+| #FLG01 | 1 | VIN_P | fio |
 | #FLG02 | 1 | GND | símbolo de alimentação |
 
 ## Campo Datasheet

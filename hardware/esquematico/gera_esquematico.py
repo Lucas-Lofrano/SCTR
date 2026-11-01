@@ -5,9 +5,9 @@ Valores, footprints e ligações vêm de circuito.py; aqui fica só a disposiç�
 símbolo e traçado dos fios). O cabeçalho do arquivo existente (uuid da folha, bloco de título) é
 preservado; o resto é reescrito.
 
-Uso (com o KiCad fechado):
-  python3 gera_esquematico.py            escreve hardware/modulo1/sctr_mod1.kicad_sch
-  python3 gera_esquematico.py saida.sch  escreve em outro arquivo
+Registro: gerou a primeira versão completa da folha (27/10/2026). Depois o usuário reposicionou peças e
+retirou pontos de teste no KiCad, e a folha passou a ser mantida lá; este script não acompanha mais a
+disposição nem os pontos de teste retirados e se recusa a rodar.
 
 Depois: kicad-cli sch erc ... e python3 compara_netlist.py.
 
@@ -572,6 +572,8 @@ def controlador(f):
 
 
 def main(argv):
+    sys.exit("A folha agora é mantida no KiCad; gera_esquematico.py ficou só como registro "
+             "(ver README.md, seção 'Folha mantida no KiCad').")
     saida = argv[0] if argv else SCH
     cabecalho = parse(open(SCH, encoding="utf-8").read())
     f = Folha()
