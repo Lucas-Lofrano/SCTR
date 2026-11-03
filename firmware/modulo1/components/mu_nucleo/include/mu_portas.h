@@ -32,6 +32,12 @@ typedef struct {
 
 typedef struct {
     void *ctx;
+    /* Eq. (c2) do TR-01: código do ADC, com 4 bits de fração, para milivolts com 4 bits de fração. */
+    int32_t (*codigo_para_mv)(void *ctx, int32_t codigo_q4);
+} mu_porta_calibracao_t;
+
+typedef struct {
+    void *ctx;
     int64_t (*agora_us)(void *ctx);
 } mu_porta_relogio_t;
 

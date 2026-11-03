@@ -7,11 +7,11 @@
 #define TABELA_BITS 12
 #define TABELA_TAMANHO (1u << TABELA_BITS)
 
-/* (1,65 V / 3,3 V) * 4095 = 2047,5 códigos, em Q15. */
-#define CENTRO_Q15 (4095 * (1 << 14))
-
-/* Mantém amplitude * 32767 + CENTRO_Q15 dentro de int32_t: (2^31 - 67.092.480) / 32767 = 63.490. */
+/* Mantém amplitude * 32767 + centro_q15 dentro de int32_t: (2^31 - 67.092.480) / 32767 = 63.490. */
 #define AMPLITUDE_MAX 60000
+
+/* 3300 mV / 4095 códigos em Q16: 0,805861 * 65536 = 52812,9. */
+#define MV_POR_CODIGO_Q16 52813
 
 #define SEM_DEGRAU UINT64_MAX
 #define SEM_FALHA UINT64_MAX
@@ -44,7 +44,7 @@ static uint16_t gerar_codigo(const mu_mock_canal_t *canal, uint64_t conversao)
     /* Multiplicação módulo 2^32: a fase continua correta quando conversao passa de 32 bits. */
     uint32_t fase = canal->fase_inicial + canal->passo * (uint32_t)conversao;
     int32_t amplitude = conversao >= canal->conversao_degrau ? canal->amplitude_degrau : canal->amplitude;
-    int32_t codigo = (CENTRO_Q15 + amplitude * s_tabela[fase >> (32 - TABELA_BITS)] + (1 << 14)) >> 15;
+    int32_t codigo = (canal->centro_q15 + amplitude * s_tabela[fase >> (32 - TABELA_BITS)] + (1 << 14)) >> 15;
 
     if (codigo < 0) {
         return 0;
@@ -74,6 +74,12 @@ static mu_status_t adc_ler_quadro(void *ctx, mu_quadro_t *quadro, uint32_t esper
     quadro->t_us = mu_quadros_para_us(adc->quadros);
     adc->relogio->t_us = quadro->t_us;
     return MU_OK;
+}
+
+static int32_t calibracao_ideal(void *ctx, int32_t codigo_q4)
+{
+    (void)ctx;
+    return (int32_t)(((int64_t)codigo_q4 * MV_POR_CODIGO_Q16 + (1 << 15)) >> 16);
 }
 
 static int64_t relogio_agora_us(void *ctx)
@@ -112,6 +118,8 @@ void mu_mock_adc_iniciar(mu_mock_adc_t *adc, mu_mock_relogio_t *relogio, const m
         mu_mock_canal_t *canal = &adc->canais[fase];
         canal->fase_inicial = (uint32_t)llround((double)sinais[fase].fase_graus / 360.0 * 4294967296.0);
         canal->passo = (uint32_t)llround((double)sinais[fase].freq_hz / MU_TAXA_CONVERSOES_HZ * 4294967296.0);
+        canal->centro_q15 = (int32_t)lround((1650.0 + (double)sinais[fase].vmid_desvio_mv) / 3300.0 *
+                                            MU_ADC_CODIGO_MAX * 32768.0);
         canal->amplitude = corrente_para_amplitude(sinais[fase].i_rms_a);
         canal->amplitude_degrau = canal->amplitude;
         canal->conversao_degrau = SEM_DEGRAU;
@@ -136,6 +144,11 @@ void mu_mock_adc_agendar_falha(mu_mock_adc_t *adc, uint64_t apos_quadros, mu_sta
 mu_porta_adc_t mu_mock_adc_porta(mu_mock_adc_t *adc)
 {
     return (mu_porta_adc_t){.ctx = adc, .ler_quadro = adc_ler_quadro};
+}
+
+mu_porta_calibracao_t mu_mock_calibracao_porta(void)
+{
+    return (mu_porta_calibracao_t){.ctx = NULL, .codigo_para_mv = calibracao_ideal};
 }
 
 mu_porta_rede_t mu_mock_rede_porta(mu_mock_rede_t *rede)

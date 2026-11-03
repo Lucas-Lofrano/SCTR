@@ -25,11 +25,13 @@ typedef struct {
     float i_rms_a;
     float freq_hz;
     float fase_graus;
+    float vmid_desvio_mv; /* desvio de Vmid em relação a 1,65 V; zero é o valor nominal */
 } mu_mock_sinal_t;
 
 typedef struct {
     uint32_t fase_inicial;
     uint32_t passo;
+    int32_t centro_q15;
     int32_t amplitude;
     int32_t amplitude_degrau;
     uint64_t conversao_degrau;
@@ -62,5 +64,8 @@ void mu_mock_adc_agendar_degrau(mu_mock_adc_t *adc, int fase, int64_t t_us, floa
 void mu_mock_adc_agendar_falha(mu_mock_adc_t *adc, uint64_t apos_quadros, mu_status_t falha);
 
 mu_porta_adc_t mu_mock_adc_porta(mu_mock_adc_t *adc);
+
+/* Inverso exato do modelo do ADC mock: 3300 mV / 4095 códigos, sem a curva real de calibração do ESP-IDF. */
+mu_porta_calibracao_t mu_mock_calibracao_porta(void);
 
 mu_porta_rede_t mu_mock_rede_porta(mu_mock_rede_t *rede);

@@ -14,6 +14,8 @@
 
 #include "mu_mock.h"
 #include "mu_proc.h"
+#include "mu_rms.h"
+#include "testes.h"
 #include "unity.h"
 
 #define CODIGOS_POR_AMPERE 157.94
@@ -36,10 +38,17 @@ static void iniciar(float rms_a, float rms_b, float rms_c)
         {.i_rms_a = rms_c, .freq_hz = 60.0f},
     };
 
+    static const mu_calibracao_fase_t cal[MU_NUM_FASES] = {
+        {.ganho_q14 = MU_GANHO_UNITARIO_Q14},
+        {.ganho_q14 = MU_GANHO_UNITARIO_Q14},
+        {.ganho_q14 = MU_GANHO_UNITARIO_Q14},
+    };
+
     s_relogio.t_us = 0;
     mu_mock_adc_iniciar(&s_adc, &s_relogio, sinais);
     mu_porta_adc_t porta = mu_mock_adc_porta(&s_adc);
-    mu_proc_iniciar(&s_proc, &porta);
+    mu_porta_calibracao_t calibracao = mu_mock_calibracao_porta();
+    mu_proc_iniciar(&s_proc, &porta, &calibracao, cal);
 }
 
 static extremos_t rodar(uint32_t quadros)
@@ -227,9 +236,8 @@ static void test_rede_mock(void)
     TEST_ASSERT_EQUAL_UINT32(1, rede.rejeitados);
 }
 
-void app_main(void)
+void rodar_testes_integracao(void)
 {
-    UNITY_BEGIN();
     RUN_TEST(test_taxa_de_quadros_em_60_s);
     RUN_TEST(test_128_quadros_em_100_ms);
     RUN_TEST(test_fases_identificadas);
@@ -241,5 +249,4 @@ void app_main(void)
     RUN_TEST(test_falha_estouro);
     RUN_TEST(test_mock_deterministico);
     RUN_TEST(test_rede_mock);
-    exit(UNITY_END());
 }

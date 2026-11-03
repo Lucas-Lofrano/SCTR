@@ -1,4 +1,4 @@
-idf_component_register(SRCS "test_integracao.c"
+idf_component_register(SRCS "test_principal.c" "test_integracao.c" "test_cadeia.c"
                        PRIV_REQUIRES unity mu_nucleo mu_mock)
 
 target_link_libraries(${COMPONENT_LIB} PRIVATE m)
