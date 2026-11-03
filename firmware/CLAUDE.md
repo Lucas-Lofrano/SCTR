@@ -10,7 +10,9 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
 - Extensão do VS Code: 2.3.0 instalada; ainda não confirmado se ela reconhece a instalação do EIM.
 - O projeto ESP-IDF fica em `firmware/modulo1/`.
 - Ferramentas de bancada: FNIRSI 2C53P (osciloscópio/gerador) e analisador lógico WeActStudio.
-  WeAct ESP32-C6-Mini e roteador dedicado disponíveis, segundo o usuário.
+  Roteador dedicado disponível, segundo o usuário; ainda não usado.
+- WeAct lida pelo esptool em 03/11/2026: ESP32-C6FH4 rev. v0.2, cristal de 40 MHz, flash embutida de **4 MB**
+  (o padrão do IDF é 2 MB: definir 4 MB no `sdkconfig.defaults`). Grava pela USB nativa, em `/dev/ttyACM0`.
 
 ## Testes sem a PCB (decisão do usuário: PC e WeAct)
 
@@ -32,8 +34,9 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
 
 ## Estado atual
 
-- Etapa 1 (setup do ambiente) concluída em 03/11/2026: `hello_world` do IDF compila para `esp32c6` e compila e
-  roda no alvo `linux`. Gravação na WeAct e porta serial ainda não testadas (placa não conectada).
+- Etapa 1 (setup do ambiente) concluída em 03/11/2026: `hello_world` do IDF compila e roda no alvo `linux` e na
+  WeAct (gravação com hash verificado; boot e reinício por software lidos na serial USB).
+- Log na UART dos GPIO16/17 (RI-05) ainda não verificado: a leitura foi pela USB, não por esses pinos.
 - `firmware/modulo1/` ainda não existe.
 - Mudanças apontadas ao usuário, a aplicar por ele: referência `[espidf]` do TR-01 (cita v5.2.2; usar v6.1);
   PA-07/PR-06 (prioridade 23 da tarefa `wifi` não confirmada; `tiT` = 18 confirmada na v6.1); menções ao Vmid
