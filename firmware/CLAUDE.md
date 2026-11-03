@@ -37,7 +37,14 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
 - Etapa 1 (setup do ambiente) concluída em 03/11/2026: `hello_world` do IDF compila e roda no alvo `linux` e na
   WeAct (gravação com hash verificado; boot e reinício por software lidos na serial USB).
 - Log na UART dos GPIO16/17 (RI-05) ainda não verificado: a leitura foi pela USB, não por esses pinos.
-- `firmware/modulo1/` ainda não existe.
+- Etapa 2 (estrutura do projeto) em `firmware/modulo1/`: `mu_nucleo` (lógica sem dependência do IDF, por enquanto
+  só constantes, portas e esqueleto de T_PROC) e `mu_mock` (ADC, relógio e rede de teste).
+  Testes no PC: `firmware/modulo1/test/rodar_testes_host.sh` (11 testes; defeitos injetados foram detectados).
+  `main/main.c` é provisório: mede o custo do mock na placa, sem tarefas da Tabela de tarefas, Wi-Fi ou cadência
+  em tempo real.
+- Medido na WeAct a 160 MHz, sem Wi-Fi: mock + esqueleto de T_PROC custam 13,4 us por quadro (17.103 us / 1.280).
+  Descontar esse custo ao ler tempos de T_PROC nos ensaios com mock.
+- O script de ativação do EIM dá `exit 1` se carregado direto por outro script (testa `$0`): usar `bash -c`.
 - Mudanças apontadas ao usuário, a aplicar por ele: referência `[espidf]` do TR-01 (cita v5.2.2; usar v6.1);
   PA-07/PR-06 (prioridade 23 da tarefa `wifi` não confirmada; `tiT` = 18 confirmada na v6.1); menções ao Vmid
   no GPIO3 no TR-01 e no CONTEXTO_PROJETO.md (opção retirada do hardware; offset só por média móvel).
