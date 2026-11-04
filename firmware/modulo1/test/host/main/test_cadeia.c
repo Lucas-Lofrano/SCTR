@@ -28,11 +28,14 @@ static mu_proc_t s_proc;
 
 static void iniciar_sinais(const mu_mock_sinal_t sinais[MU_NUM_FASES])
 {
+    static mu_detector_config_t detector;
+
+    mu_detector_config_padrao(&detector);
     s_relogio.t_us = 0;
     mu_mock_adc_iniciar(&s_adc, &s_relogio, sinais);
     mu_porta_adc_t adc = mu_mock_adc_porta(&s_adc);
     mu_porta_calibracao_t calibracao = mu_mock_calibracao_porta();
-    mu_proc_iniciar(&s_proc, &adc, &calibracao, CAL_UNITARIA);
+    mu_proc_iniciar(&s_proc, &adc, &calibracao, CAL_UNITARIA, &detector, true, true);
 }
 
 static void iniciar(float rms_a, float rms_b, float rms_c)

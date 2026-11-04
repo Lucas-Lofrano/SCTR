@@ -44,11 +44,14 @@ static void iniciar(float rms_a, float rms_b, float rms_c)
         {.ganho_q14 = MU_GANHO_UNITARIO_Q14},
     };
 
+    static mu_detector_config_t detector;
+
+    mu_detector_config_padrao(&detector);
     s_relogio.t_us = 0;
     mu_mock_adc_iniciar(&s_adc, &s_relogio, sinais);
     mu_porta_adc_t porta = mu_mock_adc_porta(&s_adc);
     mu_porta_calibracao_t calibracao = mu_mock_calibracao_porta();
-    mu_proc_iniciar(&s_proc, &porta, &calibracao, cal);
+    mu_proc_iniciar(&s_proc, &porta, &calibracao, cal, &detector, true, true);
 }
 
 static extremos_t rodar(uint32_t quadros)

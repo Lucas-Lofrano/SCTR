@@ -16,6 +16,7 @@ typedef enum {
     MU_ERRO_SEM_QUADRO, /* RE-10: causaErro ADC_SEM_QUADRO */
     MU_ERRO_ESTOURO,    /* RE-10: causaErro ADC_ESTOURO */
     MU_ERRO_REDE,       /* RA-03: pacote descartado */
+    MU_ERRO_PARADO,     /* aquisição parada: estado ERRO ou pausa de gravação */
 } mu_status_t;
 
 /* Quadro já separado por fase: codigos[fase][k] é a k-ésima conversão daquela fase dentro do quadro. */
