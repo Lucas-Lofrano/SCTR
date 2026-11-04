@@ -19,3 +19,10 @@ CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
 # RD-07(b): utilização medida pela estatística de tempo de execução do FreeRTOS.
 CONFIG_FREERTOS_USE_TRACE_FACILITY=y
 CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+
+# T_PROC monta MED_EVENTO a cada 781,25 us: o padrão do IDF (-Og, para depuração) custa caro no caminho crítico.
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# RI-08: o cJSON é recursivo, e o padrão de 1000 níveis deixaria uma linha de 1023 '[' estourar a pilha de T_CFG.
+# O protocolo usa 4 níveis: raiz, parametros, calibracao e a fase.
+CONFIG_CJSON_NESTING_LIMIT=8

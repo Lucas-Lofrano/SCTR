@@ -1,0 +1,6 @@
+# T_PROC na IRAM: com o código na flash, o primeiro quadro depois de o cache esfriar levou 235 us, acima do prazo de
+# 200 us, e o Wi-Fi disputa o mesmo cache. Só o código: as constantes e os textos dos pacotes continuam na flash.
+[mapping:mu_nucleo]
+archive: libmu_nucleo.a
+entries:
+    * (noflash)

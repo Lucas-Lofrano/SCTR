@@ -1,2 +1,4 @@
-idf_component_register(SRCS "mu_canal.c" "mu_detector.c" "mu_fir.c" "mu_maquina.c" "mu_proc.c" "mu_rms.c"
-                       INCLUDE_DIRS "include")
+idf_component_register(SRCS "mu_canal.c" "mu_config.c" "mu_detector.c" "mu_fir.c" "mu_maquina.c" "mu_pacote.c"
+                            "mu_proc.c" "mu_rms.c" "mu_telemetria.c"
+                       INCLUDE_DIRS "include"
+                       LDFRAGMENTS "linker.lf")

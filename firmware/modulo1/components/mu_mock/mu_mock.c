@@ -155,3 +155,71 @@ mu_porta_rede_t mu_mock_rede_porta(mu_mock_rede_t *rede)
 {
     return (mu_porta_rede_t){.ctx = rede, .enviar_datagrama = rede_enviar_datagrama};
 }
+
+static mu_status_t fila_enfileirar(void *ctx, const void *dados, size_t tamanho)
+{
+    mu_mock_fila_t *fila = ctx;
+
+    if (fila->falhar) {
+        fila->rejeitados++;
+        return MU_ERRO_REDE;
+    }
+    fila->enfileirados++;
+    fila->ultimo_tamanho = tamanho;
+    fila->maior_tamanho = tamanho > fila->maior_tamanho ? tamanho : fila->maior_tamanho;
+    memcpy(fila->ultimo, dados, tamanho);
+    fila->ultimo[tamanho] = '\0';
+    return MU_OK;
+}
+
+mu_porta_fila_t mu_mock_fila_porta(mu_mock_fila_t *fila)
+{
+    return (mu_porta_fila_t){.ctx = fila, .enfileirar = fila_enfileirar};
+}
+
+static mu_status_t armazenamento_salvar(void *ctx, const void *dados, size_t tamanho)
+{
+    mu_mock_armazenamento_t *a = ctx;
+
+    if (a->falhar_salvar || tamanho > sizeof(a->dados)) {
+        return MU_ERRO_CORROMPIDO;
+    }
+    memcpy(a->dados, dados, tamanho);
+    a->tamanho = tamanho;
+    a->tem_dados = true;
+    a->gravacoes++;
+    return MU_OK;
+}
+
+static mu_status_t armazenamento_carregar(void *ctx, void *dados, size_t tamanho)
+{
+    mu_mock_armazenamento_t *a = ctx;
+
+    if (!a->tem_dados) {
+        return MU_ERRO_VAZIO;
+    }
+    if (a->corrompido || a->tamanho != tamanho) {
+        return MU_ERRO_CORROMPIDO;
+    }
+    memcpy(dados, a->dados, tamanho);
+    return MU_OK;
+}
+
+mu_porta_armazenamento_t mu_mock_armazenamento_porta(mu_mock_armazenamento_t *armazenamento)
+{
+    return (mu_porta_armazenamento_t){
+        .ctx = armazenamento, .salvar = armazenamento_salvar, .carregar = armazenamento_carregar};
+}
+
+static void degrau_comandar(void *ctx, bool ligar)
+{
+    mu_mock_degrau_t *degrau = ctx;
+
+    degrau->ligado = ligar;
+    degrau->comandos++;
+}
+
+mu_porta_degrau_t mu_mock_degrau_porta(mu_mock_degrau_t *degrau)
+{
+    return (mu_porta_degrau_t){.ctx = degrau, .comandar = degrau_comandar};
+}

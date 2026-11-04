@@ -9,27 +9,36 @@
 #include <stdint.h>
 
 #include "mu_canal.h"
+#include "mu_config.h"
 #include "mu_maquina.h"
 #include "mu_portas.h"
 
 /* RE-10: sem quadro por mais de 5 ms é falha de aquisição. */
 #define MU_PROC_ESPERA_QUADRO_US 5000u
 
+/* Cópia coerente do estado de T_PROC, para T_PER, que T_PROC pode preemptar no meio da leitura. */
 typedef struct {
-    uint32_t ganho_q14;     /* G_p: 0,5 a 2,0 (RP-01) */
-    uint32_t offset_rms_ma; /* O_p: 0 a 500 mA (RP-01) */
-} mu_calibracao_fase_t;
+    mu_estado_t estado;
+    mu_causa_erro_t causa_erro;
+    int64_t t_us;
+    uint32_t rms_ma[MU_NUM_FASES];
+    uint32_t iref_ma[MU_NUM_FASES];
+    uint8_t saturado;
+} mu_instantaneo_t;
 
 typedef struct {
     mu_porta_adc_t adc;
     mu_porta_calibracao_t calibracao;
     const mu_calibracao_fase_t *cal; /* uma por fase; trocar o ponteiro só entre quadros (RP-03) */
+    mu_config_gerente_t *configuracoes; /* opcional; lido na fronteira do quadro */
     mu_canal_t canais[MU_NUM_FASES];
     mu_maquina_t maquina;
     uint32_t i_rap_ma[MU_NUM_FASES]; /* RF-06: válido com mu_proc_buffers_completos */
     mu_saida_quadro_t saida;         /* resultado do último quadro */
     atomic_bool pausado;
     atomic_bool reiniciar_canais;
+    atomic_uint geracao; /* ímpar enquanto T_PROC altera o estado (mu_proc_instantaneo) */
+    uint32_t amostras_total; /* amostras decimadas por fase desde o início; RI-11 */
     uint32_t quadros;
     int64_t t_ultimo_us;
     int64_t intervalo_min_us;
@@ -39,6 +48,9 @@ typedef struct {
 void mu_proc_iniciar(mu_proc_t *proc, const mu_porta_adc_t *adc, const mu_porta_calibracao_t *calibracao,
                      const mu_calibracao_fase_t cal[MU_NUM_FASES], const mu_detector_config_t *detector,
                      bool habilitado, bool configuracao_valida);
+
+/* RP-03: daqui em diante, calibração e detector vêm do gerente, trocados na fronteira do quadro. */
+void mu_proc_usar_configuracoes(mu_proc_t *proc, mu_config_gerente_t *configuracoes);
 
 /*
  * Processa um quadro. Em erro de leitura, a máquina vai para ERRO e buffers e contadores ficam como estavam. Em ERRO a
@@ -58,3 +70,9 @@ bool mu_proc_buffers_completos(const mu_proc_t *proc);
 
 /* RF-05: RMS calibrado em mA sobre as n amostras mais recentes, com n = 32, 64 ou 128. Outro n devolve 0. */
 uint32_t mu_proc_rms_ma(const mu_proc_t *proc, int fase, uint32_t n);
+
+/* RA-06: máscara de fases com alguma das n amostras mais recentes no limite do ADC. */
+uint8_t mu_proc_saturado(const mu_proc_t *proc, uint32_t n);
+
+/* Para T_PER: lê de forma coerente, repetindo a leitura se T_PROC tiver preemptado no meio. */
+void mu_proc_instantaneo(const mu_proc_t *proc, uint32_t n, mu_instantaneo_t *instantaneo);

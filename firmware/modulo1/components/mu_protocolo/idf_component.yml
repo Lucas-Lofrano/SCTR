@@ -1,0 +1,3 @@
+# A v6 do ESP-IDF removeu o componente json; o guia de migração indica este do registro.
+dependencies:
+  espressif/cjson: "^1.7.19"

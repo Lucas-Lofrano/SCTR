@@ -41,10 +41,19 @@ typedef struct {
     uint32_t indice;
     uint32_t preenchidas;
     uint64_t somas[MU_CANAL_JANELAS];
+    uint32_t contador;         /* saídas do FIR desde o início */
+    uint32_t ultima_saturacao; /* contador da última saída com conversão no limite do ADC (RA-06) */
+    bool houve_saturacao;
 } mu_canal_t;
 
-/* Também serve para reiniciar buffers e somas depois de uma pausa da aquisição (RP-06, DEC-36). */
 void mu_canal_iniciar(mu_canal_t *canal);
+
+/*
+ * RP-06, DEC-36: buffers e somas recomeçam depois de uma pausa da aquisição. Preserva a média do offset e o histórico
+ * do FIR: o nível CC não muda numa pausa de milissegundos, e refazer a semente estouraria o prazo de RE-05
+ * (T_normal + 34 ms; só as 128 amostras levam 43 quadros = 33,6 ms).
+ */
+void mu_canal_reiniciar_buffers(mu_canal_t *canal);
 
 void mu_canal_processar(mu_canal_t *canal, const uint16_t codigos[MU_AMOSTRAS_POR_QUADRO],
                         const mu_porta_calibracao_t *calibracao);
@@ -56,3 +65,6 @@ uint64_t mu_canal_soma(const mu_canal_t *canal, uint32_t log2_n);
 
 /* Amostra d de idade em amostras: 0 é a mais recente. */
 int32_t mu_canal_amostra(const mu_canal_t *canal, uint32_t idade);
+
+/* RA-06: alguma das n saídas mais recentes do FIR veio de conversão com código 0 ou 4095. */
+bool mu_canal_saturado(const mu_canal_t *canal, uint32_t n);

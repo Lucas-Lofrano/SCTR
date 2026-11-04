@@ -1,0 +1,33 @@
+/*
+ * Montagem e enfileiramento da telemetria (RF-12, RF-13, RA-03, RI-09).
+ *
+ * mu_telemetria_evento roda em T_PROC e mu_telemetria_periodica em T_PER. Cada uma tem seu buffer, e a sequência é
+ * única e atômica, porque T_PROC pode preemptar T_PER na passagem de NORMAL para EVENTO.
+ */
+#pragma once
+
+#include <stdatomic.h>
+#include <stdint.h>
+
+#include "mu_pacote.h"
+#include "mu_proc.h"
+
+typedef struct {
+    mu_porta_fila_t fila;
+    mu_porta_relogio_t relogio;
+    atomic_uint sequencia;
+    atomic_uint descartados;
+    mu_causa_reinicio_t causa_reinicio;
+    char buffer_evento[MU_PACOTE_MAX];
+    char buffer_periodica[MU_PACOTE_MAX];
+} mu_telemetria_t;
+
+void mu_telemetria_iniciar(mu_telemetria_t *telemetria, const mu_porta_fila_t *fila,
+                           const mu_porta_relogio_t *relogio, mu_causa_reinicio_t causa_reinicio);
+
+/* Chamada por T_PROC quando proc->saida.publicar_evento. */
+mu_status_t mu_telemetria_evento(mu_telemetria_t *telemetria, const mu_proc_t *proc, const mu_config_t *cfg,
+                                 int64_t t_us);
+
+/* Chamada por T_PER a cada T_normal. Se o estado não publica (RF-12), devolve MU_OK sem consumir sequência. */
+mu_status_t mu_telemetria_periodica(mu_telemetria_t *telemetria, const mu_proc_t *proc, const mu_config_t *cfg);

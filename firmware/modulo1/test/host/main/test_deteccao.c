@@ -226,7 +226,7 @@ static void test_t02_de_ponta_a_ponta(void)
 
 /*
  * RP-06, DEC-36, RE-05: a pausa só vale em DESABILITADO; não gera T11; ao retomar, buffers e somas recomeçam, e a
- * habilitação aguarda 66 quadros.
+ * habilitação aguarda 128 amostras: 43 quadros = 33,6 ms.
  */
 static void test_pausa_de_gravacao(void)
 {
@@ -249,7 +249,7 @@ static void test_pausa_de_gravacao(void)
     mu_mock_adc_agendar_falha(&s_adc, UINT64_MAX, MU_OK);
     mu_proc_retomar(&s_proc);
     TEST_ASSERT_EQUAL(MU_ACK, mu_maquina_cfg_habilitado(&s_proc.maquina, true));
-    avancar(65);
+    avancar(42);
     TEST_ASSERT_FALSE(mu_proc_buffers_completos(&s_proc));
     TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
 

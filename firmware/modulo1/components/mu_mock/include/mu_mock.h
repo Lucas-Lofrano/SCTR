@@ -17,6 +17,8 @@
 
 #include "mu_portas.h"
 
+#define MU_PACOTE_MOCK_MAX 1472
+
 typedef struct {
     int64_t t_us;
 } mu_mock_relogio_t;
@@ -53,6 +55,30 @@ typedef struct {
     size_t ultimo_tamanho;
 } mu_mock_rede_t;
 
+/* Guarda o último pacote, para os testes o analisarem. */
+typedef struct {
+    bool falhar;
+    uint32_t enfileirados;
+    uint32_t rejeitados;
+    size_t maior_tamanho;
+    size_t ultimo_tamanho;
+    char ultimo[MU_PACOTE_MOCK_MAX + 1];
+} mu_mock_fila_t;
+
+typedef struct {
+    bool falhar_salvar;
+    bool corrompido;
+    bool tem_dados;
+    uint32_t gravacoes;
+    size_t tamanho;
+    uint8_t dados[512];
+} mu_mock_armazenamento_t;
+
+typedef struct {
+    bool ligado;
+    uint32_t comandos;
+} mu_mock_degrau_t;
+
 mu_porta_relogio_t mu_mock_relogio_porta(mu_mock_relogio_t *relogio);
 
 void mu_mock_adc_iniciar(mu_mock_adc_t *adc, mu_mock_relogio_t *relogio, const mu_mock_sinal_t sinais[MU_NUM_FASES]);
@@ -69,3 +95,9 @@ mu_porta_adc_t mu_mock_adc_porta(mu_mock_adc_t *adc);
 mu_porta_calibracao_t mu_mock_calibracao_porta(void);
 
 mu_porta_rede_t mu_mock_rede_porta(mu_mock_rede_t *rede);
+
+mu_porta_fila_t mu_mock_fila_porta(mu_mock_fila_t *fila);
+
+mu_porta_armazenamento_t mu_mock_armazenamento_porta(mu_mock_armazenamento_t *armazenamento);
+
+mu_porta_degrau_t mu_mock_degrau_porta(mu_mock_degrau_t *degrau);

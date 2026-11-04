@@ -19,6 +19,14 @@ void mu_canal_iniciar(mu_canal_t *canal)
     mu_fir_iniciar(&canal->fir);
 }
 
+void mu_canal_reiniciar_buffers(mu_canal_t *canal)
+{
+    memset(canal->amostras, 0, sizeof(canal->amostras));
+    memset(canal->somas, 0, sizeof(canal->somas));
+    canal->indice = 0;
+    canal->preenchidas = 0;
+}
+
 static void acumular(mu_canal_t *canal, int32_t d)
 {
     uint32_t novo = quadrado(d);
@@ -45,6 +53,15 @@ void mu_canal_processar(mu_canal_t *canal, const uint16_t codigos[MU_AMOSTRAS_PO
 
     for (int s = 0; s < MU_FIR_SAIDAS_POR_QUADRO; s++) {
         int32_t u = calibracao->codigo_para_mv(calibracao->ctx, y_q4[s]);
+
+        canal->contador++;
+        for (int k = s * MU_FIR_DECIMACAO; k < (s + 1) * MU_FIR_DECIMACAO; k++) {
+            if (codigos[k] == 0 || codigos[k] == MU_ADC_CODIGO_MAX) {
+                canal->ultima_saturacao = canal->contador;
+                canal->houve_saturacao = true;
+                break;
+            }
+        }
 
         if (canal->semente_n < MU_CANAL_AMOSTRAS_DESCARTE + MU_CANAL_AMOSTRAS_SEMENTE) {
             canal->semente_n++;
@@ -77,4 +94,10 @@ uint64_t mu_canal_soma(const mu_canal_t *canal, uint32_t log2_n)
 int32_t mu_canal_amostra(const mu_canal_t *canal, uint32_t idade)
 {
     return canal->amostras[(canal->indice - 1u - idade) & INDICE_MASCARA];
+}
+
+bool mu_canal_saturado(const mu_canal_t *canal, uint32_t n)
+{
+    /* Subtração módulo 2^32: continua certa quando o contador dá a volta. */
+    return canal->houve_saturacao && canal->contador - canal->ultima_saturacao < n;
 }

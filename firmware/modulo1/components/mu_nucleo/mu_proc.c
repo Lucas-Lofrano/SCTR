@@ -12,11 +12,8 @@ static uint32_t rms_calibrado(const mu_proc_t *proc, int fase, uint32_t log2_n)
     return mu_rms_remover_ruido(rms, cal->offset_rms_ma);
 }
 
-static void iniciar_canais(mu_proc_t *proc)
+static void reiniciar_contadores(mu_proc_t *proc)
 {
-    for (int f = 0; f < MU_NUM_FASES; f++) {
-        mu_canal_iniciar(&proc->canais[f]);
-    }
     proc->quadros = 0;
     proc->intervalo_min_us = 0;
     proc->intervalo_max_us = 0;
@@ -32,8 +29,20 @@ void mu_proc_iniciar(mu_proc_t *proc, const mu_porta_adc_t *adc, const mu_porta_
     proc->cal = cal;
     atomic_init(&proc->pausado, false);
     atomic_init(&proc->reiniciar_canais, false);
-    iniciar_canais(proc);
+    atomic_init(&proc->geracao, 0);
+    for (int f = 0; f < MU_NUM_FASES; f++) {
+        mu_canal_iniciar(&proc->canais[f]);
+    }
     mu_maquina_iniciar(&proc->maquina, detector, habilitado, configuracao_valida);
+}
+
+void mu_proc_usar_configuracoes(mu_proc_t *proc, mu_config_gerente_t *configuracoes)
+{
+    const mu_config_t *ativa = mu_config_ativa(configuracoes);
+
+    proc->configuracoes = configuracoes;
+    proc->cal = ativa->cal;
+    proc->maquina.cfg = &ativa->detector;
 }
 
 mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro)
@@ -48,8 +57,21 @@ mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro)
         return status;
     }
 
+    atomic_fetch_add(&proc->geracao, 1);
+
+    if (proc->configuracoes != NULL) {
+        const mu_config_t *nova = mu_config_adquirir(proc->configuracoes);
+        if (nova != NULL) {
+            proc->cal = nova->cal;
+            proc->maquina.cfg = &nova->detector;
+        }
+    }
+
     if (atomic_exchange(&proc->reiniciar_canais, false)) {
-        iniciar_canais(proc);
+        for (int f = 0; f < MU_NUM_FASES; f++) {
+            mu_canal_reiniciar_buffers(&proc->canais[f]);
+        }
+        reiniciar_contadores(proc);
     }
 
     if (proc->quadros > 0) {
@@ -69,7 +91,10 @@ mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro)
         proc->i_rap_ma[f] = rms_calibrado(proc, f, MU_CANAL_LOG2_JANELA_RAPIDA);
     }
 
+    proc->amostras_total += MU_FIR_SAIDAS_POR_QUADRO;
+
     proc->saida = mu_maquina_quadro(&proc->maquina, quadro->t_us, proc->i_rap_ma, mu_proc_buffers_completos(proc));
+    atomic_fetch_add(&proc->geracao, 1);
     return MU_OK;
 }
 
@@ -110,4 +135,33 @@ uint32_t mu_proc_rms_ma(const mu_proc_t *proc, int fase, uint32_t n)
     default:
         return 0;
     }
+}
+
+uint8_t mu_proc_saturado(const mu_proc_t *proc, uint32_t n)
+{
+    uint8_t mascara = 0;
+
+    for (int f = 0; f < MU_NUM_FASES; f++) {
+        if (mu_canal_saturado(&proc->canais[f], n)) {
+            mascara |= (uint8_t)(1u << f);
+        }
+    }
+    return mascara;
+}
+
+void mu_proc_instantaneo(const mu_proc_t *proc, uint32_t n, mu_instantaneo_t *instantaneo)
+{
+    unsigned geracao;
+
+    do {
+        geracao = atomic_load(&proc->geracao);
+        instantaneo->estado = proc->maquina.estado;
+        instantaneo->causa_erro = proc->maquina.causa_erro;
+        instantaneo->t_us = proc->t_ultimo_us;
+        for (int f = 0; f < MU_NUM_FASES; f++) {
+            instantaneo->rms_ma[f] = mu_proc_rms_ma(proc, f, n);
+            instantaneo->iref_ma[f] = proc->maquina.detector.iref_ma[f];
+        }
+        instantaneo->saturado = mu_proc_saturado(proc, n);
+    } while ((geracao & 1u) != 0 || geracao != atomic_load(&proc->geracao));
 }

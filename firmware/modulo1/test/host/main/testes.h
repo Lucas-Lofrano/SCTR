@@ -4,3 +4,4 @@ void rodar_testes_integracao(void);
 void rodar_testes_cadeia(void);
 void rodar_testes_maquina(void);
 void rodar_testes_deteccao(void);
+void rodar_testes_protocolo(void);
