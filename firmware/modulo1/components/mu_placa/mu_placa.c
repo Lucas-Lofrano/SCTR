@@ -21,10 +21,13 @@
 #include "freertos/task.h"
 #include "hal/gpio_ll.h"
 #include "led_strip.h"
+#include "lwip/sockets.h"
 #include "mu_botao.h"
 #include "mu_intervalos.h"
 #include "mu_mock.h"
+#include "mu_placa_interno.h"
 #include "mu_proc.h"
+#include "mu_rede.h"
 #include "mu_servico.h"
 #include "mu_telemetria.h"
 #include "nvs.h"
@@ -71,17 +74,31 @@ typedef struct {
     uint32_t falhas_fila;
 } estatistica_proc_t;
 
-/* O IP do Módulo 2 ainda não está definido (PA-06): só para os ensaios sem rede. */
-static const mu_destino_t DESTINO_PROVISORIO = {.ipv4 = (192u << 24) | (168u << 16) | 1u, .porta = 5001};
+#define PORTA_CONTROLE 5000
+#define CONEXOES_MAX 2 /* RI-08 */
+
+/* Na bancada, a serial USB depende desta espera: a 100 mensagens/s são 15 kB/s, e 5 ms de atraso cabem no buffer. */
+#if CONFIG_MU_BANCADA_SERIAL
+#define ESPERA_SELECT_MS 5
+#define BUFFER_USB_BYTES 2048
+#else
+#define ESPERA_SELECT_MS 100
+#endif
+
+typedef struct {
+    int fd;
+    mu_linha_t linha;
+} conexao_t;
 
 static mu_mock_relogio_t s_relogio_virtual;
 static mu_mock_adc_t s_adc;
-static mu_mock_rede_t s_rede;
+static uint32_t s_enviados;
+static uint32_t s_falhas_envio;
 static mu_config_gerente_t s_configuracoes;
 static mu_proc_t s_proc;
 static mu_telemetria_t s_telemetria;
 static mu_servico_t s_servico;
-static mu_linha_t s_linha;
+static conexao_t s_conexoes[CONEXOES_MAX];
 static char s_resposta[MU_SERVICO_RESPOSTA_MAX];
 
 static gptimer_handle_t s_temporizador;
@@ -180,6 +197,10 @@ static int64_t relogio_agora_us(void *ctx)
 static mu_status_t IRAM_ATTR fila_enfileirar(void *ctx, const void *dados, size_t tamanho)
 {
     (void)ctx;
+    /* RA-03, RE-13: sem rede, o pacote é descartado e a sequência continua; a medição não muda de estado. */
+    if (!mu_rede_conectada()) {
+        return MU_ERRO_REDE;
+    }
     return xRingbufferSend(s_fila, dados, tamanho, 0) == pdTRUE ? MU_OK : MU_ERRO_REDE;
 }
 
@@ -343,7 +364,8 @@ static void t_per(void *arg)
                 s_resposta_ao_periodico_us = t_pulso - s_t_resposta_us; /* RE-05, se a última resposta é a habilitação */
             }
             mu_intervalos_registrar(&s_intervalos_periodica, t_pulso);
-        } else if (status == MU_ERRO_PARADO) {
+        } else if (status != MU_ERRO_SEM_NOVIDADE) {
+            /* Fora de NORMAL e ERRO, ou sem rede: o tempo até voltar não é intervalo de RD-05. */
             mu_intervalos_interromper(&s_intervalos_periodica);
         }
     }
@@ -351,8 +373,6 @@ static void t_per(void *arg)
 
 static void t_tx(void *arg)
 {
-    mu_porta_rede_t rede = mu_mock_rede_porta(&s_rede);
-
     (void)arg;
     ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
     while (true) {
@@ -366,17 +386,32 @@ static void t_tx(void *arg)
             }
             const mu_config_t *cfg = mu_config_ativa(&s_configuracoes);
             for (uint32_t d = 0; d < cfg->num_destinos; d++) {
-                rede.enviar_datagrama(rede.ctx, (uint8_t)d, pacote, tamanho);
+                if (mu_rede_enviar(&cfg->destinos[d], pacote, tamanho) == MU_OK) {
+                    s_enviados++;
+                } else {
+                    s_falhas_envio++;
+                    /* RI-07: o 1º destino é o Módulo 2. Para o receptor, o pacote que não saiu foi perdido na origem. */
+                    if (d == 0) {
+                        atomic_fetch_add(&s_telemetria.descartados, 1);
+                    }
+                }
             }
             vRingbufferReturnItem(s_fila, pacote);
         }
     }
 }
 
+#if CONFIG_MU_BANCADA_SERIAL
 /* Injeção de falhas para os ensaios VT-11 e VT-12. */
 static void comando_de_bancada(const char *linha)
 {
-    if (strcmp(linha, "!sem_adc") == 0) {
+    if (strcmp(linha, "!rede_cair") == 0) {
+        mu_rede_forcar(true, false);
+    } else if (strcmp(linha, "!rede_voltar") == 0) {
+        mu_rede_forcar(true, true);
+    } else if (strcmp(linha, "!teste_rede") == 0) {
+        mu_teste_rede_iniciar();
+    } else if (strcmp(linha, "!sem_adc") == 0) {
         gptimer_stop(s_temporizador);
     } else if (strcmp(linha, "!estouro") == 0) {
         atomic_store(&s_forcar_estouro, true);
@@ -411,58 +446,163 @@ static void comando_de_bancada(const char *linha)
     }
 }
 
+#endif
+
+typedef void (*escrever_t)(void *ctx, const char *dados, size_t tamanho);
+
+/* RI-08: uma mensagem por linha, com os bytes chegando picados, de qualquer origem. */
+static void atender_bytes(mu_linha_t *linha, const char *bytes, int quantidade, escrever_t escrever, void *ctx)
+{
+    for (int i = 0; i < quantidade; i++) {
+        mu_linha_resultado_t resultado = mu_linha_receber(linha, bytes[i]);
+        if (resultado == MU_LINHA_INCOMPLETA) {
+            continue;
+        }
+
+        /* RI-12, RP-04: da recepção completa ao envio da resposta. */
+        int64_t inicio = esp_timer_get_time();
+        size_t n = 0;
+        if (resultado == MU_LINHA_EXCEDIDA) {
+            n = mu_servico_linha_excedida(&s_servico, s_resposta, sizeof(s_resposta));
+#if CONFIG_MU_BANCADA_SERIAL
+        } else if (linha->buffer[0] == '!') {
+            comando_de_bancada(linha->buffer);
+#endif
+        } else {
+            n = mu_servico_processar_linha(&s_servico, linha->buffer, linha->tamanho, s_resposta, sizeof(s_resposta));
+        }
+
+        if (n > 0) {
+            escrever(ctx, s_resposta, n);
+            s_t_resposta_us = esp_timer_get_time();
+        }
+        uint32_t duracao = (uint32_t)(esp_timer_get_time() - inicio);
+        s_t_cfg_max_us = duracao > s_t_cfg_max_us ? duracao : s_t_cfg_max_us;
+        mu_linha_iniciar(linha);
+
+        /* RP-04: a gravação, se houver, só depois de a resposta sair. */
+        mu_servico_manutencao(&s_servico);
+
+        /* RE-12: o ACK já saiu. */
+        if (mu_maquina_reinicio_pedido(&s_proc.maquina)) {
+            vTaskDelay(pdMS_TO_TICKS(20));
+            esp_restart();
+        }
+    }
+}
+
+static void escrever_socket(void *ctx, const char *dados, size_t tamanho)
+{
+    /* Não bloqueia: um cliente que parou de ler não pode travar o atendimento dos outros. */
+    send(*(int *)ctx, dados, tamanho, MSG_DONTWAIT);
+}
+
+#if CONFIG_MU_BANCADA_SERIAL
+/*
+ * Só pela USB: em stdout, a resposta também iria para a UART0, e 200 bytes a 115200 baud são 17 ms em espera ativa, mais
+ * que os 10 ms de PR-07. T_CFG tomava a CPU das tarefas abaixo dela e o watchdog reiniciava.
+ */
+static void escrever_usb(void *ctx, const char *dados, size_t tamanho)
+{
+    (void)ctx;
+    usb_serial_jtag_write_bytes(dados, tamanho, pdMS_TO_TICKS(5));
+}
+#endif
+
+static int criar_servidor(void)
+{
+    struct sockaddr_in local = {
+        .sin_family = AF_INET,
+        .sin_port = lwip_htons(PORTA_CONTROLE),
+        .sin_addr.s_addr = lwip_htonl(INADDR_ANY),
+    };
+    int um = 1;
+    int fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+
+    configASSERT(fd >= 0);
+    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &um, sizeof(um));
+    ESP_ERROR_CHECK(bind(fd, (struct sockaddr *)&local, sizeof(local)) == 0 ? ESP_OK : ESP_FAIL);
+    ESP_ERROR_CHECK(listen(fd, 2) == 0 ? ESP_OK : ESP_FAIL);
+    return fd;
+}
+
+static void aceitar(int servidor)
+{
+    int fd = accept(servidor, NULL, NULL);
+
+    if (fd < 0) {
+        return;
+    }
+    for (int c = 0; c < CONEXOES_MAX; c++) {
+        if (s_conexoes[c].fd < 0) {
+            int um = 1;
+            setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &um, sizeof(um));
+            s_conexoes[c].fd = fd;
+            mu_linha_iniciar(&s_conexoes[c].linha);
+            return;
+        }
+    }
+    close(fd); /* RI-08: a terceira conexão é recusada sem afetar as outras */
+}
+
 static void t_cfg(void *arg)
 {
-    usb_serial_jtag_driver_config_t usb = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
-    char bytes[64];
+    static char bytes[256];
+    int servidor = criar_servidor();
 
     (void)arg;
+    for (int c = 0; c < CONEXOES_MAX; c++) {
+        s_conexoes[c].fd = -1;
+    }
+#if CONFIG_MU_BANCADA_SERIAL
+    static mu_linha_t linha_usb;
+    usb_serial_jtag_driver_config_t usb = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    usb.rx_buffer_size = BUFFER_USB_BYTES;
     ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
+    mu_linha_iniciar(&linha_usb);
+#endif
     ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
-    mu_linha_iniciar(&s_linha);
 
     while (true) {
-        int lidos = usb_serial_jtag_read_bytes(bytes, sizeof(bytes), pdMS_TO_TICKS(50));
+        fd_set leitura;
+        int maior = servidor;
+        struct timeval espera = {.tv_sec = 0, .tv_usec = ESPERA_SELECT_MS * 1000};
 
-        esp_task_wdt_reset();
-        for (int i = 0; i < lidos; i++) {
-            mu_linha_resultado_t resultado = mu_linha_receber(&s_linha, bytes[i]);
-            if (resultado == MU_LINHA_INCOMPLETA) {
-                continue;
-            }
-
-            /* RI-12, RP-04: da recepção completa ao envio da resposta. */
-            int64_t inicio = esp_timer_get_time();
-            size_t n = 0;
-            if (resultado == MU_LINHA_EXCEDIDA) {
-                n = mu_servico_linha_excedida(&s_servico, s_resposta, sizeof(s_resposta));
-            } else if (s_linha.buffer[0] == '!') {
-                comando_de_bancada(s_linha.buffer);
-            } else {
-                n = mu_servico_processar_linha(&s_servico, s_linha.buffer, s_linha.tamanho, s_resposta, sizeof(s_resposta));
-            }
-            uint32_t duracao = (uint32_t)(esp_timer_get_time() - inicio);
-            s_t_cfg_max_us = duracao > s_t_cfg_max_us ? duracao : s_t_cfg_max_us;
-
-            /*
-             * Só pela USB: em stdout, a resposta também iria para a UART0, e 200 bytes a 115200 baud são 17 ms em espera
-             * ativa, mais que os 10 ms de PR-07. T_CFG tomava a CPU das tarefas abaixo dela e o watchdog reiniciava.
-             */
-            if (n > 0) {
-                usb_serial_jtag_write_bytes(s_resposta, n, pdMS_TO_TICKS(5));
-                s_t_resposta_us = esp_timer_get_time();
-            }
-            mu_linha_iniciar(&s_linha);
-
-            /* RP-04: a gravação, se houver, só depois de a resposta sair. */
-            mu_servico_manutencao(&s_servico);
-
-            /* RE-12: o ACK já saiu. */
-            if (mu_maquina_reinicio_pedido(&s_proc.maquina)) {
-                vTaskDelay(pdMS_TO_TICKS(20));
-                esp_restart();
+        FD_ZERO(&leitura);
+        FD_SET(servidor, &leitura);
+        for (int c = 0; c < CONEXOES_MAX; c++) {
+            if (s_conexoes[c].fd >= 0) {
+                FD_SET(s_conexoes[c].fd, &leitura);
+                maior = s_conexoes[c].fd > maior ? s_conexoes[c].fd : maior;
             }
         }
+
+        int prontos = select(maior + 1, &leitura, NULL, NULL, &espera);
+        esp_task_wdt_reset();
+
+        if (prontos > 0) {
+            if (FD_ISSET(servidor, &leitura)) {
+                aceitar(servidor);
+            }
+            for (int c = 0; c < CONEXOES_MAX; c++) {
+                int fd = s_conexoes[c].fd;
+                if (fd < 0 || !FD_ISSET(fd, &leitura)) {
+                    continue;
+                }
+                int lidos = recv(fd, bytes, sizeof(bytes), MSG_DONTWAIT);
+                if (lidos > 0) {
+                    atender_bytes(&s_conexoes[c].linha, bytes, lidos, escrever_socket, &fd);
+                } else {
+                    close(fd);
+                    s_conexoes[c].fd = -1;
+                }
+            }
+        }
+
+#if CONFIG_MU_BANCADA_SERIAL
+        int lidos = usb_serial_jtag_read_bytes(bytes, sizeof(bytes), 0);
+        atender_bytes(&linha_usb, bytes, lidos, escrever_usb, NULL);
+#endif
         mu_servico_manutencao(&s_servico);
     }
 }
@@ -552,8 +692,9 @@ static void mostrar_estatisticas(void)
              proc.r_max_us[MU_ESTADO_EVENTO], proc.c_max_us[MU_ESTADO_DESABILITADO],
              proc.r_max_us[MU_ESTADO_DESABILITADO], s_t_cfg_max_us, s_nvs_max_us);
     ESP_LOGI(TAG, "ultima resposta ao 1o periodico: %" PRId64 " us", s_resposta_ao_periodico_us);
-    ESP_LOGI(TAG, "CPU em uso: %" PRIu32 ".%" PRIu32 "%%; enviados %" PRIu32 "; estado %s", (1000u - decimos_ocioso) / 10u,
-             (1000u - decimos_ocioso) % 10u, s_rede.enviados, mu_pacote_nome_estado(s_proc.maquina.estado));
+    ESP_LOGI(TAG, "CPU em uso: %" PRIu32 ".%" PRIu32 "%%; enviados %" PRIu32 ", falhas de envio %" PRIu32 "; rede %s; estado %s",
+             (1000u - decimos_ocioso) / 10u, (1000u - decimos_ocioso) % 10u, s_enviados, s_falhas_envio,
+             mu_rede_conectada() ? "sim" : "nao", mu_pacote_nome_estado(s_proc.maquina.estado));
 }
 
 /* Só para VT-08 (!tarefas): suspende o escalonador, e o atraso em T_PROC aparece nas estatísticas seguintes. */
@@ -563,13 +704,13 @@ static void mostrar_tarefas(void)
     uint32_t total;
     UBaseType_t n = uxTaskGetSystemState(tarefas, MAX_TAREFAS, &total);
 
+    /* PA-07: as prioridades reais da pilha do ESP-IDF também aparecem aqui. */
     for (UBaseType_t i = 0; i < n; i++) {
-        if (strncmp(tarefas[i].pcTaskName, "T_", 2) == 0) {
-            ESP_LOGI(TAG, "%s: %" PRIu32 ".%" PRIu32 "%% desde o inicio; pilha livre %" PRIu32, tarefas[i].pcTaskName,
-                     (uint32_t)((uint64_t)tarefas[i].ulRunTimeCounter * 100u / total),
-                     (uint32_t)((uint64_t)tarefas[i].ulRunTimeCounter * 1000u / total) % 10u,
-                     (uint32_t)tarefas[i].usStackHighWaterMark);
-        }
+        ESP_LOGI(TAG, "%s: prioridade %u, %" PRIu32 ".%" PRIu32 "%% desde o inicio, pilha livre %" PRIu32,
+                 tarefas[i].pcTaskName, (unsigned)tarefas[i].uxCurrentPriority,
+                 (uint32_t)((uint64_t)tarefas[i].ulRunTimeCounter * 100u / total),
+                 (uint32_t)((uint64_t)tarefas[i].ulRunTimeCounter * 1000u / total) % 10u,
+                 (uint32_t)tarefas[i].usStackHighWaterMark);
     }
 }
 
@@ -692,7 +833,10 @@ void mu_placa_iniciar(void)
     }
     ESP_ERROR_CHECK(erro);
 
-    mu_config_origem_t origem = mu_config_carregar(&armazenamento, &inicial, &DESTINO_PROVISORIO);
+    mu_rede_iniciar();
+
+    mu_destino_t destino_inicial = mu_rede_destino_inicial();
+    mu_config_origem_t origem = mu_config_carregar(&armazenamento, &inicial, &destino_inicial);
     mu_causa_reinicio_t causa = causa_de_reinicio();
     ESP_LOGI(TAG, "configuracao %s, versao %" PRIu32 ", habilitado %d; reinicio: causa %d",
              origem == MU_CONFIG_CARREGADA ? "carregada" : origem == MU_CONFIG_PADRAO ? "inicial" : "INVALIDA",

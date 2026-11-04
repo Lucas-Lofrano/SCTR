@@ -30,3 +30,6 @@ CONFIG_CJSON_NESTING_LIMIT=8
 # T_PROC na IRAM (ver mu_nucleo/linker.lf): o caminho dele não pode depender do cache da flash.
 CONFIG_GPTIMER_ISR_CACHE_SAFE=y
 CONFIG_RINGBUF_IN_IRAM=y
+
+# Com Wi-Fi, o binário passa de 1 MB, e a flash da WeAct é de 4 MB.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y

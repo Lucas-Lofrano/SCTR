@@ -1,0 +1,19 @@
+/*
+ * Modelo de wifi_local.h, com os valores de PA-06 (RI-06). Copie para wifi_local.h, nesta mesma pasta, e preencha.
+ * wifi_local.h fica fora do git, porque tem a senha da rede.
+ *
+ * Sem esse arquivo o firmware compila em modo de bancada: tenta uma rede que não existe e manda a telemetria para o
+ * loopback, para os ensaios sem roteador.
+ */
+#pragma once
+
+#define MU_WIFI_SSID "nome-da-rede"
+#define MU_WIFI_SENHA "senha-da-rede"
+
+/* IP fixo da MU, fora da faixa DHCP do roteador. */
+#define MU_IP_LOCAL "192.168.0.50"
+#define MU_IP_MASCARA "255.255.255.0"
+#define MU_IP_GATEWAY "192.168.0.1"
+
+/* Destino inicial da telemetria (Tabela de parâmetros: porta 5001). */
+#define MU_IP_MODULO2 "192.168.0.60"

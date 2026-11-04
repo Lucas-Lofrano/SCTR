@@ -52,15 +52,27 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
 - Etapa 6 (tarefas na placa): `mu_placa` com T_PROC, T_PER, T_TX, T_CFG e T_LED nas prioridades do TR-01, ADC mock
   cadenciado por temporizador de 16 MHz (12.500 ticks = 781,25 us), NVS real com CRC, pulsos em GPIO21 e GPIO22, LED
   no GPIO8, botão no GPIO7 pelo tick e watchdog. Ainda não há ADC real, calibração do IDF nem Wi-Fi: T_TX só conta.
-- Entrada de bancada, a retirar com o TCP (RR-02): T_CFG lê a serial USB, com injeção de falhas iniciada por '!'.
-  Ensaios repetíveis: `firmware/modulo1/ferramentas/ensaios_bancada.py`.
+- Etapa 7 (Wi-Fi e TCP), em `mu_rede`: estação com IP fixo, sem economia de energia, sem NVS do driver, reconexão sem
+  fim; UDP por T_TX; servidor TCP na porta 5000 com 2 conexões, em T_CFG. **Falta o ensaio com roteador**, porque os
+  valores de PA-06 ainda não vieram: vão em `components/mu_placa/wifi_local.h` (fora do git; modelo em
+  `wifi_local.h.exemplo`). Sem o arquivo, compila em modo de bancada: o rádio procura uma rede que não existe, e a
+  telemetria passa por T_TX e lwIP até o loopback.
+- Validado sem roteador, pelo loopback (`!teste_rede`): 2 conexões, 3ª recusada, linha picada, linha acima de 1024 bytes,
+  vaga liberada e UDP com sequência contínua. PA-07 confirmado no alvo: wifi 23, tcpip 18; sys_evt (20) e esp_timer (22)
+  não estão na Tabela de tarefas. O custo do rádio transmitindo a 1280 pacotes/s (PA-05) ainda não foi medido.
+- Entrada de bancada (`CONFIG_MU_BANCADA_SERIAL`, desligar no firmware final por RR-02): T_CFG lê a serial USB, com
+  injeção de falhas iniciada por '!'. Ensaios: `firmware/modulo1/ferramentas/ensaios_bancada.py`. Receptor no PC, para
+  VT-04, VT-05, VT-08 e VT-12: `firmware/modulo1/ferramentas/receptor_telemetria.py`.
+- T_PER não publica se não chegou quadro desde o último pacote (RI-09), o que acontece com T_normal = 1 ms.
 - Compilação em `-O2` (`CONFIG_COMPILER_OPTIMIZATION_PERF`) e `mu_nucleo` na IRAM (`linker.lf`), por causa das medições:
   com `-Og` e na flash, EVENTO custava 171 us por quadro e 235 us no primeiro quadro com cache frio (prazo: 200 us).
 - Medido na WeAct a 160 MHz com as tarefas rodando, sem Wi-Fi, com mock e calibração ideal, em `ensaios_bancada.py`:
   T_PROC C/R máximos 46/61 us em NORMAL e 113/119 us em EVENTO, e até 153/159 us com comandos e CFG_ESCRITA chegando (o prazo
   é 200 us). Entre MED_EVENTO: 840 us no pior ensaio (RD-04: 1 ms). Entre MED_PERIODICA com T_normal = 90 ms: 90.058 us
   em 60 s (RD-05: 100 ms; o critério pede 10 min). T_CFG 859 us. T11 em 5,7 a 5,9 ms (RE-10: 5 a 7 ms). Watchdog em 1,35 s
-  (RA-01: 1 a 2 s). CPU em uso: 6,2 % em NORMAL e 13,6 % em EVENTO.
+  (RA-01: 1 a 2 s). CPU em uso: 6,2 % em NORMAL e 13,6 % em EVENTO. Com a pilha de rede ativa, em modo de bancada: T_PROC
+  C/R até 165/170 us em EVENTO, 852 us entre MED_EVENTO, T_CFG até 6,3 ms a 100 mensagens/s, CPU de 37 % em EVENTO e 55 %
+  com aquela carga de CFG_ESCRITA. Sem pacote saindo pelo rádio.
 - Não usar `uxTaskGetSystemState` no ciclo normal: ela suspende o escalonador e levou o intervalo entre MED_EVENTO a
   1368 us. Fica só no comando `!tarefas`. Também não responder por stdout: a UART a 115200 baud faz espera ativa.
 - Sem verificação ainda: largura dos pulsos, cor do LED e botão (precisam de instrumento ou de olhar a placa); RD-05

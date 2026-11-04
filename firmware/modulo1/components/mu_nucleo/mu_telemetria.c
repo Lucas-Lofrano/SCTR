@@ -68,6 +68,11 @@ mu_status_t mu_telemetria_periodica(mu_telemetria_t *telemetria, const mu_proc_t
         return MU_ERRO_PARADO;
     }
 
+    if (agora.estado == MU_ESTADO_NORMAL && agora.t_us == telemetria->t_ultima_periodica_us) {
+        return MU_ERRO_SEM_NOVIDADE;
+    }
+    telemetria->t_ultima_periodica_us = agora.t_us;
+
     mu_dados_periodica_t d = {
         .id_mu = cfg->id_mu,
         .sequencia = atomic_fetch_add(&telemetria->sequencia, 1),

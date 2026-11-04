@@ -20,6 +20,7 @@ typedef enum {
     MU_ERRO_PARADO,     /* aquisição parada: estado ERRO ou pausa de gravação */
     MU_ERRO_VAZIO,      /* RP-07: nenhuma configuração gravada */
     MU_ERRO_CORROMPIDO, /* RE-02: configuração gravada com integridade inválida */
+    MU_ERRO_SEM_NOVIDADE, /* RI-09: ainda não há quadro novo para um pacote com timestamp maior */
 } mu_status_t;
 
 /* Quadro já separado por fase: codigos[fase][k] é a k-ésima conversão daquela fase dentro do quadro. */

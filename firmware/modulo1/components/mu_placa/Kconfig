@@ -1,0 +1,8 @@
+menu "Modulo 1"
+    config MU_BANCADA_SERIAL
+        bool "Entrada de bancada pela serial USB, com injecao de falhas"
+        default y
+        help
+            T_CFG tambem aceita mensagens pela serial USB, e comandos iniciados por '!' injetam falhas para VT-11 e
+            VT-12. So para ensaios: desligar no firmware final, porque RR-02 admite somente Wi-Fi.
+endmenu

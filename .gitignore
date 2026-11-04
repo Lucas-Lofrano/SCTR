@@ -13,6 +13,7 @@ fp-info-cache
 .easyeda_cache/
 
 # ESP-IDF
+firmware/**/wifi_local.h
 firmware/**/build/
 firmware/**/managed_components/
 sdkconfig.old

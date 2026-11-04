@@ -308,11 +308,30 @@ static void test_causa_de_reinicio(void)
     TEST_ASSERT_EQUAL(MU_ERRO_REDE, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     s_fila.falhar = false;
 
+    avancar(1);
     TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     TEST_ASSERT_EQUAL_STRING("ENERGIA", texto(ultimo_pacote(), "causaReinicio"));
 
+    avancar(1);
     TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     TEST_ASSERT_TRUE(cJSON_IsNull(campo(ultimo_pacote(), "causaReinicio")));
+}
+
+/* RI-09: com T_normal = 1 ms, T_PER pode chegar duas vezes no mesmo quadro; o segundo pacote não pode sair repetido. */
+static void test_periodica_sem_quadro_novo(void)
+{
+    ate_normal(1.0f);
+    TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    int64_t t = (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs");
+    uint32_t sequencia = atomic_load(&s_telemetria.sequencia);
+
+    TEST_ASSERT_EQUAL(MU_ERRO_SEM_NOVIDADE, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_EQUAL_UINT32(sequencia, atomic_load(&s_telemetria.sequencia));
+    TEST_ASSERT_EQUAL_UINT32(1, s_fila.enfileirados);
+
+    avancar(1);
+    TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_GREATER_THAN_INT64(t, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
 }
 
 /* RA-03, RI-09: pacote descartado consome sequência e soma em pacotesDescartados. */
@@ -324,10 +343,12 @@ static void test_descarte_consome_sequencia(void)
 
     s_fila.falhar = true;
     for (int i = 0; i < 5; i++) {
+        avancar(1);
         TEST_ASSERT_EQUAL(MU_ERRO_REDE, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     }
     s_fila.falhar = false;
 
+    avancar(1);
     TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     const cJSON *p = ultimo_pacote();
     TEST_ASSERT_EQUAL_INT(6, (int)numero(p, "sequencia"));
@@ -1182,6 +1203,7 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_estados_que_nao_publicam_periodico);
     RUN_TEST(test_causa_de_reinicio);
     RUN_TEST(test_descarte_consome_sequencia);
+    RUN_TEST(test_periodica_sem_quadro_novo);
     RUN_TEST(test_evento_campos_e_continuidade);
     RUN_TEST(test_evento_reconstroi_a_onda);
     RUN_TEST(test_tamanho_maximo_dos_pacotes);
