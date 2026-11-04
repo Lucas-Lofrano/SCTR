@@ -1,0 +1,5 @@
+# O mock roda dentro de T_PROC nos ensaios sem a PCB: na flash, as faltas de cache dele contaminariam a medição.
+[mapping:mu_mock]
+archive: libmu_mock.a
+entries:
+    * (noflash)

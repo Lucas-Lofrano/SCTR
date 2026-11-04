@@ -65,7 +65,7 @@ mu_status_t mu_telemetria_periodica(mu_telemetria_t *telemetria, const mu_proc_t
 
     mu_proc_instantaneo(proc, cfg->n_periodico, &agora);
     if (agora.estado != MU_ESTADO_NORMAL && agora.estado != MU_ESTADO_ERRO) {
-        return MU_OK;
+        return MU_ERRO_PARADO;
     }
 
     mu_dados_periodica_t d = {

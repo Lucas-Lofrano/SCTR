@@ -29,5 +29,5 @@ void mu_telemetria_iniciar(mu_telemetria_t *telemetria, const mu_porta_fila_t *f
 mu_status_t mu_telemetria_evento(mu_telemetria_t *telemetria, const mu_proc_t *proc, const mu_config_t *cfg,
                                  int64_t t_us);
 
-/* Chamada por T_PER a cada T_normal. Se o estado não publica (RF-12), devolve MU_OK sem consumir sequência. */
+/* Chamada por T_PER a cada T_normal. Se o estado não publica (RF-12), devolve MU_ERRO_PARADO sem consumir sequência. */
 mu_status_t mu_telemetria_periodica(mu_telemetria_t *telemetria, const mu_proc_t *proc, const mu_config_t *cfg);

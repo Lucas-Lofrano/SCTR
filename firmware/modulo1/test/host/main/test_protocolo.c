@@ -7,6 +7,8 @@
 #include <string.h>
 
 #include "cJSON.h"
+#include "mu_botao.h"
+#include "mu_intervalos.h"
 #include "mu_mock.h"
 #include "mu_proc.h"
 #include "mu_rms.h"
@@ -280,13 +282,13 @@ static void test_periodica_em_erro(void)
 static void test_estados_que_nao_publicam_periodico(void)
 {
     iniciar(5.0f);
-    TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_EQUAL(MU_ERRO_PARADO, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     TEST_ASSERT_EQUAL_UINT32(0, s_fila.enfileirados);
 
     ate_evento();
     uint32_t antes = s_fila.enfileirados;
     uint32_t sequencia = atomic_load(&s_telemetria.sequencia);
-    TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_EQUAL(MU_ERRO_PARADO, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     TEST_ASSERT_EQUAL_UINT32(antes, s_fila.enfileirados);
     TEST_ASSERT_EQUAL_UINT32(sequencia, atomic_load(&s_telemetria.sequencia));
 
@@ -294,7 +296,7 @@ static void test_estados_que_nao_publicam_periodico(void)
     assert_ack(enviar_cfg(1, "\"habilitado\":false"));
     avancar(1);
     TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
-    TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_EQUAL(MU_ERRO_PARADO, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     TEST_ASSERT_EQUAL_UINT32(0, s_fila.enfileirados);
 }
 
@@ -941,13 +943,22 @@ static void test_persistencia_so_em_desabilitado(void)
     TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
     TEST_ASSERT_EQUAL_UINT32(1, s_armazenamento.gravacoes);
 
-    /* Em DESABILITADO, o aceite já grava, e a resposta diz persistida = verdadeiro. */
+    /* RP-04: mesmo em DESABILITADO a resposta vem antes da gravação, que pode levar 19,6 ms. */
     r = enviar_cfg(3, "\"tNormalMs\":30");
     assert_ack(r);
-    TEST_ASSERT_TRUE(cJSON_IsTrue(campo(r, "persistida")));
+    TEST_ASSERT_FALSE(cJSON_IsTrue(campo(r, "persistida")));
+    TEST_ASSERT_EQUAL_UINT32(1, s_armazenamento.gravacoes);
+
+    /* Antes de gravar, a retransmissão ainda diz falso, e não grava: quem grava é a manutenção. */
+    r = enviar_cfg(3, "\"tNormalMs\":30");
+    assert_ack(r);
+    TEST_ASSERT_FALSE(cJSON_IsTrue(campo(r, "persistida")));
+    TEST_ASSERT_EQUAL_UINT32(1, s_armazenamento.gravacoes);
+
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
     TEST_ASSERT_EQUAL_UINT32(2, s_armazenamento.gravacoes);
 
-    /* Retransmissão também confirma, sem gravar de novo (RP-05). */
+    /* RP-05, RP-06: depois da gravação, a retransmissão confirma, sem gravar de novo. */
     r = enviar_cfg(3, "\"tNormalMs\":30");
     assert_ack(r);
     TEST_ASSERT_TRUE(cJSON_IsTrue(campo(r, "persistida")));
@@ -967,9 +978,25 @@ static void test_persistencia_com_falha(void)
     assert_ack(r);
     TEST_ASSERT_FALSE(cJSON_IsTrue(campo(r, "persistida")));
 
+    TEST_ASSERT_FALSE(mu_servico_manutencao(&s_servico));
+    r = enviar_cfg(2, "\"tNormalMs\":30");
+    TEST_ASSERT_FALSE(cJSON_IsTrue(campo(r, "persistida")));
+
     s_armazenamento.falhar_salvar = false;
     TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
     TEST_ASSERT_EQUAL_UINT32(1, s_armazenamento.gravacoes);
+    r = enviar_cfg(2, "\"tNormalMs\":30");
+    TEST_ASSERT_TRUE(cJSON_IsTrue(campo(r, "persistida")));
+
+    /* A habilitação com ACK não fica presa em DESABILITADO se a gravação falhar. */
+    s_armazenamento.falhar_salvar = true;
+    assert_ack(enviar_cfg(3, "\"habilitado\":true"));
+    TEST_ASSERT_FALSE(mu_servico_manutencao(&s_servico));
+    for (int q = 0; q < 50 && s_proc.maquina.estado == MU_ESTADO_DESABILITADO; q++) {
+        avancar(1);
+    }
+    TEST_ASSERT_EQUAL(MU_ESTADO_NORMAL, s_proc.maquina.estado);
+    s_armazenamento.falhar_salvar = false;
 }
 
 /* RP-06(b), RP-07, RE-02, RE-03: o que a energização faz com o que está gravado. */
@@ -1015,8 +1042,9 @@ static void test_carregar_configuracao(void)
 }
 
 /*
- * RE-05: depois de gravar em DESABILITADO, a habilitação sai sem refazer a semente do offset. Só as 128 amostras:
- * 43 quadros = 33,6 ms, dentro dos 34 ms do critério, e o RMS sai certo já na primeira leitura.
+ * RE-05: a habilitação em DESABILITADO só vale depois de gravada, senão T05 tiraria a chance de gravar (RP-06). Depois
+ * da gravação não refaz a semente do offset: são só as 128 amostras, 43 quadros = 33,6 ms, e o RMS sai certo já na
+ * primeira leitura. Na placa, o tempo a partir do ACK soma a duração da gravação.
  */
 static void test_habilitar_depois_de_gravar(void)
 {
@@ -1026,11 +1054,20 @@ static void test_habilitar_depois_de_gravar(void)
     TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
     avancar(200); /* a pausa terminou e os buffers completaram */
     TEST_ASSERT_TRUE(mu_proc_buffers_completos(&s_proc));
+    TEST_ASSERT_EQUAL_UINT32(1, s_armazenamento.gravacoes);
 
-    int64_t t_ack = s_relogio.t_us;
     const cJSON *r = enviar_cfg(2, "\"habilitado\":true");
     assert_ack(r);
-    TEST_ASSERT_TRUE(cJSON_IsTrue(campo(r, "persistida")));
+    TEST_ASSERT_FALSE(cJSON_IsTrue(campo(r, "persistida")));
+
+    /* Sem a gravação, a MU segue em DESABILITADO, mesmo com os buffers completos. */
+    avancar(100);
+    TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
+    TEST_ASSERT_EQUAL_UINT32(1, s_armazenamento.gravacoes);
+
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    TEST_ASSERT_EQUAL_UINT32(2, s_armazenamento.gravacoes);
+    int64_t t_gravou = s_relogio.t_us;
 
     int quadros = 0;
     while (s_proc.maquina.estado != MU_ESTADO_NORMAL) {
@@ -1039,13 +1076,85 @@ static void test_habilitar_depois_de_gravar(void)
         TEST_ASSERT_LESS_THAN_INT(100, quadros);
     }
     TEST_ASSERT_EQUAL_INT(43, quadros);
-    TEST_ASSERT_LESS_OR_EQUAL_INT64(34000, s_relogio.t_us - t_ack);
+    TEST_ASSERT_LESS_OR_EQUAL_INT64(34000, s_relogio.t_us - t_gravou);
+
+    /* A configuração gravada já tem habilitado = verdadeiro: é o que volta depois de reiniciar. */
+    mu_config_t lida;
+    mu_porta_armazenamento_t porta = mu_mock_armazenamento_porta(&s_armazenamento);
+    TEST_ASSERT_EQUAL(MU_CONFIG_CARREGADA, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_TRUE(lida.habilitado);
+    TEST_ASSERT_EQUAL_UINT32(2, lida.versao);
 
     /* A janela inteira é nova, e o FIR manteve o histórico anterior à pausa. Tolerância de RF-05 ampliada para 2 %. */
     TEST_ASSERT_UINT32_WITHIN(100, 5000, mu_proc_rms_ma(&s_proc, MU_FASE_A, 128));
     TEST_ASSERT_UINT32_WITHIN(100, 5000, s_proc.maquina.detector.iref_ma[MU_FASE_A]);
     avancar(128);
     TEST_ASSERT_EQUAL_UINT32(0, s_proc.maquina.transicoes[MU_T07]);
+}
+
+/* RF-15: 20 ms de filtro, um acionamento por pressão, sem repique e sem contar a soltura. */
+static void test_botao(void)
+{
+    mu_botao_t b = {0};
+    int acionamentos = 0;
+
+    for (int i = 0; i < 19; i++) {
+        TEST_ASSERT_FALSE(mu_botao_amostrar(&b, true));
+    }
+    TEST_ASSERT_TRUE(mu_botao_amostrar(&b, true));
+    /* Mantido pressionado, não repete. */
+    for (int i = 0; i < 1000; i++) {
+        TEST_ASSERT_FALSE(mu_botao_amostrar(&b, true));
+    }
+    /* Repique na soltura não gera acionamento, e soltar não conta. */
+    for (int i = 0; i < 200; i++) {
+        acionamentos += mu_botao_amostrar(&b, (i % 7) == 0);
+    }
+    TEST_ASSERT_EQUAL_INT(0, acionamentos);
+    for (int i = 0; i < 40; i++) {
+        TEST_ASSERT_FALSE(mu_botao_amostrar(&b, false));
+    }
+    /* Repique na pressão, nenhuma sequência de 20: nada. Depois, 20 seguidas: um acionamento. */
+    for (int i = 0; i < 300; i++) {
+        acionamentos += mu_botao_amostrar(&b, (i % 10) != 0);
+    }
+    TEST_ASSERT_EQUAL_INT(0, acionamentos);
+    for (int i = 0; i < 20; i++) {
+        acionamentos += mu_botao_amostrar(&b, true);
+    }
+    TEST_ASSERT_EQUAL_INT(1, acionamentos);
+}
+
+/* RI-05: mínimo, máximo e contagem de intervalos, e a virada da janela não perde o intervalo que a cruza. */
+static void test_intervalos(void)
+{
+    mu_intervalos_t e;
+
+    mu_intervalos_iniciar(&e);
+    mu_intervalos_registrar(&e, 1000);
+    TEST_ASSERT_EQUAL_UINT32(0, e.contagem);
+    mu_intervalos_registrar(&e, 1781);
+    mu_intervalos_registrar(&e, 2563);
+    mu_intervalos_registrar(&e, 3000);
+    TEST_ASSERT_EQUAL_UINT32(3, e.contagem);
+    TEST_ASSERT_EQUAL_UINT32(437, e.minimo_us);
+    TEST_ASSERT_EQUAL_UINT32(782, e.maximo_us);
+
+    mu_intervalos_reiniciar_janela(&e);
+    TEST_ASSERT_EQUAL_UINT32(0, e.contagem);
+    TEST_ASSERT_EQUAL_UINT32(0, e.maximo_us);
+    mu_intervalos_registrar(&e, 8000);
+    TEST_ASSERT_EQUAL_UINT32(1, e.contagem);
+    TEST_ASSERT_EQUAL_UINT32(5000, e.maximo_us);
+
+    /* Entre dois eventos não há intervalo de RD-04. */
+    mu_intervalos_interromper(&e);
+    mu_intervalos_registrar(&e, 900000);
+    TEST_ASSERT_EQUAL_UINT32(1, e.contagem);
+    TEST_ASSERT_EQUAL_UINT32(5000, e.maximo_us);
+    mu_intervalos_registrar(&e, 900781);
+    TEST_ASSERT_EQUAL_UINT32(2, e.contagem);
+    TEST_ASSERT_EQUAL_UINT32(781, e.minimo_us);
 }
 
 /* mu_proc_instantaneo coincide com a leitura direta, fora de preempção; a corrida real só dá para ver na placa. */
@@ -1096,6 +1205,8 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_persistencia_com_falha);
     RUN_TEST(test_carregar_configuracao);
     RUN_TEST(test_habilitar_depois_de_gravar);
+    RUN_TEST(test_botao);
+    RUN_TEST(test_intervalos);
     RUN_TEST(test_instantaneo);
     liberar_json();
 }

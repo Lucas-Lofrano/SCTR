@@ -55,8 +55,9 @@ size_t mu_servico_processar_linha(mu_servico_t *servico, const char *linha, size
 size_t mu_servico_linha_excedida(mu_servico_t *servico, char *resposta, size_t capacidade);
 
 /*
- * RP-06: grava a configuração se a MU estiver em DESABILITADO e ela ainda não estiver gravada, pausando a aquisição.
- * T_CFG chama a cada atendimento e periodicamente, para cobrir a entrada em DESABILITADO (T06), que vem depois do ACK.
+ * RP-06: grava a configuração se a MU estiver em DESABILITADO e ela ainda não estiver gravada, pausando a aquisição, e
+ * depois aplica a habilitação pedida em DESABILITADO. Pode levar até 19,6 ms: T_CFG chama depois de enviar cada resposta
+ * (RP-04) e periodicamente, para cobrir a entrada em DESABILITADO (T06), que vem depois do ACK.
  * Devolve verdadeiro se a configuração mais recente está gravada.
  */
 bool mu_servico_manutencao(mu_servico_t *servico);

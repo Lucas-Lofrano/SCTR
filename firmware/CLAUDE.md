@@ -47,17 +47,32 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
 - Etapa 5 (pacotes e configuração remota): `mu_pacote` e `mu_telemetria` em `mu_nucleo` (serializador próprio, sem
   malloc nem printf) e `mu_servico` em `mu_protocolo`, o único componente com cJSON. RI-08 a RI-13, RP-01 a RP-07,
   RA-03 e RA-06, 98 testes; mutações que sobreviveram viraram testes.
-  Ainda não há tarefas, ADC real, calibração do IDF, NVS real, GPIO, LED nem Wi-Fi. `mu_proc_instantaneo` (leitura de
-  T_PER com preempção de T_PROC) só foi testado sem preempção: verificar na etapa das tarefas.
 - O componente `json` saiu do IDF na v6: `mu_protocolo/idf_component.yml` usa `espressif/cjson` do registro, então a
   primeira compilação precisa de rede. `dependencies.lock` é versionado; `managed_components/` não.
-- `main/main.c` é provisório: mede custos na placa, sem tarefas da Tabela de tarefas e sem cadência em tempo real.
+- Etapa 6 (tarefas na placa): `mu_placa` com T_PROC, T_PER, T_TX, T_CFG e T_LED nas prioridades do TR-01, ADC mock
+  cadenciado por temporizador de 16 MHz (12.500 ticks = 781,25 us), NVS real com CRC, pulsos em GPIO21 e GPIO22, LED
+  no GPIO8, botão no GPIO7 pelo tick e watchdog. Ainda não há ADC real, calibração do IDF nem Wi-Fi: T_TX só conta.
+- Entrada de bancada, a retirar com o TCP (RR-02): T_CFG lê a serial USB, com injeção de falhas iniciada por '!'.
+  Ensaios repetíveis: `firmware/modulo1/ferramentas/ensaios_bancada.py`.
 - Compilação em `-O2` (`CONFIG_COMPILER_OPTIMIZATION_PERF`) e `mu_nucleo` na IRAM (`linker.lf`), por causa das medições:
   com `-Og` e na flash, EVENTO custava 171 us por quadro e 235 us no primeiro quadro com cache frio (prazo: 200 us).
-- Medido na WeAct a 160 MHz, sem Wi-Fi, com O_p > 0 nas 3 fases e calibração ideal: mock 8,7 us por quadro; T_PROC sem
-  GPIO, estatísticas nem fila real, descontado o mock: NORMAL 31,9 us (máximo 37), EVENTO 88,6 us (máximo 94, com o
-  pacote de 544 bytes); T_PER 31 us; CFG_ESCRITA 520 us (956 us na primeira, com cache frio). Com Wi-Fi ainda não
-  foi medido. Descontar o custo do mock ao ler tempos de T_PROC nos ensaios com mock.
+- Medido na WeAct a 160 MHz com as tarefas rodando, sem Wi-Fi, com mock e calibração ideal, em `ensaios_bancada.py`:
+  T_PROC C/R máximos 46/61 us em NORMAL e 113/119 us em EVENTO, e até 153/159 us com comandos e CFG_ESCRITA chegando (o prazo
+  é 200 us). Entre MED_EVENTO: 840 us no pior ensaio (RD-04: 1 ms). Entre MED_PERIODICA com T_normal = 90 ms: 90.058 us
+  em 60 s (RD-05: 100 ms; o critério pede 10 min). T_CFG 859 us. T11 em 5,7 a 5,9 ms (RE-10: 5 a 7 ms). Watchdog em 1,35 s
+  (RA-01: 1 a 2 s). CPU em uso: 6,2 % em NORMAL e 13,6 % em EVENTO.
+- Não usar `uxTaskGetSystemState` no ciclo normal: ela suspende o escalonador e levou o intervalo entre MED_EVENTO a
+  1368 us. Fica só no comando `!tarefas`. Também não responder por stdout: a UART a 115200 baud faz espera ativa.
+- Sem verificação ainda: largura dos pulsos, cor do LED e botão (precisam de instrumento ou de olhar a placa); RD-05
+  por 10 min; `mu_proc_instantaneo` sob preempção, verificado só indiretamente; pino de teste de RD-01 e VT-03(e), que
+  o TR-01 não define.
+- RP-04 (decisão do usuário em 04/11/2026): a resposta sai antes da gravação, sempre com `persistida` = falso na
+  primeira vez; a retransmissão da mesma versão confirma com verdadeiro. A gravação leva 2,6 ms, e até 19,7 ms quando a
+  página da NVS vira; T_CFG até a resposta: 794 us. Em DESABILITADO, a habilitação só vale depois de gravada, porque
+  depois de T05 RP-06 não permite mais gravar.
+- T04 e T05 iniciam T_PER: o primeiro MED_PERIODICA sai na transição. RE-05 medido da resposta ao 1º pacote: 35,7 a
+  38,1 ms em 60 tentativas fora de fase; pior caso calculado 19,7 + 33,6 + 0,1 = 53,4 ms. Atende T_normal + 34 ms sempre
+  com T_normal >= 20 ms, mas não com T_normal < 4 ms, nem de 4 a 19 ms quando a página vira.
 - Interpretações aceitas com a aprovação da etapa 4: RF-08 exige a mesma fase nas duas avaliações; o quadro de T08
   ainda publica (RF-09); comandos em INICIALIZACAO recebem NACK `ESTADO_INVALIDO`; habilitado = falso com ACK em NORMAL
   e evento começando antes do quadro de aplicação vale ao fim do evento.
@@ -65,14 +80,14 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   null; `estado` nas respostas é o da hora do envio (ACK de FIM_EVENTO sai com EVENTO, e o exemplo do Apêndice mostra
   NORMAL); linha malformada responde CMD_RESPOSTA com `idRequisicao` null; EM_EVENTO é verificado antes da versão;
   os 1024 bytes de RI-08 contam o \n; `saturado` de MED_EVENTO usa a janela N; `causaReinicio` fica até um pacote entrar na fila.
-- Risco a medir com NVS real: em DESABILITADO a resposta sai depois da gravação (`persistida` = verdadeiro), o que pode
   passar dos 10 ms de RP-04.
 - O script de ativação do EIM dá `exit 1` se carregado direto por outro script (testa `$0`): usar `bash -c`.
 - Mudanças apontadas ao usuário, a aplicar por ele: referência `[espidf]` do TR-01 (cita v5.2.2; usar v6.1);
   PA-07/PR-06 (prioridade 23 da tarefa `wifi` não confirmada; `tiT` = 18 confirmada na v6.1); menções ao Vmid
   no GPIO3 no TR-01 e no CONTEXTO_PROJETO.md (opção retirada do hardware; offset só por média móvel); PA-10
   (coeficientes do FIR); RE-01 (os buffers completam com 196 amostras por fase, não 128: 4 de descarte do FIR e 64 da
-  semente do offset vêm antes); Tabela de tarefas (C medidos: T_PROC 37 us em NORMAL e 94 us em EVENTO, T_PER 31 us,
+  semente do offset vêm antes); RE-05 (aprovado pelo usuário em 04/11/2026: trocar T_normal + 34 ms por um limite fixo de 54 ms, 19,7 ms da gravação e
+  33,6 ms das 128 amostras, com margem; o texto de RP-06(a) já admite a confirmação por retransmissão); Tabela de tarefas (C medidos: T_PROC 37 us em NORMAL e 94 us em EVENTO, T_PER 31 us,
   T_CFG 520 a 956 us contra 500 us estimados; ainda sem GPIO, estatísticas, calibração real e Wi-Fi); RD-03(b) (degrau
   "próximo ao limiar": o disparo só é garantido a partir de cerca de 1,015 L, porque I_ref acompanha a subida;
   especificar a margem); RF-07(b) (τ ± P_q só vale a partir do RMS rápido já acomodado: o degrau físico soma o atraso

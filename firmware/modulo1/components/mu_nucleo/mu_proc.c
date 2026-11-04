@@ -52,6 +52,9 @@ mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro)
     }
 
     mu_status_t status = proc->adc.ler_quadro(proc->adc.ctx, quadro, MU_PROC_ESPERA_QUADRO_US);
+    if (status == MU_ERRO_PARADO) {
+        return status; /* a pausa começou durante a espera: não é falha de aquisição (RE-10) */
+    }
     if (status != MU_OK) {
         proc->saida = mu_maquina_falha_adc(&proc->maquina, status);
         return status;

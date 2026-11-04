@@ -238,6 +238,11 @@ static void test_pausa_de_gravacao(void)
     TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
     TEST_ASSERT_TRUE(mu_proc_buffers_completos(&s_proc));
 
+    /* A porta pode perceber a pausa durante a espera do quadro: isso também não é falha de aquisição. */
+    mu_mock_adc_agendar_falha(&s_adc, s_adc.quadros, MU_ERRO_PARADO);
+    TEST_ASSERT_EQUAL(MU_ERRO_PARADO, mu_proc_passo(&s_proc, &quadro));
+    TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
+
     TEST_ASSERT_TRUE(mu_proc_pausar(&s_proc));
     mu_mock_adc_agendar_falha(&s_adc, s_adc.quadros, MU_ERRO_SEM_QUADRO);
     for (int i = 0; i < 100; i++) {

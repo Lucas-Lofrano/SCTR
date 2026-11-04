@@ -26,3 +26,7 @@ CONFIG_COMPILER_OPTIMIZATION_PERF=y
 # RI-08: o cJSON é recursivo, e o padrão de 1000 níveis deixaria uma linha de 1023 '[' estourar a pilha de T_CFG.
 # O protocolo usa 4 níveis: raiz, parametros, calibracao e a fase.
 CONFIG_CJSON_NESTING_LIMIT=8
+
+# T_PROC na IRAM (ver mu_nucleo/linker.lf): o caminho dele não pode depender do cache da flash.
+CONFIG_GPTIMER_ISR_CACHE_SAFE=y
+CONFIG_RINGBUF_IN_IRAM=y

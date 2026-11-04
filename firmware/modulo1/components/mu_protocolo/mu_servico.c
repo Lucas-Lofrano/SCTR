@@ -295,7 +295,13 @@ static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char
     trabalho.versao = nova;
     trabalho.detector.alpha_q32 = mu_detector_alpha_q32(trabalho.tau_ref_ms);
     mu_config_publicar(s->configuracoes, &trabalho);
-    mu_maquina_cfg_habilitado(m, trabalho.habilitado);
+    /*
+     * Em DESABILITADO, a habilitação espera a gravação (mu_servico_manutencao). Se valesse já, T05 viria no quadro
+     * seguinte, e a configuração não poderia mais ser gravada: RP-06 só permite gravar em DESABILITADO.
+     */
+    if (m->estado != MU_ESTADO_DESABILITADO) {
+        mu_maquina_cfg_habilitado(m, trabalho.habilitado);
+    }
     return NULL;
 }
 
@@ -352,6 +358,8 @@ bool mu_servico_manutencao(mu_servico_t *s)
 
     mu_status_t status = s->armazenamento.salvar(s->armazenamento.ctx, cfg, sizeof(*cfg));
     mu_proc_retomar(s->proc);
+    /* Uma falha de gravação não pode prender a MU em DESABILITADO depois de um ACK: a configuração já está em vigor. */
+    mu_maquina_cfg_habilitado(&s->proc->maquina, cfg->habilitado);
     if (status != MU_OK) {
         return false;
     }
@@ -390,9 +398,13 @@ size_t mu_servico_processar_linha(mu_servico_t *s, const char *linha, size_t tam
         }
     }
 
-    /* RP-06: persistida só é verdadeiro em DESABILITADO, depois da gravação. */
+    /*
+     * RP-04: a gravação fica para depois da resposta, porque leva até 19,6 ms quando a página da NVS vira. RP-06:
+     * persistida só é verdadeiro em DESABILITADO, com a gravação já feita; quem precisa confirmar reenvia a mesma versão.
+     */
+    const mu_config_t *atual = mu_config_ultima(s->configuracoes);
     bool persistida = configuracao && causa == NULL && s->proc->maquina.estado == MU_ESTADO_DESABILITADO &&
-                      mu_servico_manutencao(s);
+                      s->tem_gravada && s->versao_gravada == atual->versao;
     size_t n = responder(s, configuracao, id_requisicao, causa, persistida, resposta, capacidade);
 
     cJSON_Delete(raiz);
