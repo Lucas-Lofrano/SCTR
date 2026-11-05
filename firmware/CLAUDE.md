@@ -146,9 +146,9 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   redefinido, e `test_protocolo.c` usa `-Wl,--wrap` em `mu_detector_alpha_q32` e `cJSON_IsFalse`. Ensaio novo
   `recuperar` (PL-02); `ensaios_bancada.py` grava cada execução em `ferramentas/registros/` (MX-07). RE-12 passou a
   Ressalva (MX-02). Pendentes de decisão: NP-01, PL-01 (tempos do keepalive), PL-03, PL-04 e os critérios
-  automáticos de MX-07.
+  automáticos de MX-07 (todos decididos depois, ver abaixo, menos os critérios automáticos).
 - Ensaios repetidos na WeAct depois da correção (05/11/2026, firmware de `c5a4c03`, mock, modo de bancada com a pilha de rede,
-  sem pacote pelo rádio; registros em `ferramentas/registros/`, fora do git até a decisão de MX-07):
+  sem pacote pelo rádio; registros em `ferramentas/registros/`):
   - `recuperar` (PL-02): T12 e ACK de RECUPERAR no log em 1 de 20 ciclos com o firmware de `dca9d2b` e em 20 de 20 com o
     corrigido; os 20 ACK chegaram ao cliente nos dois. A conta de 20 % (20 ms / 100 ms) era um teto, porque T_LED ainda
     precisa terminar de escrever antes do reinício; com p = 0,2, P(≤ 1 em 20) = 0,8^20 + 20 × 0,2 × 0,8^19 = 6,9 %.
@@ -159,6 +159,26 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
     caso calculado de 22,3 + 33,6 = 55,9 ms. RD-05 (60 s): máx 90,864 ms. T11 a 6,0 ms do último quadro (RE-10: 5 a 7 ms).
     Watchdog: do `!travar` ao reinício, 2,333 − 1,001 = 1,332 s (antes 1,35 s), com `causaReinicio` = WATCHDOG. T04 em 1042 a
     1052 ms. `preempcao`: 319.296 leituras, 1728 refeitas, 0 fora da faixa. `nvs` e `formato` sem diferença.
+- Decisões do usuário em 05/11/2026 (TR-01 alterado em `latex/secoes/`, DEC-43 a DEC-46; **`main.pdf` não recompilado**:
+  faltam os pacotes LaTeX makecell, enumitem e lastpage nesta máquina):
+  - NP-01, opção b (DEC-43): a CFG_ESCRITA aceita em ERRO é gravada; sem ela, nada é gravado em ERRO. `reparo_nvs`: antes,
+    RECUPERAR voltava com a configuração INVALIDA; depois, carrega a versão escrita.
+  - PL-04 (DEC-44): RP-04 e RI-12 aceitam 35 ms para a mensagem recebida durante uma gravação. `nvs_rajada`, medido no PC
+    (inclui a USB e o select de 5 ms da bancada): sem gravação máx 13 ms; com gravação a cada escrita máx 29 ms, p99 23 ms.
+  - PL-01, opção 1 (DEC-45): keepalive de 60 s, 3 sondas de 10 s (vaga liberada em até 90 s). Só conferido que a pilha
+    aceita a opção; a vaga liberada precisa do roteador.
+  - PL-03 (DEC-46): confirmado na placa (`rajada`: watchdog 0,92 s depois do início). Eram três causas: T_CFG sem pausa
+    numa rajada (agora 10 ms a cada 10 linhas seguidas), T_LED preso no laço de registros (agora no máximo 32 por ciclo) e
+    T_LED sem bloquear com o ciclo acima de 100 ms (agora ao menos 10 ms), deixando a tarefa ociosa sem alimentar o
+    watchdog. Depois: 30 s de rajada sem reinício, MED_PERIODICA máx 50,7 ms.
+  - Ordem do log: T_LED lê uma fila de transições da máquina (uma por escritor). `ordem`: antes, 16 de 80 linhas com o
+    estado errado e 32 fora de ordem; depois, 0 e 0.
+  - CS-01: `!` só pela serial (`rede_loopback`: antes FALHOU, depois ok). CS-02: `sdkconfig.final`, que exige `wifi_local.h`;
+    imagem conferida com `nm` e `strings` numa cópia fora do repositório, sem gravar na placa.
+  - MX-07: registros no git (exceção no `.gitignore` da raiz). Critérios automáticos por ensaio ainda pendentes.
+  - Bateria completa em `08cf464`: T_PROC C/R até 158/166 us em EVENTO e 154/178 us com CFG_ESCRITA a cada 10 ms (prazo 200 us;
+    antes 165/170); MED_EVENTO máx 857 us; T_CFG até 6,1 ms a 100 mensagens/s; RE-05 36,1 a 54,6 ms; RD-05 máx 90,760 ms; T11
+    a 5,4 ms; watchdog 2,334 − 1,000 = 1,334 s; T04 em 1043 a 1045 ms; `recuperar` 20 de 20.
 - Mudanças apontadas ao usuário, a aplicar por ele: referência `[espidf]` do TR-01 (cita v5.2.2; usar v6.1);
   PA-07/PR-06 (prioridade 23 da tarefa `wifi` não confirmada; `tiT` = 18 confirmada na v6.1); menções ao Vmid
   no GPIO3 no TR-01 e no CONTEXTO_PROJETO.md (opção retirada do hardware; offset só por média móvel); PA-10
