@@ -11,6 +11,7 @@
 #include "mu_bancada.h"
 #include "mu_placa_interno.h"
 #include "mu_rede.h"
+#include "mu_tarefas.h"
 
 static const char *TAG = "mu_ctl";
 
@@ -74,8 +75,9 @@ static void atender_bytes(mu_linha_t *linha, const char *bytes, int quantidade, 
         /* RP-04: a gravação, se houver, só depois de a resposta sair. */
         mu_servico_manutencao(servico);
 
-        /* RE-12: o ACK já saiu. */
+        /* RE-12: o ACK já saiu. RI-05: T12 e o registro do ACK chegam ao log antes do reinício (PL-02). */
         if (mu_maquina_reinicio_pedido(mu_proc_maquina(&mu_sistema.proc))) {
+            mu_tarefas_esperar_log();
             vTaskDelay(pdMS_TO_TICKS(ESPERA_REINICIO_MS));
             esp_restart();
         }

@@ -38,6 +38,7 @@ static const char *TAG = "mu";
 #define ESPERA_FILA_MS 100
 #define PERIODO_T_LED_MS 100u
 #define PERIODOS_ENTRE_ESTATISTICAS 100u
+#define ESPERA_LOG_MAX_MS 500u
 #define MAX_TAREFAS 24
 
 typedef struct {
@@ -60,6 +61,7 @@ static uint32_t s_falhas_envio;
 static volatile uint32_t s_idade_quadro_no_erro_us;
 static uint32_t s_resposta_ao_periodico_us;
 
+static atomic_uint s_ciclos_t_led; /* ciclos de T_LED com o log de transições e respostas já escrito */
 static atomic_bool s_mostrar_estatisticas;
 static atomic_bool s_mostrar_tarefas;
 static atomic_bool s_mostrar_pacote;
@@ -366,6 +368,7 @@ static void t_led(void *arg)
         }
         registrar_transicoes(vistas);
         registrar_respostas();
+        atomic_fetch_add(&s_ciclos_t_led, 1);
         if (atomic_load(&s_pacote_pronto)) {
             printf("%s\n", s_pacote);
             atomic_store(&s_pacote_pronto, false);
@@ -381,6 +384,17 @@ static void t_led(void *arg)
 
         esp_task_wdt_reset();
         vTaskDelayUntil(&ultimo, pdMS_TO_TICKS(PERIODO_T_LED_MS));
+    }
+}
+
+void mu_tarefas_esperar_log(void)
+{
+    /* Dois ciclos: quando a espera começa, o ciclo em curso pode já ter passado do log. */
+    unsigned inicio = atomic_load(&s_ciclos_t_led);
+    TickType_t t0 = xTaskGetTickCount();
+
+    while (atomic_load(&s_ciclos_t_led) - inicio < 2u && xTaskGetTickCount() - t0 < pdMS_TO_TICKS(ESPERA_LOG_MAX_MS)) {
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 

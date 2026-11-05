@@ -148,6 +148,23 @@ def falhas(porta):
     mostrar_log(rodar(porta, [(1, "!travar")], 5))
 
 
+def recuperar(porta, vezes=20):
+    """RI-05, RE-12 (PL-02): T12 e o ACK de RECUPERAR no log antes do reinício, fora de fase com T_LED."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    t = 3.5
+    for i in range(vezes):
+        # 13 ms a mais por ciclo: o RECUPERAR varre 2,6 períodos de T_LED (100 ms).
+        passos += [(t, "!sem_adc"), (t + 0.5 + 0.013 * i, cmd(500 + i, "RECUPERAR"))]
+        t += 3.5
+    linhas = rodar(porta, passos, t + 1)
+    respostas = sum('"tipo":"CMD_RESPOSTA"' in l and '"resultado":"ACK"' in l and ">>>" not in l for l in linhas)
+    t12 = sum(int(m[1]) for m in (re.search(r"mu: T12 x(\d+)", l) for l in linhas) if m)
+    acks = sum(bool(re.search(r"mu: CMD id=5\d\d: ACK", l)) for l in linhas)
+    t11 = sum(int(m[1]) for m in (re.search(r"mu: T11 x(\d+)", l) for l in linhas) if m)
+    print(f"  RECUPERAR: {vezes} enviados, {respostas} ACK recebidos; no log: T11 {t11}, T12 {t12}, ACK de RECUPERAR {acks}")
+    resumir(linhas)
+
+
 def nvs(porta):
     """RP-06, RP-05, RP-07, RE-03, RE-06: grava ao desabilitar, confirma pela retransmissão, volta em DESABILITADO e habilita."""
     mostrar_log(rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"habilitado":false')),
@@ -307,6 +324,7 @@ def adc_taxa(porta, segundos=40):
 
 ENSAIOS = {
     "falhas": falhas,
+    "recuperar": recuperar,
     "nvs": nvs,
     "habilitacao": habilitacao,
     "nvs_longo": nvs_longo,
