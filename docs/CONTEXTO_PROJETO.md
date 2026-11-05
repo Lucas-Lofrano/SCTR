@@ -117,11 +117,11 @@ O firmware manterá um buffer circular por fase. A telemetria periódica usará 
 **Decisão de projeto:**
 
 - O ADC interno do ESP32-C6 opera em modo contínuo com DMA, com atenuação de 12 dB (faixa completa de 0 a 3,3 V), uniforme para todos os canais.
-- Cada canal é amostrado a `4 × 3.840 = 15.360 amostras/s`. Com 3 canais, a taxa agregada é de 46.080 amostras/s; com o canal opcional de Vmid (Seção 6.3.4), 61.440 amostras/s. Ambas ficam abaixo do limite de cerca de 83,3 kHz do modo contínuo do ESP32-C6.
+- Cada canal é amostrado a `4 × 3.840 = 15.360 amostras/s`. Com 3 canais, a taxa agregada é de 46.080 amostras/s, abaixo do limite de cerca de 83,3 kHz do modo contínuo do ESP32-C6.
 - Um filtro FIR passa-baixas de fase linear (estimativa: 17 coeficientes) é aplicado a 15.360 amostras/s, seguido de decimação por 4. Banda passante: 0 a 600 Hz. Banda de rejeição: a partir de 3.240 Hz, que é a primeira faixa que se rebateria sobre 0 a 600 Hz após a decimação.
 - O atraso de grupo do FIR é de aproximadamente `8 / 15.360 = 0,52 ms` e entra no orçamento da Seção 10.1.
 - O RC analógico da Seção 6.3.3 (fc ≈ 7,2 kHz) atua como anti-aliasing parcial para a taxa sobreamostrada.
-- O offset de cada canal (Vmid) é removido no firmware por média de longo prazo ou pela leitura do canal Vmid. Não usar a média da própria janela RMS para remover offset.
+- O offset de cada canal (Vmid) é removido no firmware por média de longo prazo. Não usar a média da própria janela RMS para remover offset. (A leitura de Vmid pelo GPIO3 foi retirada do hardware em 01/11/2026.)
 - O tamanho do quadro DMA deve corresponder a no máximo 1 ms de amostras, e a avaliação do detector deve ser disparada pela chegada do quadro, para que o atraso de entrega fique contido na parcela de agendamento da Seção 10.1.
 
 **Verificação pendente:** confirmar que o driver do ADC alcança 15.360 amostras/s por canal com erro desprezível; se a taxa exata não for alcançável, medir a taxa real e registrar o efeito nas janelas.
@@ -218,7 +218,6 @@ GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) 
 
 - Divisor 2 × 10 kΩ a partir do 3V3A, com 100 nF, seguido de buffer MCP6002-A. Saída com resistor de isolação de 100 Ω e 10 µF.
 - A corrente do TC circula apenas na malha TC–burden; o buffer não fornece a corrente de medição.
-- Opcional: 0 Ω de Vmid para o GPIO3 (com o mesmo RC de 1 kΩ/22 nF) para medir o offset no firmware.
 - **3V3A:** derivado do 3V3 da WeAct por ferrite 0805 + 10 µF + 100 nF, para isolar o ruído do Wi-Fi.
 
 ### 6.3.5 Mapa de pinos do ESP32-C6
@@ -228,7 +227,7 @@ GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) 
 | 0 | ADC – fase A |
 | 1 | ADC – fase B |
 | 2 | ADC – fase C |
-| 3 | ADC – Vmid (opcional) |
+| 3 | Não usado (a leitura de Vmid foi retirada em 01/11/2026) |
 | 7 | Botão do degrau (pull-up interno) |
 | 8 | LED RGB da WeAct: estado NORMAL / EVENTO / ERRO |
 | 21, 22 | Pontos de teste de tempo |
@@ -265,7 +264,6 @@ GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) 
 | R9 | 100 Ω 0805 (isolação do buffer Vmid) | 1 |
 | C4 | 10 µF X7R 0805 (saída Vmid) | 1 |
 | C5, C6 | 100 nF 0805 (divisor e desacoplamento de U1) | 2 |
-| R10, R11, C7 | Opcional Vmid → GPIO3: 0 Ω, 1 kΩ, 22 nF C0G | 1 cada |
 | TP1, TP2 | Laços THT para garra: GEN e GND | 2 |
 | C8 | 10 µF X7R 0805 (acoplamento do gerador) | 1 |
 | R12, R13 | 10 kΩ 0805 (R_s e R_b) | 2 |
