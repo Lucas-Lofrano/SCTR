@@ -111,7 +111,13 @@ $\Delta f = (3240-600)/\num{15360} = 0{,}172$:
 A \approx 14{,}36\,(M-1)\,\Delta f + 7{,}95 = 14{,}36 \cdot 16 \cdot 0{,}172 + 7{,}95
 \approx \SI{47}{\decibel} \geq \SI{40}{\decibel}.
 \end{equation}
-Os coeficientes finais ainda devem ser projetados e verificados (PA-10).
+Os coeficientes (PA-10) foram projetados por janela de Kaiser com $\beta = 4{,}2009$
+($A = \SI{47}{\decibel}$) e corte em $(600 + 3240)/2 = \SI{1920}{\hertz}$, quantizados em Q15
+com soma \num{32768} (ganho unitário em CC):
+$h = (0, -183, -527, -672, 0, 1883, 4637, 7156, 8180, 7156, 4637, 1883, 0, -672, -527, -183,
+0)/\num{32768}$. Resposta calculada: $|H(600)|/|H(60)| = 0{,}9927$ ($\geq 0{,}90$) e pior
+rejeição de 3240 a \SI{7680}{\hertz} de \SI{-46,82}{\decibel} ($\leq \SI{-40}{\decibel}$),
+conforme \rref{RD-02} (\texttt{firmware/modulo1/ferramentas/projeta\_fir.py}).
 
 \subsubsection{Quadro, avaliação e cadência sincronizados com a amostragem}
 \label{sec:fund-quadro}
@@ -255,7 +261,7 @@ $n_d = 3$ aparece na Tabela~\ref{tab:rta} apenas para justificar esse limite).
 \textsuperscript{b}~$D_{\mathrm{PER}} = \min(T_{\mathrm{normal}},\ 100 - T_{\mathrm{normal}})$\,ms, o que garante
 intervalo máximo de \SI{100}{\milli\second}.
 \textsuperscript{c}~Intervalo mínimo entre mensagens (premissa PR-07). As prioridades das tarefas
-wifi e tiT são as padrão do ESP-IDF e devem ser confirmadas na versão usada (PA-07). A
+wifi e tiT são as padrão do ESP-IDF, confirmadas no alvo na v6.1 (PA-07). A
 tarefa \texttt{T\_TX} e a pilha de rede não têm prazo do Módulo~1: seus tempos compõem
 $T_{\mathrm{rede}}$. O bloqueio máximo por seções não preemptíveis (drivers e núcleo) é
 $B = \SI{0,020}{\milli\second}$\est. Em \st{EVENTO}, \texttt{T\_PER} não publica

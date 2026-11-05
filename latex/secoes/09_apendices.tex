@@ -49,10 +49,10 @@ PA-03 & Ruído da cadeia e valores do detector ($\Delta I_{\mathrm{abs}}$, $\Del
 PA-04 & Resposta em frequência do SCT-013-000. & VT-03(c).\\
 PA-05 & Desempenho do Wi-Fi (\num{1280} pacotes/s e saldo de \SI{20}{\milli\second}). & VT-08 e ensaio de integração; se não houver máximo repetível, reabrir a decisão de comunicação.\\
 PA-06 & Valores concretos de SSID, senha, IP da MU e do Módulo~2, máscara e \textit{gateway} (portas já definidas: DEC-40). & Definir na instalação do roteador e registrar no firmware e no contexto.\\
-PA-07 & WCET das tarefas e prioridades reais da pilha do ESP-IDF. & VT-08; recalcular a Tabela~\ref{tab:rta}.\\
+PA-07 & WCET das tarefas e prioridades reais da pilha do ESP-IDF. & Prioridades confirmadas no alvo, na v6.1: wifi 23 e tiT 18. Faltam os WCET em VT-08 e recalcular a Tabela~\ref{tab:rta}.\\
 PA-08 & Utilização com 2 destinos em \st{EVENTO} estimada em 68,4\,\% (margem de 1,6 ponto percentual sobre o limite). & VT-08; se ultrapassar 70\,\%, limitar a 1 destino em \st{EVENTO} ou reduzir o custo de \texttt{T\_TX}.\\
 PA-09 & Interface Módulo~2 $\rightarrow$ Módulo~6 e tempos $T_{M2}$, $T_{M6}$. & Fora do escopo; necessária para declarar RQ-08 no sistema.\\
-PA-10 & Coeficientes do FIR de 17 taps. & Projetar (por exemplo, janela de Kaiser) e verificar \rref{RD-02}(d).\\
+PA-10 & Coeficientes do FIR de 17 taps. & Resolvida: projetados por janela de Kaiser e aprovados; \rref{RD-02}(d) verificado no cálculo (Seção~\ref{sec:fund-fir}); falta a resposta medida em VT-03.\\
 PA-11 & Valores e critérios propostos neste documento (DEC-35 a DEC-38). & Aprovação do autor.\\
 PA-12 & Medição de tensão (opcional). & Somente com requisitos próprios de segurança, isolamento e calibração.\\
 PA-13 & Capacidade do analisador lógico WeAct Studio (taxa e duração de captura contínua). & Confirmar $\geq \SI{1}{\mega\hertz}$ e $\geq \SI{600}{\second}$ em 2 canais no PulseView; se não atender, a estatística do firmware (\rref{RI-05}) passa a ser a evidência principal de VT-04.\\
@@ -112,13 +112,13 @@ DEC-31 & $T_{\mathrm{evento}}$ fixo em \SI{1}{\milli\second} (máximo); $T_{\mat
 DEC-32 & Firmware em ESP-IDF (extensão oficial do VS Code) com FreeRTOS. & Aprovada\\
 DEC-33 & Priorização MoSCoW; diagramas em TikZ; nomes de pacotes \pk{MED\_PERIODICA}, \pk{MED\_EVENTO}, \pk{CMD}, \pk{CMD\_RESPOSTA}, \pk{CFG\_ESCRITA}, \pk{CFG\_RESPOSTA}. & Aprovada\\
 DEC-34 & Valores: desvio de taxa $\leq 0{,}17\,\%$; rejeição $\geq \SI{40}{\decibel}$; utilização $\leq 70\,\%$; \SI{5}{\milli\second} sem quadro; \textit{watchdog} \SI{1}{\second}; tolerância válida a partir de \SI{1}{\ampere}. & Aprovada\\
-DEC-35 & Processamento em ponto fixo (o ESP32-C6 não tem FPU); correntes nos pacotes em ampères com 3 casas decimais. & Proposta\\
+DEC-35 & Processamento em ponto fixo (o ESP32-C6 não tem FPU); correntes nos pacotes em ampères com 3 casas decimais. \texttt{double} e alocação dinâmica só em \texttt{T\_CFG}, fora do caminho crítico (interpretação do JSON). & Proposta\\
 DEC-36 & Durante a gravação na NVS, a aquisição é pausada, o monitor de \rref{RE-10} é desarmado e buffers e somas são reiniciados ao retomar; \st{DESABILITADO}$\to$\st{NORMAL} aguarda buffers completos. & Proposta\\
 DEC-37 & Arquitetura de tarefas e prioridades da Tabela~\ref{tab:tarefas}; orçamento $R_{\mathrm{PROC}} \leq \Rmax$; \textit{tick} de \SI{1}{\kilo\hertz}. & Proposta\\
 DEC-38 & Critérios e faixas secundários: offset por EMA $\geq \SI{1}{\second}$ e $|\bar\imath| \leq \SI{0,1}{\ampere}$; variação de RMS $\leq 2\,\%$; ensaio do detector em $0{,}9L$/$1{,}1L$; filtro do botão de \SI{20}{\milli\second}; saída de \st{INICIALIZACAO} em até \SI{2}{\second}; linha TCP de até \num{1024} bytes e 2 conexões; faixas de parâmetros da Tabela~\ref{tab:parametros}; pulsos de teste $\geq \SI{5}{\micro\second}$; corrente reversa na USB $\leq \SI{1}{\milli\ampere}$; reconexão em até \SI{30}{\second}. & Proposta\\
 DEC-39 & Valores iniciais provisórios do detector: $\Delta I_{\mathrm{abs}} = \SI{0,5}{\ampere}$; $\Delta I_{\mathrm{rel}} = 0{,}5$; $I_{\min} = \SI{1,0}{\ampere}$; $H_{\mathrm{abs}} = \SI{0,25}{\ampere}$; $H_{\mathrm{rel}} = 0{,}25$; $T_{\mathrm{clear}} = \SI{100}{\milli\second}$; $\tau_{\mathrm{ref}} = \SI{1000}{\milli\second}$; revisão após PA-03. & Aprovada\\
 DEC-40 & IP fixo da MU definido no firmware, fora da faixa DHCP do roteador; servidor TCP na porta 5000; destino UDP padrão na porta 5001 do Módulo~2. & Aprovada (delegada)\\
-DEC-41 & Cadeia de conversão: FIR e decimação sobre códigos $\rightarrow$ mV pela calibração do ESP-IDF $\rightarrow$ remoção de offset CC (EMA ou Vmid) $\rightarrow$ ganho $G_p$ e $K = \SI{11,11}{\ampere\per\volt}$ $\rightarrow$ RMS $\rightarrow$ remoção do ruído de fundo $O_p$ em quadratura; parâmetro \pr{offsetRms} substitui o offset somado às amostras. & Aprovada (delegada)\\
+DEC-41 & Cadeia de conversão: FIR e decimação sobre códigos $\rightarrow$ mV pela calibração do ESP-IDF $\rightarrow$ remoção de offset CC (EMA; a leitura de Vmid pelo GPIO3 foi retirada do hardware) $\rightarrow$ ganho $G_p$ e $K = \SI{11,11}{\ampere\per\volt}$ $\rightarrow$ RMS $\rightarrow$ remoção do ruído de fundo $O_p$ em quadratura; parâmetro \pr{offsetRms} substitui o offset somado às amostras. & Aprovada (delegada)\\
 DEC-42 & ``Publicar'' significa enfileirar para transmissão; RQ-04 aplica-se a \st{NORMAL} e \st{EVENTO}; ensaios longos com analisador lógico e estatística de intervalos no firmware; pulsos de teste $\geq \SI{5}{\micro\second}$. & Aprovada\\
 DEC-43 & Em \st{ERRO}, a configuração aceita é gravada na NVS, com a aquisição já parada; sem \pk{CFG\_ESCRITA}, nada é gravado, e a configuração corrompida não é trocada pelos valores iniciais sem pedido (\rref{RP-06}, \rref{RE-12}). & Aprovada\\
 DEC-44 & Mensagem \pk{CFG}/\pk{CMD} recebida durante uma gravação na NVS é respondida em até \SI{35}{\milli\second}, e não \SI{10}{\milli\second}: a gravação chega a \SI{22,3}{\milli\second}, e nada é atendido nela (\rref{RP-04}, \rref{RI-12}). & Aprovada\\
@@ -264,11 +264,13 @@ de \rref{RI-11}.
 \subsection{\pk{CFG\_ESCRITA} e \pk{CFG\_RESPOSTA}}
 \pk{CFG\_ESCRITA} pode conter qualquer subconjunto dos parâmetros da
 Tabela~\ref{tab:parametros}; a configuração resultante (atual com as alterações) é
-validada inteira.
+validada inteira. \pr{destinos} é uma lista de 1 ou 2 textos no formato
+\texttt{a.b.c.d:porta}, com o Módulo~2 em primeiro (no exemplo, um endereço de documentação).
 \begin{lstlisting}
 {"versao":1,"tipo":"CFG_ESCRITA","idMU":"MU-01","idRequisicao":12,
  "versaoConfig":9,
  "parametros":{"nPeriodico":128,"tNormalMs":50,"deltaIRel":0.25,
+   "destinos":["192.0.2.10:5001"],
    "calibracao":{"A":{"ganho":1.020,"offsetRms":0.000}}}}
 {"versao":1,"tipo":"CFG_RESPOSTA","idMU":"MU-01","idRequisicao":12,
  "resultado":"ACK","versaoConfigAplicada":9,"causa":null,

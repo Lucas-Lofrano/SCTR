@@ -55,7 +55,7 @@ Para cada fase $p$, a corrente publicada e usada no detector é obtida, nesta or
   u_p[m] = c\big(y_p[m]\big).
   \end{equation}
   \item Remoção do offset CC por média móvel exponencial com
-  $\tau_{\mathrm{off}} \geq \SI{1}{\second}$ (ou pela leitura de Vmid):
+  $\tau_{\mathrm{off}} \geq \SI{1}{\second}$:
   \begin{equation}\label{eq:c3}
   \hat u_p[m] = \hat u_p[m-1] + \beta\,\big(u_p[m] - \hat u_p[m-1]\big),
   \qquad \beta = 1 - e^{-T_s/\tau_{\mathrm{off}}}.
@@ -101,7 +101,7 @@ permutar as ligações físicas (3 permutações), os valores acompanham a fase 
 \req{RF-02}
 {O Módulo~1 deve remover o offset de cada canal, antes da aplicação do ganho, subtraindo
 uma estimativa obtida por média móvel exponencial com constante de tempo de pelo menos
-\SI{1}{\second} ou pela leitura do canal Vmid (GPIO3), conforme~\eqref{eq:c3}, e não deve
+\SI{1}{\second}, conforme~\eqref{eq:c3}, e não deve
 usar a média da própria janela RMS para essa remoção.}
 {Subtrair a média da janela distorce o RMS em janelas curtas (32 amostras) quando há
 componente transitória; a estimativa de longo prazo preserva o degrau na medição.}
@@ -171,7 +171,9 @@ confirmação e durante o evento, para não mascarar a alteração detectada.}
 {\prioM}
 {(a) Durante todo um evento, $I_{\mathrm{ref},p}$ publicado em \pk{MED\_EVENTO} não
 varia. (b) Com um degrau abaixo do limiar mantido em \st{NORMAL}, $I_{\mathrm{ref},p}$
-atinge 63\,\% do degrau em $\tau_{\mathrm{ref}} \pm P_q$. (c) Em teste unitário com
+atinge 63\,\% do degrau em $\tau_{\mathrm{ref}} \pm P_q$, contados a partir do RMS rápido já
+acomodado (o degrau físico soma o atraso da janela de 32 amostras, $32/\SI{3840}{\hertz} =
+\SI{8,3}{\milli\second}$). (c) Em teste unitário com
 sequência sintética, uma avaliação isolada com $D_p \geq L_p$ não altera
 $I_{\mathrm{ref},p}$.}
 {T -- VT-06; teste unitário.}
@@ -295,7 +297,9 @@ requisito desta subseção.
 {O Módulo~1 deve, no estado \st{INICIALIZACAO}, verificar a chegada de quadros do ADC
 (128 quadros em \SI{100}{\milli\second}, $\pm 1$), verificar a integridade e a validade
 da configuração armazenada, iniciar a conexão Wi-Fi sem aguardá-la e preencher os buffers
-com 128 amostras por fase, sem publicar pacotes \pk{MED\_*}.}
+com 128 amostras por fase, sem publicar pacotes \pk{MED\_*}. As 128 amostras vêm depois
+de 4 amostras de descarte do FIR e de 64 de semente do offset~\eqref{eq:c3}: são
+$4 + 64 + 128 = 196$ amostras decimadas por fase.}
 {Nenhum dado de medição pode ser apresentado como válido antes de o hardware e os
 parâmetros estarem verificados.}
 {§9}
@@ -347,7 +351,8 @@ controle permite reabilitar a MU remotamente.}
 {§9; DEC-21}
 {\prioM}
 {Nenhum \pk{MED\_*} em \st{DESABILITADO}; após o ACK de habilitação, primeiro
-\pk{MED\_PERIODICA} em até $T_{\mathrm{normal}} + \SI{34}{\milli\second}$.}
+\pk{MED\_PERIODICA} em até \SI{60}{\milli\second} (a gravação na NVS chega a \SI{22,3}{\milli\second},
+e as 128 amostras levam \SI{33,6}{\milli\second}: $22{,}3 + 33{,}6 = \SI{55,9}{\milli\second}$).}
 {T -- VT-07.}
 
 \req{RE-06}
@@ -484,7 +489,9 @@ garantido após VT-03 (taxa real do ADC) e VT-08 (tempos de execução medidos).
 {\prioM}
 {(a) Análise da Seção~\ref{sec:piorcaso}, refeita com os tempos medidos em VT-08,
 $\leq$ \TMum. (b) Em 20 degraus com
-$\Delta I_{\mathrm{rel}}$ ajustado próximo ao tamanho do degrau (pior caso), o intervalo
+$\Delta I_{\mathrm{rel}}$ ajustado para que o degrau fique em cerca de $1{,}015\,L$ (pior caso:
+abaixo disso o disparo não é garantido, porque $I_{\mathrm{ref}}$ acompanha a subida antes da
+confirmação), o intervalo
 entre o degrau no barramento (canal~1) e o primeiro pulso de GPIO21 (canal~2) é
 $\leq$ \TMum{} em 100\,\% dos casos.}
 {A; T -- VT-05.}
@@ -748,7 +755,7 @@ Operação & \pr{habilitado} & verdadeiro / falso & verdadeiro & DEC-09\\
  & \pr{idMU} & texto, 1 a 16 caracteres & \texttt{MU-01} & DEC-29\\
  & \pr{tNormalMs} & inteiro, 1 a 90 & 50 & DEC-31\\
  & \pr{tEventoMs} & somente 1 & 1 & máximo; nominal $P_q$ (DEC-31)\\
- & \pr{destinos} & 1 ou 2 pares IP:porta; o 1º é o Módulo~2 & IP do Módulo~2, porta 5001 & DEC-04, DEC-40\\
+ & \pr{destinos} & 1 ou 2 pares IP:porta, lista de textos no formato \texttt{a.b.c.d:porta}; o 1º é o Módulo~2 & IP do Módulo~2, porta 5001 & DEC-04, DEC-40\\
 RMS & \pr{nPeriodico} & 32, 64 ou 128 & 64 & RQ-02\\
 Detector & \pr{deltaIAbs} & $0 < x \leq 10$ (A) & 0,5 & provisório (PA-03)\\
  & \pr{deltaIRel} & $0 \leq x \leq 10$ & 0,5 & provisório (PA-03)\\
@@ -928,12 +935,15 @@ antena da WeAct.}
 
 \req{RR-08}
 {O Módulo~1 deve configurar o ESP-IDF com \textit{tick} do FreeRTOS de \SI{1}{\kilo\hertz},
-gerenciamento de energia desativado, ISR do ADC em IRAM e as prioridades da
-Tabela~\ref{tab:tarefas}.}
-{Hipóteses da análise de escalonabilidade (Seção~\ref{sec:rta}).}
+gerenciamento de energia desativado, ISR do ADC em IRAM, compilação otimizada para
+desempenho (\texttt{-O2}), o código de processamento de quadros (cadeia de conversão,
+detector e máquina de estados) em IRAM e as prioridades da Tabela~\ref{tab:tarefas}.}
+{Hipóteses da análise de escalonabilidade (Seção~\ref{sec:rta}). Com \texttt{-Og} e o código
+na flash, \st{EVENTO} custou \SI{171}{\micro\second} por quadro e \SI{235}{\micro\second} no
+primeiro quadro com o cache frio, acima do prazo de \SI{200}{\micro\second}.}
 {DEC-37}
 {\prioM}
-{Inspeção do \texttt{sdkconfig} e da criação das tarefas.}
+{Inspeção do \texttt{sdkconfig}, do mapa de ligação e da criação das tarefas.}
 {I.}
 
 % ---------------------------------------------------------------------
