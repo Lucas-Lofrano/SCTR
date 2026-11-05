@@ -25,6 +25,8 @@ sdkconfig.old
 *.log
 *.out
 *.toc
+*.lof
+*.lot
 *.synctex.gz
 *.fls
 *.fdb_latexmk
