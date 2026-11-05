@@ -9,10 +9,14 @@
 #include "esp_wifi.h"
 #include "lwip/ip4_addr.h"
 #include "lwip/sockets.h"
+#include "sdkconfig.h"
 
 #if __has_include("wifi_local.h")
 #include "wifi_local.h"
 #define REDE_CONFIGURADA 1
+#elif !CONFIG_MU_BANCADA_SERIAL
+/* CS-02: sem a bancada, é o firmware final, e ele não pode sair com uma rede falsa e o "conectado" forçado. */
+#error "firmware final sem wifi_local.h: copie wifi_local.h.exemplo e preencha os valores de PA-06"
 #else
 /* Modo de bancada: o rádio trabalha procurando uma rede que não existe, e a telemetria passa pela pilha até o loopback. */
 #define REDE_CONFIGURADA 0
