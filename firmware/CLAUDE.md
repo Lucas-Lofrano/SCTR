@@ -138,6 +138,16 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   os 1024 bytes de RI-08 contam o \n; `saturado` de MED_EVENTO usa a janela N; `causaReinicio` fica até um pacote entrar na fila.
   passar dos 10 ms de RP-04.
 - O script de ativação do EIM dá `exit 1` se carregado direto por outro script (testa `$0`): usar `bash -c`.
+- Correção da revisão de qualidade (`REVISAO.md`, 05/11/2026, branch `correcao/qualidade`): corrigidos NP-02 (CFG_ESCRITA
+  em ERRO passa a valer), NP-03 (ACK de `habilitado = falso` com T07 ou T08 no atendimento), NP-04 (`habilitado = falso`
+  em DESABILITADO vale já), NP-05 (`mu_config_publicar` lê `pendente` antes de `ativa`), NP-06 (MED_PERIODICA não repete o
+  timestamp do MED_EVENTO de T08) e PL-02 (T_CFG espera T_LED escrever o log antes de reiniciar, até 500 ms); testes novos
+  para MX-03 e MX-04. Os testes de corrida usam ganchos: `test_corridas.c` recompila `mu_config.c` com `atomic_load`
+  redefinido, e `test_protocolo.c` usa `-Wl,--wrap` em `mu_detector_alpha_q32` e `cJSON_IsFalse`. Ensaio novo
+  `recuperar` (PL-02); `ensaios_bancada.py` grava cada execução em `ferramentas/registros/` (MX-07). RE-12 passou a
+  Ressalva (MX-02). **As medições acima são de antes dessas mudanças em `mu_nucleo` e `mu_placa`**: falta regravar e
+  repetir os ensaios. Pendentes de decisão: NP-01, PL-01 (tempos do keepalive), PL-03, PL-04 e os critérios
+  automáticos de MX-07.
 - Mudanças apontadas ao usuário, a aplicar por ele: referência `[espidf]` do TR-01 (cita v5.2.2; usar v6.1);
   PA-07/PR-06 (prioridade 23 da tarefa `wifi` não confirmada; `tiT` = 18 confirmada na v6.1); menções ao Vmid
   no GPIO3 no TR-01 e no CONTEXTO_PROJETO.md (opção retirada do hardware; offset só por média móvel); PA-10
