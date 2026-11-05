@@ -214,19 +214,29 @@ mu_resposta_t mu_maquina_cmd_degrau(const mu_maquina_t *maquina)
     }
 }
 
+mu_resposta_t mu_maquina_cfg_recusa_desabilitar(mu_maquina_t *maquina)
+{
+    /* Uma leitura só do estado decide: se T08 vier depois dela, a escrita segue o caminho normal (NP-03). */
+    if (maquina->estado != MU_ESTADO_EVENTO) {
+        return MU_ACK;
+    }
+    maquina->ultima_transicao = MU_T10;
+    maquina->transicoes[MU_T10]++;
+    return MU_NACK_EM_EVENTO; /* RE-09 */
+}
+
 mu_resposta_t mu_maquina_cfg_habilitado(mu_maquina_t *maquina, bool habilitado)
 {
     if (maquina->estado == MU_ESTADO_INICIALIZACAO) {
         return MU_NACK_ESTADO_INVALIDO;
     }
-    if (maquina->estado == MU_ESTADO_EVENTO && !habilitado) {
-        maquina->ultima_transicao = MU_T10;
-        maquina->transicoes[MU_T10]++;
-        return MU_NACK_EM_EVENTO; /* RE-09 */
+    if (!habilitado && mu_maquina_cfg_recusa_desabilitar(maquina) != MU_ACK) {
+        return MU_NACK_EM_EVENTO;
     }
     /*
-     * T05 e T06 são aplicadas na fronteira do quadro. Se o evento começar entre este ACK e o quadro, o pedido fica
-     * valendo e a desabilitação sai quando o evento terminar (quadro_normal), sem cortar a telemetria de evento.
+     * T05 e T06 são aplicadas na fronteira do quadro. Se T07 vier entre a leitura do estado acima e esta escrita, o
+     * pedido fica valendo e a desabilitação sai quando o evento terminar (quadro_normal), sem cortar a telemetria de
+     * evento.
      */
     atomic_store(&maquina->habilitado, habilitado);
     return MU_ACK;

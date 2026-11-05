@@ -266,8 +266,8 @@ static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char
 
     /* RE-09: vem antes da versão, porque toda escrita com habilitado = falso em EVENTO recebe EM_EVENTO. */
     const cJSON *habilitado = cJSON_GetObjectItemCaseSensitive(parametros, "habilitado");
-    if (mu_maquina_estado(m) == MU_ESTADO_EVENTO && cJSON_IsFalse(habilitado)) {
-        return causa_de(mu_maquina_cfg_habilitado(m, false));
+    if (cJSON_IsFalse(habilitado) && mu_maquina_cfg_recusa_desabilitar(m) != MU_ACK) {
+        return "EM_EVENTO";
     }
 
     uint32_t nova = (uint32_t)versao->valuedouble;
@@ -299,16 +299,20 @@ static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char
 
     trabalho.versao = nova;
     trabalho.detector.alpha_q32 = mu_detector_alpha_q32(trabalho.tau_ref_ms);
+    /*
+     * A máquina antes da publicação (NP-03): se T07 veio depois da checagem de RE-09, a recusa ainda sai como NACK, sem
+     * nada alterado. Em DESABILITADO, a habilitação espera a gravação (mu_servico_manutencao). Se valesse já, T05 viria
+     * no quadro seguinte, e a configuração não poderia mais ser gravada: RP-06 só permite gravar em DESABILITADO.
+     */
+    if (cJSON_IsBool(habilitado) && mu_maquina_estado(m) != MU_ESTADO_DESABILITADO) {
+        const char *recusa = causa_de(mu_maquina_cfg_habilitado(m, trabalho.habilitado));
+        if (recusa != NULL) {
+            return recusa;
+        }
+    }
     mu_config_publicar(s->configuracoes, &trabalho);
     s->t_proxima_gravacao_us = 0; /* configuração nova: vale tentar gravar já */
     *aplicada = true;
-    /*
-     * Em DESABILITADO, a habilitação espera a gravação (mu_servico_manutencao). Se valesse já, T05 viria no quadro
-     * seguinte, e a configuração não poderia mais ser gravada: RP-06 só permite gravar em DESABILITADO.
-     */
-    if (mu_maquina_estado(m) != MU_ESTADO_DESABILITADO) {
-        mu_maquina_cfg_habilitado(m, trabalho.habilitado);
-    }
     return NULL;
 }
 

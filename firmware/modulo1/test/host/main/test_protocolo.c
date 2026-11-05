@@ -841,6 +841,107 @@ static void test_config_desabilitar_em_evento(void)
     assert_ack(enviar_cfg(1, "\"tNormalMs\":20"));
 }
 
+/*
+ * Ganchos de ligação (-Wl,--wrap, em test/host/main/CMakeLists.txt e test/rodar_qualidade.sh): passam direto, a não ser
+ * que um teste arme um. O gancho roda uma vez, como T_PROC preemptando T_CFG naquele ponto do atendimento.
+ */
+typedef void (*gancho_t)(void);
+static gancho_t s_gancho_alpha;
+static gancho_t s_gancho_is_false;
+
+uint32_t __real_mu_detector_alpha_q32(uint32_t tau_ref_ms);
+uint32_t __wrap_mu_detector_alpha_q32(uint32_t tau_ref_ms);
+cJSON_bool __real_cJSON_IsFalse(const cJSON *const item);
+cJSON_bool __wrap_cJSON_IsFalse(const cJSON *const item);
+
+static void disparar(gancho_t *gancho)
+{
+    gancho_t g = *gancho;
+
+    *gancho = NULL;
+    if (g != NULL) {
+        g();
+    }
+}
+
+uint32_t __wrap_mu_detector_alpha_q32(uint32_t tau_ref_ms)
+{
+    disparar(&s_gancho_alpha);
+    return __real_mu_detector_alpha_q32(tau_ref_ms);
+}
+
+cJSON_bool __wrap_cJSON_IsFalse(const cJSON *const item)
+{
+    disparar(&s_gancho_is_false);
+    return __real_cJSON_IsFalse(item);
+}
+
+static void processar_ate(mu_estado_t estado)
+{
+    for (int q = 0; q < 2000 && s_proc.maquina.estado != estado; q++) {
+        avancar(1);
+    }
+    TEST_ASSERT_EQUAL(estado, s_proc.maquina.estado);
+}
+
+static void gancho_t07(void)
+{
+    processar_ate(MU_ESTADO_EVENTO);
+}
+
+static void gancho_t08(void)
+{
+    processar_ate(MU_ESTADO_NORMAL);
+}
+
+/*
+ * RE-06, RE-09: a resposta a habilitado = falso tem de valer. NACK EM_EVENTO sem nada alterado, ou ACK com a versão
+ * aplicada e a desabilitação saindo, no máximo, quando o evento acabar.
+ */
+static void conferir_desabilitacao(const cJSON *r, uint32_t versao)
+{
+    const mu_config_t *ultima = mu_config_ultima(&s_configuracoes);
+
+    if (strcmp(texto(r, "resultado"), "NACK") == 0) {
+        assert_nack(r, "EM_EVENTO");
+        TEST_ASSERT_EQUAL_UINT32(0, ultima->versao);
+        TEST_ASSERT_TRUE(ultima->habilitado);
+        TEST_ASSERT_TRUE(atomic_load(&s_proc.maquina.habilitado));
+        return;
+    }
+    assert_ack(r);
+    TEST_ASSERT_EQUAL_INT((int)versao, (int)numero(r, "versaoConfigAplicada"));
+    TEST_ASSERT_FALSE(ultima->habilitado);
+    if (s_proc.maquina.estado == MU_ESTADO_EVENTO) {
+        assert_ack(enviar_cmd("FIM_EVENTO", ""));
+        avancar(1);
+    }
+    avancar(1);
+    TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
+}
+
+/* NP-03: em NORMAL, T07 acontece depois da checagem de RE-09, enquanto T_CFG valida. */
+static void test_desabilitar_com_t07_no_atendimento(void)
+{
+    ate_normal(5.0f);
+    mu_mock_adc_agendar_degrau(&s_adc, MU_FASE_A, s_relogio.t_us + 1000, 2.0f);
+    s_gancho_alpha = gancho_t07;
+    const cJSON *r = enviar_cfg(1, "\"habilitado\":false");
+    TEST_ASSERT_NULL_MESSAGE(s_gancho_alpha, "o gancho não disparou");
+    conferir_desabilitacao(r, 1);
+}
+
+/* NP-03, variante: em EVENTO, T08 acontece entre a leitura do estado e a checagem de RE-09. */
+static void test_desabilitar_com_t08_no_atendimento(void)
+{
+    ate_evento();
+    mu_mock_adc_agendar_degrau(&s_adc, MU_FASE_A, s_relogio.t_us, 1.0f);
+    s_gancho_is_false = gancho_t08;
+    const cJSON *r = enviar_cfg(1, "\"habilitado\":false");
+    TEST_ASSERT_NULL_MESSAGE(s_gancho_is_false, "o gancho não disparou");
+    conferir_desabilitacao(r, 1);
+}
+
 /* RP-03: 1000 alterações alternadas de N em regime senoidal, sem nenhum RMS fora da tolerância. */
 static void test_config_alternando_janela(void)
 {
@@ -1476,6 +1577,8 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_config_parcial_e_atomica);
     RUN_TEST(test_config_versao);
     RUN_TEST(test_config_desabilitar_em_evento);
+    RUN_TEST(test_desabilitar_com_t07_no_atendimento);
+    RUN_TEST(test_desabilitar_com_t08_no_atendimento);
     RUN_TEST(test_config_alternando_janela);
     RUN_TEST(test_config_na_fronteira_do_quadro);
     RUN_TEST(test_gerente_de_configuracoes);

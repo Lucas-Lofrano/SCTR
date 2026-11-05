@@ -120,6 +120,8 @@ mu_resposta_t mu_maquina_cmd_fim_evento(mu_maquina_t *maquina);
 mu_resposta_t mu_maquina_cmd_recuperar(mu_maquina_t *maquina);
 mu_resposta_t mu_maquina_cmd_degrau(const mu_maquina_t *maquina);
 mu_resposta_t mu_maquina_cfg_habilitado(mu_maquina_t *maquina, bool habilitado);
+/* RE-09, T10: em EVENTO, NACK para habilitado = falso; fora dele, ACK. Nunca guarda o pedido. */
+mu_resposta_t mu_maquina_cfg_recusa_desabilitar(mu_maquina_t *maquina);
 
 /* Verdadeiro depois de um RECUPERAR aceito: T_CFG reinicia por software depois de enviar o ACK (RE-12, T12). */
 bool mu_maquina_reinicio_pedido(const mu_maquina_t *maquina);

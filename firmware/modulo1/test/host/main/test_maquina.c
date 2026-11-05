@@ -344,8 +344,9 @@ static void test_desabilitar_em_evento(void)
 }
 
 /*
- * Corrida: T_CFG responde ACK a habilitado = falso em NORMAL, e o evento começa antes do quadro que aplicaria T06. A
- * desabilitação não pode cortar o evento (RE-08) nem se perder: sai quando ele acabar.
+ * Corrida: T07 vem entre a leitura do estado (NORMAL) e a escrita de habilitado em mu_maquina_cfg_habilitado, e o
+ * resultado é EVENTO com habilitado = falso, montado aqui à mão. A desabilitação não pode cortar o evento (RE-08) nem se
+ * perder: sai quando ele acabar. A corrida no atendimento de T_CFG, de ponta a ponta, está em test_protocolo.c (NP-03).
  */
 static void test_desabilitar_corrida_com_evento(void)
 {
