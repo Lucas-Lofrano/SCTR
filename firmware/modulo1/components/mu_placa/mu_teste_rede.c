@@ -6,6 +6,7 @@
 
 #if CONFIG_MU_BANCADA_SERIAL
 
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,6 +16,7 @@
 #include "freertos/task.h"
 #include "lwip/sockets.h"
 #include "mu_bancada.h"
+#include "mu_placa_interno.h"
 #include "mu_rede.h"
 
 #define ESPERA_MS 1000
@@ -157,6 +159,44 @@ static void t_teste_rede(void *arg)
     close(a);
     close(b);
     vTaskDelete(NULL);
+}
+
+/*
+ * mu_proc_instantaneo sob preempção real: uma tarefa de prioridade igual à de T_PER lê sem parar, e T_PROC a interrompe a
+ * cada quadro. Com o mock em 1, 2 e 3 A, uma leitura misturada sairia da faixa. Só vale com o mock e em NORMAL.
+ */
+static void t_teste_instantaneo(void *arg)
+{
+    static const uint32_t ESPERADO[MU_NUM_FASES] = {1000, 2000, 3000};
+    static char texto[120];
+    uint32_t leituras = 0;
+    uint32_t repeticoes = 0;
+    uint32_t fora = 0;
+    TickType_t fim = xTaskGetTickCount() + pdMS_TO_TICKS(5000);
+
+    (void)arg;
+    while (xTaskGetTickCount() < fim) {
+        for (int i = 0; i < 64; i++) {
+            mu_instantaneo_t agora;
+            mu_proc_instantaneo(&mu_sistema.proc, 64, &agora);
+            leituras++;
+            repeticoes += agora.repeticoes;
+            for (int f = 0; f < MU_NUM_FASES; f++) {
+                if (agora.rms_ma[f] + 100 < ESPERADO[f] || agora.rms_ma[f] > ESPERADO[f] + 100) {
+                    fora++;
+                }
+            }
+        }
+        vTaskDelay(1);
+    }
+    snprintf(texto, sizeof(texto), "leituras=%" PRIu32 " refeitas=%" PRIu32 " fora da faixa=%" PRIu32, leituras, repeticoes, fora);
+    relatar("instantaneo sob preempcao", fora == 0 && repeticoes > 0, texto);
+    vTaskDelete(NULL);
+}
+
+void mu_teste_instantaneo_iniciar(void)
+{
+    xTaskCreate(t_teste_instantaneo, "teste_inst", 4096, NULL, 20, NULL);
 }
 
 void mu_teste_rede_iniciar(void)

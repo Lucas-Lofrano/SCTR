@@ -334,7 +334,7 @@ static void test_periodica_sem_quadro_novo(void)
     TEST_ASSERT_GREATER_THAN_INT64(t, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
 }
 
-/* RA-03, RI-09: pacote descartado consome sequência e soma em pacotesDescartados. */
+/* RA-03, RE-13, RI-09: sem rede, o pacote descartado consome sequência e soma em pacotesDescartados, e o estado não muda. */
 static void test_descarte_consome_sequencia(void)
 {
     ate_normal(1.0f);
@@ -353,6 +353,7 @@ static void test_descarte_consome_sequencia(void)
     const cJSON *p = ultimo_pacote();
     TEST_ASSERT_EQUAL_INT(6, (int)numero(p, "sequencia"));
     TEST_ASSERT_EQUAL_INT(5, (int)numero(p, "pacotesDescartados"));
+    TEST_ASSERT_EQUAL_STRING("NORMAL", texto(p, "estado"));
 }
 
 /* RI-09, RI-11, RF-13: campos de MED_EVENTO, um por quadro, com sequência e índice de amostra contínuos. */
@@ -476,6 +477,126 @@ static void test_tamanho_maximo_dos_pacotes(void)
     /* Buffer curto não pode estourar: devolve 0, e o pacote é contado como descartado. */
     TEST_ASSERT_EQUAL_size_t(0, mu_pacote_evento(&e, buffer, tamanho_e - 1));
     TEST_ASSERT_EQUAL_size_t(tamanho_e, mu_pacote_evento(&e, buffer, tamanho_e));
+}
+
+/*
+ * Em qualquer capacidade menor que o pacote, o serializador devolve 0 e não escreve fora. A sentinela depois do fim pega
+ * a escrita a mais, e isso é o que protege T_PROC se um pacote crescer.
+ */
+static void test_serializador_em_toda_capacidade(void)
+{
+    enum { SENTINELA = 16 };
+    static char buffer[MU_PACOTE_MAX + SENTINELA];
+    mu_dados_evento_t e = {.id_mu = "0123456789ABCDEF", .sequencia = UINT32_MAX, .t_us = INT64_MAX, .fases_disparadas = 7,
+                           .fases_ativas = 7, .janela = 128, .saturado = 7, .descartados = 7};
+    mu_dados_periodica_t p = {.id_mu = "MU-01", .estado = MU_ESTADO_ERRO, .causa_erro = MU_CAUSA_ADC_ESTOURO,
+                              .causa_reinicio = MU_REINICIO_BROWNOUT, .janela = 64};
+
+    e.amostras_ma[MU_FASE_B][1] = -18333;
+    size_t tamanho_e = mu_pacote_evento(&e, buffer, MU_PACOTE_MAX);
+    size_t tamanho_p = mu_pacote_periodica(&p, buffer, MU_PACOTE_MAX);
+    TEST_ASSERT_GREATER_THAN_size_t(0, tamanho_e);
+    TEST_ASSERT_GREATER_THAN_size_t(0, tamanho_p);
+
+    for (size_t capacidade = 0; capacidade < tamanho_e; capacidade++) {
+        memset(buffer, 0x5A, sizeof(buffer));
+        TEST_ASSERT_EQUAL_size_t(0, mu_pacote_evento(&e, buffer, capacidade));
+        for (size_t i = capacidade; i < capacidade + SENTINELA; i++) {
+            TEST_ASSERT_EQUAL_HEX8(0x5A, buffer[i]);
+        }
+    }
+    for (size_t capacidade = 0; capacidade < tamanho_p; capacidade++) {
+        memset(buffer, 0x5A, sizeof(buffer));
+        TEST_ASSERT_EQUAL_size_t(0, mu_pacote_periodica(&p, buffer, capacidade));
+        for (size_t i = capacidade; i < capacidade + SENTINELA; i++) {
+            TEST_ASSERT_EQUAL_HEX8(0x5A, buffer[i]);
+        }
+    }
+    TEST_ASSERT_EQUAL_size_t(tamanho_e, mu_pacote_evento(&e, buffer, tamanho_e));
+    TEST_ASSERT_EQUAL_size_t(tamanho_p, mu_pacote_periodica(&p, buffer, tamanho_p));
+}
+
+/* Apêndice de pacotes: todos os textos de estado e de causa, para o receptor não receber nome errado. */
+static void test_textos_dos_pacotes(void)
+{
+    static const struct {
+        mu_causa_erro_t causa;
+        const char *texto;
+    } ERROS[] = {
+        {MU_CAUSA_NENHUMA, "\"causaErro\":null"},
+        {MU_CAUSA_AUTODIAGNOSTICO_ADC, "\"causaErro\":\"AUTODIAGNOSTICO_ADC\""},
+        {MU_CAUSA_CFG_INVALIDA, "\"causaErro\":\"CFG_INVALIDA\""},
+        {MU_CAUSA_ADC_SEM_QUADRO, "\"causaErro\":\"ADC_SEM_QUADRO\""},
+        {MU_CAUSA_ADC_ESTOURO, "\"causaErro\":\"ADC_ESTOURO\""},
+    };
+    static const struct {
+        mu_causa_reinicio_t causa;
+        const char *texto;
+    } REINICIOS[] = {
+        {MU_REINICIO_NENHUM, "\"causaReinicio\":null"},
+        {MU_REINICIO_ENERGIA, "\"causaReinicio\":\"ENERGIA\""},
+        {MU_REINICIO_SOFTWARE, "\"causaReinicio\":\"SOFTWARE\""},
+        {MU_REINICIO_WATCHDOG, "\"causaReinicio\":\"WATCHDOG\""},
+        {MU_REINICIO_BROWNOUT, "\"causaReinicio\":\"BROWNOUT\""},
+        {MU_REINICIO_OUTRO, "\"causaReinicio\":\"OUTRO\""},
+    };
+    static char buffer[MU_PACOTE_MAX + 1];
+    mu_dados_periodica_t d = {.id_mu = "MU-01", .estado = MU_ESTADO_ERRO, .janela = 64};
+
+    for (size_t i = 0; i < sizeof(ERROS) / sizeof(ERROS[0]); i++) {
+        d.causa_erro = ERROS[i].causa;
+        buffer[mu_pacote_periodica(&d, buffer, MU_PACOTE_MAX)] = '\0';
+        TEST_ASSERT_NOT_NULL_MESSAGE(strstr(buffer, ERROS[i].texto), ERROS[i].texto);
+    }
+    d.causa_erro = MU_CAUSA_NENHUMA;
+    for (size_t i = 0; i < sizeof(REINICIOS) / sizeof(REINICIOS[0]); i++) {
+        d.causa_reinicio = REINICIOS[i].causa;
+        buffer[mu_pacote_periodica(&d, buffer, MU_PACOTE_MAX)] = '\0';
+        TEST_ASSERT_NOT_NULL_MESSAGE(strstr(buffer, REINICIOS[i].texto), REINICIOS[i].texto);
+    }
+
+    TEST_ASSERT_EQUAL_STRING("INICIALIZACAO", mu_pacote_nome_estado(MU_ESTADO_INICIALIZACAO));
+    TEST_ASSERT_EQUAL_STRING("DESABILITADO", mu_pacote_nome_estado(MU_ESTADO_DESABILITADO));
+    TEST_ASSERT_EQUAL_STRING("NORMAL", mu_pacote_nome_estado(MU_ESTADO_NORMAL));
+    TEST_ASSERT_EQUAL_STRING("EVENTO", mu_pacote_nome_estado(MU_ESTADO_EVENTO));
+    TEST_ASSERT_EQUAL_STRING("ERRO", mu_pacote_nome_estado(MU_ESTADO_ERRO));
+}
+
+/* Tabela de ações: em INICIALIZACAO a configuração é recusada, sem mudar nada. */
+static void test_configuracao_em_inicializacao(void)
+{
+    iniciar(1.0f);
+    TEST_ASSERT_EQUAL(MU_ESTADO_INICIALIZACAO, s_proc.maquina.estado);
+    assert_nack(enviar_cfg(1, "\"tNormalMs\":20"), "ESTADO_INVALIDO");
+    TEST_ASSERT_EQUAL_INT(0, (int)numero(s_json, "versaoConfigAplicada"));
+    TEST_ASSERT_EQUAL(MU_NACK_ESTADO_INVALIDO, mu_maquina_cfg_habilitado(&s_proc.maquina, false));
+    TEST_ASSERT_TRUE(atomic_load(&s_proc.maquina.habilitado));
+}
+
+/* RI-07: no máximo 2 destinos. Tipos errados que o fuzz não acertou por acaso, e o que só a validação da NVS enxerga. */
+static void test_tipos_e_destinos(void)
+{
+    mu_config_t cfg;
+
+    ate_normal(1.0f);
+    assert_nack(enviar_cfg(1, "\"destinos\":[1]"), "FORMATO_INVALIDO");
+    assert_nack(enviar_cfg(1, "\"idMU\":7"), "FORMATO_INVALIDO");
+    assert_nack(enviar_cfg(1, "\"calibracao\":3"), "FORMATO_INVALIDO");
+    TEST_ASSERT_EQUAL_UINT32(0, mu_config_ultima(&s_configuracoes)->versao);
+
+    /* Uma configuração lida da NVS não passa pelo analisador, e precisa cair na validação. */
+    mu_config_padrao(&cfg, &MODULO2);
+    cfg.destinos[0].porta = 0;
+    TEST_ASSERT_EQUAL_STRING("destinos", mu_config_validar(&cfg));
+    mu_config_padrao(&cfg, &MODULO2);
+    cfg.destinos[0].ipv4 = 0;
+    TEST_ASSERT_EQUAL_STRING("destinos", mu_config_validar(&cfg));
+    mu_config_padrao(&cfg, &MODULO2);
+    cfg.num_destinos = 3;
+    TEST_ASSERT_EQUAL_STRING("destinos", mu_config_validar(&cfg));
+    mu_config_padrao(&cfg, &MODULO2);
+    cfg.num_destinos = 0;
+    TEST_ASSERT_EQUAL_STRING("destinos", mu_config_validar(&cfg));
 }
 
 /* RA-06: acima do fundo de escala a fase aparece em saturado em 100 % dos pacotes; abaixo, em nenhum. */
@@ -815,6 +936,20 @@ static void test_formato_invalido(void)
     memset(profunda, '[', sizeof(profunda) - 1);
     profunda[sizeof(profunda) - 1] = '\0';
     assert_nack(enviar(profunda), "FORMATO_INVALIDO");
+
+    /* idRequisicao fora de 32 bits, fracionário ou negativo: formato inválido, e a resposta não ecoa o valor. */
+    static const char *const IDS_RUINS[] = {"-1", "1.5", "4294967296", "1e300", "-1e300", "9007199254740993", "\"7\""};
+    for (size_t i = 0; i < sizeof(IDS_RUINS) / sizeof(IDS_RUINS[0]); i++) {
+        char linha[160];
+        snprintf(linha, sizeof(linha), "{\"versao\":1,\"tipo\":\"CMD\",\"idMU\":\"MU-01\",\"idRequisicao\":%s,\"comando\":\"FIM_EVENTO\"}",
+                 IDS_RUINS[i]);
+        assert_nack(enviar(linha), "FORMATO_INVALIDO");
+        TEST_ASSERT_TRUE_MESSAGE(cJSON_IsNull(campo(s_json, "idRequisicao")), linha);
+    }
+    /* Os limites valem. */
+    assert_nack(enviar("{\"versao\":1,\"tipo\":\"CMD\",\"idMU\":\"MU-01\",\"idRequisicao\":4294967295,\"comando\":\"XPTO\"}"),
+                "COMANDO_DESCONHECIDO");
+    TEST_ASSERT_EQUAL_UINT32(4294967295u, (uint32_t)numero(s_json, "idRequisicao"));
 
     /* Tipo errado em um parâmetro é formato, e não faixa. */
     assert_nack(enviar_cfg(1, "\"tNormalMs\":\"vinte\""), "FORMATO_INVALIDO");
@@ -1288,6 +1423,7 @@ static void test_instantaneo(void)
     TEST_ASSERT_EQUAL_UINT32(mu_proc_rms_ma(&s_proc, MU_FASE_C, 64), i.rms_ma[MU_FASE_C]);
     TEST_ASSERT_EQUAL_UINT32(s_proc.maquina.detector.iref_ma[MU_FASE_B], i.iref_ma[MU_FASE_B]);
     TEST_ASSERT_EQUAL_UINT32(0, atomic_load(&s_proc.geracao) & 1u);
+    TEST_ASSERT_EQUAL_UINT32(0, i.repeticoes);
 }
 
 void rodar_testes_protocolo(void)
@@ -1303,6 +1439,10 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_evento_campos_e_continuidade);
     RUN_TEST(test_evento_reconstroi_a_onda);
     RUN_TEST(test_tamanho_maximo_dos_pacotes);
+    RUN_TEST(test_serializador_em_toda_capacidade);
+    RUN_TEST(test_textos_dos_pacotes);
+    RUN_TEST(test_configuracao_em_inicializacao);
+    RUN_TEST(test_tipos_e_destinos);
     RUN_TEST(test_saturado);
     RUN_TEST(test_saturado_respeita_a_janela);
     RUN_TEST(test_config_padrao);

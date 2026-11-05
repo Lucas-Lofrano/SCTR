@@ -24,6 +24,7 @@ typedef struct {
     uint32_t rms_ma[MU_NUM_FASES];
     uint32_t iref_ma[MU_NUM_FASES];
     uint8_t saturado;
+    uint32_t repeticoes; /* leituras refeitas porque T_PROC preemptou no meio */
 } mu_instantaneo_t;
 
 typedef struct {

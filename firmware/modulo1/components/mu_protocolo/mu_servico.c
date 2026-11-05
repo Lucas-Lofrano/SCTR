@@ -171,6 +171,13 @@ static leitura_t aplicar_parametros(const cJSON *parametros, mu_config_t *cfg, c
     return calibracao == NULL ? LEITURA_OK : aplicar_calibracao(calibracao, cfg, parametro, capacidade);
 }
 
+/* idRequisicao e versaoConfig são inteiros de 32 bits. Vêm da rede como double: converter sem conferir é indefinido. */
+static bool inteiro_32_bits(const cJSON *item)
+{
+    return item != NULL && cJSON_IsNumber(item) && item->valuedouble >= 0.0 && item->valuedouble <= 4294967295.0 &&
+           item->valuedouble == floor(item->valuedouble);
+}
+
 static size_t responder(mu_servico_t *s, bool configuracao, const cJSON *id_requisicao, const char *causa,
                         bool persistida, char *resposta, size_t capacidade)
 {
@@ -180,7 +187,7 @@ static size_t responder(mu_servico_t *s, bool configuracao, const cJSON *id_requ
     char texto_causa[MU_SERVICO_CAUSA_MAX + 2] = "null";
     char extra[64] = "";
 
-    if (id_requisicao != NULL && cJSON_IsNumber(id_requisicao)) {
+    if (inteiro_32_bits(id_requisicao)) {
         snprintf(id, sizeof(id), "%" PRIu32, (uint32_t)id_requisicao->valuedouble);
     }
     if (causa != NULL) {
@@ -250,8 +257,7 @@ static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char
     mu_maquina_t *m = mu_proc_maquina(s->proc);
     const mu_config_t *atual = mu_config_ultima(s->configuracoes);
 
-    if (!cJSON_IsNumber(versao) || versao->valuedouble < 0.0 || versao->valuedouble != floor(versao->valuedouble) ||
-        versao->valuedouble > 4294967295.0 || !cJSON_IsObject(parametros)) {
+    if (!inteiro_32_bits(versao) || !cJSON_IsObject(parametros)) {
         return "FORMATO_INVALIDO";
     }
     if (mu_maquina_estado(m) == MU_ESTADO_INICIALIZACAO) {
@@ -434,7 +440,7 @@ size_t mu_servico_processar_linha(mu_servico_t *s, const char *linha, size_t tam
         bool comando = cJSON_IsString(tipo) && strcmp(tipo->valuestring, "CMD") == 0;
 
         if (cJSON_IsNumber(versao) && versao->valuedouble == 1.0 && (configuracao || comando) &&
-            cJSON_IsString(id_mu) && cJSON_IsNumber(id_requisicao)) {
+            cJSON_IsString(id_mu) && inteiro_32_bits(id_requisicao)) {
             if (strcmp(id_mu->valuestring, mu_config_ultima(s->configuracoes)->id_mu) != 0) {
                 causa = "IDMU_DIFERENTE";
             } else if (configuracao) {
@@ -455,7 +461,7 @@ size_t mu_servico_processar_linha(mu_servico_t *s, const char *linha, size_t tam
     size_t n = responder(s, configuracao, id_requisicao, causa, persistida, resposta, capacidade);
 
     registrar(s, MU_REGISTRO_RESPOSTA, configuracao, causa == NULL, aplicada,
-              id_requisicao != NULL && cJSON_IsNumber(id_requisicao) ? (int64_t)id_requisicao->valuedouble : -1, causa);
+              inteiro_32_bits(id_requisicao) ? (int64_t)id_requisicao->valuedouble : -1, causa);
     cJSON_Delete(raiz);
     return n;
 }

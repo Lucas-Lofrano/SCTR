@@ -134,7 +134,7 @@ def mostrar_log(linhas):
 
 
 def falhas(porta):
-    """VT-11: T11, ERRO, RECUPERAR, NVS corrompida e watchdog."""
+    """VT-11, VT-12: RE-02, RE-10, RE-11, RE-12, RA-01, com T11, ERRO, RECUPERAR, NVS corrompida e watchdog."""
     print("-- sem quadro e RECUPERAR")
     mostrar_log(rodar(porta, [(0.3, "!reiniciar"), (3, "!sem_adc"), (3.5, "!pacote"), (4, cmd(1, "RECUPERAR"))], 7))
     print("-- estouro e comandos fora de estado")
@@ -149,7 +149,7 @@ def falhas(porta):
 
 
 def nvs(porta):
-    """RP-06, RE-03: grava ao desabilitar, confirma pela retransmissão, volta em DESABILITADO e habilita."""
+    """RP-06, RP-05, RP-07, RE-03, RE-06: grava ao desabilitar, confirma pela retransmissão, volta em DESABILITADO e habilita."""
     mostrar_log(rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"habilitado":false')),
                               (3.5, cfg(2, '"nPeriodico":128')), (3.8, cfg(2, '"nPeriodico":128')), (4, "!reiniciar"),
                               (7, cfg(3, '"habilitado":true')), (7.5, "!pacote")], 9))
@@ -184,7 +184,7 @@ def nvs_longo(porta, escritas=150):
 
 
 def eventos(porta, quantidade=20):
-    """RD-04, RF-09: eventos de 1,2 s, com retorno por T_clear."""
+    """RD-04, RF-09, RF-13, RE-07, RE-08, RI-05, RD-07: eventos de 1,2 s, com retorno por T_clear."""
     passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
     t = 4.0
     for i in range(quantidade):
@@ -195,7 +195,7 @@ def eventos(porta, quantidade=20):
 
 
 def periodica_lenta(porta, segundos=60):
-    """RD-05: T_normal = 90 ms. O critério do TR-01 pede 10 min; passe --longo para isso."""
+    """RD-05, RF-12: T_normal = 90 ms. O critério do TR-01 pede 10 min; passe --longo para isso."""
     resumir(rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"tNormalMs":90')),
                           (4, "!estat"), (4 + segundos, "!estat")], 5 + segundos))
 
@@ -207,7 +207,7 @@ def periodica_rapida(porta):
 
 
 def carga_cfg(porta, escritas=1000):
-    """PR-07, RP-04, RE-09: CFG_ESCRITA a cada 10 ms durante um evento, sem perder a cadência."""
+    """PR-07, RP-04, RP-01, RI-12, RD-04: CFG_ESCRITA a cada 10 ms durante um evento, sem perder a cadência."""
     passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cmd(1, "DEGRAU", LIGAR)), (4, "!estat")]
     for i in range(escritas):
         passos.append((4.5 + i * 0.01, cfg(i + 1, '"tNormalMs":%d' % (20 + i % 60))))
@@ -217,15 +217,65 @@ def carga_cfg(porta, escritas=1000):
 
 
 def formato(porta):
-    """RI-08 e Causas de NACK."""
+    """RI-08, RI-12 e Causas de NACK."""
     linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, "x" * 1500), (3.3, "nao e json"),
                            (3.6, '{"versao":1,"tipo":"CMD","idMU":"X","idRequisicao":9,"comando":"DEGRAU"}'),
                            (3.9, "[" * 1023)], 4.5)
     mostrar_log([l for l in linhas if "_RESPOSTA" in l])
 
 
+def inicializacao(porta, vezes=5):
+    """RE-01: da ordem de reinício à saída de INICIALIZACAO (T04), sem contar a conexão Wi-Fi. O tempo no PC é um teto."""
+    for _ in range(vezes):
+        linhas = rodar(porta, [(0.3, "!reiniciar")], 4)
+        ordem = next(float(l[1:8]) for l in linhas if ">>> !reiniciar" in l)
+        saida = next((l for l in linhas if re.search(r"T04 x", l)), None)
+        if saida is None:
+            print("  T04 nao apareceu no log")
+            continue
+        relogio = re.search(r"\((\d+)\)", saida)
+        print(f"  no PC, desde a ordem: {float(saida[1:8]) - ordem:.3f} s; no log da MU: {relogio.group(1) if relogio else '?'} ms")
+
+
+def preempcao(porta):
+    """mu_proc_instantaneo com T_PROC preemptando a leitura. Só com o mock."""
+    linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!teste_instantaneo")], 10.5)
+    for linha in linhas:
+        if "teste_rede:" in linha or "assert failed" in linha or "Guru" in linha:
+            print("  " + linha[10:150])
+
+
+def memoria(porta, minutos=10):
+    """Vazamento e estabilidade: eventos, CFG_ESCRITA, gravações na NVS e conexões TCP repetidos, olhando o heap."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    t = 4.0
+    versao = 1
+    ciclo = 0
+    while t < minutos * 60:
+        passos += [(t, cmd(ciclo, "DEGRAU", LIGAR)), (t + 1.0, cfg(versao, '"tNormalMs":%d' % (20 + ciclo % 60))),
+                   (t + 1.5, cmd(ciclo, "DEGRAU", DESLIGAR)), (t + 2.5, "!estat")]
+        versao += 1
+        if ciclo % 5 == 0:
+            passos += [(t + 3.0, cfg(versao, '"habilitado":false')), (t + 4.0, cfg(versao + 1, '"habilitado":true'))]
+            versao += 2
+        if ciclo % 5 == 2:
+            passos.append((t + 3.0, "!teste_rede"))
+        t += 8.0
+        ciclo += 1
+    linhas = rodar(porta, passos, t + 2)
+    heap = [tuple(map(int, m.groups())) for m in (re.search(r"heap livre (\d+), minimo (\d+)", l) for l in linhas) if m]
+    reinicios = sum("rst:" in l for l in linhas)
+    falhas = sum("FALHOU" in l for l in linhas)
+    if heap:
+        meio = len(heap) // 2
+        print(f"  heap livre: inicio {heap[1][0]}, meio {heap[meio][0]}, fim {heap[-1][0]}; minimo {heap[-1][1]}; "
+              f"{len(heap)} amostras em {t / 60:.1f} min")
+    print(f"  reinicios inesperados: {max(reinicios - 1, 0)}; autotestes de rede com falha: {falhas}")
+    resumir(linhas)
+
+
 def adc_taxa(porta, segundos=40):
-    """PA-02, RD-01: taxa real do ADC, com o divisor do driver e com o ajustado. Só faz sentido com CONFIG_MU_FONTE_ADC_REAL."""
+    """PA-02, RD-01, RR-03: taxa real do ADC, com o divisor do driver e com o ajustado. Só faz sentido com CONFIG_MU_FONTE_ADC_REAL."""
     linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!div_driver"), (4.5, "!estat"),
                            (4.5 + segundos, "!estat"), (5 + segundos, "!div_ajustado"), (5.5 + segundos, "!estat"),
                            (5.5 + 2 * segundos, "!estat")], 6.5 + 2 * segundos)
@@ -265,6 +315,9 @@ ENSAIOS = {
     "periodica_rapida": periodica_rapida,
     "carga_cfg": carga_cfg,
     "formato": formato,
+    "inicializacao": inicializacao,
+    "preempcao": preempcao,
+    "memoria": memoria,
     "adc_taxa": adc_taxa,
 }
 

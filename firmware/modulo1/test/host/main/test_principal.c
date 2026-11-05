@@ -12,5 +12,6 @@ void app_main(void)
     rodar_testes_deteccao();
     rodar_testes_protocolo();
     rodar_testes_adc();
+    rodar_testes_fuzz();
     exit(UNITY_END());
 }

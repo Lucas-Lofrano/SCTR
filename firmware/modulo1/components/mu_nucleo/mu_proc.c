@@ -138,7 +138,8 @@ void mu_proc_instantaneo(const mu_proc_t *proc, uint32_t n, mu_instantaneo_t *in
 {
     unsigned geracao;
 
-    do {
+    instantaneo->repeticoes = 0;
+    while (true) {
         geracao = atomic_load(&proc->geracao);
         instantaneo->estado = proc->maquina.estado;
         instantaneo->causa_erro = proc->maquina.causa_erro;
@@ -148,5 +149,9 @@ void mu_proc_instantaneo(const mu_proc_t *proc, uint32_t n, mu_instantaneo_t *in
             instantaneo->iref_ma[f] = proc->maquina.detector.iref_ma[f];
         }
         instantaneo->saturado = mu_proc_saturado(proc, n);
-    } while ((geracao & 1u) != 0 || geracao != atomic_load(&proc->geracao));
+        if ((geracao & 1u) == 0 && geracao == atomic_load(&proc->geracao)) {
+            return;
+        }
+        instantaneo->repeticoes++;
+    }
 }

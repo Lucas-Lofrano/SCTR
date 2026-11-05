@@ -83,6 +83,25 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   deste chip, 3300 mV (limite útil, datasheet v1.5, Tabela 5-6, ATTEN3) é o código 3319 e o código 4095 seria 4068 mV; com o
   grampeamento em 3V3A, o lado de cima pode não ser indicado. Falta confirmar com tensão real. Resolução real: 0,994
   mV/código, ou 11 mA/código (CONTEXTO §6.3.1 diz 9 mA).
+- Etapa 10 (lacunas de teste, fuzz, ensaio longo e matriz): `test/rodar_qualidade.sh` (cobertura e UB, com `--linhas` para
+  ver o que não executou), `test_fuzz.c` e `ferramentas/rastreabilidade.py`, que gera `RASTREABILIDADE.md` a partir do TR-01.
+  A situação na matriz é uma tabela escrita à mão, porque citar um requisito não é verificá-lo: o script só falha quando a
+  tabela não bate com o TR-01 ou quando um item "Verificado" ou "Lógica ok" não tem teste nenhum.
+- Fuzz (determinístico, xorshift32): cerca de 80 mil mensagens hostis e mais de 2 milhões de quadros na máquina. Com
+  `-fsanitize` em modo trap (libasan e libubsan não estão instaladas), achou UB em `(uint32_t)valuedouble` para `idRequisicao`
+  e `versaoConfig` fora da faixa, corrigido em `mu_servico.c` (`inteiro_32_bits`; ID inválido dá FORMATO_INVALIDO, eco null).
+- `mu_proc_instantaneo` sob preempção real (`preempcao`): 319.040 leituras, 1732 refeitas, 0 fora da faixa.
+- `memoria`, 10,1 min na WeAct, com mock e telemetria no loopback: heap livre 243.964 -> 241.240 -> 241.256 bytes (início,
+  meio, fim; a queda é só na 1ª metade, e do meio ao fim variou +16 bytes), mínimo 229.124; 0 reinício; 75 eventos, 255 ACK e
+  15 ciclos de desabilitar e habilitar. MED_EVENTO máx 852 us em 153.847 pacotes. Dez minutos não provam ausência de vazamento
+  lento.
+- RD-05 (`--longo periodica_lenta`, 10 min): máx 90,861 ms com T_normal = 90 ms (limite 100 ms), só pela estatística do
+  firmware. Faltam o analisador lógico em GPIO22 e o rádio transmitindo.
+- RE-01 (`inicializacao`, 5 reinícios por firmware): T04 no log da MU em 1044 a 1052 ms com o mock e 1017 a 1018 ms com o ADC
+  real; no PC, desde a ordem de reinício, até 1,714 s e 1,366 s (teto, limite 2 s).
+- Para ler as medições: sem `wifi_local.h`, `rede sim` no log é valor forçado (modo de bancada) e a telemetria vai pelo
+  loopback; nenhum pacote passou pelo rádio. Um `!estat` logo depois do relatório periódico fecha uma janela de só 100 ms, e a
+  CPU dessa janela (43 a 44 %) não é o uso em regime (11,6 %).
 - O driver do ADC guarda um mutex tomado em `adc_continuous_start`: só T_PROC pode chamar `adc_continuous_stop`.
 - Entrada de bancada (`CONFIG_MU_BANCADA_SERIAL`, desligar no firmware final por RR-02): T_CFG lê a serial USB, com
   injeção de falhas iniciada por '!'. Ensaios: `firmware/modulo1/ferramentas/ensaios_bancada.py`. Receptor no PC, para
