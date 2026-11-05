@@ -231,19 +231,24 @@ static const char *nome_causa(mu_causa_erro_t causa)
     return "-";
 }
 
-/* RI-05: T_LED é quem faz log; as outras tarefas só acumulam. */
-static void registrar_transicoes(uint32_t vistas[MU_T_TOTAL])
+/*
+ * RI-05: T_LED é quem faz log; as outras tarefas só acumulam. Uma linha por transição, na ordem em que ocorreram e com o
+ * estado e a causa daquela hora (o "x1" mantém o formato que os scripts de ensaio leem).
+ */
+static void registrar_transicoes(void)
 {
-    const mu_maquina_t *maquina = mu_proc_maquina(&mu_sistema.proc);
+    static uint32_t perdidas_vistas;
+    mu_maquina_t *maquina = mu_proc_maquina(&mu_sistema.proc);
+    mu_registro_transicao_t r;
 
-    for (int t = 1; t < MU_T_TOTAL; t++) {
-        uint32_t agora = mu_maquina_contagem(maquina, (mu_transicao_t)t);
-        if (agora != vistas[t]) {
-            ESP_LOGI(TAG, "T%02d x%" PRIu32 ": estado %s, causa %s, ultimo quadro ha %" PRIu32 " us", t, agora - vistas[t],
-                     mu_pacote_nome_estado(mu_maquina_estado(maquina)), nome_causa(mu_maquina_causa_erro(maquina)),
-                     s_idade_quadro_no_erro_us);
-            vistas[t] = agora;
-        }
+    while (mu_maquina_ler_transicao(maquina, &r)) {
+        ESP_LOGI(TAG, "T%02d x1: estado %s, causa %s, ultimo quadro ha %" PRIu32 " us", (int)r.transicao,
+                 mu_pacote_nome_estado(r.estado), nome_causa(r.causa), s_idade_quadro_no_erro_us);
+    }
+    uint32_t perdidas = mu_maquina_transicoes_perdidas(maquina);
+    if (perdidas != perdidas_vistas) {
+        ESP_LOGW(TAG, "log: %" PRIu32 " transicoes perdidas", perdidas - perdidas_vistas);
+        perdidas_vistas = perdidas;
     }
 }
 
@@ -351,7 +356,6 @@ static void mostrar_tarefas(void)
 static void t_led(void *arg)
 {
     TickType_t ultimo = xTaskGetTickCount();
-    uint32_t vistas[MU_T_TOTAL] = {0};
     mu_estado_t mostrado = MU_ESTADO_ERRO;
     bool primeira = true;
     uint32_t ciclos = 0;
@@ -366,7 +370,7 @@ static void t_led(void *arg)
             mostrado = estado;
             primeira = false;
         }
-        registrar_transicoes(vistas);
+        registrar_transicoes();
         registrar_respostas();
         atomic_fetch_add(&s_ciclos_t_led, 1);
         if (atomic_load(&s_pacote_pronto)) {
