@@ -39,6 +39,18 @@ static void liberar_json(void)
     s_json = NULL;
 }
 
+/* MX-03, RP-06: o armazenamento mock, com a conferência de que a aquisição está pausada em cada gravação. */
+static mu_porta_armazenamento_t s_armazenamento_mock;
+static uint32_t s_gravacoes_sem_pausa;
+
+static mu_status_t salvar_conferindo_pausa(void *ctx, const void *dados, size_t tamanho)
+{
+    if (!mu_proc_pausado(&s_proc)) {
+        s_gravacoes_sem_pausa++;
+    }
+    return s_armazenamento_mock.salvar(ctx, dados, tamanho);
+}
+
 static void iniciar_com(float i_rms_a, const mu_config_t *cfg, bool persistida)
 {
     const mu_mock_sinal_t sinais[MU_NUM_FASES] = {
@@ -61,6 +73,10 @@ static void iniciar_com(float i_rms_a, const mu_config_t *cfg, bool persistida)
     mu_porta_relogio_t relogio = mu_mock_relogio_porta(&s_relogio);
     mu_porta_armazenamento_t armazenamento = mu_mock_armazenamento_porta(&s_armazenamento);
     mu_porta_degrau_t degrau = mu_mock_degrau_porta(&s_degrau);
+
+    s_armazenamento_mock = armazenamento;
+    armazenamento.salvar = salvar_conferindo_pausa;
+    s_gravacoes_sem_pausa = 0;
 
     mu_proc_iniciar(&s_proc, &adc, &calibracao, ativa->cal, &ativa->detector, ativa->habilitado, true);
     mu_proc_usar_configuracoes(&s_proc, &s_configuracoes);
@@ -1301,6 +1317,22 @@ static void test_persistencia_so_em_desabilitado(void)
     TEST_ASSERT_EQUAL_UINT32(2, s_armazenamento.gravacoes);
 }
 
+/* MX-03, RP-06, DEC-36: toda gravação da manutenção acontece com a aquisição pausada, e a aquisição volta depois. */
+static void test_gravacao_com_aquisicao_pausada(void)
+{
+    ate_normal(1.0f);
+    assert_ack(enviar_cfg(1, "\"habilitado\":false"));
+    avancar(1);
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    assert_ack(enviar_cfg(2, "\"tNormalMs\":30"));
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+
+    TEST_ASSERT_EQUAL_UINT32(2, s_armazenamento.gravacoes);
+    TEST_ASSERT_EQUAL_UINT32(0, s_gravacoes_sem_pausa);
+    TEST_ASSERT_FALSE(mu_proc_pausado(&s_proc));
+    avancar(1);
+}
+
 /* RP-06: falha ao gravar não pode virar persistida = verdadeiro. */
 static void test_persistencia_com_falha(void)
 {
@@ -1674,6 +1706,7 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_comando_degrau);
     RUN_TEST(test_linhas);
     RUN_TEST(test_persistencia_so_em_desabilitado);
+    RUN_TEST(test_gravacao_com_aquisicao_pausada);
     RUN_TEST(test_persistencia_com_falha);
     RUN_TEST(test_gravacao_em_falha_nao_prende);
     RUN_TEST(test_registros_para_o_log);
