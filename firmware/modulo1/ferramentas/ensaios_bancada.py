@@ -179,6 +179,78 @@ def recuperar(porta, vezes=20):
     resumir(linhas)
 
 
+def reparo_nvs(porta):
+    """RE-02, RE-12 (NP-01): configuração corrompida, CFG_ESCRITA em ERRO, RECUPERAR; a MU tem de voltar com ela."""
+    linhas = rodar(porta, [(0.3, "!corromper_nvs"), (0.6, "!reiniciar"), (3, cfg(5, '"tNormalMs":40')),
+                           (3.5, cfg(5, '"tNormalMs":40')), (4, cmd(1, "RECUPERAR")), (7, "!pacote")], 8)
+    mostrar_log(linhas)
+    carregada = [l for l in linhas if "configuracao carregada, versao 5" in l]
+    print(f"  depois do RECUPERAR: {'carregou a versao 5' if carregada else 'NAO carregou a versao 5'}")
+
+
+def rajada(porta):
+    """PL-03, RA-01: cliente TCP mandando só '\\n' por 30 s, sem ler; a medição não pode reiniciar."""
+    linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!rajada_tcp"), (20, "!estat"),
+                           (36, "!estat")], 38)
+    reinicios = sum("rst:" in l for l in linhas) - 1
+    cao = sum("task_wdt: Task watchdog got triggered" in l for l in linhas)
+    relato = [l for l in linhas if "teste_rede:" in l]
+    print(f"  reinicios depois do inicio da rajada: {max(reinicios, 0)}; disparos do watchdog: {cao}")
+    for linha in relato:
+        print("  " + linha[10:160])
+    resumir(linhas)
+
+
+DESTINO = {"07": "EVENTO", "08": "NORMAL", "09": "NORMAL", "04": "NORMAL", "05": "NORMAL", "06": "DESABILITADO"}
+
+
+def ordem(porta, vezes=20):
+    """RI-05 (ordem do log): T08 seguida de T07 a menos de 100 ms, na mesma janela de T_LED."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    t = 4.0
+    for i in range(vezes):
+        # O retorno leva cerca de 8 ms do RMS rápido mais os 100 ms de T_clear; o novo degrau varre de 105 a 200 ms depois.
+        passos += [(t, cmd(i, "DEGRAU", LIGAR)), (t + 0.3, cmd(100 + i, "DEGRAU", DESLIGAR)),
+                   (t + 0.405 + 0.005 * i, cmd(200 + i, "DEGRAU", LIGAR)), (t + 0.9, cmd(300 + i, "DEGRAU", DESLIGAR))]
+        t += 1.5
+    linhas = rodar(porta, passos, t + 0.5)
+    sequencia = [(m[1], m[3]) for m in (re.search(r"mu: T(\d\d) x(\d+): estado (\w+)", l) for l in linhas) if m]
+    sequencia = [(t_, e) for t_, e in sequencia if t_ in ("07", "08")]
+    estado_errado = sum(e != DESTINO[t_] for t_, e in sequencia)
+    inversoes = sum(a[0] == b[0] for a, b in zip(sequencia, sequencia[1:]))
+    print(f"  T07/T08 no log: {len(sequencia)}; com o estado errado: {estado_errado}; fora de ordem: {inversoes}")
+
+
+def nvs_rajada(porta, escritas=300):
+    """RP-04, PL-04: CFG_ESCRITA a cada 10 ms em DESABILITADO, cada uma gravada; tempo do envio à resposta, no PC."""
+    def medir(passos, duracao):
+        linhas = rodar(porta, passos, duracao)
+        enviado = {}
+        tempos = []
+        for linha in linhas:
+            m = re.match(r"\[\s*([\d.]+)\] (>>> )?.*\"idRequisicao\":(\d+)", linha)
+            if not m or "CFG" not in linha:
+                continue
+            if m[2]:
+                enviado[m[3]] = float(m[1])
+            elif "CFG_RESPOSTA" in linha and m[3] in enviado:
+                tempos.append((float(m[1]) - enviado[m[3]]) * 1000)
+        tempos.sort()
+        if tempos:
+            print(f"  n={len(tempos)} mediana={tempos[len(tempos) // 2]:.1f} ms p99={tempos[int(len(tempos) * 0.99)]:.1f} ms "
+                  f"max={tempos[-1]:.1f} ms; acima de 10 ms: {sum(t > 10 for t in tempos)}")
+        return linhas
+
+    print("-- NORMAL, sem gravação (referência da USB e da espera de 5 ms do select)")
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    passos += [(3 + i * 0.01, cfg(1 + i, '"tNormalMs":%d' % (20 + i % 60))) for i in range(escritas)]
+    medir(passos, 3 + escritas * 0.01 + 1)
+    print("-- DESABILITADO, com gravação a cada escrita")
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"habilitado":false'))]
+    passos += [(4 + i * 0.01, cfg(2 + i, '"tNormalMs":%d' % (20 + i % 60))) for i in range(escritas)]
+    resumir(medir(passos + [(4 + escritas * 0.01 + 0.5, "!estat")], 4 + escritas * 0.01 + 1))
+
+
 def nvs(porta):
     """RP-06, RP-05, RP-07, RE-03, RE-06: grava ao desabilitar, confirma pela retransmissão, volta em DESABILITADO e habilita."""
     mostrar_log(rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"habilitado":false')),
@@ -276,6 +348,14 @@ def preempcao(porta):
             print("  " + linha[10:150])
 
 
+def rede_loopback(porta):
+    """RI-07, RI-08, CS-01: autoteste de rede pelo loopback (!teste_rede)."""
+    linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!teste_rede")], 14)
+    for linha in linhas:
+        if "teste_rede:" in linha or "mu_ctl" in linha or "Guru" in linha:
+            print("  " + linha[10:170])
+
+
 def memoria(porta, minutos=10):
     """Vazamento e estabilidade: eventos, CFG_ESCRITA, gravações na NVS e conexões TCP repetidos, olhando o heap."""
     passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
@@ -339,6 +419,10 @@ def adc_taxa(porta, segundos=40):
 ENSAIOS = {
     "falhas": falhas,
     "recuperar": recuperar,
+    "reparo_nvs": reparo_nvs,
+    "rajada": rajada,
+    "ordem": ordem,
+    "nvs_rajada": nvs_rajada,
     "nvs": nvs,
     "habilitacao": habilitacao,
     "nvs_longo": nvs_longo,
@@ -349,6 +433,7 @@ ENSAIOS = {
     "formato": formato,
     "inicializacao": inicializacao,
     "preempcao": preempcao,
+    "rede_loopback": rede_loopback,
     "memoria": memoria,
     "adc_taxa": adc_taxa,
 }
