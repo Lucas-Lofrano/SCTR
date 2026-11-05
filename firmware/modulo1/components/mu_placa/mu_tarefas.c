@@ -39,6 +39,7 @@ static const char *TAG = "mu";
 #define PERIODO_T_LED_MS 100u
 #define PERIODOS_ENTRE_ESTATISTICAS 100u
 #define ESPERA_LOG_MAX_MS 500u
+#define ESPERA_MINIMA_T_LED_MS 10u
 #define MAX_TAREFAS 24
 
 typedef struct {
@@ -241,7 +242,7 @@ static void registrar_transicoes(void)
     mu_maquina_t *maquina = mu_proc_maquina(&mu_sistema.proc);
     mu_registro_transicao_t r;
 
-    while (mu_maquina_ler_transicao(maquina, &r)) {
+    for (int i = 0; i < 2 * MU_MAQUINA_FILA_TRANSICOES && mu_maquina_ler_transicao(maquina, &r); i++) {
         ESP_LOGI(TAG, "T%02d x1: estado %s, causa %s, ultimo quadro ha %" PRIu32 " us", (int)r.transicao,
                  mu_pacote_nome_estado(r.estado), nome_causa(r.causa), s_idade_quadro_no_erro_us);
     }
@@ -252,13 +253,17 @@ static void registrar_transicoes(void)
     }
 }
 
-/* RI-05, RP-05, RP-06(c): respostas de configuração e comandos, e gravações na NVS. */
+/*
+ * RI-05, RP-05, RP-06(c): respostas de configuração e comandos, e gravações na NVS. No máximo uma fila por ciclo
+ * (PL-03): cada linha leva milissegundos na UART, e numa rajada T_CFG enche a fila mais rápido do que T_LED escreve. Sem
+ * o limite, T_LED não saía do laço, e o watchdog reiniciava a MU em 0,9 s. O excesso é contado como perdido.
+ */
 static void registrar_respostas(void)
 {
     static unsigned perdidos_vistos;
     mu_registro_t r;
 
-    while (mu_servico_ler_registro(&mu_sistema.servico, &r)) {
+    for (int i = 0; i < MU_SERVICO_REGISTROS && mu_servico_ler_registro(&mu_sistema.servico, &r); i++) {
         if (r.tipo == MU_REGISTRO_GRAVACAO) {
             ESP_LOGI(TAG, "NVS: versao %" PRIu32 " %s", r.versao, r.sucesso ? "gravada" : "NAO GRAVADA");
         } else {
@@ -387,7 +392,14 @@ static void t_led(void *arg)
         }
 
         esp_task_wdt_reset();
-        vTaskDelayUntil(&ultimo, pdMS_TO_TICKS(PERIODO_T_LED_MS));
+        /*
+         * PL-03: com o log atrasado (mais linhas do que a UART escreve em 100 ms), o prazo já passou e a espera não
+         * bloquearia. Então T_LED bloqueia ao menos 10 ms, para a tarefa ociosa rodar e alimentar o watchdog.
+         */
+        if (xTaskDelayUntil(&ultimo, pdMS_TO_TICKS(PERIODO_T_LED_MS)) == pdFALSE) {
+            vTaskDelay(pdMS_TO_TICKS(ESPERA_MINIMA_T_LED_MS));
+            ultimo = xTaskGetTickCount();
+        }
     }
 }
 

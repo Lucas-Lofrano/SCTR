@@ -25,6 +25,17 @@ static const char *TAG = "mu_ctl";
  * fecha. Uma conexão morta libera a vaga em até 60 + 3 * 10 = 90 s, e a queda de 30 s do roteador em VT-12 não
  * derruba as conexões vivas.
  */
+/*
+ * PL-03: tráfego acima de PR-07 (uma mensagem a cada 10 ms) não pode tomar a CPU de T_LED e da tarefa ociosa até o
+ * watchdog reiniciar a medição. A cada 10 linhas seguidas, T_CFG espera 10 ms: numa rajada, atende no máximo cerca de
+ * 1000 linhas/s e deixa a CPU para as tarefas abaixo. Linhas a mais de 5 ms uma da outra (metade do intervalo de PR-07)
+ * zeram a contagem, então o tráfego dentro da premissa nunca espera. Ceder só 1 tick não bastou na placa: a espera dura
+ * até o próximo tick, e esse tempo ficava com a pilha de rede e o cliente.
+ */
+#define LINHAS_ANTES_DE_CEDER 10
+#define ESPERA_AO_CEDER_MS 10
+#define LINHAS_SEGUIDAS_US 5000
+
 #define KEEPALIVE_OCIOSO_S 60
 #define KEEPALIVE_INTERVALO_S 10
 #define KEEPALIVE_SONDAS 3
@@ -48,6 +59,8 @@ static conexao_t s_conexoes[CONEXOES_MAX];
 static char s_resposta[MU_SERVICO_RESPOSTA_MAX];
 static uint32_t s_maior_resposta_us;
 static volatile uint32_t s_t_ultima_resposta_us;
+static uint32_t s_linhas_seguidas;
+static int64_t s_t_linha_anterior_us;
 
 /* RI-08: uma mensagem por linha, com os bytes chegando picados, de qualquer origem. */
 static void atender_bytes(mu_linha_t *linha, const char *bytes, int quantidade, escrever_t escrever, void *ctx)
@@ -83,6 +96,17 @@ static void atender_bytes(mu_linha_t *linha, const char *bytes, int quantidade, 
 
         /* RP-04: a gravação, se houver, só depois de a resposta sair. */
         mu_servico_manutencao(servico);
+
+        /* PL-03 */
+        int64_t agora = esp_timer_get_time();
+        if (agora - s_t_linha_anterior_us > LINHAS_SEGUIDAS_US) {
+            s_linhas_seguidas = 0;
+        }
+        s_t_linha_anterior_us = agora;
+        if (++s_linhas_seguidas >= LINHAS_ANTES_DE_CEDER) {
+            s_linhas_seguidas = 0;
+            vTaskDelay(pdMS_TO_TICKS(ESPERA_AO_CEDER_MS));
+        }
 
         /* RE-12: o ACK já saiu. RI-05: T12 e o registro do ACK chegam ao log antes do reinício (PL-02). */
         if (mu_maquina_reinicio_pedido(mu_proc_maquina(&mu_sistema.proc))) {
