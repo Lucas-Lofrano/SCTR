@@ -159,8 +159,8 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
     caso calculado de 22,3 + 33,6 = 55,9 ms. RD-05 (60 s): máx 90,864 ms. T11 a 6,0 ms do último quadro (RE-10: 5 a 7 ms).
     Watchdog: do `!travar` ao reinício, 2,333 − 1,001 = 1,332 s (antes 1,35 s), com `causaReinicio` = WATCHDOG. T04 em 1042 a
     1052 ms. `preempcao`: 319.296 leituras, 1728 refeitas, 0 fora da faixa. `nvs` e `formato` sem diferença.
-- Decisões do usuário em 05/11/2026 (TR-01 alterado em `latex/secoes/`, DEC-43 a DEC-46; **`main.pdf` não recompilado**:
-  faltam os pacotes LaTeX makecell, enumitem e lastpage nesta máquina):
+- Decisões do usuário em 05/11/2026 (TR-01 alterado em `latex/secoes/`, DEC-43 a DEC-46; `main.pdf` recompilado no fim
+  da correção, com todas as mudanças da branch):
   - NP-01, opção b (DEC-43): a CFG_ESCRITA aceita em ERRO é gravada; sem ela, nada é gravado em ERRO. `reparo_nvs`: antes,
     RECUPERAR voltava com a configuração INVALIDA; depois, carrega a versão escrita.
   - PL-04 (DEC-44): RP-04 e RI-12 aceitam 35 ms para a mensagem recebida durante uma gravação. `nvs_rajada`, medido no PC
@@ -182,7 +182,7 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
 - Mudanças no TR-01 apontadas nas etapas: aplicadas em 05/11/2026 a pedido do usuário (commit `33f5335`): `[espidf]` v6.1,
   Vmid no GPIO3, PA-10, RE-01 (196 amostras por fase), RE-05 (60 ms), RD-03(b), RF-07(b), RR-08, DEC-35, PA-07/PR-06 e o
   formato de `destinos`. A Tabela de tarefas e a RTA foram refeitas depois (commit `66d86dd`, DEC-47 a DEC-49). Ainda não
-  aplicada: Vmid no GPIO3 em `docs/CONTEXTO_PROJETO.md` (fora da autorização dada).
+  aplicada: nenhuma. O Vmid no GPIO3 saiu também de `docs/CONTEXTO_PROJETO.md` (commit `5b4eb72`), a pedido do usuário.
 - RTA com os tempos medidos (ensaio `rta`, 05/11/2026; ADC simulado, telemetria no loopback, rádio sem transmitir).
   Estatística nova em `!estat`: C máximo, do despertar ao fim com as preempções, de T_PER, T_TX e T_LED. Utilização por
   tarefa pela diferença de dois `!tarefas`: (p2 t2 - p1 t1) / (t2 - t1).
@@ -194,4 +194,4 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
     6,64 ms; T_LED 77,6 ms. `esp_timer` e `sys_evt`: 0,00 %.
   - Formato novo do log de respostas: `CFG <id> ACK|NACK [causa] v<versao> [apl]` e `NVS v<versao> gravada`.
   - Falta: rádio transmitindo (wifi, ISR_WIFI, T_TX), 2 destinos, B e as ISRs separadas (PA-05, PA-07, PA-08).
-  - `main.pdf` não recompilado: faltam os pacotes LaTeX makecell, enumitem e lastpage nesta máquina.
+  - `main.pdf` recompilado com as fontes da branch (3 passadas de `pdflatex`, sem erro nem referência indefinida).
