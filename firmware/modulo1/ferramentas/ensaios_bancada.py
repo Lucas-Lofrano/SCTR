@@ -7,9 +7,18 @@ Usa o Python do ESP-IDF, que já tem o pyserial:
 
 Sem nome de ensaio, roda todos. Os limites não são conferidos aqui: o relatório traz os números para comparar com o
 TR-01. Os ensaios falhas, nvs e nvs_longo alteram a configuração gravada, e cada ensaio parte de um reinício.
+
+Cada execução fica registrada em ferramentas/registros/ (MX-07): o relatório, todas as linhas recebidas da placa, o
+commit do repositório no PC e as linhas "App version" e "ELF file SHA256" do boot, que dizem qual firmware rodou.
 """
 import argparse
+import contextlib
+import datetime
+import io
+import os
 import re
+import subprocess
+import sys
 import time
 
 import serial
@@ -31,6 +40,9 @@ def abrir(porta):
             if time.time() - inicio > 15:
                 raise
             time.sleep(0.1)
+
+
+LINHAS_RECEBIDAS = []  # todas as linhas de todas as chamadas de rodar, para o registro
 
 
 def rodar(porta, passos, duracao):
@@ -62,6 +74,8 @@ def rodar(porta, passos, duracao):
             texto = re.sub(r"\x1b\[[0-9;]*m", "", linha.decode("utf8", "replace")).rstrip()
             saida.append(f"[{time.time() - inicio:7.3f}] {texto}")
     conexao.close()
+    LINHAS_RECEBIDAS.append(f"--- rodar: {len(passos)} passos em {duracao} s")
+    LINHAS_RECEBIDAS.extend(saida)
     return saida
 
 
@@ -340,19 +354,62 @@ ENSAIOS = {
 }
 
 
+class Duplicar(io.TextIOBase):
+    """Escreve no terminal e guarda uma cópia, para o registro."""
+
+    def __init__(self, terminal):
+        self.terminal = terminal
+        self.copia = io.StringIO()
+
+    def write(self, texto):
+        self.copia.write(texto)
+        return self.terminal.write(texto)
+
+    def flush(self):
+        self.terminal.flush()
+
+
+def versao_do_repositorio():
+    resultado = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=os.path.dirname(os.path.abspath(__file__)),
+                               capture_output=True, text=True)
+    return resultado.stdout.strip() or "desconhecido"
+
+
+def gravar_registro(pasta, nomes, inicio, versao, relatorio):
+    os.makedirs(pasta, exist_ok=True)
+    caminho = os.path.join(pasta, f"{inicio:%Y%m%d_%H%M%S}_{'-'.join(nomes)}_{versao}.log")
+    firmware = sorted({re.sub(r"^\[[ \d.]+\] ", "", l) for l in LINHAS_RECEBIDAS
+                       if "App version" in l or "ELF file SHA256" in l})
+    with open(caminho, "w", encoding="utf8") as arquivo:
+        arquivo.write(f"# Ensaios {' '.join(nomes)}\n# início {inicio:%Y-%m-%d %H:%M:%S}; repositório no PC: {versao}\n")
+        arquivo.write("# firmware, pelo log de boot: " + ("; ".join(firmware) if firmware else "não apareceu no log") + "\n\n")
+        arquivo.write("## Relatório\n\n" + relatorio + "\n## Linhas recebidas\n\n" + "\n".join(LINHAS_RECEBIDAS) + "\n")
+    return caminho
+
+
 def main():
     argumentos = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     argumentos.add_argument("--porta", default="/dev/ttyACM0")
     argumentos.add_argument("--longo", action="store_true", help="periodica_lenta com os 10 min do critério de RD-05")
+    argumentos.add_argument("--registro", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "registros"),
+                            help="pasta do registro de cada execução; vazio para não gravar")
     argumentos.add_argument("ensaios", nargs="*", choices=[[], *ENSAIOS], default=[])
     opcoes = argumentos.parse_args()
+    nomes = opcoes.ensaios or list(ENSAIOS)
+    inicio = datetime.datetime.now()
+    versao = versao_do_repositorio()
 
-    for nome in opcoes.ensaios or ENSAIOS:
-        print(f"=== {nome}: {ENSAIOS[nome].__doc__.splitlines()[0]}")
-        if nome == "periodica_lenta" and opcoes.longo:
-            periodica_lenta(opcoes.porta, 600)
-        else:
-            ENSAIOS[nome](opcoes.porta)
+    saida = Duplicar(sys.stdout)
+    with contextlib.redirect_stdout(saida):
+        print(f"# repositório no PC: {versao}")
+        for nome in nomes:
+            print(f"=== {nome}: {ENSAIOS[nome].__doc__.splitlines()[0]}")
+            if nome == "periodica_lenta" and opcoes.longo:
+                periodica_lenta(opcoes.porta, 600)
+            else:
+                ENSAIOS[nome](opcoes.porta)
+    if opcoes.registro:
+        print("registro: " + gravar_registro(opcoes.registro, nomes, inicio, versao, saida.copia.getvalue()))
 
 
 if __name__ == "__main__":
