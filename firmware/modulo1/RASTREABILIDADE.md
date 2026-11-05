@@ -7,9 +7,9 @@ precisa acontecer para o critério do TR-01 ser cumprido.
 
 | Situação | Significado | Requisitos | Só *Must* |
 |---|---|---:|---:|
-| Verificado | O critério do TR-01 foi cumprido no firmware, no PC ou na placa | 11 | 10 |
+| Verificado | O critério do TR-01 foi cumprido no firmware, no PC ou na placa | 10 | 9 |
 | Lógica ok | A lógica passa, mas o critério pede sinal real, rede ou instrumento | 38 | 37 |
-| Ressalva | Há um problema conhecido no critério, no texto ou na configuração | 5 | 4 |
+| Ressalva | Há um problema conhecido no critério, no texto ou na configuração | 6 | 5 |
 | Inspeção | O método do TR-01 é inspeção, e cabe ao autor fazê-la | 6 | 6 |
 | Só código | O código existe, mas nenhum teste nem ensaio o exercita | 5 | 3 |
 | Hardware | Depende da PCB; não há o que testar no firmware | 13 | 9 |
@@ -26,7 +26,7 @@ Total: 78 requisitos.
 | RF-06 | M | T – VT-05, VT-08 | Lógica ok | `rms_rapido_a_cada_quadro`, `taxa_de_quadros_em_60_s` | – | VT-05 e VT-08, com sinal |
 | RF-07 | M | T – VT-06; teste unitário | Ressalva | `alpha`, `avaliacao_isolada`, `evento_publica_e_congela`, `latencia_no_pior_caso`, `referencia_constante_de_tempo` | – | (b) só vale a partir do RMS rápido acomodado: ajustar o texto |
 | RF-08 | M | T – VT-06; teste unitário | Lógica ok | `avaliacao_isolada`, `confirmacao_na_mesma_fase` | – | VT-06: degraus reais de 0,9 L e 1,1 L |
-| RF-09 | M | T – VT-06 | Lógica ok | `retorno_por_t_clear`, `t_clear_reinicia` | `eventos` | VT-06 com sinal |
+| RF-09 | M | T – VT-06 | Lógica ok | `periodica_depois_de_t08`, `retorno_por_t_clear`, `t_clear_reinicia` | `eventos` | VT-06 com sinal |
 | RF-10 | M | T – VT-06 | Lógica ok | `comando_fim_evento`, `fim_evento`, `fim_evento_com_perturbacao_mantida` | – | VT-06 pela rede |
 | RF-11 | M | I | Inspeção | `evento_campos_e_continuidade` | – | Conferido por teste que os pacotes não têm classificação |
 | RF-12 | M | T – VT-04, VT-11 | Lógica ok | `estados_que_nao_publicam_periodico` | `periodica_lenta` | VT-04 e VT-11 pelo receptor, na rede |
@@ -39,13 +39,13 @@ Total: 78 requisitos.
 | RE-03 | M | T – VT-11 | Verificado | `carregar_configuracao`, `t03_inicializacao_para_desabilitado` | `nvs` | – |
 | RE-04 | M | T – VT-11, VT-12 | Lógica ok | `t04_inicializacao_para_normal` | – | VT-11 e VT-12 com o roteador |
 | RE-05 | M | T – VT-07 | Ressalva | `habilitar_depois_de_gravar`, `pausa_de_gravacao`, `t05_t06` | `habilitacao` | Aprovada a troca do limite para 60 ms: ajustar o TR-01; repetir na rede |
-| RE-06 | M | T – VT-07 | Lógica ok | `t05_t06` | `nvs` | VT-07: conferir pacotes no receptor |
+| RE-06 | M | T – VT-07 | Lógica ok | `desabilitar_antes_de_t05`, `t05_t06` | `nvs` | VT-07: conferir pacotes no receptor |
 | RE-07 | M | T – VT-05 | Lógica ok | `disparo_e_primeiro_pacote`, `evento_completo` | `eventos` | VT-05 com sinal |
 | RE-08 | M | T – VT-06 | Lógica ok | `desabilitar_corrida_com_evento`, `evento_so_acaba_por_t08_ou_t09`, `fim_evento` | `eventos` | VT-06 com sinal |
-| RE-09 | M | T – VT-07 | Lógica ok | `config_desabilitar_em_evento`, `desabilitar_em_evento` | – | VT-07 na rede, com a cadência medida |
+| RE-09 | M | T – VT-07 | Lógica ok | `config_desabilitar_em_evento`, `desabilitar_com_t07_no_atendimento`, `desabilitar_com_t08_no_atendimento`, `desabilitar_em_evento` | – | VT-07 na rede, com a cadência medida |
 | RE-10 | M | T – VT-11 | Verificado | `decodificar_invalido`, `falha_estouro`, `falha_sem_quadro`, `t11`, `t11_de_ponta_a_ponta` | `falhas` | – |
 | RE-11 | M | T – VT-11 | Verificado | `periodica_em_erro`, `t11` | `falhas` | – |
-| RE-12 | M | T – VT-11 | Verificado | `comando_recuperar`, `t12` | `falhas` | – |
+| RE-12 | M | T – VT-11 | Ressalva | `comando_recuperar`, `t12` | `falhas`, `recuperar` | NP-01: com a configuração corrompida, RECUPERAR volta a ERRO (decisão no TR-01); ensaio só pela serial: repetir pelo TCP (VT-11) |
 | RE-13 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | – | VT-12: desligar o roteador por 30 s; só a fila cheia foi simulada |
 | RD-01 | M | T – VT-03 | Lógica ok | – | `adc_taxa` | VT-03(e): medir com instrumento. O TR-01 não define o pino de teste |
 | RD-02 | M | A; T – VT-03 | Lógica ok | `fir_resposta_calculada` | – | VT-03: 600 Hz e 3500 Hz, medidos |
@@ -59,21 +59,21 @@ Total: 78 requisitos.
 | RI-02 | M | I; D – VT-01 | Hardware | – | – | Jumpers da PCB |
 | RI-03 | M | T – VT-03 | Hardware | – | – | Entrada de teste da PCB, VT-03 |
 | RI-04 | M | I; D – VT-04, VT-05 | Só código | – | – | Medir a largura dos pulsos em GPIO21 e GPIO22 no osciloscópio |
-| RI-05 | M | D – VT-11; T – VT-04, VT-05 | Lógica ok | `intervalos`, `registros_para_o_log` | `eventos` | Conferir o log nos GPIO16/17 e cruzar com o analisador lógico |
+| RI-05 | M | D – VT-11; T – VT-04, VT-05 | Lógica ok | `intervalos`, `registros_para_o_log` | `eventos`, `recuperar` | Conferir o log nos GPIO16/17 e cruzar com o analisador lógico |
 | RI-06 | M | I; D – VT-12 | Só código | – | – | VT-12: valores de PA-06 e o roteador |
 | RI-07 | M | T – VT-04, VT-07 | Lógica ok | `tipos_e_destinos` | `!teste_rede` | VT-04 e VT-07: captura nos receptores; só loopback até agora |
 | RI-08 | M | T – VT-07 | Lógica ok | `formato_invalido`, `linhas` | `!teste_rede`, `formato` | VT-07 pelo Wi-Fi; só loopback até agora |
-| RI-09 | M | I; T – VT-04, VT-05 | Lógica ok | `descarte_consome_sequencia`, `evento_campos_e_continuidade`, `formato_do_timestamp`, `periodica_campos`, `periodica_sem_quadro_novo` | – | VT-04 e VT-05 pelo receptor |
+| RI-09 | M | I; T – VT-04, VT-05 | Lógica ok | `descarte_consome_sequencia`, `evento_campos_e_continuidade`, `formato_do_timestamp`, `periodica_campos`, `periodica_depois_de_t08`, `periodica_sem_quadro_novo` | – | VT-04 e VT-05 pelo receptor |
 | RI-10 | M | I; T – VT-04 | Lógica ok | `periodica_campos` | – | VT-04 pelo receptor |
 | RI-11 | M | I; T – VT-05 | Lógica ok | `evento_campos_e_continuidade`, `evento_reconstroi_a_onda`, `tamanho_maximo_dos_pacotes` | – | VT-05 pelo receptor |
 | RI-12 | M | T – VT-06, VT-07 | Lógica ok | `comandos_gerais`, `formato_invalido` | `!teste_rede`, `carga_cfg`, `formato` | VT-06 e VT-07: tempo pelo Wi-Fi |
-| RI-13 | M | I; T – VT-07 | Lógica ok | `config_aplicacao` | – | VT-07 pelo receptor |
+| RI-13 | M | I; T – VT-07 | Lógica ok | `config_aplicacao`, `config_aplicada_em_erro` | – | VT-07 pelo receptor |
 | RP-01 | M | T – VT-07 | Lógica ok | `config_aplicacao` | `carga_cfg` | VT-07: efeito de cada parâmetro nos pacotes, com sinal |
 | RP-02 | M | T – VT-07 | Verificado | `config_fora_de_faixa`, `config_parcial_e_atomica` | – | – |
-| RP-03 | M | I; T – VT-07 | Lógica ok | `config_alternando_janela`, `config_aplicacao`, `ganho_por_fase`, `gerente_de_configuracoes` | – | VT-07: as 1000 trocas de N na placa, com sinal |
+| RP-03 | M | I; T – VT-07 | Lógica ok | `config_alternando_janela`, `config_aplicacao`, `config_na_fronteira_do_quadro`, `ganho_por_fase`, `gerente_de_configuracoes`, `publicar_com_aquisicao_no_meio` | – | VT-07: as 1000 trocas de N na placa, com sinal |
 | RP-04 | M | A; T – VT-07 | Lógica ok | `persistencia_so_em_desabilitado` | `carga_cfg`, `nvs_longo` | VT-07 pelo Wi-Fi; hoje 6,6 ms no pior caso, com a serial |
 | RP-05 | M | T – VT-07 | Verificado | `config_versao`, `persistencia_so_em_desabilitado`, `registros_para_o_log` | `nvs` | – |
-| RP-06 | M | T – VT-07, VT-11 | Verificado | `carregar_configuracao`, `habilitar_depois_de_gravar`, `pausa_de_gravacao`, `persistencia_com_falha`, `persistencia_so_em_desabilitado`, `registros_para_o_log` | `nvs` | – |
+| RP-06 | M | T – VT-07, VT-11 | Verificado | `carregar_configuracao`, `desabilitar_antes_de_t05`, `gravacao_com_aquisicao_pausada`, `habilitar_depois_de_gravar`, `pausa_de_gravacao`, `persistencia_com_falha`, `persistencia_so_em_desabilitado`, `registros_para_o_log` | `nvs` | – |
 | RP-07 | M | I; T – VT-11 | Verificado | `carregar_configuracao`, `config_padrao`, `limiares` | `nvs` | – |
 | RP-08 | M | T – VT-09; teste unitário | Lógica ok | `ganho_por_fase`, `ruido_em_quadratura` | – | (a) VT-09 com sinal; (b) já passa |
 | RR-01 | M | I | Inspeção | – | – | – |

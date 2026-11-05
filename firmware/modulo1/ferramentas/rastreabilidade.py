@@ -51,7 +51,7 @@ SITUACAO = {
     "RE-09": (LOGICA, "VT-07 na rede, com a cadência medida"),
     "RE-10": (VERIFICADO, ""),
     "RE-11": (VERIFICADO, ""),
-    "RE-12": (VERIFICADO, ""),
+    "RE-12": (RESSALVA, "NP-01: com a configuração corrompida, RECUPERAR volta a ERRO (decisão no TR-01); ensaio só pela serial: repetir pelo TCP (VT-11)"),
     "RE-13": (LOGICA, "VT-12: desligar o roteador por 30 s; só a fila cheia foi simulada"),
     "RD-01": (LOGICA, "VT-03(e): medir com instrumento. O TR-01 não define o pino de teste"),
     "RD-02": (LOGICA, "VT-03: 600 Hz e 3500 Hz, medidos"),
