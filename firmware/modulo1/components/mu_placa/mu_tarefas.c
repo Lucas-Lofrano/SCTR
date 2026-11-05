@@ -46,6 +46,10 @@ typedef struct {
     uint32_t c_max_us[MU_ESTADO_ERRO + 1]; /* do despertar ao fim do quadro */
     uint32_t r_max_us[MU_ESTADO_ERRO + 1]; /* da interrupção do quadro ao fim do quadro */
     uint32_t falhas_fila;
+    /* RD-07(a), RTA: do despertar ao fim de cada ativação, com as preempções por tarefas de prioridade maior. */
+    uint32_t c_per_us;
+    uint32_t c_tx_us;
+    uint32_t c_led_us;
 } estatistica_proc_t;
 
 static RingbufHandle_t s_fila;
@@ -153,6 +157,7 @@ static void t_per(void *arg)
             proximo = xTaskGetTickCount();
         }
         esp_task_wdt_reset();
+        int64_t inicio = esp_timer_get_time();
 
         /* Lida depois da espera: durante ela, T_CFG pode ter reutilizado o slot da configuração anterior. */
         const mu_config_t *cfg = mu_config_ativa(&mu_sistema.configuracoes);
@@ -170,6 +175,7 @@ static void t_per(void *arg)
             /* Fora de NORMAL e ERRO, ou sem rede: o tempo até voltar não é intervalo de RD-05. */
             mu_intervalos_interromper(&s_intervalos_periodica);
         }
+        guardar_maior(&s_estatistica_proc.c_per_us, (uint32_t)(esp_timer_get_time() - inicio));
     }
 }
 
@@ -185,6 +191,7 @@ static void t_tx(void *arg)
         if (pacote == NULL) {
             continue;
         }
+        int64_t inicio = esp_timer_get_time();
         /*
          * Só copia: imprimir aqui leva 47 ms a 115200 baud, e a fila de 23 ms transbordava. Quem imprime é T_LED.
          */
@@ -212,6 +219,7 @@ static void t_tx(void *arg)
             }
         }
         vRingbufferReturnItem(s_fila, pacote);
+        guardar_maior(&s_estatistica_proc.c_tx_us, (uint32_t)(esp_timer_get_time() - inicio));
     }
 }
 
@@ -333,6 +341,8 @@ static void mostrar_estatisticas(void)
     ESP_LOGI(TAG, "ADC: %" PRIu32 " quadros em %" PRId64 " us, desvio %" PRId64 " ppm; invalidos %" PRIu32 "; ISR max %" PRIu32 " us",
              quadros, janela_us, ppm, adc.invalidos, adc.isr_max_us);
     ESP_LOGI(TAG, "ultima resposta ao 1o periodico: %" PRIu32 " us", s_resposta_ao_periodico_us);
+    ESP_LOGI(TAG, "C max (despertar ao fim): T_PER %" PRIu32 " us, T_TX %" PRIu32 " us, T_LED %" PRIu32 " us",
+             proc.c_per_us, proc.c_tx_us, proc.c_led_us);
     ESP_LOGI(TAG, "CPU em uso: %" PRIu32 ".%" PRIu32 "%%; enviados %" PRIu32 ", falhas de envio %" PRIu32
                   "; rede %s; estado %s; heap livre %" PRIu32 ", minimo %" PRIu32,
              (1000u - decimos_ocioso) / 10u, (1000u - decimos_ocioso) % 10u, s_enviados, s_falhas_envio,
@@ -368,6 +378,7 @@ static void t_led(void *arg)
     (void)arg;
     ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
     while (true) {
+        int64_t inicio = esp_timer_get_time();
         mu_estado_t estado = mu_maquina_estado(mu_proc_maquina(&mu_sistema.proc));
 
         if (primeira || estado != mostrado) {
@@ -387,8 +398,12 @@ static void t_led(void *arg)
             ciclos = 0;
             mostrar_estatisticas();
         }
-        if (atomic_exchange(&s_mostrar_tarefas, false)) {
+        bool listou_tarefas = atomic_exchange(&s_mostrar_tarefas, false);
+        if (listou_tarefas) {
             mostrar_tarefas();
+        }
+        if (!listou_tarefas) { /* !tarefas é só de bancada e suspende o escalonador: fica fora do C de T_LED */
+            guardar_maior(&s_estatistica_proc.c_led_us, (uint32_t)(esp_timer_get_time() - inicio));
         }
 
         esp_task_wdt_reset();

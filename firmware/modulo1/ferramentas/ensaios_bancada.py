@@ -356,6 +356,65 @@ def rede_loopback(porta):
             print("  " + linha[10:170])
 
 
+def rta(porta, segundos=20):
+    """RD-07 (RTA, VT-08): C máximos e utilização por tarefa em 4 cenários, pela estatística do firmware e do FreeRTOS."""
+    def utilizacao(linhas, ordem):
+        """Fração da janela entre os dois !tarefas: (p2 t2 - p1 t1) / (t2 - t1), com p em % desde o início e t em ms."""
+        leituras = []
+        atual = None
+        for linha in linhas:
+            if ">>> !tarefas" in linha:
+                atual = {}
+                leituras.append(atual)
+            m = re.search(r"I \((\d+)\) mu: (\S+): prioridade (\d+), (\d+)\.(\d)% desde o inicio", linha)
+            if m and atual is not None:
+                atual[m[2]] = (int(m[1]), int(m[3]), int(m[4]) + int(m[5]) / 10)
+        if len(leituras) < 2:
+            return {}
+        a, b = leituras[0], leituras[-1]
+        return {n: (b[n][1], (b[n][2] * b[n][0] - a[n][2] * a[n][0]) / (b[n][0] - a[n][0]))
+                for n in b if n in a and b[n][0] > a[n][0]}
+
+    def maximo(linhas, padrao, inicio, fim):
+        valores = []
+        for linha in linhas:
+            t = float(linha[1:8])
+            m = re.search(padrao, linha)
+            if m and inicio < t < fim:
+                valores.append(tuple(int(g) for g in m.groups()))
+        return [max(v[i] for v in valores) for i in range(len(valores[0]))] if valores else None
+
+    fim = 4.5 + segundos
+    cenarios = {
+        "NORMAL, T_normal = 50 ms": [],
+        "NORMAL, T_normal = 1 ms": [(3, cfg(1, '"tNormalMs":1'))],
+        "EVENTO": [(3, cmd(1, "DEGRAU", LIGAR))],
+        "EVENTO com CFG_ESCRITA a cada 10 ms": [(3, cmd(1, "DEGRAU", LIGAR))] +
+            [(4.6 + i * 0.01, cfg(i + 1, '"tNormalMs":%d' % (20 + i % 60))) for i in range(int(segundos * 100) - 20)],
+    }
+    for nome, extra in cenarios.items():
+        passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4.0, "!tarefas"), (4.5, "!estat"), (fim, "!estat"),
+                  (fim + 0.5, "!tarefas")] + extra
+        linhas = rodar(porta, passos, fim + 2.5)
+        print(f"-- {nome} ({segundos} s)")
+        u = utilizacao(linhas, None)
+        for tarefa, (prioridade, fracao) in sorted(u.items(), key=lambda x: -x[1][0]):
+            print(f"  {tarefa:12s} prio {prioridade:2d}  U = {fracao:5.2f} %")
+        janela = (4.8, fim + 0.3)
+        proc = maximo(linhas, r"NORMAL (\d+)/(\d+) us, EVENTO (\d+)/(\d+) us, DESABILITADO (\d+)/(\d+) us; T_CFG (\d+) us", *janela)
+        outras = maximo(linhas, r"C max \(despertar ao fim\): T_PER (\d+) us, T_TX (\d+) us, T_LED (\d+) us", *janela)
+        uso = maximo(linhas, r"CPU em uso: (\d+)\.(\d)%", *janela)
+        intervalos = maximo(linhas, r"MED_EVENTO: n=\d+ min=\d+ max=(\d+) us; MED_PERIODICA: n=\d+ min=\d+ max=(\d+) us", *janela)
+        if proc:
+            print(f"  T_PROC C/R max: NORMAL {proc[0]}/{proc[1]} us, EVENTO {proc[2]}/{proc[3]} us; T_CFG (resposta) {proc[6]} us")
+        if outras:
+            print(f"  C max: T_PER {outras[0]} us, T_TX {outras[1]} us, T_LED {outras[2]} us")
+        if uso:
+            print(f"  CPU em uso, maior janela: {uso[0]}.{uso[1]} %")
+        if intervalos:
+            print(f"  intervalo max: MED_EVENTO {intervalos[0]} us, MED_PERIODICA {intervalos[1]} us")
+
+
 def memoria(porta, minutos=10):
     """Vazamento e estabilidade: eventos, CFG_ESCRITA, gravações na NVS e conexões TCP repetidos, olhando o heap."""
     passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
@@ -434,6 +493,7 @@ ENSAIOS = {
     "inicializacao": inicializacao,
     "preempcao": preempcao,
     "rede_loopback": rede_loopback,
+    "rta": rta,
     "memoria": memoria,
     "adc_taxa": adc_taxa,
 }
