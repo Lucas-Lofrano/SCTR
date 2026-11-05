@@ -8,8 +8,8 @@ precisa acontecer para o critério do TR-01 ser cumprido.
 | Situação | Significado | Requisitos | Só *Must* |
 |---|---|---:|---:|
 | Verificado | O critério do TR-01 foi cumprido no firmware, no PC ou na placa | 10 | 9 |
-| Lógica ok | A lógica passa, mas o critério pede sinal real, rede ou instrumento | 39 | 38 |
-| Ressalva | Há um problema conhecido no critério, no texto ou na configuração | 4 | 3 |
+| Lógica ok | A lógica passa, mas o critério pede sinal real, rede ou instrumento | 42 | 41 |
+| Ressalva | Há um problema conhecido no critério, no texto ou na configuração | 1 | 0 |
 | Inspeção | O método do TR-01 é inspeção, e cabe ao autor fazê-la | 7 | 7 |
 | Só código | O código existe, mas nenhum teste nem ensaio o exercita | 5 | 3 |
 | Hardware | Depende da PCB; não há o que testar no firmware | 13 | 9 |
@@ -24,7 +24,7 @@ Total: 78 requisitos.
 | RF-04 | M | I; T – VT-02 | Lógica ok | `trocar_janela_sem_reaquecer` | – | VT-02: troca de N em regime, com sinal |
 | RF-05 | M | T – VT-02 | Lógica ok | `habilitar_depois_de_gravar`, `rms_periodico` | – | VT-02: 1, 5 e 10 A, com referência |
 | RF-06 | M | T – VT-05, VT-08 | Lógica ok | `rms_rapido_a_cada_quadro`, `taxa_de_quadros_em_60_s` | – | VT-05 e VT-08, com sinal |
-| RF-07 | M | T – VT-06; teste unitário | Ressalva | `alpha`, `avaliacao_isolada`, `evento_publica_e_congela`, `latencia_no_pior_caso`, `referencia_constante_de_tempo` | – | (b) só vale a partir do RMS rápido acomodado: ajustar o texto |
+| RF-07 | M | T – VT-06; teste unitário | Lógica ok | `alpha`, `avaliacao_isolada`, `evento_publica_e_congela`, `latencia_no_pior_caso`, `referencia_constante_de_tempo` | – | VT-06 com sinal; o texto de (b) já conta do RMS rápido acomodado |
 | RF-08 | M | T – VT-06; teste unitário | Lógica ok | `avaliacao_isolada`, `confirmacao_na_mesma_fase` | – | VT-06: degraus reais de 0,9 L e 1,1 L |
 | RF-09 | M | T – VT-06 | Lógica ok | `periodica_depois_de_t08`, `retorno_por_t_clear`, `t_clear_reinicia` | `eventos` | VT-06 com sinal |
 | RF-10 | M | T – VT-06 | Lógica ok | `comando_fim_evento`, `fim_evento`, `fim_evento_com_perturbacao_mantida` | – | VT-06 pela rede |
@@ -38,7 +38,7 @@ Total: 78 requisitos.
 | RE-02 | M | T – VT-11 | Lógica ok | `carregar_configuracao`, `reparo_da_configuracao_em_erro`, `t02_configuracao_invalida`, `t02_de_ponta_a_ponta`, `t02_falha_de_adc` | `falhas`, `reparo_nvs` | VT-11: as 5 repetições de cada caso |
 | RE-03 | M | T – VT-11 | Verificado | `carregar_configuracao`, `t03_inicializacao_para_desabilitado` | `nvs` | – |
 | RE-04 | M | T – VT-11, VT-12 | Lógica ok | `t04_inicializacao_para_normal` | – | VT-11 e VT-12 com o roteador |
-| RE-05 | M | T – VT-07 | Ressalva | `habilitar_depois_de_gravar`, `pausa_de_gravacao`, `t05_t06` | `habilitacao` | Aprovada a troca do limite para 60 ms: ajustar o TR-01; repetir na rede |
+| RE-05 | M | T – VT-07 | Lógica ok | `habilitar_depois_de_gravar`, `pausa_de_gravacao`, `t05_t06` | `habilitacao` | VT-07 na rede; na bancada, 36,1 a 54,6 ms contra o limite de 60 ms |
 | RE-06 | M | T – VT-07 | Lógica ok | `desabilitar_antes_de_t05`, `t05_t06` | `nvs` | VT-07: conferir pacotes no receptor |
 | RE-07 | M | T – VT-05 | Lógica ok | `disparo_e_primeiro_pacote`, `evento_completo` | `eventos` | VT-05 com sinal |
 | RE-08 | M | T – VT-06 | Lógica ok | `desabilitar_corrida_com_evento`, `evento_so_acaba_por_t08_ou_t09`, `fim_evento` | `eventos` | VT-06 com sinal |
@@ -49,7 +49,7 @@ Total: 78 requisitos.
 | RE-13 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | – | VT-12: desligar o roteador por 30 s; só a fila cheia foi simulada |
 | RD-01 | M | T – VT-03 | Lógica ok | – | `adc_taxa` | VT-03(e): medir com instrumento. O TR-01 não define o pino de teste |
 | RD-02 | M | A; T – VT-03 | Lógica ok | `fir_resposta_calculada` | – | VT-03: 600 Hz e 3500 Hz, medidos |
-| RD-03 | M | A; T – VT-05 | Ressalva | `degrau_no_rms_rapido`, `latencia_no_pior_caso` | – | (b) precisa dizer a margem sobre o limiar: disparo garantido só a partir de 1,015 L. VT-05 |
+| RD-03 | M | A; T – VT-05 | Lógica ok | `degrau_no_rms_rapido`, `latencia_no_pior_caso` | – | VT-05 com sinal, degraus em cerca de 1,015 L, e (a) refeita com os tempos de VT-08 |
 | RD-04 | M | A; T – VT-05 | Lógica ok | `evento_completo`, `intervalos` | `carga_cfg`, `eventos` | VT-05 com o rádio transmitindo e o analisador lógico (PA-05) |
 | RD-05 | M | A; T – VT-04 | Lógica ok | – | `periodica_lenta` | VT-04 com o rádio transmitindo e o analisador lógico |
 | RD-06 | S | T – VT-08 | Só código | – | – | VT-08 na rede; o receptor calcula as 4 estatísticas, sem relatório ainda |
@@ -83,7 +83,7 @@ Total: 78 requisitos.
 | RR-05 | M | I | Inspeção | – | – | Pinos no firmware conferidos; falta a inspeção do esquemático |
 | RR-06 | S | I | Hardware | – | – | Layout |
 | RR-07 | M | I | Inspeção | – | – | – |
-| RR-08 | M | I | Inspeção | – | – | Acrescentar -O2 e T_PROC na IRAM, que as medições passaram a supor |
+| RR-08 | M | I | Inspeção | – | – | Inspecionar sdkconfig e mapa de ligação; PL-07: mu_rede_conectada e ulTaskNotifyTake na flash |
 | RS-01 | M | I | Hardware | – | – | Esquemático |
 | RS-02 | M | I | Hardware | – | – | Esquemático e procedimento |
 | RS-03 | M | I; T – VT-10 | Hardware | – | – | VT-10 |

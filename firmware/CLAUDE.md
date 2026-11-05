@@ -179,14 +179,12 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   - Bateria completa em `08cf464`: T_PROC C/R até 158/166 us em EVENTO e 154/178 us com CFG_ESCRITA a cada 10 ms (prazo 200 us;
     antes 165/170); MED_EVENTO máx 857 us; T_CFG até 6,1 ms a 100 mensagens/s; RE-05 36,1 a 54,6 ms; RD-05 máx 90,760 ms; T11
     a 5,4 ms; watchdog 2,334 − 1,000 = 1,334 s; T04 em 1043 a 1045 ms; `recuperar` 20 de 20.
-- Mudanças apontadas ao usuário, a aplicar por ele: referência `[espidf]` do TR-01 (cita v5.2.2; usar v6.1);
-  PA-07/PR-06 (prioridade 23 da tarefa `wifi` não confirmada; `tiT` = 18 confirmada na v6.1); menções ao Vmid
-  no GPIO3 no TR-01 e no CONTEXTO_PROJETO.md (opção retirada do hardware; offset só por média móvel); PA-10
-  (coeficientes do FIR); RE-01 (os buffers completam com 196 amostras por fase, não 128: 4 de descarte do FIR e 64 da
-  semente do offset vêm antes); RE-05 (aprovado pelo usuário em 05/11/2026: trocar T_normal + 34 ms por um limite fixo de 60 ms; a gravação chegou a
-  22,3 ms com a pilha de rede ativa, mais 33,6 ms das 128 amostras dá 55,9 ms; medido até agora 53,3 ms; o texto de RP-06(a) já admite a confirmação por retransmissão); Tabela de tarefas (C medidos: T_PROC 37 us em NORMAL e 94 us em EVENTO, T_PER 31 us,
-  T_CFG 520 a 956 us contra 500 us estimados; ainda sem GPIO, estatísticas, calibração real e Wi-Fi); RD-03(b) (degrau
-  "próximo ao limiar": o disparo só é garantido a partir de cerca de 1,015 L, porque I_ref acompanha a subida;
-  especificar a margem); RF-07(b) (τ ± P_q só vale a partir do RMS rápido já acomodado: o degrau físico soma o atraso
-  da janela de 8,3 ms); RR-08 (acrescentar -O2 e T_PROC na IRAM, que a RTA passa a assumir); DEC-35 (`double` e
-  alocação são permitidos em T_CFG, fora do caminho crítico); Apêndice de pacotes (formato de `destinos`).
+- Mudanças no TR-01 apontadas nas etapas: aplicadas em 05/11/2026 a pedido do usuário (commit `33f5335`): `[espidf]` v6.1,
+  Vmid no GPIO3, PA-10, RE-01 (196 amostras por fase), RE-05 (60 ms), RD-03(b), RF-07(b), RR-08, DEC-35, PA-07/PR-06 e o
+  formato de `destinos`. Ainda não aplicadas:
+  - Tabela de tarefas com os C medidos, que exige refazer a RTA (Seção 5): os valores anotados na etapa 6 (T_PROC 37 us em
+    NORMAL e 94 us em EVENTO, T_PER 31 us, T_CFG 520 a 956 us) já foram superados pelas medições com a pilha de rede (T_PROC
+    até 158/166 us em EVENTO e 154/178 us com carga de CFG; T_CFG até 6,1 ms), e `sys_evt` (20) e `esp_timer` (22) não estão
+    na tabela.
+  - Vmid no GPIO3 em `docs/CONTEXTO_PROJETO.md` (fora da autorização dada).
+  - `main.pdf` não recompilado: faltam os pacotes LaTeX makecell, enumitem e lastpage nesta máquina.
