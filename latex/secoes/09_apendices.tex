@@ -49,8 +49,8 @@ PA-03 & Ruído da cadeia e valores do detector ($\Delta I_{\mathrm{abs}}$, $\Del
 PA-04 & Resposta em frequência do SCT-013-000. & VT-03(c).\\
 PA-05 & Desempenho do Wi-Fi (\num{1280} pacotes/s e saldo de \SI{20}{\milli\second}). & VT-08 e ensaio de integração; se não houver máximo repetível, reabrir a decisão de comunicação.\\
 PA-06 & Valores concretos de SSID, senha, IP da MU e do Módulo~2, máscara e \textit{gateway} (portas já definidas: DEC-40). & Definir na instalação do roteador e registrar no firmware e no contexto.\\
-PA-07 & WCET das tarefas e prioridades reais da pilha do ESP-IDF. & Prioridades confirmadas no alvo, na v6.1: wifi 23 e tiT 18. Faltam os WCET em VT-08 e recalcular a Tabela~\ref{tab:rta}.\\
-PA-08 & Utilização com 2 destinos em \st{EVENTO} estimada em 68,4\,\% (margem de 1,6 ponto percentual sobre o limite). & VT-08; se ultrapassar 70\,\%, limitar a 1 destino em \st{EVENTO} ou reduzir o custo de \texttt{T\_TX}.\\
+PA-07 & WCET das tarefas e prioridades reais da pilha do ESP-IDF. & Prioridades confirmadas no alvo, na v6.1: wifi 23 e tiT 18, e também esp\_timer 22 e sys\_evt 20, agora na Tabela~\ref{tab:tarefas}. Tempos medidos sem o rádio transmitindo (Tabela~\ref{tab:rta}); faltam wifi, ISR\_WIFI e \texttt{T\_TX} com o rádio, em VT-08.\\
+PA-08 & Utilização com 2 destinos em \st{EVENTO} estimada em 68,4\,\% (margem de 1,6 ponto percentual sobre o limite). Medida sem o rádio, com 1 destino: 46,9\,\% em \st{EVENTO} e 65,1\,\% com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second}. & VT-08 com o roteador e 2 destinos; se ultrapassar 70\,\%, limitar a 1 destino em \st{EVENTO} ou reduzir o custo de \texttt{T\_TX}.\\
 PA-09 & Interface Módulo~2 $\rightarrow$ Módulo~6 e tempos $T_{M2}$, $T_{M6}$. & Fora do escopo; necessária para declarar RQ-08 no sistema.\\
 PA-10 & Coeficientes do FIR de 17 taps. & Resolvida: projetados por janela de Kaiser e aprovados; \rref{RD-02}(d) verificado no cálculo (Seção~\ref{sec:fund-fir}); falta a resposta medida em VT-03.\\
 PA-11 & Valores e critérios propostos neste documento (DEC-35 a DEC-38). & Aprovação do autor.\\
@@ -124,6 +124,9 @@ DEC-43 & Em \st{ERRO}, a configuração aceita é gravada na NVS, com a aquisiç
 DEC-44 & Mensagem \pk{CFG}/\pk{CMD} recebida durante uma gravação na NVS é respondida em até \SI{35}{\milli\second}, e não \SI{10}{\milli\second}: a gravação chega a \SI{22,3}{\milli\second}, e nada é atendido nela (\rref{RP-04}, \rref{RI-12}). & Aprovada\\
 DEC-45 & \textit{Keepalive} TCP nas conexões de controle: \SI{60}{\second} sem tráfego, 3 sondas a cada \SI{10}{\second}; uma conexão morta libera a vaga em até \SI{90}{\second} (\rref{RI-08}). & Aprovada\\
 DEC-46 & Tráfego de controle acima de PR-07: \texttt{T\_CFG} espera \SI{10}{\milli\second} a cada 10 linhas seguidas (linhas a mais de \SI{5}{\milli\second} uma da outra zeram a contagem), e o log escreve no máximo um lote de registros por ciclo, contando os perdidos; a medição não é reiniciada pelo \textit{watchdog} (\rref{RA-01}). & Aprovada\\
+DEC-47 & \rref{RD-07}(a) é verificado pelo tempo de resposta medido em VT-08, porque os tempos medidos já contêm as preempções; a fórmula da Seção~\ref{sec:rta} fica como limite pessimista. \texttt{T\_PROC}: \SI{0,178}{\milli\second} medidos contra \SI{0,200}{\milli\second}. & Aprovada\\
+DEC-48 & Prazo de \texttt{T\_PER}: $D_{\mathrm{PER}} = 100 - T_{\mathrm{normal}}$\,ms, em vez de $\min(T_{\mathrm{normal}}, 100 - T_{\mathrm{normal}})$; uma ativação que passe de $T_{\mathrm{normal}}$ só faz a seguinte não publicar (\rref{RD-05}, \rref{RI-09}). & Aprovada\\
+DEC-49 & Log das respostas em linha curta, mantendo a UART em \SI{115200}{baud}: com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} em \st{EVENTO}, a utilização medida cai de 71,6\,\% para 65,1\,\% (\rref{RD-07}, \rref{RI-05}). & Aprovada\\
 \bottomrule
 \end{longtable}}
 

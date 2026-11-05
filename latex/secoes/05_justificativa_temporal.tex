@@ -164,7 +164,7 @@ P2 & Acomodação do FIR & $(M-1)/f_{os} = 16/\num{15360}$ & 1,0417 & Resposta a
 P3 & Janela RMS rápida & $32 \cdot T_s$ & 8,3333 & Meio-ciclo de \fzero; pior caso com a janela inteira após a mudança. Cálculo exato (conservador: P1 e P3 se sobrepõem em $T_s$).\\
 P4 & Fechamento do quadro & $2 \cdot T_s$ & 0,5208 & A última amostra necessária pode ser a primeira do quadro. Cálculo exato.\\
 P5 & Confirmação & $P_q = 3 \cdot T_s$ & 0,7813 & Segunda avaliação consecutiva com $D_p \geq L_p$ (\rref{RF-08}). Cálculo exato.\\
-P6 & Resposta de \texttt{T\_PROC} & $R_{\mathrm{PROC}} \leq \Rmax$ & 0,2000 & Processamento, montagem e enfileiramento, com interferências (RTA: \SI{0,145}{\milli\second}\est). Orçamento garantido por RTA com WCET a medir.\\
+P6 & Resposta de \texttt{T\_PROC} & $R_{\mathrm{PROC}} \leq \Rmax$ & 0,2000 & Processamento, montagem e enfileiramento, com interferências (medido: \SI{0,178}{\milli\second}, Seção~\ref{sec:rta}). Orçamento verificado pela resposta medida (DEC-47); \rref{RD-04} impõe o teto de \SI{0,2174}{\milli\second}.\\
 \midrule
  & \multicolumn{2}{l}{Subtotal P1--P5 (relógio nominal)} & 10,9375 & \\
  & \multicolumn{2}{l}{Subtotal P1--P5 com desvio de $+0{,}17\,\%$ (\rref{RD-01})} & 10,9561 & Período de amostra mais longo no pior caso.\\
@@ -235,37 +235,51 @@ de rede do ESP-IDF que interferem nelas (DEC-37).
 \begin{table}[H]
 \centering
 \caption{Tarefas e interrupções: período ($T$), prazo relativo ($D$), prioridade e tempo
-de execução de pior caso ($C$). Valores \est{} são estimativas a confirmar em VT-08.}
+de execução de pior caso ($C$). Valores medidos na WeAct em 05/11/2026 (VT-08 parcial, sem o
+rádio transmitindo); valores \est{} são estimativas ainda não medidas.}
 \label{tab:tarefas}
 \footnotesize
 \begin{tabularx}{\linewidth}{@{}L{1.55cm} X L{1.3cm} L{1.25cm} L{1.0cm} c L{1.75cm}@{}}
 \toprule
 \textbf{Tarefa} & \textbf{Função} & \textbf{Ativação} & \textbf{$T$ (ms)} & \textbf{$D$ (ms)} & \textbf{Prio.} & \textbf{$C$ (ms)}\\
 \midrule
-ISR\_ADC & Fim de quadro do DMA; notifica \texttt{T\_PROC}; registra instante do quadro (monitor de \rref{RE-10}) & hardware (ADC) & 0,78125 & -- & ISR & 0,010\est\\
+ISR\_ADC & Fim de quadro do DMA; notifica \texttt{T\_PROC}; registra instante do quadro (monitor de \rref{RE-10}) & hardware (ADC) & 0,78125 & -- & ISR & 0,002\textsuperscript{h}\\
 ISR\_TICK & \textit{Tick} do FreeRTOS; verifica ausência de quadro $> \SI{5}{\milli\second}$ & periódica & 1 & -- & ISR & 0,005\est\\
 ISR\_WIFI & Interrupções do rádio & por quadro Wi-Fi & $P_q/n_d$ & -- & ISR & 0,010\est\\
-\texttt{T\_PROC} & Lê quadro, FIR e decimação, offset, calibração, buffers, RMS rápido, detector, máquina de estados; em \st{EVENTO} monta e enfileira \pk{MED\_EVENTO} e pulsa GPIO21 & quadro & 0,78125 & 0,200 & 24 & 0,100\est{} (\st{EVENTO}) 0,040\est{} (\st{NORMAL})\\
-wifi (ESP-IDF) & Pilha Wi-Fi & por pacote & $P_q/n_d$ & -- & 23\est & 0,050\est\\
-\texttt{T\_PER} & RMS periódico; monta e enfileira \pk{MED\_PERIODICA}; pulsa GPIO22 & periódica & $T_{\mathrm{normal}}$ (1 a 90) & $D_{\mathrm{PER}}$\textsuperscript{b} & 20 & 0,080\est\\
-\texttt{T\_TX} & Retira da fila e envia por UDP a cada destino & por pacote & $P_q/n_d$ & -- (rede) & 19 & 0,100\est{} por envio\\
-tiT (lwIP) & Pilha TCP/IP & por pacote & $P_q/n_d$ & -- & 18\est & 0,030\est\\
-\texttt{T\_CFG} & Servidor TCP; valida, aplica e responde \pk{CFG}/\pk{CMD}; grava NVS só em \st{DESABILITADO} e, a configuração aceita nele, em \st{ERRO} & esporádica & $\geq 10$\textsuperscript{c} & 10 & 17 & 0,500\est\\
-\texttt{T\_LED} & LED, log e estatísticas & periódica & 100 & 100 & 5 & 0,200\est\\
+\texttt{T\_PROC} & Lê quadro, FIR e decimação, offset, calibração, buffers, RMS rápido, detector, máquina de estados; em \st{EVENTO} monta e enfileira \pk{MED\_EVENTO} e pulsa GPIO21 & quadro & 0,78125 & 0,200 & 24 & 0,158\textsuperscript{d} (\st{EVENTO}) 0,101\textsuperscript{d} (\st{NORMAL})\\
+wifi (ESP-IDF) & Pilha Wi-Fi & por pacote & $P_q/n_d$ & -- & 23 & 0,050\est\\
+esp\_timer (ESP-IDF) & Temporizadores do \texttt{esp\_timer} & por temporizador & -- & -- & 22 & desprezível\textsuperscript{f}\\
+\texttt{T\_PER} & RMS periódico; monta e enfileira \pk{MED\_PERIODICA}; pulsa GPIO22 & periódica & $T_{\mathrm{normal}}$ (1 a 90) & $D_{\mathrm{PER}}$\textsuperscript{b} & 20 & 1,027\textsuperscript{d}\\
+sys\_evt (ESP-IDF) & Laço de eventos do sistema (Wi-Fi, IP) & por evento & -- & -- & 20 & desprezível\textsuperscript{f}\\
+\texttt{T\_TX} & Retira da fila e envia por UDP a cada destino & por pacote & $P_q/n_d$ & -- (rede) & 19 & 2,847\textsuperscript{d} por pacote\\
+tiT (lwIP) & Pilha TCP/IP & por pacote & $P_q/n_d$ & -- & 18 & 0,030\est\\
+\texttt{T\_CFG} & Servidor TCP; valida, aplica e responde \pk{CFG}/\pk{CMD}; grava NVS só em \st{DESABILITADO} e, a configuração aceita nele, em \st{ERRO} & esporádica & $\geq 10$\textsuperscript{c} & 10 & 17 & 6,638\textsuperscript{g}\\
+\texttt{T\_LED} & LED, log e estatísticas & periódica & 100 & 100 & 5 & 77,6\textsuperscript{d}\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \noindent Notas: $n_d$ é o número de destinos UDP (1 ou 2, \rref{RI-07}; o caso
-$n_d = 3$ aparece na Tabela~\ref{tab:rta} apenas para justificar esse limite).
-\textsuperscript{b}~$D_{\mathrm{PER}} = \min(T_{\mathrm{normal}},\ 100 - T_{\mathrm{normal}})$\,ms, o que garante
-intervalo máximo de \SI{100}{\milli\second}.
+$n_d = 3$ aparece na nota da Tabela~\ref{tab:rta} apenas para justificar esse limite).
+\textsuperscript{b}~$D_{\mathrm{PER}} = 100 - T_{\mathrm{normal}}$\,ms (DEC-48): \rref{RD-05} exige
+$T_{\mathrm{normal}} + R_{\mathrm{PER}} \leq \SI{100}{\milli\second}$; uma ativação que passe de
+$T_{\mathrm{normal}}$ só faz a seguinte não publicar, sem pacote repetido (\rref{RI-09}).
 \textsuperscript{c}~Intervalo mínimo entre mensagens (premissa PR-07). As prioridades das tarefas
 wifi e tiT são as padrão do ESP-IDF, confirmadas no alvo na v6.1 (PA-07). A
 tarefa \texttt{T\_TX} e a pilha de rede não têm prazo do Módulo~1: seus tempos compõem
 $T_{\mathrm{rede}}$. O bloqueio máximo por seções não preemptíveis (drivers e núcleo) é
 $B = \SI{0,020}{\milli\second}$\est. Em \st{EVENTO}, \texttt{T\_PER} não publica
 (\rref{RF-12}).
+\textsuperscript{d}~Máximo do despertar ao fim da ativação, com as preempções por tarefas de prioridade
+maior (ensaio \texttt{rta}: ADC simulado, telemetria no \textit{loopback}, rádio sem transmitir). Em
+\st{NORMAL}, \texttt{T\_PROC} inclui o quadro de T08, que ainda publica; \texttt{T\_PER} chega a
+\SI{1,027}{\milli\second} com $T_{\mathrm{normal}} = \SI{1}{\milli\second}$ e
+\SI{0,096}{\milli\second} com \SI{50}{\milli\second}; \texttt{T\_TX} inclui a espera pela pilha
+TCP/IP no \textit{loopback}.
+\textsuperscript{h}~Medido com o ADC real.
+\textsuperscript{f}~Utilização medida de 0,00\,\% em todos os cenários.
+\textsuperscript{g}~Tempo de resposta medido com uma mensagem a cada \SI{10}{\milli\second} em \st{EVENTO},
+sem a gravação na NVS (\rref{RP-04}, DEC-44).
 
 % ---------------------------------------------------------------------
 \subsection{Utilização e tempo de resposta (escalonabilidade)}
@@ -280,55 +294,67 @@ R_i^{(k+1)} = C_i + B + \sum_{j \in hp(i)} \left\lceil \frac{R_i^{(k)}}{T_j} \ri
 \qquad R_i^{(0)} = C_i + B,
 \end{equation}
 em que $hp(i)$ inclui as ISRs e as tarefas de prioridade maior que $i$. A tarefa é
-escalonável se $R_i \leq D_i$. Exemplo para \texttt{T\_PROC} em \st{EVENTO} com $n_d = 1$:
+escalonável se $R_i \leq D_i$. Os tempos medidos na WeAct (Tabela~\ref{tab:tarefas}) vão do
+despertar ao fim de cada ativação e já contêm as preempções sofridas; somá-los de novo na
+fórmula conta as interrupções duas vezes. Por isso a verificação usa o tempo de resposta
+medido (DEC-47), e a fórmula fica como limite pessimista. Para \texttt{T\_PROC} em
+\st{EVENTO}, com o $C$ medido:
 \begin{equation}
-R_{\mathrm{PROC}} = 0{,}100 + 0{,}020 + \underbrace{0{,}010}_{\mathrm{ADC}}
+R_{\mathrm{PROC}} \leq 0{,}158 + 0{,}020 + \underbrace{0{,}002}_{\mathrm{ADC}}
  + \underbrace{0{,}005}_{\mathrm{tick}} + \underbrace{0{,}010}_{\mathrm{Wi\text{-}Fi}}
- = \SI{0,145}{\milli\second} \leq \SI{0,200}{\milli\second}.
+ = \SI{0,195}{\milli\second} \leq \SI{0,200}{\milli\second},
 \end{equation}
-Como \texttt{T\_PROC} é a tarefa de maior prioridade, seu tempo de resposta não depende das
-tarefas de rede, apenas das interrupções. A Tabela~\ref{tab:rta} resume os cenários.
+e o maior tempo medido, da interrupção do quadro ao fim do processamento, foi
+\SI{0,178}{\milli\second}, com margem de $0{,}200 - 0{,}178 = \SI{0,022}{\milli\second}$. O teto
+vem de \rref{RD-04}: $P_{\max} + R_{\mathrm{PROC}} \leq \SI{1}{\milli\second}$ dá
+$R_{\mathrm{PROC}} \leq 1 - 0{,}7826 = \SI{0,2174}{\milli\second}$. Como \texttt{T\_PROC} é a
+tarefa de maior prioridade, seu tempo de resposta não depende das tarefas de rede, apenas
+das interrupções. A Tabela~\ref{tab:rta} resume os cenários medidos.
 
 \begin{table}[H]
 \centering
-\caption{Resultado da RTA com os tempos estimados (ms).}
+\caption{Resultado medido na WeAct (ms): utilização pela estatística de tempo de execução do
+FreeRTOS em janelas de \SI{20}{\second} e maiores tempos de resposta (ensaio \texttt{rta},
+05/11/2026).}
 \label{tab:rta}
 \small
 \begin{tabular}{@{}l c r r r r r c@{}}
 \toprule
 \textbf{Cenário} & $n_d$ & $U$ & $R_{\mathrm{PROC}}$ & $R_{\mathrm{PER}}$ & $R_{\mathrm{CFG}}$ & $R_{\mathrm{LED}}$ & $U \leq 70\,\%$\\
 \midrule
-\st{EVENTO} & 1 & 44,1\,\% & 0,145 & -- & 1,130 & 1,330 & sim\\
-\st{EVENTO} & 2 & 68,4\,\% & 0,145 & -- & 1,510 & 2,205 & sim\\
-\st{EVENTO} & 3\textsuperscript{*} & 92,7\,\% & 0,145 & -- & 4,625 & 6,195 & \textbf{não}\\
-\st{NORMAL}, $T_{\mathrm{normal}} = 50$ & 1 ou 2 & 12,6 a 13,0\,\% & 0,085 & 0,215 & 0,895 & 1,100 & sim\\
-\st{NORMAL}, $T_{\mathrm{normal}} = 1$ & 2 & 58,1\,\% & 0,085 & 0,215 & 1,360 & 1,800 & sim\\
-\st{NORMAL}, $T_{\mathrm{normal}} = 1$ & 3\textsuperscript{*} & 77,1\,\% & 0,085 & 0,215 & 1,980 & 2,885 & \textbf{não}\\
+\st{NORMAL}, $T_{\mathrm{normal}} = 50$ & 1 & 12,6\,\% & 0,077 & 0,096 & 0,046 & 42,0 & sim\\
+\st{NORMAL}, $T_{\mathrm{normal}} = 1$ & 1 & 37,1\,\% & 0,081 & 1,027 & 1,048 & 44,2 & sim\\
+\st{EVENTO} & 1 & 46,9\,\% & 0,148 & -- & 1,009 & 45,5 & sim\\
+\st{EVENTO}, \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} & 1 & 65,1\,\% & 0,178 & -- & 6,638 & 77,6 & sim\\
 \midrule
-Prazo $D$ & & & 0,200 & $\geq 1$ & 10 & 100 & \\
+Prazo $D$ & & & 0,200 & $100 - T_{\mathrm{normal}}$ & 10 & 100 & \\
 \bottomrule
 \end{tabular}
 
 \vspace{2pt}
-{\footnotesize \textsuperscript{*} Configuração não permitida (\rref{RI-07}); mostrada
-para justificar o limite de 2 destinos.}
+{\footnotesize $U = 100\,\% -$ tempo da tarefa ociosa. Medido com 1 destino e a telemetria no
+\textit{loopback}: a pilha TCP/IP processa o envio e também a recepção de cada pacote, e o rádio
+não transmite. Os casos de 2 e 3 destinos seguem só estimados: em \st{EVENTO}, 68,4\,\% e
+92,7\,\%; o de 3 destinos justifica o limite de \rref{RI-07}.}
 \end{table}
 
 \paragraph{Conclusões.}
 \begin{enumerate}
-  \item Todas as tarefas cumprem os prazos em todos os cenários; em particular,
-        $R_{\mathrm{PROC}} = \SI{0,145}{\milli\second}$\est{} cabe no orçamento de \Rmax{}
-        usado nas Seções~\ref{sec:piorcaso} e~\ref{sec:cadencias}.
-  \item O limite de utilização de 70\,\% (\rref{RD-07}) é respeitado em todos os
-        cenários permitidos: o pior é \st{EVENTO} com 2 destinos (68,4\,\%). Com 3
-        destinos as estimativas o ultrapassariam, porque o custo de envio cresce com o
-        número de destinos; por isso \rref{RI-07} limita a 2 destinos e
-        \pk{CFG\_ESCRITA} com 3 destinos recebe NACK. A margem de 1,6 ponto percentual é
-        pequena e deve ser confirmada com os tempos medidos em VT-08 (PA-08). O tempo do
+  \item Todas as tarefas cumprem os prazos nos cenários medidos:
+        $R_{\mathrm{PROC}} = 0{,}178 \leq 0{,}200$ (DEC-47), dentro do orçamento de \Rmax{}
+        usado nas Seções~\ref{sec:piorcaso} e~\ref{sec:cadencias};
+        $R_{\mathrm{PER}} = 1{,}027 \leq 100 - T_{\mathrm{normal}}$ (DEC-48);
+        $R_{\mathrm{CFG}} = 6{,}638 \leq 10$, sem a gravação na NVS (DEC-44); e
+        $R_{\mathrm{LED}} = 77{,}6 \leq 100$.
+  \item O limite de utilização de 70\,\% (\rref{RD-07}) é respeitado: o pior caso medido é
+        \st{EVENTO} com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second}, o máximo de PR-07, com
+        65,1\,\%. Era 71,6\,\% antes de encurtar o log das respostas, porque \texttt{T\_LED} espera
+        a UART de \SI{115200}{baud} (DEC-49). A margem de 4,9 pontos percentuais, o rádio
+        transmitindo e os 2 destinos dependem de VT-08 com o roteador (PA-05, PA-08). O tempo do
         Módulo~1 não é afetado, pois \texttt{T\_PROC} tem a maior prioridade.
   \item A gravação em flash suspende o escalonador; por isso só ocorre em
-        \st{DESABILITADO}, com a aquisição pausada (\rref{RP-06}), e não entra nesta
-        análise.
+        \st{DESABILITADO} e \st{ERRO}, com a aquisição pausada (\rref{RP-06}), e não entra nesta
+        análise. O atraso que ela causa nas respostas está em \rref{RP-04} (DEC-44).
 \end{enumerate}
 
 % ---------------------------------------------------------------------
@@ -395,6 +421,7 @@ $R_{\max} = \Rmax$:
 \begin{equation}
 \Delta_{\mathrm{evento}} \leq 0{,}7826 + 0{,}200 = \SI{0,983}{\milli\second} \leq \SI{1}{\milli\second}.
 \end{equation}
+O maior intervalo medido foi \SI{0,862}{\milli\second} (ensaio \texttt{rta}).
 É por isso que o período nominal é $P_q$ e não \SI{1}{\milli\second}: com período de
 \SI{1}{\milli\second}, qualquer variação no tempo de resposta faria o intervalo máximo
 passar de \SI{1}{\milli\second} (DEC-30). A Figura~\ref{fig:temp-cadencia} ilustra.
@@ -404,8 +431,10 @@ exatos do \textit{tick} de \SI{1}{\milli\second}; a variação de liberação é
 bloqueio $B$:
 \begin{equation}
 \Delta_{\mathrm{normal}} \leq T_{\mathrm{normal}} + R_{\mathrm{PER}} + B
- \leq 90 + 0{,}215 + 0{,}020 = \SI{90,24}{\milli\second} \leq \SI{100}{\milli\second}.
+ \leq 90 + 1{,}027 + 0{,}020 = \SI{91,05}{\milli\second} \leq \SI{100}{\milli\second},
 \end{equation}
+com o maior $R_{\mathrm{PER}}$ medido; o maior intervalo medido com
+$T_{\mathrm{normal}} = \SI{90}{\milli\second}$ foi \SI{90,864}{\milli\second}.
 Na transição \st{EVENTO}$\to$\st{NORMAL}, o último \pk{MED\_EVENTO} (que também contém RMS
 e \pr{idMU}) e o primeiro \pk{MED\_PERIODICA} distam no máximo
 $T_{\mathrm{normal}} + R_{\mathrm{PER}}$, e RQ-04 continua atendido.

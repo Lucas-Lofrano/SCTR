@@ -539,9 +539,10 @@ Tabela~\ref{tab:tarefas} com tempo de resposta de pior caso menor ou igual ao se
 utilização total do processador de no máximo 70\,\%.}
 {Garante por análise (RTA) a resposta do firmware e reserva capacidade para a pilha
 Wi-Fi.}
-{RQ-08; DEC-34; DEC-37}
+{RQ-08; DEC-34; DEC-37; DEC-47}
 {\prioM}
-{(a) RTA da Seção~\ref{sec:rta} com WCET medidos atende todos os prazos.
+{(a) O tempo de resposta medido em VT-08 de cada tarefa da Tabela~\ref{tab:tarefas} é menor
+ou igual ao seu prazo, com a RTA da Seção~\ref{sec:rta} como limite (DEC-47).
 (b) Utilização medida por estatística de tempo de execução do FreeRTOS em
 \st{EVENTO} $\leq 70\,\%$.}
 {A; T -- VT-08.}
