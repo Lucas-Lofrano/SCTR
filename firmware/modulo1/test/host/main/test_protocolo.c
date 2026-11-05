@@ -1333,6 +1333,48 @@ static void test_gravacao_com_aquisicao_pausada(void)
     avancar(1);
 }
 
+/*
+ * NP-01, RE-02, RE-12, RP-06: configuração corrompida leva a ERRO. A CFG_ESCRITA aceita em ERRO é gravada, e o RECUPERAR
+ * seguinte volta com ela. Sem pedido, nada é gravado em ERRO.
+ */
+static void test_reparo_da_configuracao_em_erro(void)
+{
+    mu_config_t lida;
+    mu_porta_armazenamento_t porta = mu_mock_armazenamento_porta(&s_armazenamento);
+
+    memset(&s_armazenamento, 0, sizeof(s_armazenamento));
+    mu_config_padrao(&lida, &MODULO2);
+    TEST_ASSERT_EQUAL(MU_OK, porta.salvar(porta.ctx, &lida, sizeof(lida)));
+    s_armazenamento.corrompido = true;
+    TEST_ASSERT_EQUAL(MU_CONFIG_INVALIDA, mu_config_carregar(&porta, &lida, &MODULO2));
+
+    iniciar_com(5.0f, &lida, false);
+    mu_maquina_iniciar(&s_proc.maquina, &cfg_ativa()->detector, lida.habilitado, false);
+    TEST_ASSERT_EQUAL(MU_ESTADO_ERRO, s_proc.maquina.estado);
+    TEST_ASSERT_EQUAL(MU_CAUSA_CFG_INVALIDA, s_proc.maquina.causa_erro);
+    TEST_ASSERT_FALSE(mu_servico_manutencao(&s_servico));
+    TEST_ASSERT_EQUAL_UINT32(1, s_armazenamento.gravacoes); /* a corrompida não vira a inicial sem pedido */
+
+    const cJSON *r = enviar_cfg(5, "\"tNormalMs\":40");
+    assert_ack(r);
+    TEST_ASSERT_FALSE(cJSON_IsTrue(campo(r, "persistida")));
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    TEST_ASSERT_EQUAL_UINT32(2, s_armazenamento.gravacoes);
+    TEST_ASSERT_EQUAL_UINT32(0, s_gravacoes_sem_pausa);
+    TEST_ASSERT_TRUE(cJSON_IsTrue(campo(enviar_cfg(5, "\"tNormalMs\":40"), "persistida")));
+
+    /* Uma segunda escrita em ERRO também é gravada. */
+    assert_ack(enviar_cfg(6, "\"tNormalMs\":45"));
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    TEST_ASSERT_EQUAL_UINT32(3, s_armazenamento.gravacoes);
+
+    assert_ack(enviar_cmd("RECUPERAR", ""));
+    TEST_ASSERT_TRUE(mu_maquina_reinicio_pedido(&s_proc.maquina));
+    TEST_ASSERT_EQUAL(MU_CONFIG_CARREGADA, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_EQUAL_UINT32(6, lida.versao);
+    TEST_ASSERT_EQUAL_UINT32(45, lida.t_normal_ms);
+}
+
 /* RP-06: falha ao gravar não pode virar persistida = verdadeiro. */
 static void test_persistencia_com_falha(void)
 {
@@ -1707,6 +1749,7 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_linhas);
     RUN_TEST(test_persistencia_so_em_desabilitado);
     RUN_TEST(test_gravacao_com_aquisicao_pausada);
+    RUN_TEST(test_reparo_da_configuracao_em_erro);
     RUN_TEST(test_persistencia_com_falha);
     RUN_TEST(test_gravacao_em_falha_nao_prende);
     RUN_TEST(test_registros_para_o_log);

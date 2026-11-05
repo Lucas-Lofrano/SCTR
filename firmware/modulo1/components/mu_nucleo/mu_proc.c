@@ -95,7 +95,8 @@ mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro)
 
 bool mu_proc_pausar(mu_proc_t *proc)
 {
-    if (proc->maquina.estado != MU_ESTADO_DESABILITADO) {
+    /* Em ERRO não há aquisição (NP-01, RP-06): a pausa só evita retomar no meio da gravação. */
+    if (proc->maquina.estado != MU_ESTADO_DESABILITADO && proc->maquina.estado != MU_ESTADO_ERRO) {
         return false;
     }
     atomic_store(&proc->pausado, true);

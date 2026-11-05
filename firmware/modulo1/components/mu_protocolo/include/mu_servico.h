@@ -63,6 +63,7 @@ typedef struct {
     bool tem_gravada;
     uint32_t versao_gravada;
     int64_t t_proxima_gravacao_us;
+    bool gravar_em_erro; /* RP-06, NP-01: uma configuração foi aceita em ERRO e pode ser gravada nele */
     mu_registro_t registros[MU_SERVICO_REGISTROS];
     atomic_uint registro_escrita;
     atomic_uint registro_leitura;
@@ -88,8 +89,9 @@ bool mu_servico_ler_registro(mu_servico_t *servico, mu_registro_t *registro);
 unsigned mu_servico_registros_perdidos(mu_servico_t *servico);
 
 /*
- * RP-06: grava a configuração se a MU estiver em DESABILITADO e ela ainda não estiver gravada, pausando a aquisição, e
- * depois aplica a habilitação pedida em DESABILITADO. Pode levar até 19,6 ms: T_CFG chama depois de enviar cada resposta
+ * RP-06: grava a configuração se a MU estiver em DESABILITADO, ou em ERRO depois de uma configuração aceita nele
+ * (NP-01), e ela ainda não estiver gravada, pausando a aquisição, e depois aplica a habilitação pedida em DESABILITADO.
+ * Pode levar até 22,3 ms: T_CFG chama depois de enviar cada resposta
  * (RP-04) e periodicamente, para cobrir a entrada em DESABILITADO (T06), que vem depois do ACK. Se a gravação falhar,
  * só tenta de novo depois de MU_SERVICO_ESPERA_REGRAVAR_US, ou quando chegar uma configuração nova.
  * Devolve verdadeiro se a configuração mais recente está gravada.

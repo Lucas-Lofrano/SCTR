@@ -74,7 +74,8 @@ void mu_proc_usar_configuracoes(mu_proc_t *proc, mu_config_gerente_t *configurac
 mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro);
 
 /*
- * RP-06, DEC-36: pausa autorizada para gravar na NVS. Só vale em DESABILITADO; fora dele devolve falso e não pausa.
+ * RP-06, DEC-36: pausa autorizada para gravar na NVS. Só vale em DESABILITADO e em ERRO (NP-01); fora deles devolve
+ * falso e não pausa.
  * Durante a pausa não há leitura, logo também não há T11. Ao retomar, buffers e somas recomeçam.
  */
 bool mu_proc_pausar(mu_proc_t *proc);

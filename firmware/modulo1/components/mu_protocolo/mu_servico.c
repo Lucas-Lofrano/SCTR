@@ -314,6 +314,7 @@ static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char
     }
     mu_config_publicar(s->configuracoes, &trabalho);
     s->t_proxima_gravacao_us = 0; /* configuração nova: vale tentar gravar já */
+    s->gravar_em_erro = s->gravar_em_erro || mu_maquina_estado(m) == MU_ESTADO_ERRO;
     *aplicada = true;
     return NULL;
 }
@@ -407,9 +408,16 @@ bool mu_servico_manutencao(mu_servico_t *s)
     if (s->tem_gravada && s->versao_gravada == cfg->versao) {
         return true;
     }
+    /*
+     * RP-06: em ERRO, só depois de uma configuração aceita nele (NP-01). Sem pedido, a configuração corrompida não é
+     * trocada pelos valores iniciais: quem decide é o operador.
+     */
+    if (mu_maquina_estado(mu_proc_maquina(s->proc)) == MU_ESTADO_ERRO && !s->gravar_em_erro) {
+        return false;
+    }
     int64_t agora = s->relogio.agora_us(s->relogio.ctx);
     if (agora < s->t_proxima_gravacao_us || !mu_proc_pausar(s->proc)) {
-        return false; /* falhou há pouco, ou não está em DESABILITADO */
+        return false; /* falhou há pouco, ou não está em DESABILITADO nem em ERRO */
     }
 
     mu_status_t status = s->armazenamento.salvar(s->armazenamento.ctx, cfg, sizeof(*cfg));
@@ -458,12 +466,15 @@ size_t mu_servico_processar_linha(mu_servico_t *s, const char *linha, size_t tam
     }
 
     /*
-     * RP-04: a gravação fica para depois da resposta, porque leva até 19,6 ms quando a página da NVS vira. RP-06:
-     * persistida só é verdadeiro em DESABILITADO, com a gravação já feita; quem precisa confirmar reenvia a mesma versão.
+     * RP-04: a gravação fica para depois da resposta, porque leva até 22,3 ms quando a página da NVS vira. RP-06:
+     * persistida só é verdadeiro em DESABILITADO ou ERRO, com a gravação já feita; quem precisa confirmar reenvia a mesma
+     * versão.
      */
     const mu_config_t *atual = mu_config_ultima(s->configuracoes);
+    mu_estado_t estado = mu_maquina_estado(mu_proc_maquina(s->proc));
     bool persistida = configuracao && causa == NULL &&
-                      mu_maquina_estado(mu_proc_maquina(s->proc)) == MU_ESTADO_DESABILITADO && s->tem_gravada && s->versao_gravada == atual->versao;
+                      (estado == MU_ESTADO_DESABILITADO || estado == MU_ESTADO_ERRO) && s->tem_gravada &&
+                      s->versao_gravada == atual->versao;
     size_t n = responder(s, configuracao, id_requisicao, causa, persistida, resposta, capacidade);
 
     registrar(s, MU_REGISTRO_RESPOSTA, configuracao, causa == NULL, aplicada,
