@@ -302,9 +302,11 @@ static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char
     /*
      * A máquina antes da publicação (NP-03): se T07 veio depois da checagem de RE-09, a recusa ainda sai como NACK, sem
      * nada alterado. Em DESABILITADO, a habilitação espera a gravação (mu_servico_manutencao). Se valesse já, T05 viria
-     * no quadro seguinte, e a configuração não poderia mais ser gravada: RP-06 só permite gravar em DESABILITADO.
+     * no quadro seguinte, e a configuração não poderia mais ser gravada: RP-06 só permite gravar em DESABILITADO. A
+     * desabilitação vale já (NP-04): uma habilitação gravada antes ainda pode estar esperando os buffers, e T05 antes
+     * da manutenção deixaria a MU publicando com a configuração dizendo falso.
      */
-    if (cJSON_IsBool(habilitado) && mu_maquina_estado(m) != MU_ESTADO_DESABILITADO) {
+    if (cJSON_IsBool(habilitado) && (mu_maquina_estado(m) != MU_ESTADO_DESABILITADO || !trabalho.habilitado)) {
         const char *recusa = causa_de(mu_maquina_cfg_habilitado(m, trabalho.habilitado));
         if (recusa != NULL) {
             return recusa;

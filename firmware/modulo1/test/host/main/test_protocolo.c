@@ -1470,6 +1470,35 @@ static void test_habilitar_depois_de_gravar(void)
     TEST_ASSERT_EQUAL_UINT32(0, s_proc.maquina.transicoes[MU_T07]);
 }
 
+/*
+ * NP-04, RE-06, RP-06: a habilitação já foi gravada e T05 espera os 43 quadros dos buffers. Chega habilitado = falso,
+ * e o quadro que completa os buffers vem antes da manutenção. O ACK tem de valer: a MU fica em DESABILITADO, com a
+ * versão nova gravada.
+ */
+static void test_desabilitar_antes_de_t05(void)
+{
+    ate_normal(5.0f);
+    assert_ack(enviar_cfg(1, "\"habilitado\":false"));
+    avancar(1);
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    avancar(200);
+
+    assert_ack(enviar_cfg(2, "\"habilitado\":true"));
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    avancar(42); /* um quadro antes de T05 */
+    TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
+
+    assert_ack(enviar_cfg(3, "\"habilitado\":false"));
+    avancar(1); /* o 43º quadro, antes da manutenção */
+    mu_servico_manutencao(&s_servico);
+    avancar(10);
+
+    TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
+    TEST_ASSERT_FALSE(atomic_load(&s_proc.maquina.habilitado));
+    TEST_ASSERT_EQUAL_UINT32(3, s_armazenamento.gravacoes);
+    TEST_ASSERT_TRUE(cJSON_IsTrue(campo(enviar_cfg(3, "\"habilitado\":false"), "persistida")));
+}
+
 /* RF-15: 20 ms de filtro, um acionamento por pressão, sem repique e sem contar a soltura. */
 static void test_botao(void)
 {
@@ -1594,6 +1623,7 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_registros_para_o_log);
     RUN_TEST(test_carregar_configuracao);
     RUN_TEST(test_habilitar_depois_de_gravar);
+    RUN_TEST(test_desabilitar_antes_de_t05);
     RUN_TEST(test_botao);
     RUN_TEST(test_intervalos);
     RUN_TEST(test_instantaneo);
