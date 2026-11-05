@@ -85,6 +85,22 @@ typedef struct {
     uint32_t transicoes[MU_T_TOTAL];
 } mu_maquina_t;
 
+static inline mu_estado_t mu_maquina_estado(const mu_maquina_t *maquina)
+{
+    return maquina->estado;
+}
+
+static inline mu_causa_erro_t mu_maquina_causa_erro(const mu_maquina_t *maquina)
+{
+    return maquina->causa_erro;
+}
+
+/* Quantas vezes a transição ocorreu; T_LED compara para escrever o log de RI-05. */
+static inline uint32_t mu_maquina_contagem(const mu_maquina_t *maquina, mu_transicao_t transicao)
+{
+    return maquina->transicoes[transicao];
+}
+
 /* T01. Com configuracao_valida = falso, já segue para ERRO (T02, RE-02). */
 void mu_maquina_iniciar(mu_maquina_t *maquina, const mu_detector_config_t *cfg, bool habilitado,
                         bool configuracao_valida);

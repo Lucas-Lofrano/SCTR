@@ -39,11 +39,23 @@ typedef struct {
     atomic_bool reiniciar_canais;
     atomic_uint geracao; /* ímpar enquanto T_PROC altera o estado (mu_proc_instantaneo) */
     uint32_t amostras_total; /* amostras decimadas por fase desde o início; RI-11 */
-    uint32_t quadros;
     int64_t t_ultimo_us;
-    int64_t intervalo_min_us;
-    int64_t intervalo_max_us;
 } mu_proc_t;
+
+static inline mu_maquina_t *mu_proc_maquina(mu_proc_t *proc)
+{
+    return &proc->maquina;
+}
+
+static inline const mu_saida_quadro_t *mu_proc_saida(const mu_proc_t *proc)
+{
+    return &proc->saida;
+}
+
+static inline bool mu_proc_pausado(mu_proc_t *proc)
+{
+    return atomic_load(&proc->pausado);
+}
 
 void mu_proc_iniciar(mu_proc_t *proc, const mu_porta_adc_t *adc, const mu_porta_calibracao_t *calibracao,
                      const mu_calibracao_fase_t cal[MU_NUM_FASES], const mu_detector_config_t *detector,

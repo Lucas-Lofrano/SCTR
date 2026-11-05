@@ -81,5 +81,8 @@ void mu_config_publicar(mu_config_gerente_t *gerente, const mu_config_t *nova);
 /* T_PROC, no início do quadro: passa a usar a configuração publicada, se houver. Devolve NULL se nada mudou. */
 const mu_config_t *mu_config_adquirir(mu_config_gerente_t *gerente);
 
-/* A configuração em uso por T_PROC. Para T_PER, que tem prioridade maior que T_CFG. */
+/*
+ * A configuração em uso por T_PROC. Para quem tem prioridade maior que T_CFG, e só enquanto não bloquear: T_CFG só
+ * reutiliza o slot quando roda, e isso exige que a tarefa bloqueie. Ler de novo depois de cada espera.
+ */
 const mu_config_t *mu_config_ativa(const mu_config_gerente_t *gerente);

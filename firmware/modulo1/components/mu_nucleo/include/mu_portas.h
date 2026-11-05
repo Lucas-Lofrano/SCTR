@@ -48,12 +48,6 @@ typedef struct {
 
 typedef struct {
     void *ctx;
-    /* destino é o índice em destinos (RI-07: 0 é o Módulo 2). Não bloqueia. */
-    mu_status_t (*enviar_datagrama)(void *ctx, uint8_t destino, const void *dados, size_t tamanho);
-} mu_porta_rede_t;
-
-typedef struct {
-    void *ctx;
     /* RA-03: nunca bloqueia. Com a fila cheia ou sem rede, devolve MU_ERRO_REDE e o pacote é descartado. */
     mu_status_t (*enfileirar)(void *ctx, const void *dados, size_t tamanho);
 } mu_porta_fila_t;

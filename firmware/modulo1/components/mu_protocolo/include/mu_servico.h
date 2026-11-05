@@ -6,6 +6,7 @@
  */
 #pragma once
 
+#include <stdatomic.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -15,6 +16,11 @@
 
 #define MU_SERVICO_LINHA_MAX 1024 /* RI-08, contando o \n */
 #define MU_SERVICO_RESPOSTA_MAX 320
+#define MU_SERVICO_CAUSA_MAX 48
+#define MU_SERVICO_REGISTROS 32
+
+/* Com a NVS em falha, cada tentativa pausa a aquisição e zera os buffers: precisa haver tempo entre elas. */
+#define MU_SERVICO_ESPERA_REGRAVAR_US 1000000
 
 /* Monta as linhas a partir dos bytes do TCP, que podem chegar picados. */
 typedef struct {
@@ -32,6 +38,22 @@ typedef enum {
 void mu_linha_iniciar(mu_linha_t *linha);
 mu_linha_resultado_t mu_linha_receber(mu_linha_t *linha, char byte);
 
+typedef enum {
+    MU_REGISTRO_RESPOSTA,
+    MU_REGISTRO_GRAVACAO,
+} mu_registro_tipo_t;
+
+/* O que RI-05 pede no log. Só copia: T_CFG não pode escrever na UART, que a 115200 baud faz espera ativa. */
+typedef struct {
+    mu_registro_tipo_t tipo;
+    bool configuracao;   /* CFG_RESPOSTA; falso em CMD_RESPOSTA */
+    bool sucesso;        /* ACK, ou gravação feita */
+    bool aplicada;       /* RP-05: esta mensagem aplicou uma configuração nova */
+    int64_t requisicao;  /* idRequisicao; -1 se a mensagem não trouxe */
+    uint32_t versao;
+    char causa[MU_SERVICO_CAUSA_MAX]; /* vazia em ACK */
+} mu_registro_t;
+
 typedef struct {
     mu_proc_t *proc;
     mu_config_gerente_t *configuracoes;
@@ -40,6 +62,11 @@ typedef struct {
     mu_porta_degrau_t degrau;
     bool tem_gravada;
     uint32_t versao_gravada;
+    int64_t t_proxima_gravacao_us;
+    mu_registro_t registros[MU_SERVICO_REGISTROS];
+    atomic_uint registro_escrita;
+    atomic_uint registro_leitura;
+    atomic_uint registros_perdidos;
 } mu_servico_t;
 
 /* configuracao_persistida: a configuração inicial veio do armazenamento, então não precisa ser regravada. */
@@ -54,10 +81,17 @@ size_t mu_servico_processar_linha(mu_servico_t *servico, const char *linha, size
 /* RI-08: resposta para uma linha acima de 1024 bytes. */
 size_t mu_servico_linha_excedida(mu_servico_t *servico, char *resposta, size_t capacidade);
 
+/* RI-05: para T_LED, que é quem faz log. Devolve falso se não há registro novo. Um leitor e um escritor. */
+bool mu_servico_ler_registro(mu_servico_t *servico, mu_registro_t *registro);
+
+/* Registros perdidos porque o log não acompanhou; sai junto, para o log não parecer completo sem estar. */
+unsigned mu_servico_registros_perdidos(mu_servico_t *servico);
+
 /*
  * RP-06: grava a configuração se a MU estiver em DESABILITADO e ela ainda não estiver gravada, pausando a aquisição, e
  * depois aplica a habilitação pedida em DESABILITADO. Pode levar até 19,6 ms: T_CFG chama depois de enviar cada resposta
- * (RP-04) e periodicamente, para cobrir a entrada em DESABILITADO (T06), que vem depois do ACK.
+ * (RP-04) e periodicamente, para cobrir a entrada em DESABILITADO (T06), que vem depois do ACK. Se a gravação falhar,
+ * só tenta de novo depois de MU_SERVICO_ESPERA_REGRAVAR_US, ou quando chegar uma configuração nova.
  * Devolve verdadeiro se a configuração mais recente está gravada.
  */
 bool mu_servico_manutencao(mu_servico_t *servico);

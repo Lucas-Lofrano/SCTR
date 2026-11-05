@@ -9,8 +9,6 @@
 #include "mu_pacote.h"
 #include "mu_rms.h"
 
-#define CAUSA_MAX 48
-
 typedef enum {
     LEITURA_OK,
     LEITURA_FORMATO,    /* tipo errado: FORMATO_INVALIDO */
@@ -179,10 +177,10 @@ static size_t responder(mu_servico_t *s, bool configuracao, const cJSON *id_requ
     const mu_config_t *cfg = mu_config_ultima(s->configuracoes);
     int64_t agora = s->relogio.agora_us(s->relogio.ctx);
     char id[16] = "null";
-    char texto_causa[CAUSA_MAX + 2] = "null";
+    char texto_causa[MU_SERVICO_CAUSA_MAX + 2] = "null";
     char extra[64] = "";
 
-    if (cJSON_IsNumber(id_requisicao)) {
+    if (id_requisicao != NULL && cJSON_IsNumber(id_requisicao)) {
         snprintf(id, sizeof(id), "%" PRIu32, (uint32_t)id_requisicao->valuedouble);
     }
     if (causa != NULL) {
@@ -197,7 +195,7 @@ static size_t responder(mu_servico_t *s, bool configuracao, const cJSON *id_requ
                      "{\"versao\":1,\"tipo\":\"%s\",\"idMU\":\"%s\",\"idRequisicao\":%s,\"resultado\":\"%s\","
                      "\"causa\":%s%s,\"estado\":\"%s\",\"timestampMonotonicUs\":%" PRId64 "}\n",
                      configuracao ? "CFG_RESPOSTA" : "CMD_RESPOSTA", cfg->id_mu, id, causa == NULL ? "ACK" : "NACK",
-                     texto_causa, extra, mu_pacote_nome_estado(s->proc->maquina.estado), agora);
+                     texto_causa, extra, mu_pacote_nome_estado(mu_maquina_estado(mu_proc_maquina(s->proc))), agora);
     return n > 0 && (size_t)n < capacidade ? (size_t)n : 0;
 }
 
@@ -217,7 +215,7 @@ static const char *causa_de(mu_resposta_t r)
 static const char *atender_comando(mu_servico_t *s, const cJSON *raiz)
 {
     const cJSON *comando = cJSON_GetObjectItemCaseSensitive(raiz, "comando");
-    mu_maquina_t *m = &s->proc->maquina;
+    mu_maquina_t *m = mu_proc_maquina(s->proc);
 
     if (!cJSON_IsString(comando)) {
         return "FORMATO_INVALIDO";
@@ -244,24 +242,25 @@ static const char *atender_comando(mu_servico_t *s, const cJSON *raiz)
     return "COMANDO_DESCONHECIDO";
 }
 
-static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char *causa, size_t capacidade)
+static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char *causa, size_t capacidade,
+                                        bool *aplicada)
 {
     const cJSON *versao = cJSON_GetObjectItemCaseSensitive(raiz, "versaoConfig");
     const cJSON *parametros = cJSON_GetObjectItemCaseSensitive(raiz, "parametros");
-    mu_maquina_t *m = &s->proc->maquina;
+    mu_maquina_t *m = mu_proc_maquina(s->proc);
     const mu_config_t *atual = mu_config_ultima(s->configuracoes);
 
     if (!cJSON_IsNumber(versao) || versao->valuedouble < 0.0 || versao->valuedouble != floor(versao->valuedouble) ||
         versao->valuedouble > 4294967295.0 || !cJSON_IsObject(parametros)) {
         return "FORMATO_INVALIDO";
     }
-    if (m->estado == MU_ESTADO_INICIALIZACAO) {
+    if (mu_maquina_estado(m) == MU_ESTADO_INICIALIZACAO) {
         return "ESTADO_INVALIDO"; /* Tabela de ações do TR-01 */
     }
 
     /* RE-09: vem antes da versão, porque toda escrita com habilitado = falso em EVENTO recebe EM_EVENTO. */
     const cJSON *habilitado = cJSON_GetObjectItemCaseSensitive(parametros, "habilitado");
-    if (m->estado == MU_ESTADO_EVENTO && cJSON_IsFalse(habilitado)) {
+    if (mu_maquina_estado(m) == MU_ESTADO_EVENTO && cJSON_IsFalse(habilitado)) {
         return causa_de(mu_maquina_cfg_habilitado(m, false));
     }
 
@@ -295,14 +294,54 @@ static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char
     trabalho.versao = nova;
     trabalho.detector.alpha_q32 = mu_detector_alpha_q32(trabalho.tau_ref_ms);
     mu_config_publicar(s->configuracoes, &trabalho);
+    s->t_proxima_gravacao_us = 0; /* configuração nova: vale tentar gravar já */
+    *aplicada = true;
     /*
      * Em DESABILITADO, a habilitação espera a gravação (mu_servico_manutencao). Se valesse já, T05 viria no quadro
      * seguinte, e a configuração não poderia mais ser gravada: RP-06 só permite gravar em DESABILITADO.
      */
-    if (m->estado != MU_ESTADO_DESABILITADO) {
+    if (mu_maquina_estado(m) != MU_ESTADO_DESABILITADO) {
         mu_maquina_cfg_habilitado(m, trabalho.habilitado);
     }
     return NULL;
+}
+
+static void registrar(mu_servico_t *s, mu_registro_tipo_t tipo, bool configuracao, bool sucesso, bool aplicada,
+                      int64_t requisicao, const char *causa)
+{
+    unsigned escrita = atomic_load(&s->registro_escrita);
+
+    if (escrita - atomic_load(&s->registro_leitura) >= MU_SERVICO_REGISTROS) {
+        atomic_fetch_add(&s->registros_perdidos, 1);
+        return;
+    }
+
+    mu_registro_t *r = &s->registros[escrita % MU_SERVICO_REGISTROS];
+    r->tipo = tipo;
+    r->configuracao = configuracao;
+    r->sucesso = sucesso;
+    r->aplicada = aplicada;
+    r->requisicao = requisicao;
+    r->versao = mu_config_ultima(s->configuracoes)->versao;
+    snprintf(r->causa, sizeof(r->causa), "%s", causa != NULL ? causa : "");
+    atomic_store(&s->registro_escrita, escrita + 1);
+}
+
+bool mu_servico_ler_registro(mu_servico_t *s, mu_registro_t *registro)
+{
+    unsigned leitura = atomic_load(&s->registro_leitura);
+
+    if (leitura == atomic_load(&s->registro_escrita)) {
+        return false;
+    }
+    *registro = s->registros[leitura % MU_SERVICO_REGISTROS];
+    atomic_store(&s->registro_leitura, leitura + 1);
+    return true;
+}
+
+unsigned mu_servico_registros_perdidos(mu_servico_t *s)
+{
+    return atomic_load(&s->registros_perdidos);
 }
 
 void mu_linha_iniciar(mu_linha_t *linha)
@@ -336,6 +375,10 @@ void mu_servico_iniciar(mu_servico_t *servico, mu_proc_t *proc, mu_config_gerent
                         const mu_porta_relogio_t *relogio, const mu_porta_armazenamento_t *armazenamento,
                         const mu_porta_degrau_t *degrau, bool configuracao_persistida)
 {
+    memset(servico, 0, sizeof(*servico));
+    atomic_init(&servico->registro_escrita, 0);
+    atomic_init(&servico->registro_leitura, 0);
+    atomic_init(&servico->registros_perdidos, 0);
     servico->proc = proc;
     servico->configuracoes = configuracoes;
     servico->relogio = *relogio;
@@ -352,15 +395,18 @@ bool mu_servico_manutencao(mu_servico_t *s)
     if (s->tem_gravada && s->versao_gravada == cfg->versao) {
         return true;
     }
-    if (!mu_proc_pausar(s->proc)) {
-        return false; /* só em DESABILITADO */
+    int64_t agora = s->relogio.agora_us(s->relogio.ctx);
+    if (agora < s->t_proxima_gravacao_us || !mu_proc_pausar(s->proc)) {
+        return false; /* falhou há pouco, ou não está em DESABILITADO */
     }
 
     mu_status_t status = s->armazenamento.salvar(s->armazenamento.ctx, cfg, sizeof(*cfg));
     mu_proc_retomar(s->proc);
     /* Uma falha de gravação não pode prender a MU em DESABILITADO depois de um ACK: a configuração já está em vigor. */
-    mu_maquina_cfg_habilitado(&s->proc->maquina, cfg->habilitado);
+    mu_maquina_cfg_habilitado(mu_proc_maquina(s->proc), cfg->habilitado);
+    registrar(s, MU_REGISTRO_GRAVACAO, true, status == MU_OK, false, -1, status == MU_OK ? NULL : "FALHA_NVS");
     if (status != MU_OK) {
+        s->t_proxima_gravacao_us = agora + MU_SERVICO_ESPERA_REGRAVAR_US;
         return false;
     }
     s->tem_gravada = true;
@@ -371,9 +417,10 @@ bool mu_servico_manutencao(mu_servico_t *s)
 size_t mu_servico_processar_linha(mu_servico_t *s, const char *linha, size_t tamanho, char *resposta,
                                   size_t capacidade)
 {
-    char causa_faixa[CAUSA_MAX];
+    char causa_faixa[MU_SERVICO_CAUSA_MAX];
     const char *causa = "FORMATO_INVALIDO";
     bool configuracao = false;
+    bool aplicada = false;
     cJSON *raiz = cJSON_ParseWithLength(linha, tamanho);
     const cJSON *id_requisicao = NULL;
 
@@ -391,7 +438,7 @@ size_t mu_servico_processar_linha(mu_servico_t *s, const char *linha, size_t tam
             if (strcmp(id_mu->valuestring, mu_config_ultima(s->configuracoes)->id_mu) != 0) {
                 causa = "IDMU_DIFERENTE";
             } else if (configuracao) {
-                causa = atender_configuracao(s, raiz, causa_faixa, sizeof(causa_faixa));
+                causa = atender_configuracao(s, raiz, causa_faixa, sizeof(causa_faixa), &aplicada);
             } else {
                 causa = atender_comando(s, raiz);
             }
@@ -403,15 +450,18 @@ size_t mu_servico_processar_linha(mu_servico_t *s, const char *linha, size_t tam
      * persistida só é verdadeiro em DESABILITADO, com a gravação já feita; quem precisa confirmar reenvia a mesma versão.
      */
     const mu_config_t *atual = mu_config_ultima(s->configuracoes);
-    bool persistida = configuracao && causa == NULL && s->proc->maquina.estado == MU_ESTADO_DESABILITADO &&
-                      s->tem_gravada && s->versao_gravada == atual->versao;
+    bool persistida = configuracao && causa == NULL &&
+                      mu_maquina_estado(mu_proc_maquina(s->proc)) == MU_ESTADO_DESABILITADO && s->tem_gravada && s->versao_gravada == atual->versao;
     size_t n = responder(s, configuracao, id_requisicao, causa, persistida, resposta, capacidade);
 
+    registrar(s, MU_REGISTRO_RESPOSTA, configuracao, causa == NULL, aplicada,
+              id_requisicao != NULL && cJSON_IsNumber(id_requisicao) ? (int64_t)id_requisicao->valuedouble : -1, causa);
     cJSON_Delete(raiz);
     return n;
 }
 
 size_t mu_servico_linha_excedida(mu_servico_t *s, char *resposta, size_t capacidade)
 {
+    registrar(s, MU_REGISTRO_RESPOSTA, false, false, false, -1, "FORMATO_INVALIDO");
     return responder(s, false, NULL, "FORMATO_INVALIDO", false, resposta, capacidade);
 }

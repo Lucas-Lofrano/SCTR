@@ -32,6 +32,7 @@ static atomic_bool s_conectada;
 static atomic_bool s_forcada;
 static atomic_bool s_valor_forcado;
 static int s_socket_udp = -1;
+static bool s_pilha_pronta;
 
 static void ao_evento(void *ctx, esp_event_base_t base, int32_t id, void *dados)
 {
@@ -51,45 +52,79 @@ static void ao_evento(void *ctx, esp_event_base_t base, int32_t id, void *dados)
     }
 }
 
-void mu_rede_iniciar(void)
+#define VERIFICAR(chamada)                                              \
+    do {                                                                \
+        esp_err_t erro_ = (chamada);                                    \
+        if (erro_ != ESP_OK) {                                          \
+            ESP_LOGE(TAG, "%s: %s", #chamada, esp_err_to_name(erro_));  \
+            return false;                                               \
+        }                                                               \
+    } while (0)
+
+static bool iniciar_pilha(void)
 {
-    ESP_ERROR_CHECK(esp_netif_init());
-    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    VERIFICAR(esp_netif_init());
+    VERIFICAR(esp_event_loop_create_default());
+    return true;
+}
+
+static bool iniciar_wifi(void)
+{
     esp_netif_t *netif = esp_netif_create_default_wifi_sta();
+
+    if (netif == NULL) {
+        ESP_LOGE(TAG, "sem interface de estacao");
+        return false;
+    }
 
     /* RI-06: IP fixo, para o Módulo 2 e o cliente abrirem a conexão sem descoberta. */
     esp_netif_ip_info_t ip = {0};
     ip.ip.addr = ipaddr_addr(MU_IP_LOCAL);
     ip.netmask.addr = ipaddr_addr(MU_IP_MASCARA);
     ip.gw.addr = ipaddr_addr(MU_IP_GATEWAY);
-    ESP_ERROR_CHECK(esp_netif_dhcpc_stop(netif));
-    ESP_ERROR_CHECK(esp_netif_set_ip_info(netif, &ip));
+    VERIFICAR(esp_netif_dhcpc_stop(netif));
+    VERIFICAR(esp_netif_set_ip_info(netif, &ip));
 
     wifi_init_config_t config = WIFI_INIT_CONFIG_DEFAULT();
-    ESP_ERROR_CHECK(esp_wifi_init(&config));
+    VERIFICAR(esp_wifi_init(&config));
     /* RP-06(c): o driver não pode escrever na flash em NORMAL nem em EVENTO. */
-    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
-    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, ao_evento, NULL));
-    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, ao_evento, NULL));
+    VERIFICAR(esp_wifi_set_storage(WIFI_STORAGE_RAM));
+    VERIFICAR(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, ao_evento, NULL));
+    VERIFICAR(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, ao_evento, NULL));
 
     wifi_config_t rede = {0};
     strncpy((char *)rede.sta.ssid, MU_WIFI_SSID, sizeof(rede.sta.ssid));
     strncpy((char *)rede.sta.password, MU_WIFI_SENHA, sizeof(rede.sta.password));
-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &rede));
-    ESP_ERROR_CHECK(esp_wifi_start());
+    VERIFICAR(esp_wifi_set_mode(WIFI_MODE_STA));
+    VERIFICAR(esp_wifi_set_config(WIFI_IF_STA, &rede));
+    VERIFICAR(esp_wifi_start());
     /* RI-06: a economia de energia atrasaria a recepção em dezenas de milissegundos. */
-    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+    VERIFICAR(esp_wifi_set_ps(WIFI_PS_NONE));
+    return true;
+}
 
-    s_socket_udp = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-    if (s_socket_udp < 0) {
-        ESP_LOGE(TAG, "sem socket UDP");
+void mu_rede_iniciar(void)
+{
+    s_pilha_pronta = iniciar_pilha();
+    if (s_pilha_pronta) {
+        s_socket_udp = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+        if (s_socket_udp < 0) {
+            ESP_LOGE(TAG, "sem socket UDP");
+        }
+        if (!iniciar_wifi()) {
+            ESP_LOGE(TAG, "Wi-Fi fora do ar: a medicao continua, e a telemetria e descartada");
+        }
     }
 
 #if !REDE_CONFIGURADA
     ESP_LOGW(TAG, "sem wifi_local.h: modo de bancada, telemetria no loopback");
     mu_rede_forcar(true, true);
 #endif
+}
+
+bool mu_rede_pilha_pronta(void)
+{
+    return s_pilha_pronta;
 }
 
 mu_destino_t mu_rede_destino_inicial(void)
@@ -113,6 +148,10 @@ void mu_rede_forcar(bool forcada, bool conectada)
 
 mu_status_t mu_rede_enviar(const mu_destino_t *destino, const void *dados, size_t tamanho)
 {
+    if (s_socket_udp < 0) {
+        return MU_ERRO_REDE;
+    }
+
     struct sockaddr_in para = {
         .sin_family = AF_INET,
         .sin_port = lwip_htons(destino->porta),

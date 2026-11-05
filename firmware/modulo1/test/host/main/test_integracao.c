@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "mu_intervalos.h"
 #include "mu_mock.h"
 #include "mu_proc.h"
 #include "mu_rms.h"
@@ -79,13 +80,20 @@ static extremos_t rodar(uint32_t quadros)
 /* RF-06(a): 60 s a 1280 quadros/s = 76.800 avaliações; período de 781,25 us com timestamps inteiros. */
 static void test_taxa_de_quadros_em_60_s(void)
 {
-    iniciar(1.0f, 1.0f, 1.0f);
-    rodar(76800);
+    mu_intervalos_t intervalos;
+    mu_quadro_t quadro;
 
-    TEST_ASSERT_EQUAL_UINT32(76800, s_proc.quadros);
+    iniciar(1.0f, 1.0f, 1.0f);
+    mu_intervalos_iniciar(&intervalos);
+    for (int i = 0; i < 76800; i++) {
+        TEST_ASSERT_EQUAL(MU_OK, mu_proc_passo(&s_proc, &quadro));
+        mu_intervalos_registrar(&intervalos, quadro.t_us);
+    }
+
+    TEST_ASSERT_EQUAL_UINT32(76799, intervalos.contagem);
     TEST_ASSERT_EQUAL_INT64(60000000, s_proc.t_ultimo_us);
-    TEST_ASSERT_EQUAL_INT64(781, s_proc.intervalo_min_us);
-    TEST_ASSERT_EQUAL_INT64(782, s_proc.intervalo_max_us);
+    TEST_ASSERT_EQUAL_UINT32(781, intervalos.minimo_us);
+    TEST_ASSERT_EQUAL_UINT32(782, intervalos.maximo_us);
 }
 
 /* RE-01: 128 quadros em 100 ms. */
@@ -182,7 +190,6 @@ static void test_falha_sem_quadro(void)
     rodar(128);
 
     TEST_ASSERT_EQUAL(MU_ERRO_SEM_QUADRO, mu_proc_passo(&s_proc, &quadro));
-    TEST_ASSERT_EQUAL_UINT32(128, s_proc.quadros);
     TEST_ASSERT_EQUAL_INT64(100000, s_proc.t_ultimo_us);
 
     mu_porta_relogio_t relogio = mu_mock_relogio_porta(&s_relogio);
@@ -219,26 +226,6 @@ static void test_mock_deterministico(void)
     }
 }
 
-/* RA-03: sem rede o envio falha sem bloquear, e a falha é contada. */
-static void test_rede_mock(void)
-{
-    mu_mock_rede_t rede;
-    const uint8_t pacote[10] = {0};
-
-    memset(&rede, 0, sizeof(rede));
-    mu_porta_rede_t porta = mu_mock_rede_porta(&rede);
-
-    TEST_ASSERT_EQUAL(MU_OK, porta.enviar_datagrama(porta.ctx, 1, pacote, sizeof(pacote)));
-    TEST_ASSERT_EQUAL_UINT32(1, rede.enviados);
-    TEST_ASSERT_EQUAL_UINT8(1, rede.ultimo_destino);
-    TEST_ASSERT_EQUAL_size_t(sizeof(pacote), rede.ultimo_tamanho);
-
-    rede.falhar = true;
-    TEST_ASSERT_EQUAL(MU_ERRO_REDE, porta.enviar_datagrama(porta.ctx, 0, pacote, sizeof(pacote)));
-    TEST_ASSERT_EQUAL_UINT32(1, rede.enviados);
-    TEST_ASSERT_EQUAL_UINT32(1, rede.rejeitados);
-}
-
 void rodar_testes_integracao(void)
 {
     RUN_TEST(test_taxa_de_quadros_em_60_s);
@@ -251,5 +238,4 @@ void rodar_testes_integracao(void)
     RUN_TEST(test_falha_sem_quadro);
     RUN_TEST(test_falha_estouro);
     RUN_TEST(test_mock_deterministico);
-    RUN_TEST(test_rede_mock);
 }

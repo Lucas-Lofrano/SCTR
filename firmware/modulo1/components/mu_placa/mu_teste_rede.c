@@ -14,7 +14,8 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lwip/sockets.h"
-#include "mu_placa_interno.h"
+#include "mu_bancada.h"
+#include "mu_rede.h"
 
 #define ESPERA_MS 1000
 
@@ -160,6 +161,10 @@ static void t_teste_rede(void *arg)
 
 void mu_teste_rede_iniciar(void)
 {
+    if (!mu_rede_pilha_pronta()) {
+        relatar("pilha de rede", false, "nao subiu; teste nao executado");
+        return;
+    }
     xTaskCreate(t_teste_rede, "teste_rede", 4096, NULL, 4, NULL);
 }
 

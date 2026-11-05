@@ -1,4 +1,5 @@
-idf_component_register(SRCS "mu_placa.c" "mu_rede.c" "mu_teste_rede.c"
+idf_component_register(SRCS "mu_placa.c" "mu_tarefas.c" "mu_controle.c" "mu_fonte_adc.c" "mu_saidas.c" "mu_nvs.c"
+                            "mu_rede.c" "mu_bancada.c" "mu_teste_rede.c"
                        INCLUDE_DIRS "include"
                        REQUIRES mu_nucleo mu_mock mu_protocolo
                        PRIV_REQUIRES esp_driver_gpio esp_driver_gptimer esp_driver_usb_serial_jtag esp_ringbuf esp_timer

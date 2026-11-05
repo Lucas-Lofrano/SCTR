@@ -60,6 +60,12 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
 - Validado sem roteador, pelo loopback (`!teste_rede`): 2 conexões, 3ª recusada, linha picada, linha acima de 1024 bytes,
   vaga liberada e UDP com sequência contínua. PA-07 confirmado no alvo: wifi 23, tcpip 18; sys_evt (20) e esp_timer (22)
   não estão na Tabela de tarefas. O custo do rádio transmitindo a 1280 pacotes/s (PA-05) ainda não foi medido.
+- Etapa 8 (qualidade, sem hardware novo): `mu_placa` separado por responsabilidade (`mu_tarefas`, `mu_controle`,
+  `mu_fonte_adc`, `mu_saidas`, `mu_nvs`, `mu_rede`, `mu_bancada`); `mu_fonte_adc` é onde o ADC real vai entrar. Corrigidos:
+  gravação em falha repetindo a cada ciclo e prendendo a MU em DESABILITADO; ponteiro de configuração usado depois de
+  bloquear em T_PER e T_TX (só usar `mu_config_ativa` sem bloquear entre leitura e uso); log de RI-05, que T_LED escreve
+  a partir de um registro de `mu_servico`; falha de Wi-Fi, NVS, LED ou temporizador sem abortar; leitura de 64 bits do
+  instante do quadro.
 - Entrada de bancada (`CONFIG_MU_BANCADA_SERIAL`, desligar no firmware final por RR-02): T_CFG lê a serial USB, com
   injeção de falhas iniciada por '!'. Ensaios: `firmware/modulo1/ferramentas/ensaios_bancada.py`. Receptor no PC, para
   VT-04, VT-05, VT-08 e VT-12: `firmware/modulo1/ferramentas/receptor_telemetria.py`.
@@ -72,7 +78,8 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   em 60 s (RD-05: 100 ms; o critério pede 10 min). T_CFG 859 us. T11 em 5,7 a 5,9 ms (RE-10: 5 a 7 ms). Watchdog em 1,35 s
   (RA-01: 1 a 2 s). CPU em uso: 6,2 % em NORMAL e 13,6 % em EVENTO. Com a pilha de rede ativa, em modo de bancada: T_PROC
   C/R até 165/170 us em EVENTO, 852 us entre MED_EVENTO, T_CFG até 6,3 ms a 100 mensagens/s, CPU de 37 % em EVENTO e 55 %
-  com aquela carga de CFG_ESCRITA. Sem pacote saindo pelo rádio.
+  com aquela carga de CFG_ESCRITA, com pico de 70,6 % numa janela, porque o log de RI-05 a 100 mensagens/s faz espera
+  ativa na UART em T_LED. Sem pacote saindo pelo rádio.
 - Não usar `uxTaskGetSystemState` no ciclo normal: ela suspende o escalonador e levou o intervalo entre MED_EVENTO a
   1368 us. Fica só no comando `!tarefas`. Também não responder por stdout: a UART a 115200 baud faz espera ativa.
 - Sem verificação ainda: largura dos pulsos, cor do LED e botão (precisam de instrumento ou de olhar a placa); RD-05
@@ -80,7 +87,7 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   o TR-01 não define.
 - RP-04 (decisão do usuário em 04/11/2026): a resposta sai antes da gravação, sempre com `persistida` = falso na
   primeira vez; a retransmissão da mesma versão confirma com verdadeiro. A gravação leva 2,6 ms, e até 19,7 ms quando a
-  página da NVS vira; T_CFG até a resposta: 794 us. Em DESABILITADO, a habilitação só vale depois de gravada, porque
+  página da NVS vira (22,3 ms com a pilha de rede ativa); T_CFG até a resposta: 794 us. Em DESABILITADO, a habilitação só vale depois de gravada, porque
   depois de T05 RP-06 não permite mais gravar.
 - T04 e T05 iniciam T_PER: o primeiro MED_PERIODICA sai na transição. RE-05 medido da resposta ao 1º pacote: 35,7 a
   38,1 ms em 60 tentativas fora de fase; pior caso calculado 19,7 + 33,6 + 0,1 = 53,4 ms. Atende T_normal + 34 ms sempre
@@ -98,8 +105,8 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   PA-07/PR-06 (prioridade 23 da tarefa `wifi` não confirmada; `tiT` = 18 confirmada na v6.1); menções ao Vmid
   no GPIO3 no TR-01 e no CONTEXTO_PROJETO.md (opção retirada do hardware; offset só por média móvel); PA-10
   (coeficientes do FIR); RE-01 (os buffers completam com 196 amostras por fase, não 128: 4 de descarte do FIR e 64 da
-  semente do offset vêm antes); RE-05 (aprovado pelo usuário em 04/11/2026: trocar T_normal + 34 ms por um limite fixo de 54 ms, 19,7 ms da gravação e
-  33,6 ms das 128 amostras, com margem; o texto de RP-06(a) já admite a confirmação por retransmissão); Tabela de tarefas (C medidos: T_PROC 37 us em NORMAL e 94 us em EVENTO, T_PER 31 us,
+  semente do offset vêm antes); RE-05 (aprovado pelo usuário em 05/11/2026: trocar T_normal + 34 ms por um limite fixo de 60 ms; a gravação chegou a
+  22,3 ms com a pilha de rede ativa, mais 33,6 ms das 128 amostras dá 55,9 ms; medido até agora 53,3 ms; o texto de RP-06(a) já admite a confirmação por retransmissão); Tabela de tarefas (C medidos: T_PROC 37 us em NORMAL e 94 us em EVENTO, T_PER 31 us,
   T_CFG 520 a 956 us contra 500 us estimados; ainda sem GPIO, estatísticas, calibração real e Wi-Fi); RD-03(b) (degrau
   "próximo ao limiar": o disparo só é garantido a partir de cerca de 1,015 L, porque I_ref acompanha a subida;
   especificar a margem); RF-07(b) (τ ± P_q só vale a partir do RMS rápido já acomodado: o degrau físico soma o atraso

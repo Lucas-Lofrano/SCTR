@@ -26,6 +26,17 @@ typedef struct {
 void mu_telemetria_iniciar(mu_telemetria_t *telemetria, const mu_porta_fila_t *fila,
                            const mu_porta_relogio_t *relogio, mu_causa_reinicio_t causa_reinicio);
 
+/* RA-03: pacote que T_TX não conseguiu enviar ao Módulo 2 também é perda na origem, para o receptor. */
+static inline void mu_telemetria_contar_descarte(mu_telemetria_t *telemetria)
+{
+    atomic_fetch_add(&telemetria->descartados, 1);
+}
+
+static inline unsigned mu_telemetria_descartados(mu_telemetria_t *telemetria)
+{
+    return atomic_load(&telemetria->descartados);
+}
+
 /* Chamada por T_PROC quando proc->saida.publicar_evento. */
 mu_status_t mu_telemetria_evento(mu_telemetria_t *telemetria, const mu_proc_t *proc, const mu_config_t *cfg,
                                  int64_t t_us);

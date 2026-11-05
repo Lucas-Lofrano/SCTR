@@ -12,7 +12,14 @@
 
 #include "mu_config.h"
 
+/*
+ * Uma falha aqui não derruba a MU: RE-04 diz que a medição não depende da rede. Fica só no log, a telemetria é descartada
+ * e contada (RA-03), e o controle remoto fica indisponível se nem a pilha subir.
+ */
 void mu_rede_iniciar(void);
+
+/* A pilha TCP/IP subiu: pode criar sockets, mesmo que o Wi-Fi não conecte. */
+bool mu_rede_pilha_pronta(void);
 
 /* Destino inicial da telemetria: o Módulo 2 de wifi_local.h, ou o loopback no modo de bancada. */
 mu_destino_t mu_rede_destino_inicial(void);

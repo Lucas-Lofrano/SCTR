@@ -47,14 +47,6 @@ typedef struct {
     mu_status_t falha;
 } mu_mock_adc_t;
 
-typedef struct {
-    bool falhar;
-    uint32_t enviados;
-    uint32_t rejeitados;
-    uint8_t ultimo_destino;
-    size_t ultimo_tamanho;
-} mu_mock_rede_t;
-
 /* Guarda o último pacote, para os testes o analisarem. */
 typedef struct {
     bool falhar;
@@ -69,6 +61,7 @@ typedef struct {
     bool falhar_salvar;
     bool corrompido;
     bool tem_dados;
+    uint32_t tentativas;
     uint32_t gravacoes;
     size_t tamanho;
     uint8_t dados[512];
@@ -93,8 +86,6 @@ mu_porta_adc_t mu_mock_adc_porta(mu_mock_adc_t *adc);
 
 /* Inverso exato do modelo do ADC mock: 3300 mV / 4095 códigos, sem a curva real de calibração do ESP-IDF. */
 mu_porta_calibracao_t mu_mock_calibracao_porta(void);
-
-mu_porta_rede_t mu_mock_rede_porta(mu_mock_rede_t *rede);
 
 mu_porta_fila_t mu_mock_fila_porta(mu_mock_fila_t *fila);
 

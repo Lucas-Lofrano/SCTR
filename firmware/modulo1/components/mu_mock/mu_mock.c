@@ -87,21 +87,6 @@ static int64_t relogio_agora_us(void *ctx)
     return ((mu_mock_relogio_t *)ctx)->t_us;
 }
 
-static mu_status_t rede_enviar_datagrama(void *ctx, uint8_t destino, const void *dados, size_t tamanho)
-{
-    mu_mock_rede_t *rede = ctx;
-
-    (void)dados;
-    if (rede->falhar) {
-        rede->rejeitados++;
-        return MU_ERRO_REDE;
-    }
-    rede->enviados++;
-    rede->ultimo_destino = destino;
-    rede->ultimo_tamanho = tamanho;
-    return MU_OK;
-}
-
 mu_porta_relogio_t mu_mock_relogio_porta(mu_mock_relogio_t *relogio)
 {
     return (mu_porta_relogio_t){.ctx = relogio, .agora_us = relogio_agora_us};
@@ -151,11 +136,6 @@ mu_porta_calibracao_t mu_mock_calibracao_porta(void)
     return (mu_porta_calibracao_t){.ctx = NULL, .codigo_para_mv = calibracao_ideal};
 }
 
-mu_porta_rede_t mu_mock_rede_porta(mu_mock_rede_t *rede)
-{
-    return (mu_porta_rede_t){.ctx = rede, .enviar_datagrama = rede_enviar_datagrama};
-}
-
 static mu_status_t fila_enfileirar(void *ctx, const void *dados, size_t tamanho)
 {
     mu_mock_fila_t *fila = ctx;
@@ -181,6 +161,7 @@ static mu_status_t armazenamento_salvar(void *ctx, const void *dados, size_t tam
 {
     mu_mock_armazenamento_t *a = ctx;
 
+    a->tentativas++;
     if (a->falhar_salvar || tamanho > sizeof(a->dados)) {
         return MU_ERRO_CORROMPIDO;
     }

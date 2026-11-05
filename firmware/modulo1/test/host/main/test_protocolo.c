@@ -1003,7 +1003,10 @@ static void test_persistencia_com_falha(void)
     r = enviar_cfg(2, "\"tNormalMs\":30");
     TEST_ASSERT_FALSE(cJSON_IsTrue(campo(r, "persistida")));
 
+    /* Com a NVS de volta, a nova tentativa respeita o intervalo depois da última falha. */
     s_armazenamento.falhar_salvar = false;
+    TEST_ASSERT_FALSE(mu_servico_manutencao(&s_servico));
+    avancar(MU_QUADROS_POR_SEGUNDO + 1);
     TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
     TEST_ASSERT_EQUAL_UINT32(1, s_armazenamento.gravacoes);
     r = enviar_cfg(2, "\"tNormalMs\":30");
@@ -1018,6 +1021,99 @@ static void test_persistencia_com_falha(void)
     }
     TEST_ASSERT_EQUAL(MU_ESTADO_NORMAL, s_proc.maquina.estado);
     s_armazenamento.falhar_salvar = false;
+}
+
+/*
+ * Como T_CFG: a manutenção roda a cada ciclo. Com a gravação falhando, cada tentativa pausa a aquisição e zera os
+ * buffers. Sem espera entre as tentativas, os buffers nunca completam, e a MU fica presa em DESABILITADO, insistindo.
+ */
+static void test_gravacao_em_falha_nao_prende(void)
+{
+    ate_normal(1.0f);
+    assert_ack(enviar_cfg(1, "\"habilitado\":false"));
+    avancar(1);
+    TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
+
+    s_armazenamento.falhar_salvar = true;
+    assert_ack(enviar_cfg(2, "\"habilitado\":false,\"tNormalMs\":30"));
+
+    /* Em 3 s de manutenção a cada quadro, são poucas tentativas, e os buffers passam a maior parte do tempo completos. */
+    uint32_t antes = s_armazenamento.tentativas;
+    int quadros_completos = 0;
+    for (int q = 0; q < 3 * MU_QUADROS_POR_SEGUNDO; q++) {
+        TEST_ASSERT_FALSE(mu_servico_manutencao(&s_servico));
+        avancar(1);
+        quadros_completos += mu_proc_buffers_completos(&s_proc) ? 1 : 0;
+    }
+    TEST_ASSERT_LESS_OR_EQUAL_UINT32(4, s_armazenamento.tentativas - antes);
+    TEST_ASSERT_GREATER_THAN_INT(3 * MU_QUADROS_POR_SEGUNDO / 2, quadros_completos);
+
+    /* A habilitação sai, mesmo com a NVS em falha, e sem esperar o intervalo entre tentativas. */
+    assert_ack(enviar_cfg(3, "\"habilitado\":true"));
+    for (int q = 0; q < 128 && s_proc.maquina.estado != MU_ESTADO_NORMAL; q++) {
+        mu_servico_manutencao(&s_servico);
+        avancar(1);
+    }
+    TEST_ASSERT_EQUAL(MU_ESTADO_NORMAL, s_proc.maquina.estado);
+    s_armazenamento.falhar_salvar = false;
+}
+
+/* RI-05, RP-05, RP-06(c): as respostas de configuração e as gravações chegam ao log, por T_LED. */
+static void test_registros_para_o_log(void)
+{
+    mu_registro_t r;
+
+    ate_normal(1.0f);
+    TEST_ASSERT_FALSE(mu_servico_ler_registro(&s_servico, &r));
+
+    assert_ack(enviar_cfg(1, "\"tNormalMs\":20"));
+    TEST_ASSERT_TRUE(mu_servico_ler_registro(&s_servico, &r));
+    TEST_ASSERT_EQUAL(MU_REGISTRO_RESPOSTA, r.tipo);
+    TEST_ASSERT_TRUE(r.configuracao);
+    TEST_ASSERT_TRUE(r.sucesso);
+    TEST_ASSERT_TRUE(r.aplicada);
+    TEST_ASSERT_EQUAL_INT64(12, r.requisicao);
+    TEST_ASSERT_EQUAL_UINT32(1, r.versao);
+    TEST_ASSERT_EQUAL_STRING("", r.causa);
+    TEST_ASSERT_FALSE(mu_servico_ler_registro(&s_servico, &r));
+
+    /* RP-05: a retransmissão tem ACK, e o log mostra que não reaplicou. */
+    assert_ack(enviar_cfg(1, "\"tNormalMs\":20"));
+    TEST_ASSERT_TRUE(mu_servico_ler_registro(&s_servico, &r));
+    TEST_ASSERT_TRUE(r.sucesso);
+    TEST_ASSERT_FALSE(r.aplicada);
+
+    assert_nack(enviar_cfg(2, "\"nPeriodico\":100"), "FORA_DE_FAIXA: nPeriodico");
+    TEST_ASSERT_TRUE(mu_servico_ler_registro(&s_servico, &r));
+    TEST_ASSERT_FALSE(r.sucesso);
+    TEST_ASSERT_FALSE(r.aplicada);
+    TEST_ASSERT_EQUAL_STRING("FORA_DE_FAIXA: nPeriodico", r.causa);
+
+    assert_ack(enviar_cfg(3, "\"habilitado\":false"));
+    TEST_ASSERT_TRUE(mu_servico_ler_registro(&s_servico, &r));
+    avancar(1);
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    TEST_ASSERT_TRUE(mu_servico_ler_registro(&s_servico, &r));
+    TEST_ASSERT_EQUAL(MU_REGISTRO_GRAVACAO, r.tipo);
+    TEST_ASSERT_TRUE(r.sucesso);
+    TEST_ASSERT_EQUAL_UINT32(3, r.versao);
+
+    /* Linha malformada também. */
+    enviar("nao e json");
+    TEST_ASSERT_TRUE(mu_servico_ler_registro(&s_servico, &r));
+    TEST_ASSERT_FALSE(r.configuracao);
+    TEST_ASSERT_EQUAL_INT64(-1, r.requisicao);
+
+    /* Se o log não acompanhar, a perda é contada, e os registros antigos continuam íntegros. */
+    for (int i = 0; i < MU_SERVICO_REGISTROS + 5; i++) {
+        enviar_cmd("XPTO", "");
+    }
+    TEST_ASSERT_EQUAL_UINT(5, mu_servico_registros_perdidos(&s_servico));
+    for (int i = 0; i < MU_SERVICO_REGISTROS; i++) {
+        TEST_ASSERT_TRUE(mu_servico_ler_registro(&s_servico, &r));
+        TEST_ASSERT_EQUAL_STRING("COMANDO_DESCONHECIDO", r.causa);
+    }
+    TEST_ASSERT_FALSE(mu_servico_ler_registro(&s_servico, &r));
 }
 
 /* RP-06(b), RP-07, RE-02, RE-03: o que a energização faz com o que está gravado. */
@@ -1225,6 +1321,8 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_linhas);
     RUN_TEST(test_persistencia_so_em_desabilitado);
     RUN_TEST(test_persistencia_com_falha);
+    RUN_TEST(test_gravacao_em_falha_nao_prende);
+    RUN_TEST(test_registros_para_o_log);
     RUN_TEST(test_carregar_configuracao);
     RUN_TEST(test_habilitar_depois_de_gravar);
     RUN_TEST(test_botao);

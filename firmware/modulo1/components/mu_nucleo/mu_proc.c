@@ -12,13 +12,6 @@ static uint32_t rms_calibrado(const mu_proc_t *proc, int fase, uint32_t log2_n)
     return mu_rms_remover_ruido(rms, cal->offset_rms_ma);
 }
 
-static void reiniciar_contadores(mu_proc_t *proc)
-{
-    proc->quadros = 0;
-    proc->intervalo_min_us = 0;
-    proc->intervalo_max_us = 0;
-}
-
 void mu_proc_iniciar(mu_proc_t *proc, const mu_porta_adc_t *adc, const mu_porta_calibracao_t *calibracao,
                      const mu_calibracao_fase_t cal[MU_NUM_FASES], const mu_detector_config_t *detector,
                      bool habilitado, bool configuracao_valida)
@@ -74,20 +67,9 @@ mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro)
         for (int f = 0; f < MU_NUM_FASES; f++) {
             mu_canal_reiniciar_buffers(&proc->canais[f]);
         }
-        reiniciar_contadores(proc);
     }
 
-    if (proc->quadros > 0) {
-        int64_t intervalo = quadro->t_us - proc->t_ultimo_us;
-        if (proc->quadros == 1 || intervalo < proc->intervalo_min_us) {
-            proc->intervalo_min_us = intervalo;
-        }
-        if (intervalo > proc->intervalo_max_us) {
-            proc->intervalo_max_us = intervalo;
-        }
-    }
     proc->t_ultimo_us = quadro->t_us;
-    proc->quadros++;
 
     for (int f = 0; f < MU_NUM_FASES; f++) {
         mu_canal_processar(&proc->canais[f], quadro->codigos[f], &proc->calibracao);
