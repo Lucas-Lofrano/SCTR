@@ -181,10 +181,17 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
     a 5,4 ms; watchdog 2,334 − 1,000 = 1,334 s; T04 em 1043 a 1045 ms; `recuperar` 20 de 20.
 - Mudanças no TR-01 apontadas nas etapas: aplicadas em 05/11/2026 a pedido do usuário (commit `33f5335`): `[espidf]` v6.1,
   Vmid no GPIO3, PA-10, RE-01 (196 amostras por fase), RE-05 (60 ms), RD-03(b), RF-07(b), RR-08, DEC-35, PA-07/PR-06 e o
-  formato de `destinos`. Ainda não aplicadas:
-  - Tabela de tarefas com os C medidos, que exige refazer a RTA (Seção 5): os valores anotados na etapa 6 (T_PROC 37 us em
-    NORMAL e 94 us em EVENTO, T_PER 31 us, T_CFG 520 a 956 us) já foram superados pelas medições com a pilha de rede (T_PROC
-    até 158/166 us em EVENTO e 154/178 us com carga de CFG; T_CFG até 6,1 ms), e `sys_evt` (20) e `esp_timer` (22) não estão
-    na tabela.
-  - Vmid no GPIO3 em `docs/CONTEXTO_PROJETO.md` (fora da autorização dada).
+  formato de `destinos`. A Tabela de tarefas e a RTA foram refeitas depois (commit `66d86dd`, DEC-47 a DEC-49). Ainda não
+  aplicada: Vmid no GPIO3 em `docs/CONTEXTO_PROJETO.md` (fora da autorização dada).
+- RTA com os tempos medidos (ensaio `rta`, 05/11/2026; ADC simulado, telemetria no loopback, rádio sem transmitir).
+  Estatística nova em `!estat`: C máximo, do despertar ao fim com as preempções, de T_PER, T_TX e T_LED. Utilização por
+  tarefa pela diferença de dois `!tarefas`: (p2 t2 - p1 t1) / (t2 - t1).
+  - U total (100 % - IDLE): NORMAL com T_normal 50 ms 12,6 %; com 1 ms 37,1 %; EVENTO 46,9 %; EVENTO com CFG_ESCRITA a
+    cada 10 ms 71,6 %, e 65,1 % depois de encurtar a linha de log de cada resposta (T_LED de 15,7 para 9,3 %; DEC-49). A
+    tcpip pesa 19 a 21 % em EVENTO porque, no loopback, processa o envio e também a recepção de cada pacote.
+  - R máximos: T_PROC 0,178 ms (prazo 0,200; a fórmula com o C medido dá 0,195 e conta as interrupções duas vezes;
+    DEC-47); T_PER 1,027 ms com T_normal 1 ms, com o prazo D_PER = 100 - T_normal (DEC-48); T_TX 2,85 ms por pacote; T_CFG
+    6,64 ms; T_LED 77,6 ms. `esp_timer` e `sys_evt`: 0,00 %.
+  - Formato novo do log de respostas: `CFG <id> ACK|NACK [causa] v<versao> [apl]` e `NVS v<versao> gravada`.
+  - Falta: rádio transmitindo (wifi, ISR_WIFI, T_TX), 2 destinos, B e as ISRs separadas (PA-05, PA-07, PA-08).
   - `main.pdf` não recompilado: faltam os pacotes LaTeX makecell, enumitem e lastpage nesta máquina.

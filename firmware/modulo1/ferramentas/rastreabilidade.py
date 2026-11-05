@@ -59,7 +59,7 @@ SITUACAO = {
     "RD-04": (LOGICA, "VT-05 com o rádio transmitindo e o analisador lógico (PA-05)"),
     "RD-05": (LOGICA, "VT-04 com o rádio transmitindo e o analisador lógico"),
     "RD-06": (IMPLEMENTADO, "VT-08 na rede; o receptor calcula as 4 estatísticas, sem relatório ainda"),
-    "RD-07": (LOGICA, "VT-08: refazer a RTA com o rádio transmitindo"),
+    "RD-07": (LOGICA, "RTA refeita sem o rádio (ensaio rta: U máx 65,1 %, R_PROC 0,178 ms); falta VT-08 com o rádio e 2 destinos"),
     "RD-08": (VERIFICADO, "Análise: padrão A, B, C em mu_fonte_adc_real.c; o teste do PC cobre o mock"),
     "RI-01": (HARDWARE, "Esquemático e VT-09"),
     "RI-02": (HARDWARE, "Jumpers da PCB"),

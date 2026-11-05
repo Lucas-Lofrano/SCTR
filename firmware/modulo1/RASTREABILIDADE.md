@@ -53,7 +53,7 @@ Total: 78 requisitos.
 | RD-04 | M | A; T – VT-05 | Lógica ok | `evento_completo`, `intervalos` | `carga_cfg`, `eventos` | VT-05 com o rádio transmitindo e o analisador lógico (PA-05) |
 | RD-05 | M | A; T – VT-04 | Lógica ok | – | `periodica_lenta` | VT-04 com o rádio transmitindo e o analisador lógico |
 | RD-06 | S | T – VT-08 | Só código | – | – | VT-08 na rede; o receptor calcula as 4 estatísticas, sem relatório ainda |
-| RD-07 | M | A; T – VT-08 | Lógica ok | – | `eventos` | VT-08: refazer a RTA com o rádio transmitindo |
+| RD-07 | M | A; T – VT-08 | Lógica ok | – | `eventos`, `rta` | RTA refeita sem o rádio (ensaio rta: U máx 65,1 %, R_PROC 0,178 ms); falta VT-08 com o rádio e 2 destinos |
 | RD-08 | C | A | Verificado | `desvio_entre_fases` | – | Análise: padrão A, B, C em mu_fonte_adc_real.c; o teste do PC cobre o mock |
 | RI-01 | M | I; T – VT-09 | Hardware | `fundo_de_escala_nao_satura` | – | Esquemático e VT-09 |
 | RI-02 | M | I; D – VT-01 | Hardware | – | – | Jumpers da PCB |
