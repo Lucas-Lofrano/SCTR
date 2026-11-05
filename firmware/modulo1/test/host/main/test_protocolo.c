@@ -864,6 +864,31 @@ static void test_config_alternando_janela(void)
     TEST_ASSERT_EQUAL_UINT32(0, s_proc.maquina.transicoes[MU_T07]);
 }
 
+/*
+ * MX-04, RP-03: a configuração nova vale para as 3 fases do mesmo quadro, nunca só para parte delas. As 3 fases têm o
+ * mesmo sinal, e o ganho alterna entre 1 e 2: com ganhos misturados, uma fase sairia com o dobro das outras.
+ */
+static void test_config_na_fronteira_do_quadro(void)
+{
+    ate_normal(5.0f);
+    avancar(128);
+
+    for (uint32_t v = 1; v <= 20; v++) {
+        const char *ganho = (v & 1u) != 0 ? "2.0" : "1.0";
+        char parametros[160];
+
+        snprintf(parametros, sizeof(parametros),
+                 "\"calibracao\":{\"A\":{\"ganho\":%s},\"B\":{\"ganho\":%s},\"C\":{\"ganho\":%s}}", ganho, ganho, ganho);
+        assert_ack(enviar_cfg(v, parametros));
+        avancar(1);
+
+        uint32_t a = s_proc.i_rap_ma[MU_FASE_A];
+        TEST_ASSERT_UINT32_WITHIN((v & 1u) != 0 ? 1000 : 500, (v & 1u) != 0 ? 10000 : 5000, a);
+        TEST_ASSERT_UINT32_WITHIN(a / 20, a, s_proc.i_rap_ma[MU_FASE_B]);
+        TEST_ASSERT_UINT32_WITHIN(a / 20, a, s_proc.i_rap_ma[MU_FASE_C]);
+    }
+}
+
 /* RP-03: duas publicações antes de T_PROC ler: vale a mais nova, e o slot em uso nunca é sobrescrito. */
 static void test_gerente_de_configuracoes(void)
 {
@@ -1452,6 +1477,7 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_config_versao);
     RUN_TEST(test_config_desabilitar_em_evento);
     RUN_TEST(test_config_alternando_janela);
+    RUN_TEST(test_config_na_fronteira_do_quadro);
     RUN_TEST(test_gerente_de_configuracoes);
     RUN_TEST(test_formato_invalido);
     RUN_TEST(test_comandos_gerais);
