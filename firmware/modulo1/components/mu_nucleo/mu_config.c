@@ -125,14 +125,15 @@ const mu_config_t *mu_config_ultima(const mu_config_gerente_t *gerente)
 
 void mu_config_publicar(mu_config_gerente_t *gerente, const mu_config_t *nova)
 {
-    int ativa = atomic_load(&gerente->ativa);
+    /*
+     * pendente antes de ativa (NP-05): se T_PROC adquirir entre as duas leituras, o pendente lido é o que virou ativa,
+     * e os dois são evitados. Na ordem inversa, a ativa lida seria a antiga, e o slot recém-adquirido pareceria livre.
+     * Se T_PROC adquirir depois das leituras, a antiga ativa fica livre, e o slot escolhido continua fora de uso.
+     */
     int pendente = atomic_load(&gerente->pendente);
+    int ativa = atomic_load(&gerente->ativa);
     int livre = 0;
 
-    /*
-     * Se T_PROC adquirir entre as leituras e o fim da escrita, pendente vira ativa e a antiga ativa fica livre: o
-     * slot escolhido continua fora de uso.
-     */
     while (livre == ativa || livre == pendente) {
         livre++;
     }

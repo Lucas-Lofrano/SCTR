@@ -97,7 +97,7 @@ Atualizar $I_{\mathrm{ref}}$ (EMA) & -- & -- & \checkmark & -- (congelada) & --\
 Publicar \pk{MED\_PERIODICA} & -- & -- & \checkmark & -- & \checkmark\ (RMS \texttt{null})\\
 Publicar \pk{MED\_EVENTO} & -- & -- & -- & \checkmark & --\\
 Aceitar \pk{CFG\_ESCRITA} & -- & \checkmark & \checkmark & \checkmark\textsuperscript{c} & \checkmark\\
-Gravar NVS & -- & \checkmark & -- & -- & --\\
+Gravar NVS & -- & \checkmark & -- & -- & \checkmark\textsuperscript{d}\\
 \pk{CMD} \pk{FIM\_EVENTO} & -- & NACK & NACK & \checkmark & NACK\\
 \pk{CMD} \pk{RECUPERAR} & -- & NACK & NACK & NACK & \checkmark\\
 \pk{CMD} \pk{DEGRAU} & -- & \checkmark & \checkmark & \checkmark & NACK\\
@@ -109,5 +109,6 @@ Cor do LED & azul & branco & verde & amarelo & vermelho\\
 \footnotesize
 \textsuperscript{a} pausada durante a gravação na NVS;
 \textsuperscript{b} a aquisição falhou; nenhum dado é apresentado como válido;
-\textsuperscript{c} exceto \pr{habilitado} = falso (NACK).
+\textsuperscript{c} exceto \pr{habilitado} = falso (NACK);
+\textsuperscript{d} só a configuração aceita em \st{ERRO} (\rref{RP-06}, DEC-43).
 \end{table}

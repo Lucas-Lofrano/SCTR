@@ -7,9 +7,18 @@ Usa o Python do ESP-IDF, que já tem o pyserial:
 
 Sem nome de ensaio, roda todos. Os limites não são conferidos aqui: o relatório traz os números para comparar com o
 TR-01. Os ensaios falhas, nvs e nvs_longo alteram a configuração gravada, e cada ensaio parte de um reinício.
+
+Cada execução fica registrada em ferramentas/registros/ (MX-07): o relatório, todas as linhas recebidas da placa, o
+commit do repositório no PC e as linhas "App version" e "ELF file SHA256" do boot, que dizem qual firmware rodou.
 """
 import argparse
+import contextlib
+import datetime
+import io
+import os
 import re
+import subprocess
+import sys
 import time
 
 import serial
@@ -31,6 +40,9 @@ def abrir(porta):
             if time.time() - inicio > 15:
                 raise
             time.sleep(0.1)
+
+
+LINHAS_RECEBIDAS = []  # todas as linhas de todas as chamadas de rodar, para o registro
 
 
 def rodar(porta, passos, duracao):
@@ -62,6 +74,8 @@ def rodar(porta, passos, duracao):
             texto = re.sub(r"\x1b\[[0-9;]*m", "", linha.decode("utf8", "replace")).rstrip()
             saida.append(f"[{time.time() - inicio:7.3f}] {texto}")
     conexao.close()
+    LINHAS_RECEBIDAS.append(f"--- rodar: {len(passos)} passos em {duracao} s")
+    LINHAS_RECEBIDAS.extend(saida)
     return saida
 
 
@@ -146,6 +160,95 @@ def falhas(porta):
                               (4.8, "!reiniciar")], 8))
     print("-- laço infinito em T_CFG (watchdog)")
     mostrar_log(rodar(porta, [(1, "!travar")], 5))
+
+
+def recuperar(porta, vezes=20):
+    """RI-05, RE-12 (PL-02): T12 e o ACK de RECUPERAR no log antes do reinício, fora de fase com T_LED."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    t = 3.5
+    for i in range(vezes):
+        # 13 ms a mais por ciclo: o RECUPERAR varre 2,6 períodos de T_LED (100 ms).
+        passos += [(t, "!sem_adc"), (t + 0.5 + 0.013 * i, cmd(500 + i, "RECUPERAR"))]
+        t += 3.5
+    linhas = rodar(porta, passos, t + 1)
+    respostas = sum('"tipo":"CMD_RESPOSTA"' in l and '"resultado":"ACK"' in l and ">>>" not in l for l in linhas)
+    t12 = sum(int(m[1]) for m in (re.search(r"mu: T12 x(\d+)", l) for l in linhas) if m)
+    acks = sum(bool(re.search(r"mu: CMD 5\d\d ACK", l)) for l in linhas)
+    t11 = sum(int(m[1]) for m in (re.search(r"mu: T11 x(\d+)", l) for l in linhas) if m)
+    print(f"  RECUPERAR: {vezes} enviados, {respostas} ACK recebidos; no log: T11 {t11}, T12 {t12}, ACK de RECUPERAR {acks}")
+    resumir(linhas)
+
+
+def reparo_nvs(porta):
+    """RE-02, RE-12 (NP-01): configuração corrompida, CFG_ESCRITA em ERRO, RECUPERAR; a MU tem de voltar com ela."""
+    linhas = rodar(porta, [(0.3, "!corromper_nvs"), (0.6, "!reiniciar"), (3, cfg(5, '"tNormalMs":40')),
+                           (3.5, cfg(5, '"tNormalMs":40')), (4, cmd(1, "RECUPERAR")), (7, "!pacote")], 8)
+    mostrar_log(linhas)
+    carregada = [l for l in linhas if "configuracao carregada, versao 5" in l]
+    print(f"  depois do RECUPERAR: {'carregou a versao 5' if carregada else 'NAO carregou a versao 5'}")
+
+
+def rajada(porta):
+    """PL-03, RA-01: cliente TCP mandando só '\\n' por 30 s, sem ler; a medição não pode reiniciar."""
+    linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!rajada_tcp"), (20, "!estat"),
+                           (36, "!estat")], 38)
+    reinicios = sum("rst:" in l for l in linhas) - 1
+    cao = sum("task_wdt: Task watchdog got triggered" in l for l in linhas)
+    relato = [l for l in linhas if "teste_rede:" in l]
+    print(f"  reinicios depois do inicio da rajada: {max(reinicios, 0)}; disparos do watchdog: {cao}")
+    for linha in relato:
+        print("  " + linha[10:160])
+    resumir(linhas)
+
+
+DESTINO = {"07": "EVENTO", "08": "NORMAL", "09": "NORMAL", "04": "NORMAL", "05": "NORMAL", "06": "DESABILITADO"}
+
+
+def ordem(porta, vezes=20):
+    """RI-05 (ordem do log): T08 seguida de T07 a menos de 100 ms, na mesma janela de T_LED."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    t = 4.0
+    for i in range(vezes):
+        # O retorno leva cerca de 8 ms do RMS rápido mais os 100 ms de T_clear; o novo degrau varre de 105 a 200 ms depois.
+        passos += [(t, cmd(i, "DEGRAU", LIGAR)), (t + 0.3, cmd(100 + i, "DEGRAU", DESLIGAR)),
+                   (t + 0.405 + 0.005 * i, cmd(200 + i, "DEGRAU", LIGAR)), (t + 0.9, cmd(300 + i, "DEGRAU", DESLIGAR))]
+        t += 1.5
+    linhas = rodar(porta, passos, t + 0.5)
+    sequencia = [(m[1], m[3]) for m in (re.search(r"mu: T(\d\d) x(\d+): estado (\w+)", l) for l in linhas) if m]
+    sequencia = [(t_, e) for t_, e in sequencia if t_ in ("07", "08")]
+    estado_errado = sum(e != DESTINO[t_] for t_, e in sequencia)
+    inversoes = sum(a[0] == b[0] for a, b in zip(sequencia, sequencia[1:]))
+    print(f"  T07/T08 no log: {len(sequencia)}; com o estado errado: {estado_errado}; fora de ordem: {inversoes}")
+
+
+def nvs_rajada(porta, escritas=300):
+    """RP-04, PL-04: CFG_ESCRITA a cada 10 ms em DESABILITADO, cada uma gravada; tempo do envio à resposta, no PC."""
+    def medir(passos, duracao):
+        linhas = rodar(porta, passos, duracao)
+        enviado = {}
+        tempos = []
+        for linha in linhas:
+            m = re.match(r"\[\s*([\d.]+)\] (>>> )?.*\"idRequisicao\":(\d+)", linha)
+            if not m or "CFG" not in linha:
+                continue
+            if m[2]:
+                enviado[m[3]] = float(m[1])
+            elif "CFG_RESPOSTA" in linha and m[3] in enviado:
+                tempos.append((float(m[1]) - enviado[m[3]]) * 1000)
+        tempos.sort()
+        if tempos:
+            print(f"  n={len(tempos)} mediana={tempos[len(tempos) // 2]:.1f} ms p99={tempos[int(len(tempos) * 0.99)]:.1f} ms "
+                  f"max={tempos[-1]:.1f} ms; acima de 10 ms: {sum(t > 10 for t in tempos)}")
+        return linhas
+
+    print("-- NORMAL, sem gravação (referência da USB e da espera de 5 ms do select)")
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    passos += [(3 + i * 0.01, cfg(1 + i, '"tNormalMs":%d' % (20 + i % 60))) for i in range(escritas)]
+    medir(passos, 3 + escritas * 0.01 + 1)
+    print("-- DESABILITADO, com gravação a cada escrita")
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"habilitado":false'))]
+    passos += [(4 + i * 0.01, cfg(2 + i, '"tNormalMs":%d' % (20 + i % 60))) for i in range(escritas)]
+    resumir(medir(passos + [(4 + escritas * 0.01 + 0.5, "!estat")], 4 + escritas * 0.01 + 1))
 
 
 def nvs(porta):
@@ -245,6 +348,73 @@ def preempcao(porta):
             print("  " + linha[10:150])
 
 
+def rede_loopback(porta):
+    """RI-07, RI-08, CS-01: autoteste de rede pelo loopback (!teste_rede)."""
+    linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!teste_rede")], 14)
+    for linha in linhas:
+        if "teste_rede:" in linha or "mu_ctl" in linha or "Guru" in linha:
+            print("  " + linha[10:170])
+
+
+def rta(porta, segundos=20):
+    """RD-07 (RTA, VT-08): C máximos e utilização por tarefa em 4 cenários, pela estatística do firmware e do FreeRTOS."""
+    def utilizacao(linhas, ordem):
+        """Fração da janela entre os dois !tarefas: (p2 t2 - p1 t1) / (t2 - t1), com p em % desde o início e t em ms."""
+        leituras = []
+        atual = None
+        for linha in linhas:
+            if ">>> !tarefas" in linha:
+                atual = {}
+                leituras.append(atual)
+            m = re.search(r"I \((\d+)\) mu: (\S+): prioridade (\d+), (\d+)\.(\d)% desde o inicio", linha)
+            if m and atual is not None:
+                atual[m[2]] = (int(m[1]), int(m[3]), int(m[4]) + int(m[5]) / 10)
+        if len(leituras) < 2:
+            return {}
+        a, b = leituras[0], leituras[-1]
+        return {n: (b[n][1], (b[n][2] * b[n][0] - a[n][2] * a[n][0]) / (b[n][0] - a[n][0]))
+                for n in b if n in a and b[n][0] > a[n][0]}
+
+    def maximo(linhas, padrao, inicio, fim):
+        valores = []
+        for linha in linhas:
+            t = float(linha[1:8])
+            m = re.search(padrao, linha)
+            if m and inicio < t < fim:
+                valores.append(tuple(int(g) for g in m.groups()))
+        return [max(v[i] for v in valores) for i in range(len(valores[0]))] if valores else None
+
+    fim = 4.5 + segundos
+    cenarios = {
+        "NORMAL, T_normal = 50 ms": [],
+        "NORMAL, T_normal = 1 ms": [(3, cfg(1, '"tNormalMs":1'))],
+        "EVENTO": [(3, cmd(1, "DEGRAU", LIGAR))],
+        "EVENTO com CFG_ESCRITA a cada 10 ms": [(3, cmd(1, "DEGRAU", LIGAR))] +
+            [(4.6 + i * 0.01, cfg(i + 1, '"tNormalMs":%d' % (20 + i % 60))) for i in range(int(segundos * 100) - 20)],
+    }
+    for nome, extra in cenarios.items():
+        passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4.0, "!tarefas"), (4.5, "!estat"), (fim, "!estat"),
+                  (fim + 0.5, "!tarefas")] + extra
+        linhas = rodar(porta, passos, fim + 2.5)
+        print(f"-- {nome} ({segundos} s)")
+        u = utilizacao(linhas, None)
+        for tarefa, (prioridade, fracao) in sorted(u.items(), key=lambda x: -x[1][0]):
+            print(f"  {tarefa:12s} prio {prioridade:2d}  U = {fracao:5.2f} %")
+        janela = (4.8, fim + 0.3)
+        proc = maximo(linhas, r"NORMAL (\d+)/(\d+) us, EVENTO (\d+)/(\d+) us, DESABILITADO (\d+)/(\d+) us; T_CFG (\d+) us", *janela)
+        outras = maximo(linhas, r"C max \(despertar ao fim\): T_PER (\d+) us, T_TX (\d+) us, T_LED (\d+) us", *janela)
+        uso = maximo(linhas, r"CPU em uso: (\d+)\.(\d)%", *janela)
+        intervalos = maximo(linhas, r"MED_EVENTO: n=\d+ min=\d+ max=(\d+) us; MED_PERIODICA: n=\d+ min=\d+ max=(\d+) us", *janela)
+        if proc:
+            print(f"  T_PROC C/R max: NORMAL {proc[0]}/{proc[1]} us, EVENTO {proc[2]}/{proc[3]} us; T_CFG (resposta) {proc[6]} us")
+        if outras:
+            print(f"  C max: T_PER {outras[0]} us, T_TX {outras[1]} us, T_LED {outras[2]} us")
+        if uso:
+            print(f"  CPU em uso, maior janela: {uso[0]}.{uso[1]} %")
+        if intervalos:
+            print(f"  intervalo max: MED_EVENTO {intervalos[0]} us, MED_PERIODICA {intervalos[1]} us")
+
+
 def memoria(porta, minutos=10):
     """Vazamento e estabilidade: eventos, CFG_ESCRITA, gravações na NVS e conexões TCP repetidos, olhando o heap."""
     passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
@@ -307,6 +477,11 @@ def adc_taxa(porta, segundos=40):
 
 ENSAIOS = {
     "falhas": falhas,
+    "recuperar": recuperar,
+    "reparo_nvs": reparo_nvs,
+    "rajada": rajada,
+    "ordem": ordem,
+    "nvs_rajada": nvs_rajada,
     "nvs": nvs,
     "habilitacao": habilitacao,
     "nvs_longo": nvs_longo,
@@ -317,24 +492,69 @@ ENSAIOS = {
     "formato": formato,
     "inicializacao": inicializacao,
     "preempcao": preempcao,
+    "rede_loopback": rede_loopback,
+    "rta": rta,
     "memoria": memoria,
     "adc_taxa": adc_taxa,
 }
+
+
+class Duplicar(io.TextIOBase):
+    """Escreve no terminal e guarda uma cópia, para o registro."""
+
+    def __init__(self, terminal):
+        self.terminal = terminal
+        self.copia = io.StringIO()
+
+    def write(self, texto):
+        self.copia.write(texto)
+        return self.terminal.write(texto)
+
+    def flush(self):
+        self.terminal.flush()
+
+
+def versao_do_repositorio():
+    resultado = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=os.path.dirname(os.path.abspath(__file__)),
+                               capture_output=True, text=True)
+    return resultado.stdout.strip() or "desconhecido"
+
+
+def gravar_registro(pasta, nomes, inicio, versao, relatorio):
+    os.makedirs(pasta, exist_ok=True)
+    caminho = os.path.join(pasta, f"{inicio:%Y%m%d_%H%M%S}_{'-'.join(nomes)}_{versao}.log")
+    firmware = sorted({re.sub(r"^\[[ \d.]+\] ", "", l) for l in LINHAS_RECEBIDAS
+                       if "App version" in l or "ELF file SHA256" in l})
+    with open(caminho, "w", encoding="utf8") as arquivo:
+        arquivo.write(f"# Ensaios {' '.join(nomes)}\n# início {inicio:%Y-%m-%d %H:%M:%S}; repositório no PC: {versao}\n")
+        arquivo.write("# firmware, pelo log de boot: " + ("; ".join(firmware) if firmware else "não apareceu no log") + "\n\n")
+        arquivo.write("## Relatório\n\n" + relatorio + "\n## Linhas recebidas\n\n" + "\n".join(LINHAS_RECEBIDAS) + "\n")
+    return caminho
 
 
 def main():
     argumentos = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     argumentos.add_argument("--porta", default="/dev/ttyACM0")
     argumentos.add_argument("--longo", action="store_true", help="periodica_lenta com os 10 min do critério de RD-05")
+    argumentos.add_argument("--registro", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "registros"),
+                            help="pasta do registro de cada execução; vazio para não gravar")
     argumentos.add_argument("ensaios", nargs="*", choices=[[], *ENSAIOS], default=[])
     opcoes = argumentos.parse_args()
+    nomes = opcoes.ensaios or list(ENSAIOS)
+    inicio = datetime.datetime.now()
+    versao = versao_do_repositorio()
 
-    for nome in opcoes.ensaios or ENSAIOS:
-        print(f"=== {nome}: {ENSAIOS[nome].__doc__.splitlines()[0]}")
-        if nome == "periodica_lenta" and opcoes.longo:
-            periodica_lenta(opcoes.porta, 600)
-        else:
-            ENSAIOS[nome](opcoes.porta)
+    saida = Duplicar(sys.stdout)
+    with contextlib.redirect_stdout(saida):
+        print(f"# repositório no PC: {versao}")
+        for nome in nomes:
+            print(f"=== {nome}: {ENSAIOS[nome].__doc__.splitlines()[0]}")
+            if nome == "periodica_lenta" and opcoes.longo:
+                periodica_lenta(opcoes.porta, 600)
+            else:
+                ENSAIOS[nome](opcoes.porta)
+    if opcoes.registro:
+        print("registro: " + gravar_registro(opcoes.registro, nomes, inicio, versao, saida.copia.getvalue()))
 
 
 if __name__ == "__main__":

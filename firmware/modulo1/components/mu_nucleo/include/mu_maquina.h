@@ -59,6 +59,23 @@ typedef struct {
     mu_transicao_t transicao; /* para o log de RI-05; MU_T_NENHUMA se não houve */
 } mu_saida_quadro_t;
 
+/* RI-05: uma transição para o log, com o estado e a causa logo depois dela. */
+typedef struct {
+    uint32_t ordem; /* comum às duas filas: dá a ordem em que as transições ocorreram */
+    mu_transicao_t transicao;
+    mu_estado_t estado;
+    mu_causa_erro_t causa;
+} mu_registro_transicao_t;
+
+#define MU_MAQUINA_FILA_TRANSICOES 16
+
+/* Um escritor e um leitor (T_LED). Cheia, a transição nova é contada como perdida. */
+typedef struct {
+    mu_registro_transicao_t itens[MU_MAQUINA_FILA_TRANSICOES];
+    atomic_uint escrita;
+    atomic_uint leitura;
+} mu_fila_transicoes_t;
+
 typedef struct {
     mu_estado_t estado;
     mu_causa_erro_t causa_erro;
@@ -83,6 +100,15 @@ typedef struct {
 
     mu_transicao_t ultima_transicao;
     uint32_t transicoes[MU_T_TOTAL];
+
+    /*
+     * RI-05: uma fila por escritor, porque T_PROC pode preemptar T_CFG no meio de uma escrita. T_PROC (e a iniciação)
+     * escreve as transições de estado; T_CFG, T10 e T12.
+     */
+    atomic_uint ordem;
+    mu_fila_transicoes_t fila_proc;
+    mu_fila_transicoes_t fila_cfg;
+    atomic_uint transicoes_perdidas;
 } mu_maquina_t;
 
 static inline mu_estado_t mu_maquina_estado(const mu_maquina_t *maquina)
@@ -95,7 +121,7 @@ static inline mu_causa_erro_t mu_maquina_causa_erro(const mu_maquina_t *maquina)
     return maquina->causa_erro;
 }
 
-/* Quantas vezes a transição ocorreu; T_LED compara para escrever o log de RI-05. */
+/* Quantas vezes a transição ocorreu. O log de RI-05 usa mu_maquina_ler_transicao. */
 static inline uint32_t mu_maquina_contagem(const mu_maquina_t *maquina, mu_transicao_t transicao)
 {
     return maquina->transicoes[transicao];
@@ -120,6 +146,15 @@ mu_resposta_t mu_maquina_cmd_fim_evento(mu_maquina_t *maquina);
 mu_resposta_t mu_maquina_cmd_recuperar(mu_maquina_t *maquina);
 mu_resposta_t mu_maquina_cmd_degrau(const mu_maquina_t *maquina);
 mu_resposta_t mu_maquina_cfg_habilitado(mu_maquina_t *maquina, bool habilitado);
+/*
+ * RI-05, para T_LED: a transição mais antiga ainda não lida, das duas filas. Devolve falso se não há nenhuma. Se T_CFG
+ * for preemptado entre numerar e publicar a sua, a de T_PROC pode sair antes dela; é a única inversão possível.
+ */
+bool mu_maquina_ler_transicao(mu_maquina_t *maquina, mu_registro_transicao_t *registro);
+uint32_t mu_maquina_transicoes_perdidas(mu_maquina_t *maquina);
+
+/* RE-09, T10: em EVENTO, NACK para habilitado = falso; fora dele, ACK. Nunca guarda o pedido. */
+mu_resposta_t mu_maquina_cfg_recusa_desabilitar(mu_maquina_t *maquina);
 
 /* Verdadeiro depois de um RECUPERAR aceito: T_CFG reinicia por software depois de enviar o ACK (RE-12, T12). */
 bool mu_maquina_reinicio_pedido(const mu_maquina_t *maquina);

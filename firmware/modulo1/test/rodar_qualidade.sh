@@ -30,18 +30,20 @@ inclui=(-I. "-I$raiz/components/mu_nucleo/include" "-I$raiz/components/mu_mock/i
         "-I$raiz/components/mu_protocolo/include" "-I$raiz/test/host/main" "-I$idf/components/unity/unity/src" "-I$cjson"
         -DUNITY_INCLUDE_CONFIG_H -D_GNU_SOURCE -DCJSON_NESTING_LIMIT=8)
 produto=("$raiz"/components/mu_nucleo/*.c "$raiz/components/mu_mock/mu_mock.c" "$raiz/components/mu_protocolo/mu_servico.c")
+# Ganchos de test_protocolo.c, como em test/host/main/CMakeLists.txt.
+ligacao=(-Wl,--wrap=mu_detector_alpha_q32 -Wl,--wrap=cJSON_IsFalse)
 apoio=("$raiz"/test/host/main/*.c "$idf/components/unity/unity/src/unity.c" "$cjson/cJSON.c" principal.c)
 
 echo "== comportamento indefinido"
 gcc -std=gnu17 -O1 -g "${inclui[@]}" \
     -fsanitize=undefined,float-cast-overflow,float-divide-by-zero,bounds-strict -fsanitize-trap=all \
     -fstack-protector-all -D_FORTIFY_SOURCE=2 \
-    "${produto[@]}" "${apoio[@]}" -lm -o testes_indefinido
+    "${produto[@]}" "${apoio[@]}" "${ligacao[@]}" -lm -o testes_indefinido
 ./testes_indefinido | tail -2
 
 echo "== cobertura"
 find . -name '*.gcda' -delete
-gcc -std=gnu17 -O0 -g --coverage "${inclui[@]}" "${produto[@]}" "${apoio[@]}" -lm -o testes_cobertura
+gcc -std=gnu17 -O0 -g --coverage "${inclui[@]}" "${produto[@]}" "${apoio[@]}" "${ligacao[@]}" -lm -o testes_cobertura
 ./testes_cobertura > /dev/null
 for arquivo in testes_cobertura-mu_*.gcda; do
     gcov -b -c "$arquivo" > relatorio.txt 2> /dev/null

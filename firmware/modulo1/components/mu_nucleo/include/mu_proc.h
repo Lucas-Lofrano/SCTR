@@ -24,6 +24,7 @@ typedef struct {
     uint32_t rms_ma[MU_NUM_FASES];
     uint32_t iref_ma[MU_NUM_FASES];
     uint8_t saturado;
+    bool quadro_em_evento; /* o quadro de t_us publicou MED_EVENTO (o de T08, em NORMAL; NP-06) */
     uint32_t repeticoes; /* leituras refeitas porque T_PROC preemptou no meio */
 } mu_instantaneo_t;
 
@@ -67,12 +68,14 @@ void mu_proc_usar_configuracoes(mu_proc_t *proc, mu_config_gerente_t *configurac
 
 /*
  * Processa um quadro. Em erro de leitura, a máquina vai para ERRO e buffers e contadores ficam como estavam. Em ERRO a
- * aquisição não continua (Tabela de ações do TR-01): a função devolve MU_ERRO_PARADO sem ler, como durante uma pausa.
+ * aquisição não continua (Tabela de ações do TR-01): a função devolve MU_ERRO_PARADO sem ler, como durante uma pausa,
+ * mas adota a configuração aceita, que vale na RAM depois do ACK (DEC-08).
  */
 mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro);
 
 /*
- * RP-06, DEC-36: pausa autorizada para gravar na NVS. Só vale em DESABILITADO; fora dele devolve falso e não pausa.
+ * RP-06, DEC-36: pausa autorizada para gravar na NVS. Só vale em DESABILITADO e em ERRO (NP-01); fora deles devolve
+ * falso e não pausa.
  * Durante a pausa não há leitura, logo também não há T11. Ao retomar, buffers e somas recomeçam.
  */
 bool mu_proc_pausar(mu_proc_t *proc);

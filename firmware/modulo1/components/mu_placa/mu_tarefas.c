@@ -38,12 +38,18 @@ static const char *TAG = "mu";
 #define ESPERA_FILA_MS 100
 #define PERIODO_T_LED_MS 100u
 #define PERIODOS_ENTRE_ESTATISTICAS 100u
+#define ESPERA_LOG_MAX_MS 500u
+#define ESPERA_MINIMA_T_LED_MS 10u
 #define MAX_TAREFAS 24
 
 typedef struct {
     uint32_t c_max_us[MU_ESTADO_ERRO + 1]; /* do despertar ao fim do quadro */
     uint32_t r_max_us[MU_ESTADO_ERRO + 1]; /* da interrupção do quadro ao fim do quadro */
     uint32_t falhas_fila;
+    /* RD-07(a), RTA: do despertar ao fim de cada ativação, com as preempções por tarefas de prioridade maior. */
+    uint32_t c_per_us;
+    uint32_t c_tx_us;
+    uint32_t c_led_us;
 } estatistica_proc_t;
 
 static RingbufHandle_t s_fila;
@@ -60,6 +66,7 @@ static uint32_t s_falhas_envio;
 static volatile uint32_t s_idade_quadro_no_erro_us;
 static uint32_t s_resposta_ao_periodico_us;
 
+static atomic_uint s_ciclos_t_led; /* ciclos de T_LED com o log de transições e respostas já escrito */
 static atomic_bool s_mostrar_estatisticas;
 static atomic_bool s_mostrar_tarefas;
 static atomic_bool s_mostrar_pacote;
@@ -150,6 +157,7 @@ static void t_per(void *arg)
             proximo = xTaskGetTickCount();
         }
         esp_task_wdt_reset();
+        int64_t inicio = esp_timer_get_time();
 
         /* Lida depois da espera: durante ela, T_CFG pode ter reutilizado o slot da configuração anterior. */
         const mu_config_t *cfg = mu_config_ativa(&mu_sistema.configuracoes);
@@ -167,6 +175,7 @@ static void t_per(void *arg)
             /* Fora de NORMAL e ERRO, ou sem rede: o tempo até voltar não é intervalo de RD-05. */
             mu_intervalos_interromper(&s_intervalos_periodica);
         }
+        guardar_maior(&s_estatistica_proc.c_per_us, (uint32_t)(esp_timer_get_time() - inicio));
     }
 }
 
@@ -182,6 +191,7 @@ static void t_tx(void *arg)
         if (pacote == NULL) {
             continue;
         }
+        int64_t inicio = esp_timer_get_time();
         /*
          * Só copia: imprimir aqui leva 47 ms a 115200 baud, e a fila de 23 ms transbordava. Quem imprime é T_LED.
          */
@@ -209,6 +219,7 @@ static void t_tx(void *arg)
             }
         }
         vRingbufferReturnItem(s_fila, pacote);
+        guardar_maior(&s_estatistica_proc.c_tx_us, (uint32_t)(esp_timer_get_time() - inicio));
     }
 }
 
@@ -229,35 +240,48 @@ static const char *nome_causa(mu_causa_erro_t causa)
     return "-";
 }
 
-/* RI-05: T_LED é quem faz log; as outras tarefas só acumulam. */
-static void registrar_transicoes(uint32_t vistas[MU_T_TOTAL])
+/*
+ * RI-05: T_LED é quem faz log; as outras tarefas só acumulam. Uma linha por transição, na ordem em que ocorreram e com o
+ * estado e a causa daquela hora (o "x1" mantém o formato que os scripts de ensaio leem).
+ */
+static void registrar_transicoes(void)
 {
-    const mu_maquina_t *maquina = mu_proc_maquina(&mu_sistema.proc);
+    static uint32_t perdidas_vistas;
+    mu_maquina_t *maquina = mu_proc_maquina(&mu_sistema.proc);
+    mu_registro_transicao_t r;
 
-    for (int t = 1; t < MU_T_TOTAL; t++) {
-        uint32_t agora = mu_maquina_contagem(maquina, (mu_transicao_t)t);
-        if (agora != vistas[t]) {
-            ESP_LOGI(TAG, "T%02d x%" PRIu32 ": estado %s, causa %s, ultimo quadro ha %" PRIu32 " us", t, agora - vistas[t],
-                     mu_pacote_nome_estado(mu_maquina_estado(maquina)), nome_causa(mu_maquina_causa_erro(maquina)),
-                     s_idade_quadro_no_erro_us);
-            vistas[t] = agora;
-        }
+    for (int i = 0; i < 2 * MU_MAQUINA_FILA_TRANSICOES && mu_maquina_ler_transicao(maquina, &r); i++) {
+        ESP_LOGI(TAG, "T%02d x1: estado %s, causa %s, ultimo quadro ha %" PRIu32 " us", (int)r.transicao,
+                 mu_pacote_nome_estado(r.estado), nome_causa(r.causa), s_idade_quadro_no_erro_us);
+    }
+    uint32_t perdidas = mu_maquina_transicoes_perdidas(maquina);
+    if (perdidas != perdidas_vistas) {
+        ESP_LOGW(TAG, "log: %" PRIu32 " transicoes perdidas", perdidas - perdidas_vistas);
+        perdidas_vistas = perdidas;
     }
 }
 
-/* RI-05, RP-05, RP-06(c): respostas de configuração e comandos, e gravações na NVS. */
+/*
+ * RI-05, RP-05, RP-06(c): respostas de configuração e comandos, e gravações na NVS. No máximo uma fila por ciclo
+ * (PL-03): cada linha leva milissegundos na UART, e numa rajada T_CFG enche a fila mais rápido do que T_LED escreve. Sem
+ * o limite, T_LED não saía do laço, e o watchdog reiniciava a MU em 0,9 s. O excesso é contado como perdido.
+ */
 static void registrar_respostas(void)
 {
     static unsigned perdidos_vistos;
     mu_registro_t r;
 
-    while (mu_servico_ler_registro(&mu_sistema.servico, &r)) {
+    for (int i = 0; i < MU_SERVICO_REGISTROS && mu_servico_ler_registro(&mu_sistema.servico, &r); i++) {
+        /*
+         * RD-07: linhas curtas, porque T_LED espera a UART de 115200 baud. Com CFG_ESCRITA a cada 10 ms, o log custava
+         * 15,7 % da CPU. Formato: "CFG <idRequisicao> ACK|NACK [causa] v<versao> [apl]", com apl = aplicada.
+         */
         if (r.tipo == MU_REGISTRO_GRAVACAO) {
-            ESP_LOGI(TAG, "NVS: versao %" PRIu32 " %s", r.versao, r.sucesso ? "gravada" : "NAO GRAVADA");
+            ESP_LOGI(TAG, "NVS v%" PRIu32 " %s", r.versao, r.sucesso ? "gravada" : "NAO GRAVADA");
         } else {
-            ESP_LOGI(TAG, "%s id=%" PRId64 ": %s%s%s; versao %" PRIu32 "%s", r.configuracao ? "CFG" : "CMD", r.requisicao,
+            ESP_LOGI(TAG, "%s %" PRId64 " %s%s%s v%" PRIu32 "%s", r.configuracao ? "CFG" : "CMD", r.requisicao,
                      r.sucesso ? "ACK" : "NACK", r.causa[0] != '\0' ? " " : "", r.causa, r.versao,
-                     r.aplicada ? ", aplicada" : "");
+                     r.aplicada ? " apl" : "");
         }
     }
 
@@ -321,6 +345,8 @@ static void mostrar_estatisticas(void)
     ESP_LOGI(TAG, "ADC: %" PRIu32 " quadros em %" PRId64 " us, desvio %" PRId64 " ppm; invalidos %" PRIu32 "; ISR max %" PRIu32 " us",
              quadros, janela_us, ppm, adc.invalidos, adc.isr_max_us);
     ESP_LOGI(TAG, "ultima resposta ao 1o periodico: %" PRIu32 " us", s_resposta_ao_periodico_us);
+    ESP_LOGI(TAG, "C max (despertar ao fim): T_PER %" PRIu32 " us, T_TX %" PRIu32 " us, T_LED %" PRIu32 " us",
+             proc.c_per_us, proc.c_tx_us, proc.c_led_us);
     ESP_LOGI(TAG, "CPU em uso: %" PRIu32 ".%" PRIu32 "%%; enviados %" PRIu32 ", falhas de envio %" PRIu32
                   "; rede %s; estado %s; heap livre %" PRIu32 ", minimo %" PRIu32,
              (1000u - decimos_ocioso) / 10u, (1000u - decimos_ocioso) % 10u, s_enviados, s_falhas_envio,
@@ -349,7 +375,6 @@ static void mostrar_tarefas(void)
 static void t_led(void *arg)
 {
     TickType_t ultimo = xTaskGetTickCount();
-    uint32_t vistas[MU_T_TOTAL] = {0};
     mu_estado_t mostrado = MU_ESTADO_ERRO;
     bool primeira = true;
     uint32_t ciclos = 0;
@@ -357,6 +382,7 @@ static void t_led(void *arg)
     (void)arg;
     ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
     while (true) {
+        int64_t inicio = esp_timer_get_time();
         mu_estado_t estado = mu_maquina_estado(mu_proc_maquina(&mu_sistema.proc));
 
         if (primeira || estado != mostrado) {
@@ -364,8 +390,9 @@ static void t_led(void *arg)
             mostrado = estado;
             primeira = false;
         }
-        registrar_transicoes(vistas);
+        registrar_transicoes();
         registrar_respostas();
+        atomic_fetch_add(&s_ciclos_t_led, 1);
         if (atomic_load(&s_pacote_pronto)) {
             printf("%s\n", s_pacote);
             atomic_store(&s_pacote_pronto, false);
@@ -375,12 +402,34 @@ static void t_led(void *arg)
             ciclos = 0;
             mostrar_estatisticas();
         }
-        if (atomic_exchange(&s_mostrar_tarefas, false)) {
+        bool listou_tarefas = atomic_exchange(&s_mostrar_tarefas, false);
+        if (listou_tarefas) {
             mostrar_tarefas();
+        }
+        if (!listou_tarefas) { /* !tarefas é só de bancada e suspende o escalonador: fica fora do C de T_LED */
+            guardar_maior(&s_estatistica_proc.c_led_us, (uint32_t)(esp_timer_get_time() - inicio));
         }
 
         esp_task_wdt_reset();
-        vTaskDelayUntil(&ultimo, pdMS_TO_TICKS(PERIODO_T_LED_MS));
+        /*
+         * PL-03: com o log atrasado (mais linhas do que a UART escreve em 100 ms), o prazo já passou e a espera não
+         * bloquearia. Então T_LED bloqueia ao menos 10 ms, para a tarefa ociosa rodar e alimentar o watchdog.
+         */
+        if (xTaskDelayUntil(&ultimo, pdMS_TO_TICKS(PERIODO_T_LED_MS)) == pdFALSE) {
+            vTaskDelay(pdMS_TO_TICKS(ESPERA_MINIMA_T_LED_MS));
+            ultimo = xTaskGetTickCount();
+        }
+    }
+}
+
+void mu_tarefas_esperar_log(void)
+{
+    /* Dois ciclos: quando a espera começa, o ciclo em curso pode já ter passado do log. */
+    unsigned inicio = atomic_load(&s_ciclos_t_led);
+    TickType_t t0 = xTaskGetTickCount();
+
+    while (atomic_load(&s_ciclos_t_led) - inicio < 2u && xTaskGetTickCount() - t0 < pdMS_TO_TICKS(ESPERA_LOG_MAX_MS)) {
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 

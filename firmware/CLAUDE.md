@@ -138,14 +138,60 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   os 1024 bytes de RI-08 contam o \n; `saturado` de MED_EVENTO usa a janela N; `causaReinicio` fica até um pacote entrar na fila.
   passar dos 10 ms de RP-04.
 - O script de ativação do EIM dá `exit 1` se carregado direto por outro script (testa `$0`): usar `bash -c`.
-- Mudanças apontadas ao usuário, a aplicar por ele: referência `[espidf]` do TR-01 (cita v5.2.2; usar v6.1);
-  PA-07/PR-06 (prioridade 23 da tarefa `wifi` não confirmada; `tiT` = 18 confirmada na v6.1); menções ao Vmid
-  no GPIO3 no TR-01 e no CONTEXTO_PROJETO.md (opção retirada do hardware; offset só por média móvel); PA-10
-  (coeficientes do FIR); RE-01 (os buffers completam com 196 amostras por fase, não 128: 4 de descarte do FIR e 64 da
-  semente do offset vêm antes); RE-05 (aprovado pelo usuário em 05/11/2026: trocar T_normal + 34 ms por um limite fixo de 60 ms; a gravação chegou a
-  22,3 ms com a pilha de rede ativa, mais 33,6 ms das 128 amostras dá 55,9 ms; medido até agora 53,3 ms; o texto de RP-06(a) já admite a confirmação por retransmissão); Tabela de tarefas (C medidos: T_PROC 37 us em NORMAL e 94 us em EVENTO, T_PER 31 us,
-  T_CFG 520 a 956 us contra 500 us estimados; ainda sem GPIO, estatísticas, calibração real e Wi-Fi); RD-03(b) (degrau
-  "próximo ao limiar": o disparo só é garantido a partir de cerca de 1,015 L, porque I_ref acompanha a subida;
-  especificar a margem); RF-07(b) (τ ± P_q só vale a partir do RMS rápido já acomodado: o degrau físico soma o atraso
-  da janela de 8,3 ms); RR-08 (acrescentar -O2 e T_PROC na IRAM, que a RTA passa a assumir); DEC-35 (`double` e
-  alocação são permitidos em T_CFG, fora do caminho crítico); Apêndice de pacotes (formato de `destinos`).
+- Correção da revisão de qualidade (`REVISAO.md`, 05/11/2026, branch `correcao/qualidade`): corrigidos NP-02 (CFG_ESCRITA
+  em ERRO passa a valer), NP-03 (ACK de `habilitado = falso` com T07 ou T08 no atendimento), NP-04 (`habilitado = falso`
+  em DESABILITADO vale já), NP-05 (`mu_config_publicar` lê `pendente` antes de `ativa`), NP-06 (MED_PERIODICA não repete o
+  timestamp do MED_EVENTO de T08) e PL-02 (T_CFG espera T_LED escrever o log antes de reiniciar, até 500 ms); testes novos
+  para MX-03 e MX-04. Os testes de corrida usam ganchos: `test_corridas.c` recompila `mu_config.c` com `atomic_load`
+  redefinido, e `test_protocolo.c` usa `-Wl,--wrap` em `mu_detector_alpha_q32` e `cJSON_IsFalse`. Ensaio novo
+  `recuperar` (PL-02); `ensaios_bancada.py` grava cada execução em `ferramentas/registros/` (MX-07). RE-12 passou a
+  Ressalva (MX-02). Pendentes de decisão: NP-01, PL-01 (tempos do keepalive), PL-03, PL-04 e os critérios
+  automáticos de MX-07 (todos decididos depois, ver abaixo, menos os critérios automáticos).
+- Ensaios repetidos na WeAct depois da correção (05/11/2026, firmware de `c5a4c03`, mock, modo de bancada com a pilha de rede,
+  sem pacote pelo rádio; registros em `ferramentas/registros/`):
+  - `recuperar` (PL-02): T12 e ACK de RECUPERAR no log em 1 de 20 ciclos com o firmware de `dca9d2b` e em 20 de 20 com o
+    corrigido; os 20 ACK chegaram ao cliente nos dois. A conta de 20 % (20 ms / 100 ms) era um teto, porque T_LED ainda
+    precisa terminar de escrever antes do reinício; com p = 0,2, P(≤ 1 em 20) = 0,8^20 + 20 × 0,2 × 0,8^19 = 6,9 %.
+  - Comparados com os valores "com a pilha de rede ativa" acima: T_PROC C/R até 163/168 us em EVENTO (antes 165/170) e
+    152/163 us com CFG_ESCRITA a cada 10 ms; MED_EVENTO máx 843 us em `eventos` e 853 us em `carga_cfg` (antes 852); T_CFG
+    até 4,0 ms a 100 mensagens/s (antes 6,3); CPU de 37 % em EVENTO e pico de 71,1 % com a carga de CFG (antes 70,6 %).
+  - RE-05 (`habilitacao`, 60 rodadas): 36,1 a 54,9 ms, com a gravação chegando a 20,2 ms; dentro dos 60 ms aprovados e do pior
+    caso calculado de 22,3 + 33,6 = 55,9 ms. RD-05 (60 s): máx 90,864 ms. T11 a 6,0 ms do último quadro (RE-10: 5 a 7 ms).
+    Watchdog: do `!travar` ao reinício, 2,333 − 1,001 = 1,332 s (antes 1,35 s), com `causaReinicio` = WATCHDOG. T04 em 1042 a
+    1052 ms. `preempcao`: 319.296 leituras, 1728 refeitas, 0 fora da faixa. `nvs` e `formato` sem diferença.
+- Decisões do usuário em 05/11/2026 (TR-01 alterado em `latex/secoes/`, DEC-43 a DEC-46; `main.pdf` recompilado no fim
+  da correção, com todas as mudanças da branch):
+  - NP-01, opção b (DEC-43): a CFG_ESCRITA aceita em ERRO é gravada; sem ela, nada é gravado em ERRO. `reparo_nvs`: antes,
+    RECUPERAR voltava com a configuração INVALIDA; depois, carrega a versão escrita.
+  - PL-04 (DEC-44): RP-04 e RI-12 aceitam 35 ms para a mensagem recebida durante uma gravação. `nvs_rajada`, medido no PC
+    (inclui a USB e o select de 5 ms da bancada): sem gravação máx 13 ms; com gravação a cada escrita máx 29 ms, p99 23 ms.
+  - PL-01, opção 1 (DEC-45): keepalive de 60 s, 3 sondas de 10 s (vaga liberada em até 90 s). Só conferido que a pilha
+    aceita a opção; a vaga liberada precisa do roteador.
+  - PL-03 (DEC-46): confirmado na placa (`rajada`: watchdog 0,92 s depois do início). Eram três causas: T_CFG sem pausa
+    numa rajada (agora 10 ms a cada 10 linhas seguidas), T_LED preso no laço de registros (agora no máximo 32 por ciclo) e
+    T_LED sem bloquear com o ciclo acima de 100 ms (agora ao menos 10 ms), deixando a tarefa ociosa sem alimentar o
+    watchdog. Depois: 30 s de rajada sem reinício, MED_PERIODICA máx 50,7 ms.
+  - Ordem do log: T_LED lê uma fila de transições da máquina (uma por escritor). `ordem`: antes, 16 de 80 linhas com o
+    estado errado e 32 fora de ordem; depois, 0 e 0.
+  - CS-01: `!` só pela serial (`rede_loopback`: antes FALHOU, depois ok). CS-02: `sdkconfig.final`, que exige `wifi_local.h`;
+    imagem conferida com `nm` e `strings` numa cópia fora do repositório, sem gravar na placa.
+  - MX-07: registros no git (exceção no `.gitignore` da raiz). Critérios automáticos por ensaio ainda pendentes.
+  - Bateria completa em `08cf464`: T_PROC C/R até 158/166 us em EVENTO e 154/178 us com CFG_ESCRITA a cada 10 ms (prazo 200 us;
+    antes 165/170); MED_EVENTO máx 857 us; T_CFG até 6,1 ms a 100 mensagens/s; RE-05 36,1 a 54,6 ms; RD-05 máx 90,760 ms; T11
+    a 5,4 ms; watchdog 2,334 − 1,000 = 1,334 s; T04 em 1043 a 1045 ms; `recuperar` 20 de 20.
+- Mudanças no TR-01 apontadas nas etapas: aplicadas em 05/11/2026 a pedido do usuário (commit `33f5335`): `[espidf]` v6.1,
+  Vmid no GPIO3, PA-10, RE-01 (196 amostras por fase), RE-05 (60 ms), RD-03(b), RF-07(b), RR-08, DEC-35, PA-07/PR-06 e o
+  formato de `destinos`. A Tabela de tarefas e a RTA foram refeitas depois (commit `66d86dd`, DEC-47 a DEC-49). Ainda não
+  aplicada: nenhuma. O Vmid no GPIO3 saiu também de `docs/CONTEXTO_PROJETO.md` (commit `5b4eb72`), a pedido do usuário.
+- RTA com os tempos medidos (ensaio `rta`, 05/11/2026; ADC simulado, telemetria no loopback, rádio sem transmitir).
+  Estatística nova em `!estat`: C máximo, do despertar ao fim com as preempções, de T_PER, T_TX e T_LED. Utilização por
+  tarefa pela diferença de dois `!tarefas`: (p2 t2 - p1 t1) / (t2 - t1).
+  - U total (100 % - IDLE): NORMAL com T_normal 50 ms 12,6 %; com 1 ms 37,1 %; EVENTO 46,9 %; EVENTO com CFG_ESCRITA a
+    cada 10 ms 71,6 %, e 65,1 % depois de encurtar a linha de log de cada resposta (T_LED de 15,7 para 9,3 %; DEC-49). A
+    tcpip pesa 19 a 21 % em EVENTO porque, no loopback, processa o envio e também a recepção de cada pacote.
+  - R máximos: T_PROC 0,178 ms (prazo 0,200; a fórmula com o C medido dá 0,195 e conta as interrupções duas vezes;
+    DEC-47); T_PER 1,027 ms com T_normal 1 ms, com o prazo D_PER = 100 - T_normal (DEC-48); T_TX 2,85 ms por pacote; T_CFG
+    6,64 ms; T_LED 77,6 ms. `esp_timer` e `sys_evt`: 0,00 %.
+  - Formato novo do log de respostas: `CFG <id> ACK|NACK [causa] v<versao> [apl]` e `NVS v<versao> gravada`.
+  - Falta: rádio transmitindo (wifi, ISR_WIFI, T_TX), 2 destinos, B e as ISRs separadas (PA-05, PA-07, PA-08).
+  - `main.pdf` recompilado com as fontes da branch (3 passadas de `pdflatex`, sem erro nem referência indefinida).

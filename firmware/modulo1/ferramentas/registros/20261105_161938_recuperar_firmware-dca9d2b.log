@@ -1,0 +1,2244 @@
+# Ensaios recuperar
+# início 2026-11-05 16:19:38; repositório no PC: c5a4c03; firmware gravado: dca9d2b (antes da correção), de git archive
+# firmware, pelo log de boot: I (311) app_init: App version:      1; I (320) app_init: ELF file SHA256:  6c8f39be9...; I (507) app_init: App version:      1; I (515) app_init: ELF file SHA256:  6c8f39be9...
+
+## Relatório
+
+# repositório no PC: c5a4c03
+=== recuperar: RI-05, RE-12 (PL-02): T12 e o ACK de RECUPERAR no log antes do reinício, fora de fase com T_LED.
+  RECUPERAR: 20 enviados, 20 ACK recebidos; no log: T11 20, T12 1, ACK de RECUPERAR 1
+  transicoes: {'01': 22, '04': 21, '11': 20, '12': 1}; respostas ACK/NACK: [20, 0]
+
+## Linhas recebidas
+
+--- rodar: 42 passos em 74.5 s
+[  0.004] load:0x40875730,len:0x1648
+[  0.006] load:0x4086b910,len:0xdbc
+[  0.008] load:0x4086e610,len:0x31f0
+[  0.010] entry 0x4086b91a
+[  0.021] I (23) boot: ESP-IDF v6.1 2nd stage bootloader
+[  0.023] I (23) boot: compile time Nov  5 2026 16:19:11
+[  0.023] I (24) boot: chip revision: v0.2
+[  0.025] I (24) boot: efuse block revision: v0.3
+[  0.029] I (26) boot.esp32c6: SPI Speed      : 80MHz
+[  0.033] I (30) boot.esp32c6: SPI Mode       : DIO
+[  0.035] I (34) boot.esp32c6: SPI Flash Size : 4MB
+[  0.041] I (38) boot: Enabling RNG early entropy source...
+[  0.043] I (42) boot: Partition Table:
+[  0.050] I (45) boot: ## Label            Usage          Type ST Offset   Length
+[  0.056] I (51) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[  0.062] I (58) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[  0.068] I (64) boot:  2 factory          factory app      00 00 00010000 00177000
+[  0.072] I (71) boot: End of partition table
+[  0.080] I (74) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[  0.107] I (107) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[  0.120] I (121) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[  0.258] I (258) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[  0.270] I (271) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[  0.283] I (283) boot: Loaded app from partition at offset 0x10000
+[  0.283] I (283) boot: Disabling RNG early entropy source...
+[  0.291] I (293) cpu_start: Unicore app
+[  0.299] I (301) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[  0.302] I (302) cpu_start: Pro cpu start user code
+[  0.302] I (302) cpu_start: cpu freq: 160000000 Hz
+[  0.302] >>> !apagar_nvs
+[  0.306] I (304) app_init: Application information:
+[  0.310] I (308) app_init: Project name:     modulo1
+[  0.314] I (311) app_init: App version:      1
+[  0.318] I (315) app_init: Compile time:     Nov  5 2026 16:19:08
+[  0.323] I (320) app_init: ELF file SHA256:  6c8f39be9...
+[  0.327] I (324) app_init: ESP-IDF:          v6.1
+[  0.331] I (328) efuse_init: Min chip rev:     v0.0
+[  0.335] I (332) efuse_init: Max chip rev:     v0.99
+[  0.337] I (336) efuse_init: Chip rev:         v0.2
+[  0.344] I (340) heap_init: Initializing. RAM available for dynamic allocation:
+[  0.350] I (346) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[  0.354] I (351) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[  0.361] I (356) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[  0.365] I (362) spi_flash: detected chip: generic
+[  0.367] I (365) spi_flash: flash io: dio
+[  0.373] I (369) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[  0.379] I (374) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[  0.383] I (381) main_task: Started on CPU0
+[  0.385] I (384) main_task: Calling app_main()
+[  0.394] I (393) pp: pp rom version: 5b8dcfa
+[  0.394] I (394) net80211: net80211 rom version: 5b8dcfa
+[  0.400] I (396) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[  0.404] I (403) wifi:wifi firmware version: e12a754
+[  0.408] I (404) wifi:wifi certification version: v7.0
+[  0.411] I (408) wifi:config NVS flash: enabled
+[  0.415] I (412) wifi:config nano formatting: disabled
+[  0.421] I (416) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[  0.427] I (423) wifi:Init data frame dynamic rx buffer num: 32
+[  0.431] I (427) wifi:Init static rx mgmt buffer num: 5
+[  0.435] I (431) wifi:Init management short buffer num: 32
+[  0.439] I (436) wifi:Init dynamic tx buffer num: 32
+[  0.443] I (440) wifi:Init static tx FG buffer num: 2
+[  0.450] I (444) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[  0.452] I (450) wifi:Init static rx buffer num: 10
+[  0.456] I (453) wifi:Init dynamic rx buffer num: 32
+[  0.460] I (458) wifi_init: rx ba win: 6
+[  0.462] I (460) wifi_init: accept mbox: 6
+[  0.466] I (463) wifi_init: tcpip mbox: 32
+[  0.469] I (466) wifi_init: udp mbox: 6
+[  0.471] I (469) wifi_init: tcp mbox: 6
+[  0.475] I (472) wifi_init: tcp tx win: 5760
+[  0.477] I (475) wifi_init: tcp rx win: 5760
+[  0.481] I (478) wifi_init: tcp mss: 1440
+[  0.483] I (481) wifi_init: WiFi IRAM OP enabled
+[  0.487] I (485) wifi_init: WiFi RX IRAM OP enabled
+[  0.491] I (488) wifi_init: WiFi SLP IRAM OP enabled
+[  0.500] W (493) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[  0.548] I (501) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[  0.548] I (548) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[  0.548] 
+[  0.548] I (549) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[  0.550] I (549) wifi:enable tsf
+[  0.552] I (552) wifi:Set ps type: 0, coexist: 0
+[  0.552] 
+[  0.560] W (553) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[  0.567] I (560) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 5
+[  0.602] >>> !reiniciar
+[  0.649] I (648) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[  0.649] I (649) main_task: Returned from app_main()
+[  0.655] I (656) wifi:flush txq
+[  0.655] I (656) wifi:stop sw txq
+[  0.655] I (656) wifi:lmac stop hw txq
+[  0.665] ESP-ROM:esp32c6-20220919
+[  0.667] Build:Sep 19 2022
+[  0.667] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[  0.667] Saved PC:0x4001975a
+[  0.667] SPIWP:0xee
+[  0.669] mode:DIO, clock div:2
+[  0.669] load:0x40875730,len:0x1648
+[  0.673] load:0x4086b910,len:0xdbc
+[  0.675] load:0x4086e610,len:0x31f0
+[  0.682] entry 0x4086b91a
+[  0.688] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[  0.690] I (22) boot: compile time Nov  5 2026 16:19:11
+[  0.690] I (23) boot: chip revision: v0.2
+[  0.692] I (24) boot: efuse block revision: v0.3
+[  0.696] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[  0.698] I (29) boot.esp32c6: SPI Mode       : DIO
+[  0.702] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[  0.706] I (37) boot: Enabling RNG early entropy source...
+[  0.710] I (41) boot: Partition Table:
+[  0.717] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[  0.723] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[  0.729] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[  0.735] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[  0.739] I (70) boot: End of partition table
+[  0.746] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[  0.798] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[  0.827] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[  1.097] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[  1.122] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[  1.145] I (477) boot: Loaded app from partition at offset 0x10000
+[  1.145] I (478) boot: Disabling RNG early entropy source...
+[  1.155] I (488) cpu_start: Unicore app
+[  1.163] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[  1.163] I (497) cpu_start: Pro cpu start user code
+[  1.165] I (497) cpu_start: cpu freq: 160000000 Hz
+[  1.169] I (499) app_init: Application information:
+[  1.174] I (503) app_init: Project name:     modulo1
+[  1.176] I (507) app_init: App version:      1
+[  1.182] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[  1.186] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[  1.188] I (519) app_init: ESP-IDF:          v6.1
+[  1.192] I (523) efuse_init: Min chip rev:     v0.0
+[  1.196] I (527) efuse_init: Max chip rev:     v0.99
+[  1.201] I (531) efuse_init: Chip rev:         v0.2
+[  1.207] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[  1.213] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[  1.217] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[  1.224] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[  1.226] I (557) spi_flash: detected chip: generic
+[  1.230] I (560) spi_flash: flash io: dio
+[  1.236] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[  1.242] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[  1.246] I (577) main_task: Started on CPU0
+[  1.249] I (580) main_task: Calling app_main()
+[  1.255] I (589) pp: pp rom version: 5b8dcfa
+[  1.257] I (590) net80211: net80211 rom version: 5b8dcfa
+[  1.263] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[  1.267] I (599) wifi:wifi firmware version: e12a754
+[  1.271] I (600) wifi:wifi certification version: v7.0
+[  1.273] I (604) wifi:config NVS flash: enabled
+[  1.277] I (608) wifi:config nano formatting: disabled
+[  1.284] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[  1.290] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[  1.294] I (623) wifi:Init static rx mgmt buffer num: 5
+[  1.298] I (627) wifi:Init management short buffer num: 32
+[  1.302] I (632) wifi:Init dynamic tx buffer num: 32
+[  1.306] I (636) wifi:Init static tx FG buffer num: 2
+[  1.312] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[  1.314] I (646) wifi:Init static rx buffer num: 10
+[  1.319] I (649) wifi:Init dynamic rx buffer num: 32
+[  1.323] I (654) wifi_init: rx ba win: 6
+[  1.325] I (656) wifi_init: accept mbox: 6
+[  1.329] I (659) wifi_init: tcpip mbox: 32
+[  1.331] I (662) wifi_init: udp mbox: 6
+[  1.333] I (665) wifi_init: tcp mbox: 6
+[  1.337] I (668) wifi_init: tcp tx win: 5760
+[  1.341] I (671) wifi_init: tcp rx win: 5760
+[  1.343] I (674) wifi_init: tcp mss: 1440
+[  1.348] I (677) wifi_init: WiFi IRAM OP enabled
+[  1.350] I (681) wifi_init: WiFi RX IRAM OP enabled
+[  1.354] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[  1.364] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[  1.410] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[  1.410] I (743) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[  1.410] 
+[  1.412] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[  1.412] I (745) wifi:enable tsf
+[  1.416] I (748) wifi:Set ps type: 0, coexist: 0
+[  1.416] 
+[  1.422] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[  1.428] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[  1.511] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[  1.511] I (845) main_task: Returned from app_main()
+[  1.708] I (1042) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  1.729] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388802,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[  3.500] >>> !sem_adc
+[  3.608] I (2942) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5505 us
+[  4.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":500,"comando":"RECUPERAR","parametros":{}}
+[  4.009] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":500,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2785394}
+[  4.009] I (3342) mu: T12 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5505 us
+[  4.009] I (3343) mu: CMD id=500: ACK; versao 0
+[  4.030] I (3363) wifi:flush txq
+[  4.030] I (3364) wifi:stop sw txq
+[  4.030] I (3364) wifi:lmac stop hw txq
+[  4.038] ESP-ROM:esp32c6-20220919
+[  4.038] Build:Sep 19 2022
+[  4.038] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[  4.038] Saved PC:0x4001975a
+[  4.040] SPIWP:0xee
+[  4.040] mode:DIO, clock div:2
+[  4.042] load:0x40875730,len:0x1648
+[  4.045] load:0x4086b910,len:0xdbc
+[  4.047] load:0x4086e610,len:0x31f0
+[  4.053] entry 0x4086b91a
+[  4.059] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[  4.061] I (22) boot: compile time Nov  5 2026 16:19:11
+[  4.061] I (23) boot: chip revision: v0.2
+[  4.063] I (24) boot: efuse block revision: v0.3
+[  4.067] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[  4.071] I (29) boot.esp32c6: SPI Mode       : DIO
+[  4.073] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[  4.080] I (37) boot: Enabling RNG early entropy source...
+[  4.082] I (41) boot: Partition Table:
+[  4.088] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[  4.094] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[  4.100] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[  4.106] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[  4.110] I (70) boot: End of partition table
+[  4.119] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[  4.170] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[  4.197] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[  4.468] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[  4.493] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[  4.516] I (477) boot: Loaded app from partition at offset 0x10000
+[  4.516] I (478) boot: Disabling RNG early entropy source...
+[  4.526] I (488) cpu_start: Unicore app
+[  4.534] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[  4.534] I (497) cpu_start: Pro cpu start user code
+[  4.536] I (497) cpu_start: cpu freq: 160000000 Hz
+[  4.540] I (499) app_init: Application information:
+[  4.544] I (503) app_init: Project name:     modulo1
+[  4.548] I (507) app_init: App version:      1
+[  4.553] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[  4.557] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[  4.561] I (519) app_init: ESP-IDF:          v6.1
+[  4.565] I (523) efuse_init: Min chip rev:     v0.0
+[  4.569] I (527) efuse_init: Max chip rev:     v0.99
+[  4.573] I (531) efuse_init: Chip rev:         v0.2
+[  4.579] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[  4.583] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[  4.590] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[  4.594] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[  4.598] I (557) spi_flash: detected chip: generic
+[  4.602] I (560) spi_flash: flash io: dio
+[  4.608] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[  4.614] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[  4.616] I (577) main_task: Started on CPU0
+[  4.620] I (580) main_task: Calling app_main()
+[  4.627] I (589) pp: pp rom version: 5b8dcfa
+[  4.629] I (590) net80211: net80211 rom version: 5b8dcfa
+[  4.635] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[  4.637] I (599) wifi:wifi firmware version: e12a754
+[  4.641] I (600) wifi:wifi certification version: v7.0
+[  4.645] I (604) wifi:config NVS flash: enabled
+[  4.649] I (608) wifi:config nano formatting: disabled
+[  4.655] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[  4.662] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[  4.666] I (623) wifi:Init static rx mgmt buffer num: 5
+[  4.670] I (627) wifi:Init management short buffer num: 32
+[  4.674] I (632) wifi:Init dynamic tx buffer num: 32
+[  4.678] I (636) wifi:Init static tx FG buffer num: 2
+[  4.682] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[  4.686] I (646) wifi:Init static rx buffer num: 10
+[  4.690] I (649) wifi:Init dynamic rx buffer num: 32
+[  4.695] I (654) wifi_init: rx ba win: 6
+[  4.697] I (656) wifi_init: accept mbox: 6
+[  4.701] I (659) wifi_init: tcpip mbox: 32
+[  4.703] I (662) wifi_init: udp mbox: 6
+[  4.705] I (665) wifi_init: tcp mbox: 6
+[  4.709] I (668) wifi_init: tcp tx win: 5760
+[  4.711] I (671) wifi_init: tcp rx win: 5760
+[  4.715] I (674) wifi_init: tcp mss: 1440
+[  4.719] I (677) wifi_init: WiFi IRAM OP enabled
+[  4.721] I (681) wifi_init: WiFi RX IRAM OP enabled
+[  4.725] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[  4.734] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[  4.781] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[  4.781] I (744) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[  4.781] 
+[  4.783] I (745) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[  4.783] I (745) wifi:enable tsf
+[  4.787] I (748) wifi:Set ps type: 0, coexist: 0
+[  4.787] 
+[  4.794] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[  4.800] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[  4.882] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[  4.882] I (845) main_task: Returned from app_main()
+[  5.080] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  5.103] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":389021,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[  7.001] >>> !sem_adc
+[  7.081] I (3043) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 6027 us
+[  7.514] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":501,"comando":"RECUPERAR","parametros":{}}
+[  7.518] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":501,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2923396}
+[  7.539] I (3501) wifi:flush txq
+[  7.539] I (3502) wifi:stop sw txq
+[  7.539] I (3502) wifi:lmac stop hw txq
+[  7.547] ESP-ROM:esp32c6-20220919
+[  7.547] Build:Sep 19 2022
+[  7.547] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[  7.547] Saved PC:0x4001975a
+[  7.549] SPIWP:0xee
+[  7.549] mode:DIO, clock div:2
+[  7.552] load:0x40875730,len:0x1648
+[  7.554] load:0x4086b910,len:0xdbc
+[  7.556] load:0x4086e610,len:0x31f0
+[  7.562] entry 0x4086b91a
+[  7.570] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[  7.570] I (22) boot: compile time Nov  5 2026 16:19:11
+[  7.570] I (23) boot: chip revision: v0.2
+[  7.572] I (24) boot: efuse block revision: v0.3
+[  7.576] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[  7.580] I (29) boot.esp32c6: SPI Mode       : DIO
+[  7.583] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[  7.589] I (37) boot: Enabling RNG early entropy source...
+[  7.591] I (41) boot: Partition Table:
+[  7.597] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[  7.603] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[  7.610] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[  7.616] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[  7.620] I (70) boot: End of partition table
+[  7.626] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[  7.680] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[  7.707] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[  7.977] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[  8.004] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[  8.024] I (477) boot: Loaded app from partition at offset 0x10000
+[  8.027] I (478) boot: Disabling RNG early entropy source...
+[  8.035] I (488) cpu_start: Unicore app
+[  8.045] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[  8.045] I (497) cpu_start: Pro cpu start user code
+[  8.045] I (497) cpu_start: cpu freq: 160000000 Hz
+[  8.049] I (499) app_init: Application information:
+[  8.053] I (503) app_init: Project name:     modulo1
+[  8.057] I (507) app_init: App version:      1
+[  8.062] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[  8.066] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[  8.070] I (520) app_init: ESP-IDF:          v6.1
+[  8.074] I (523) efuse_init: Min chip rev:     v0.0
+[  8.078] I (527) efuse_init: Max chip rev:     v0.99
+[  8.082] I (531) efuse_init: Chip rev:         v0.2
+[  8.088] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[  8.092] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[  8.099] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[  8.103] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[  8.107] I (558) spi_flash: detected chip: generic
+[  8.111] I (561) spi_flash: flash io: dio
+[  8.117] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[  8.123] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[  8.127] I (577) main_task: Started on CPU0
+[  8.129] I (580) main_task: Calling app_main()
+[  8.136] I (589) pp: pp rom version: 5b8dcfa
+[  8.138] I (590) net80211: net80211 rom version: 5b8dcfa
+[  8.144] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[  8.148] I (599) wifi:wifi firmware version: e12a754
+[  8.152] I (600) wifi:wifi certification version: v7.0
+[  8.154] I (604) wifi:config NVS flash: enabled
+[  8.158] I (608) wifi:config nano formatting: disabled
+[  8.165] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[  8.171] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[  8.175] I (623) wifi:Init static rx mgmt buffer num: 5
+[  8.179] I (627) wifi:Init management short buffer num: 32
+[  8.183] I (632) wifi:Init dynamic tx buffer num: 32
+[  8.187] I (636) wifi:Init static tx FG buffer num: 2
+[  8.193] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[  8.196] I (646) wifi:Init static rx buffer num: 10
+[  8.200] I (649) wifi:Init dynamic rx buffer num: 32
+[  8.204] I (654) wifi_init: rx ba win: 6
+[  8.206] I (656) wifi_init: accept mbox: 6
+[  8.210] I (659) wifi_init: tcpip mbox: 32
+[  8.212] I (662) wifi_init: udp mbox: 6
+[  8.214] I (665) wifi_init: tcp mbox: 6
+[  8.218] I (668) wifi_init: tcp tx win: 5760
+[  8.220] I (671) wifi_init: tcp rx win: 5760
+[  8.224] I (674) wifi_init: tcp mss: 1440
+[  8.229] I (677) wifi_init: WiFi IRAM OP enabled
+[  8.231] I (681) wifi_init: WiFi RX IRAM OP enabled
+[  8.235] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[  8.245] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[  8.291] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[  8.291] I (744) wifi:11ax coex: WDEVAX_PTI0(0x00000000), WDEVAX_PTI1(0x00000000).
+[  8.291] 
+[  8.293] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[  8.293] I (745) wifi:enable tsf
+[  8.297] I (748) wifi:Set ps type: 0, coexist: 0
+[  8.297] 
+[  8.303] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[  8.309] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[  8.392] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[  8.392] I (845) main_task: Returned from app_main()
+[  8.590] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  8.613] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":389092,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 10.501] >>> !sem_adc
+[ 10.591] I (3043) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5675 us
+[ 11.027] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":502,"comando":"RECUPERAR","parametros":{}}
+[ 11.033] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":502,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2929394}
+[ 11.054] I (3507) wifi:flush txq
+[ 11.056] I (3508) wifi:stop sw txq
+[ 11.056] I (3508) wifi:lmac stop hw txq
+[ 11.062] ESP-ROM:esp32c6-20220919
+[ 11.062] Build:Sep 19 2022
+[ 11.064] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 11.064] Saved PC:0x4001975a
+[ 11.064] SPIWP:0xee
+[ 11.064] mode:DIO, clock div:2
+[ 11.066] load:0x40875730,len:0x1648
+[ 11.070] load:0x4086b910,len:0xdbc
+[ 11.072] load:0x4086e610,len:0x31f0
+[ 11.078] entry 0x4086b91a
+[ 11.085] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 11.085] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 11.087] I (23) boot: chip revision: v0.2
+[ 11.087] I (24) boot: efuse block revision: v0.3
+[ 11.091] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 11.095] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 11.099] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 11.103] I (37) boot: Enabling RNG early entropy source...
+[ 11.107] I (41) boot: Partition Table:
+[ 11.113] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 11.120] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 11.126] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 11.132] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 11.136] I (70) boot: End of partition table
+[ 11.142] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 11.196] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 11.222] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 11.492] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 11.519] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 11.540] I (477) boot: Loaded app from partition at offset 0x10000
+[ 11.542] I (478) boot: Disabling RNG early entropy source...
+[ 11.550] I (488) cpu_start: Unicore app
+[ 11.560] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 11.560] I (497) cpu_start: Pro cpu start user code
+[ 11.562] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 11.565] I (499) app_init: Application information:
+[ 11.569] I (503) app_init: Project name:     modulo1
+[ 11.573] I (507) app_init: App version:      1
+[ 11.577] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 11.581] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 11.585] I (519) app_init: ESP-IDF:          v6.1
+[ 11.589] I (523) efuse_init: Min chip rev:     v0.0
+[ 11.594] I (527) efuse_init: Max chip rev:     v0.99
+[ 11.598] I (531) efuse_init: Chip rev:         v0.2
+[ 11.604] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 11.608] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 11.614] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 11.619] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 11.623] I (557) spi_flash: detected chip: generic
+[ 11.625] I (560) spi_flash: flash io: dio
+[ 11.631] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 11.639] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 11.642] I (577) main_task: Started on CPU0
+[ 11.646] I (580) main_task: Calling app_main()
+[ 11.652] I (589) pp: pp rom version: 5b8dcfa
+[ 11.652] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 11.658] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 11.662] I (599) wifi:wifi firmware version: e12a754
+[ 11.666] I (600) wifi:wifi certification version: v7.0
+[ 11.670] I (604) wifi:config NVS flash: enabled
+[ 11.675] I (608) wifi:config nano formatting: disabled
+[ 11.681] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 11.685] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 11.689] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 11.695] I (627) wifi:Init management short buffer num: 32
+[ 11.697] I (632) wifi:Init dynamic tx buffer num: 32
+[ 11.701] I (636) wifi:Init static tx FG buffer num: 2
+[ 11.707] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 11.712] I (646) wifi:Init static rx buffer num: 10
+[ 11.716] I (649) wifi:Init dynamic rx buffer num: 32
+[ 11.718] I (654) wifi_init: rx ba win: 6
+[ 11.722] I (656) wifi_init: accept mbox: 6
+[ 11.724] I (659) wifi_init: tcpip mbox: 32
+[ 11.728] I (662) wifi_init: udp mbox: 6
+[ 11.730] I (665) wifi_init: tcp mbox: 6
+[ 11.734] I (668) wifi_init: tcp tx win: 5760
+[ 11.736] I (671) wifi_init: tcp rx win: 5760
+[ 11.740] I (674) wifi_init: tcp mss: 1440
+[ 11.742] I (677) wifi_init: WiFi IRAM OP enabled
+[ 11.747] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 11.751] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 11.759] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 11.806] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 11.806] I (744) wifi:11ax coex: WDEVAX_PTI0(0x00000000), WDEVAX_PTI1(0x00000000).
+[ 11.806] 
+[ 11.806] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 11.808] I (745) wifi:enable tsf
+[ 11.813] I (748) wifi:Set ps type: 0, coexist: 0
+[ 11.813] 
+[ 11.819] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 11.825] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 11.907] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 11.907] I (845) main_task: Returned from app_main()
+[ 12.107] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 12.127] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":389182,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 14.000] >>> !sem_adc
+[ 14.105] I (3043) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5648 us
+[ 14.541] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":503,"comando":"RECUPERAR","parametros":{}}
+[ 14.548] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":503,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2928403}
+[ 14.568] I (3506) wifi:flush txq
+[ 14.568] I (3507) wifi:stop sw txq
+[ 14.571] I (3507) wifi:lmac stop hw txq
+[ 14.577] ESP-ROM:esp32c6-20220919
+[ 14.577] Build:Sep 19 2022
+[ 14.579] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 14.579] Saved PC:0x4001975a
+[ 14.579] SPIWP:0xee
+[ 14.579] mode:DIO, clock div:2
+[ 14.581] load:0x40875730,len:0x1648
+[ 14.583] load:0x4086b910,len:0xdbc
+[ 14.585] load:0x4086e610,len:0x31f0
+[ 14.593] entry 0x4086b91a
+[ 14.600] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 14.600] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 14.602] I (23) boot: chip revision: v0.2
+[ 14.602] I (24) boot: efuse block revision: v0.3
+[ 14.606] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 14.610] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 14.614] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 14.618] I (37) boot: Enabling RNG early entropy source...
+[ 14.620] I (41) boot: Partition Table:
+[ 14.627] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 14.633] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 14.639] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 14.647] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 14.649] I (70) boot: End of partition table
+[ 14.658] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 14.710] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 14.736] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 15.007] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 15.033] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 15.055] I (477) boot: Loaded app from partition at offset 0x10000
+[ 15.055] I (478) boot: Disabling RNG early entropy source...
+[ 15.066] I (488) cpu_start: Unicore app
+[ 15.074] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 15.074] I (497) cpu_start: Pro cpu start user code
+[ 15.076] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 15.080] I (499) app_init: Application information:
+[ 15.084] I (503) app_init: Project name:     modulo1
+[ 15.086] I (507) app_init: App version:      1
+[ 15.092] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 15.096] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 15.101] I (519) app_init: ESP-IDF:          v6.1
+[ 15.105] I (523) efuse_init: Min chip rev:     v0.0
+[ 15.109] I (527) efuse_init: Max chip rev:     v0.99
+[ 15.111] I (531) efuse_init: Chip rev:         v0.2
+[ 15.117] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 15.123] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 15.127] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 15.133] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 15.138] I (557) spi_flash: detected chip: generic
+[ 15.140] I (560) spi_flash: flash io: dio
+[ 15.146] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 15.152] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 15.156] I (577) main_task: Started on CPU0
+[ 15.161] I (580) main_task: Calling app_main()
+[ 15.167] I (589) pp: pp rom version: 5b8dcfa
+[ 15.167] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 15.173] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 15.177] I (599) wifi:wifi firmware version: e12a754
+[ 15.181] I (600) wifi:wifi certification version: v7.0
+[ 15.186] I (604) wifi:config NVS flash: enabled
+[ 15.190] I (608) wifi:config nano formatting: disabled
+[ 15.196] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 15.200] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 15.204] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 15.208] I (627) wifi:Init management short buffer num: 32
+[ 15.212] I (632) wifi:Init dynamic tx buffer num: 32
+[ 15.216] I (636) wifi:Init static tx FG buffer num: 2
+[ 15.223] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 15.227] I (646) wifi:Init static rx buffer num: 10
+[ 15.231] I (649) wifi:Init dynamic rx buffer num: 32
+[ 15.233] I (654) wifi_init: rx ba win: 6
+[ 15.237] I (656) wifi_init: accept mbox: 6
+[ 15.239] I (659) wifi_init: tcpip mbox: 32
+[ 15.241] I (662) wifi_init: udp mbox: 6
+[ 15.245] I (665) wifi_init: tcp mbox: 6
+[ 15.247] I (668) wifi_init: tcp tx win: 5760
+[ 15.251] I (671) wifi_init: tcp rx win: 5760
+[ 15.254] I (674) wifi_init: tcp mss: 1440
+[ 15.258] I (677) wifi_init: WiFi IRAM OP enabled
+[ 15.262] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 15.266] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 15.274] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 15.322] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 15.322] I (744) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 15.322] 
+[ 15.322] I (745) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 15.322] I (745) wifi:enable tsf
+[ 15.326] I (748) wifi:Set ps type: 0, coexist: 0
+[ 15.326] 
+[ 15.332] W (750) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 15.341] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 15.422] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 15.422] I (845) main_task: Returned from app_main()
+[ 15.620] I (1042) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 15.641] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388812,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 17.501] >>> !sem_adc
+[ 17.520] I (2942) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5426 us
+[ 18.052] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":504,"comando":"RECUPERAR","parametros":{}}
+[ 18.059] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":504,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2923404}
+[ 18.079] I (3501) wifi:flush txq
+[ 18.079] I (3502) wifi:stop sw txq
+[ 18.079] I (3502) wifi:lmac stop hw txq
+[ 18.086] ESP-ROM:esp32c6-20220919
+[ 18.086] Build:Sep 19 2022
+[ 18.088] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 18.088] Saved PC:0x4001975a
+[ 18.088] SPIWP:0xee
+[ 18.088] mode:DIO, clock div:2
+[ 18.090] load:0x40875730,len:0x1648
+[ 18.094] load:0x4086b910,len:0xdbc
+[ 18.096] load:0x4086e610,len:0x31f0
+[ 18.102] entry 0x4086b91a
+[ 18.108] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 18.108] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 18.111] I (23) boot: chip revision: v0.2
+[ 18.113] I (24) boot: efuse block revision: v0.3
+[ 18.115] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 18.119] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 18.123] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 18.127] I (37) boot: Enabling RNG early entropy source...
+[ 18.131] I (41) boot: Partition Table:
+[ 18.137] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 18.143] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 18.150] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 18.156] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 18.160] I (70) boot: End of partition table
+[ 18.166] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 18.218] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 18.247] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 18.516] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 18.543] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 18.564] I (477) boot: Loaded app from partition at offset 0x10000
+[ 18.564] I (478) boot: Disabling RNG early entropy source...
+[ 18.575] I (488) cpu_start: Unicore app
+[ 18.583] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 18.583] I (497) cpu_start: Pro cpu start user code
+[ 18.585] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 18.589] I (499) app_init: Application information:
+[ 18.594] I (503) app_init: Project name:     modulo1
+[ 18.596] I (507) app_init: App version:      1
+[ 18.602] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 18.606] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 18.610] I (519) app_init: ESP-IDF:          v6.1
+[ 18.614] I (523) efuse_init: Min chip rev:     v0.0
+[ 18.616] I (527) efuse_init: Max chip rev:     v0.99
+[ 18.620] I (531) efuse_init: Chip rev:         v0.2
+[ 18.627] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 18.633] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 18.637] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 18.643] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 18.647] I (557) spi_flash: detected chip: generic
+[ 18.649] I (560) spi_flash: flash io: dio
+[ 18.656] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 18.662] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 18.666] I (577) main_task: Started on CPU0
+[ 18.670] I (580) main_task: Calling app_main()
+[ 18.676] I (589) pp: pp rom version: 5b8dcfa
+[ 18.676] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 18.683] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 18.687] I (599) wifi:wifi firmware version: e12a754
+[ 18.691] I (600) wifi:wifi certification version: v7.0
+[ 18.695] I (604) wifi:config NVS flash: enabled
+[ 18.697] I (608) wifi:config nano formatting: disabled
+[ 18.706] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 18.710] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 18.714] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 18.718] I (627) wifi:Init management short buffer num: 32
+[ 18.722] I (632) wifi:Init dynamic tx buffer num: 32
+[ 18.726] I (636) wifi:Init static tx FG buffer num: 2
+[ 18.732] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 18.736] I (646) wifi:Init static rx buffer num: 10
+[ 18.740] I (649) wifi:Init dynamic rx buffer num: 32
+[ 18.743] I (654) wifi_init: rx ba win: 6
+[ 18.745] I (656) wifi_init: accept mbox: 6
+[ 18.749] I (659) wifi_init: tcpip mbox: 32
+[ 18.751] I (662) wifi_init: udp mbox: 6
+[ 18.755] I (665) wifi_init: tcp mbox: 6
+[ 18.757] I (668) wifi_init: tcp tx win: 5760
+[ 18.761] I (671) wifi_init: tcp rx win: 5760
+[ 18.763] I (674) wifi_init: tcp mss: 1440
+[ 18.767] I (677) wifi_init: WiFi IRAM OP enabled
+[ 18.771] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 18.775] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 18.784] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 18.831] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 18.831] I (745) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 18.831] 
+[ 18.833] I (746) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 18.833] I (746) wifi:enable tsf
+[ 18.837] I (749) wifi:Set ps type: 0, coexist: 0
+[ 18.837] 
+[ 18.843] W (750) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 18.850] I (757) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 18.932] I (845) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 18.932] I (846) main_task: Returned from app_main()
+[ 19.130] I (1044) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 19.153] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":390144,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 21.001] >>> !sem_adc
+[ 21.032] I (2944) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5126 us
+[ 21.567] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":505,"comando":"RECUPERAR","parametros":{}}
+[ 21.573] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":505,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2929403}
+[ 21.594] I (3507) wifi:flush txq
+[ 21.594] I (3508) wifi:stop sw txq
+[ 21.594] I (3508) wifi:lmac stop hw txq
+[ 21.602] ESP-ROM:esp32c6-20220919
+[ 21.602] Build:Sep 19 2022
+[ 21.602] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 21.604] Saved PC:0x4001975a
+[ 21.604] SPIWP:0xee
+[ 21.604] mode:DIO, clock div:2
+[ 21.606] load:0x40875730,len:0x1648
+[ 21.608] load:0x4086b910,len:0xdbc
+[ 21.610] load:0x4086e610,len:0x31f0
+[ 21.616] entry 0x4086b91a
+[ 21.625] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 21.625] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 21.625] I (23) boot: chip revision: v0.2
+[ 21.627] I (24) boot: efuse block revision: v0.3
+[ 21.631] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 21.635] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 21.639] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 21.643] I (37) boot: Enabling RNG early entropy source...
+[ 21.645] I (41) boot: Partition Table:
+[ 21.652] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 21.658] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 21.664] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 21.672] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 21.674] I (70) boot: End of partition table
+[ 21.682] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 21.734] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 21.763] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 22.032] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 22.057] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 22.080] I (477) boot: Loaded app from partition at offset 0x10000
+[ 22.080] I (478) boot: Disabling RNG early entropy source...
+[ 22.090] I (488) cpu_start: Unicore app
+[ 22.098] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 22.098] I (497) cpu_start: Pro cpu start user code
+[ 22.100] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 22.104] I (499) app_init: Application information:
+[ 22.108] I (503) app_init: Project name:     modulo1
+[ 22.113] I (507) app_init: App version:      1
+[ 22.117] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 22.121] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 22.125] I (519) app_init: ESP-IDF:          v6.1
+[ 22.129] I (523) efuse_init: Min chip rev:     v0.0
+[ 22.133] I (527) efuse_init: Max chip rev:     v0.99
+[ 22.137] I (531) efuse_init: Chip rev:         v0.2
+[ 22.144] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 22.148] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 22.154] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 22.158] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 22.162] I (557) spi_flash: detected chip: generic
+[ 22.166] I (560) spi_flash: flash io: dio
+[ 22.170] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 22.179] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 22.181] I (577) main_task: Started on CPU0
+[ 22.185] I (580) main_task: Calling app_main()
+[ 22.191] I (589) pp: pp rom version: 5b8dcfa
+[ 22.193] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 22.199] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 22.201] I (599) wifi:wifi firmware version: e12a754
+[ 22.205] I (600) wifi:wifi certification version: v7.0
+[ 22.210] I (604) wifi:config NVS flash: enabled
+[ 22.214] I (608) wifi:config nano formatting: disabled
+[ 22.220] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 22.226] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 22.230] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 22.234] I (627) wifi:Init management short buffer num: 32
+[ 22.238] I (632) wifi:Init dynamic tx buffer num: 32
+[ 22.242] I (636) wifi:Init static tx FG buffer num: 2
+[ 22.247] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 22.251] I (646) wifi:Init static rx buffer num: 10
+[ 22.255] I (649) wifi:Init dynamic rx buffer num: 32
+[ 22.257] I (654) wifi_init: rx ba win: 6
+[ 22.261] I (656) wifi_init: accept mbox: 6
+[ 22.263] I (659) wifi_init: tcpip mbox: 32
+[ 22.267] I (662) wifi_init: udp mbox: 6
+[ 22.269] I (665) wifi_init: tcp mbox: 6
+[ 22.273] I (668) wifi_init: tcp tx win: 5760
+[ 22.276] I (671) wifi_init: tcp rx win: 5760
+[ 22.280] I (674) wifi_init: tcp mss: 1440
+[ 22.282] I (677) wifi_init: WiFi IRAM OP enabled
+[ 22.286] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 22.290] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 22.298] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 22.348] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 22.348] I (745) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 22.348] 
+[ 22.348] I (746) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 22.350] I (746) wifi:enable tsf
+[ 22.352] I (749) wifi:Set ps type: 0, coexist: 0
+[ 22.352] 
+[ 22.360] W (751) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 22.366] I (758) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 22.449] I (846) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 22.449] I (846) main_task: Returned from app_main()
+[ 22.647] I (1044) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 22.668] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":390465,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 24.502] >>> !sem_adc
+[ 24.545] I (2944) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5212 us
+[ 25.079] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":506,"comando":"RECUPERAR","parametros":{}}
+[ 25.083] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":506,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2924394}
+[ 25.104] I (3502) wifi:flush txq
+[ 25.104] I (3503) wifi:stop sw txq
+[ 25.104] I (3503) wifi:lmac stop hw txq
+[ 25.112] ESP-ROM:esp32c6-20220919
+[ 25.112] Build:Sep 19 2022
+[ 25.113] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 25.115] Saved PC:0x4001975a
+[ 25.115] SPIWP:0xee
+[ 25.115] mode:DIO, clock div:2
+[ 25.117] load:0x40875730,len:0x1648
+[ 25.119] load:0x4086b910,len:0xdbc
+[ 25.121] load:0x4086e610,len:0x31f0
+[ 25.127] entry 0x4086b91a
+[ 25.135] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 25.135] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 25.135] I (23) boot: chip revision: v0.2
+[ 25.137] I (24) boot: efuse block revision: v0.3
+[ 25.141] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 25.145] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 25.150] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 25.154] I (37) boot: Enabling RNG early entropy source...
+[ 25.156] I (41) boot: Partition Table:
+[ 25.162] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 25.168] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 25.176] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 25.182] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 25.184] I (70) boot: End of partition table
+[ 25.193] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 25.244] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 25.273] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 25.544] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 25.569] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 25.589] I (477) boot: Loaded app from partition at offset 0x10000
+[ 25.592] I (478) boot: Disabling RNG early entropy source...
+[ 25.600] I (488) cpu_start: Unicore app
+[ 25.608] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 25.610] I (497) cpu_start: Pro cpu start user code
+[ 25.610] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 25.615] I (499) app_init: Application information:
+[ 25.619] I (503) app_init: Project name:     modulo1
+[ 25.623] I (507) app_init: App version:      1
+[ 25.627] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 25.631] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 25.636] I (519) app_init: ESP-IDF:          v6.1
+[ 25.640] I (523) efuse_init: Min chip rev:     v0.0
+[ 25.644] I (527) efuse_init: Max chip rev:     v0.99
+[ 25.646] I (531) efuse_init: Chip rev:         v0.2
+[ 25.652] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 25.658] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 25.663] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 25.669] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 25.673] I (557) spi_flash: detected chip: generic
+[ 25.675] I (560) spi_flash: flash io: dio
+[ 25.681] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 25.687] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 25.692] I (577) main_task: Started on CPU0
+[ 25.696] I (580) main_task: Calling app_main()
+[ 25.702] I (589) pp: pp rom version: 5b8dcfa
+[ 25.702] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 25.708] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 25.712] I (599) wifi:wifi firmware version: e12a754
+[ 25.716] I (600) wifi:wifi certification version: v7.0
+[ 25.720] I (604) wifi:config NVS flash: enabled
+[ 25.724] I (608) wifi:config nano formatting: disabled
+[ 25.731] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 25.735] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 25.739] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 25.745] I (627) wifi:Init management short buffer num: 32
+[ 25.747] I (632) wifi:Init dynamic tx buffer num: 32
+[ 25.751] I (636) wifi:Init static tx FG buffer num: 2
+[ 25.757] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 25.762] I (646) wifi:Init static rx buffer num: 10
+[ 25.766] I (649) wifi:Init dynamic rx buffer num: 32
+[ 25.768] I (654) wifi_init: rx ba win: 6
+[ 25.772] I (656) wifi_init: accept mbox: 6
+[ 25.774] I (659) wifi_init: tcpip mbox: 32
+[ 25.778] I (662) wifi_init: udp mbox: 6
+[ 25.780] I (665) wifi_init: tcp mbox: 6
+[ 25.784] I (668) wifi_init: tcp tx win: 5760
+[ 25.786] I (671) wifi_init: tcp rx win: 5760
+[ 25.790] I (674) wifi_init: tcp mss: 1440
+[ 25.792] I (677) wifi_init: WiFi IRAM OP enabled
+[ 25.797] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 25.801] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 25.809] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 25.856] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 25.856] I (744) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 25.856] 
+[ 25.859] I (745) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 25.859] I (745) wifi:enable tsf
+[ 25.863] I (749) wifi:Set ps type: 0, coexist: 0
+[ 25.863] 
+[ 25.869] W (750) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 25.875] I (757) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 25.958] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 25.958] I (845) main_task: Returned from app_main()
+[ 26.156] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 26.177] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":389276,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 28.001] >>> !sem_adc
+[ 28.055] I (2943) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5465 us
+[ 28.591] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":507,"comando":"RECUPERAR","parametros":{}}
+[ 28.598] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":507,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2928403}
+[ 28.618] I (3506) wifi:flush txq
+[ 28.618] I (3507) wifi:stop sw txq
+[ 28.618] I (3507) wifi:lmac stop hw txq
+[ 28.627] ESP-ROM:esp32c6-20220919
+[ 28.627] Build:Sep 19 2022
+[ 28.627] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 28.629] Saved PC:0x4001975a
+[ 28.629] SPIWP:0xee
+[ 28.629] mode:DIO, clock div:2
+[ 28.631] load:0x40875730,len:0x1648
+[ 28.633] load:0x4086b910,len:0xdbc
+[ 28.635] load:0x4086e610,len:0x31f0
+[ 28.641] entry 0x4086b91a
+[ 28.650] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 28.650] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 28.650] I (23) boot: chip revision: v0.2
+[ 28.652] I (24) boot: efuse block revision: v0.3
+[ 28.656] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 28.660] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 28.664] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 28.668] I (37) boot: Enabling RNG early entropy source...
+[ 28.670] I (41) boot: Partition Table:
+[ 28.677] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 28.683] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 28.689] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 28.695] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 28.700] I (70) boot: End of partition table
+[ 28.708] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 28.759] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 28.786] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 29.058] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 29.082] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 29.105] I (477) boot: Loaded app from partition at offset 0x10000
+[ 29.105] I (478) boot: Disabling RNG early entropy source...
+[ 29.115] I (488) cpu_start: Unicore app
+[ 29.123] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 29.123] I (497) cpu_start: Pro cpu start user code
+[ 29.125] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 29.130] I (499) app_init: Application information:
+[ 29.134] I (503) app_init: Project name:     modulo1
+[ 29.136] I (507) app_init: App version:      1
+[ 29.142] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 29.146] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 29.150] I (519) app_init: ESP-IDF:          v6.1
+[ 29.154] I (523) efuse_init: Min chip rev:     v0.0
+[ 29.158] I (527) efuse_init: Max chip rev:     v0.99
+[ 29.160] I (531) efuse_init: Chip rev:         v0.2
+[ 29.167] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 29.173] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 29.179] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 29.183] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 29.187] I (557) spi_flash: detected chip: generic
+[ 29.189] I (560) spi_flash: flash io: dio
+[ 29.195] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 29.204] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 29.206] I (577) main_task: Started on CPU0
+[ 29.210] I (580) main_task: Calling app_main()
+[ 29.216] I (589) pp: pp rom version: 5b8dcfa
+[ 29.216] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 29.222] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 29.226] I (599) wifi:wifi firmware version: e12a754
+[ 29.230] I (600) wifi:wifi certification version: v7.0
+[ 29.234] I (604) wifi:config NVS flash: enabled
+[ 29.239] I (608) wifi:config nano formatting: disabled
+[ 29.245] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 29.249] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 29.253] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 29.259] I (627) wifi:Init management short buffer num: 32
+[ 29.261] I (632) wifi:Init dynamic tx buffer num: 32
+[ 29.265] I (636) wifi:Init static tx FG buffer num: 2
+[ 29.272] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 29.276] I (646) wifi:Init static rx buffer num: 10
+[ 29.280] I (649) wifi:Init dynamic rx buffer num: 32
+[ 29.282] I (654) wifi_init: rx ba win: 6
+[ 29.286] I (656) wifi_init: accept mbox: 6
+[ 29.288] I (659) wifi_init: tcpip mbox: 32
+[ 29.292] I (662) wifi_init: udp mbox: 6
+[ 29.294] I (665) wifi_init: tcp mbox: 6
+[ 29.299] I (668) wifi_init: tcp tx win: 5760
+[ 29.301] I (671) wifi_init: tcp rx win: 5760
+[ 29.305] I (674) wifi_init: tcp mss: 1440
+[ 29.307] I (677) wifi_init: WiFi IRAM OP enabled
+[ 29.311] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 29.315] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 29.323] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 29.371] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 29.371] I (743) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 29.371] 
+[ 29.371] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 29.373] I (744) wifi:enable tsf
+[ 29.375] I (748) wifi:Set ps type: 0, coexist: 0
+[ 29.375] 
+[ 29.383] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 29.389] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 29.470] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 29.472] I (845) main_task: Returned from app_main()
+[ 29.668] I (1042) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 29.691] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388806,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 31.502] >>> !sem_adc
+[ 31.570] I (2942) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5529 us
+[ 32.106] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":508,"comando":"RECUPERAR","parametros":{}}
+[ 32.110] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":508,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2926397}
+[ 32.131] I (3504) wifi:flush txq
+[ 32.131] I (3505) wifi:stop sw txq
+[ 32.131] I (3505) wifi:lmac stop hw txq
+[ 32.139] ESP-ROM:esp32c6-20220919
+[ 32.139] Build:Sep 19 2022
+[ 32.139] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 32.141] Saved PC:0x4001975a
+[ 32.141] SPIWP:0xee
+[ 32.141] mode:DIO, clock div:2
+[ 32.143] load:0x40875730,len:0x1648
+[ 32.145] load:0x4086b910,len:0xdbc
+[ 32.148] load:0x4086e610,len:0x31f0
+[ 32.154] entry 0x4086b91a
+[ 32.162] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 32.162] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 32.164] I (23) boot: chip revision: v0.2
+[ 32.164] I (24) boot: efuse block revision: v0.3
+[ 32.168] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 32.172] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 32.176] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 32.181] I (37) boot: Enabling RNG early entropy source...
+[ 32.183] I (41) boot: Partition Table:
+[ 32.189] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 32.195] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 32.201] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 32.210] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 32.212] I (70) boot: End of partition table
+[ 32.220] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 32.272] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 32.299] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 32.570] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 32.594] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 32.617] I (477) boot: Loaded app from partition at offset 0x10000
+[ 32.617] I (478) boot: Disabling RNG early entropy source...
+[ 32.627] I (488) cpu_start: Unicore app
+[ 32.635] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 32.636] I (497) cpu_start: Pro cpu start user code
+[ 32.638] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 32.642] I (499) app_init: Application information:
+[ 32.646] I (503) app_init: Project name:     modulo1
+[ 32.650] I (507) app_init: App version:      1
+[ 32.654] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 32.658] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 32.662] I (519) app_init: ESP-IDF:          v6.1
+[ 32.666] I (523) efuse_init: Min chip rev:     v0.0
+[ 32.670] I (527) efuse_init: Max chip rev:     v0.99
+[ 32.675] I (531) efuse_init: Chip rev:         v0.2
+[ 32.681] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 32.685] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 32.691] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 32.695] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 32.699] I (557) spi_flash: detected chip: generic
+[ 32.703] I (560) spi_flash: flash io: dio
+[ 32.710] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 32.716] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 32.718] I (577) main_task: Started on CPU0
+[ 32.722] I (580) main_task: Calling app_main()
+[ 32.728] I (589) pp: pp rom version: 5b8dcfa
+[ 32.730] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 32.736] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 32.738] I (599) wifi:wifi firmware version: e12a754
+[ 32.743] I (600) wifi:wifi certification version: v7.0
+[ 32.747] I (604) wifi:config NVS flash: enabled
+[ 32.751] I (608) wifi:config nano formatting: disabled
+[ 32.757] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 32.763] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 32.767] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 32.771] I (627) wifi:Init management short buffer num: 32
+[ 32.775] I (632) wifi:Init dynamic tx buffer num: 32
+[ 32.780] I (636) wifi:Init static tx FG buffer num: 2
+[ 32.784] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 32.788] I (646) wifi:Init static rx buffer num: 10
+[ 32.792] I (649) wifi:Init dynamic rx buffer num: 32
+[ 32.796] I (654) wifi_init: rx ba win: 6
+[ 32.798] I (656) wifi_init: accept mbox: 6
+[ 32.802] I (659) wifi_init: tcpip mbox: 32
+[ 32.804] I (662) wifi_init: udp mbox: 6
+[ 32.806] I (665) wifi_init: tcp mbox: 6
+[ 32.810] I (668) wifi_init: tcp tx win: 5760
+[ 32.813] I (671) wifi_init: tcp rx win: 5760
+[ 32.817] I (674) wifi_init: tcp mss: 1440
+[ 32.821] I (677) wifi_init: WiFi IRAM OP enabled
+[ 32.823] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 32.827] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 32.837] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 32.883] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 32.883] I (744) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 32.883] 
+[ 32.885] I (745) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 32.885] I (745) wifi:enable tsf
+[ 32.889] I (748) wifi:Set ps type: 0, coexist: 0
+[ 32.889] 
+[ 32.895] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 32.902] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 32.984] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 32.984] I (845) main_task: Returned from app_main()
+[ 33.183] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 33.204] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388963,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 35.001] >>> !sem_adc
+[ 35.083] I (2943) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5435 us
+[ 35.618] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":509,"comando":"RECUPERAR","parametros":{}}
+[ 35.624] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":509,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2928396}
+[ 35.645] I (3506) wifi:flush txq
+[ 35.645] I (3507) wifi:stop sw txq
+[ 35.645] I (3507) wifi:lmac stop hw txq
+[ 35.654] ESP-ROM:esp32c6-20220919
+[ 35.654] Build:Sep 19 2022
+[ 35.654] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 35.656] Saved PC:0x4001975a
+[ 35.656] SPIWP:0xee
+[ 35.656] mode:DIO, clock div:2
+[ 35.658] load:0x40875730,len:0x1648
+[ 35.660] load:0x4086b910,len:0xdbc
+[ 35.662] load:0x4086e610,len:0x31f0
+[ 35.668] entry 0x4086b91a
+[ 35.676] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 35.676] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 35.676] I (23) boot: chip revision: v0.2
+[ 35.679] I (24) boot: efuse block revision: v0.3
+[ 35.683] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 35.687] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 35.691] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 35.695] I (37) boot: Enabling RNG early entropy source...
+[ 35.697] I (41) boot: Partition Table:
+[ 35.704] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 35.710] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 35.716] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 35.722] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 35.727] I (70) boot: End of partition table
+[ 35.733] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 35.787] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 35.814] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 36.084] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 36.109] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 36.131] I (477) boot: Loaded app from partition at offset 0x10000
+[ 36.131] I (478) boot: Disabling RNG early entropy source...
+[ 36.142] I (488) cpu_start: Unicore app
+[ 36.150] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 36.150] I (497) cpu_start: Pro cpu start user code
+[ 36.152] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 36.156] I (499) app_init: Application information:
+[ 36.160] I (503) app_init: Project name:     modulo1
+[ 36.164] I (507) app_init: App version:      1
+[ 36.169] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 36.173] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 36.177] I (519) app_init: ESP-IDF:          v6.1
+[ 36.181] I (523) efuse_init: Min chip rev:     v0.0
+[ 36.185] I (527) efuse_init: Max chip rev:     v0.99
+[ 36.189] I (531) efuse_init: Chip rev:         v0.2
+[ 36.195] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 36.199] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 36.206] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 36.210] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 36.214] I (557) spi_flash: detected chip: generic
+[ 36.216] I (560) spi_flash: flash io: dio
+[ 36.222] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 36.230] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 36.232] I (577) main_task: Started on CPU0
+[ 36.237] I (580) main_task: Calling app_main()
+[ 36.243] I (589) pp: pp rom version: 5b8dcfa
+[ 36.245] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 36.251] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 36.253] I (599) wifi:wifi firmware version: e12a754
+[ 36.257] I (600) wifi:wifi certification version: v7.0
+[ 36.261] I (604) wifi:config NVS flash: enabled
+[ 36.265] I (608) wifi:config nano formatting: disabled
+[ 36.272] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 36.276] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 36.282] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 36.286] I (627) wifi:Init management short buffer num: 32
+[ 36.290] I (632) wifi:Init dynamic tx buffer num: 32
+[ 36.292] I (636) wifi:Init static tx FG buffer num: 2
+[ 36.298] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 36.303] I (646) wifi:Init static rx buffer num: 10
+[ 36.307] I (649) wifi:Init dynamic rx buffer num: 32
+[ 36.309] I (654) wifi_init: rx ba win: 6
+[ 36.313] I (656) wifi_init: accept mbox: 6
+[ 36.315] I (659) wifi_init: tcpip mbox: 32
+[ 36.319] I (662) wifi_init: udp mbox: 6
+[ 36.321] I (665) wifi_init: tcp mbox: 6
+[ 36.325] I (668) wifi_init: tcp tx win: 5760
+[ 36.327] I (671) wifi_init: tcp rx win: 5760
+[ 36.332] I (674) wifi_init: tcp mss: 1440
+[ 36.334] I (677) wifi_init: WiFi IRAM OP enabled
+[ 36.338] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 36.342] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 36.350] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 36.397] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 36.397] I (743) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 36.397] 
+[ 36.397] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 36.400] I (745) wifi:enable tsf
+[ 36.402] I (748) wifi:Set ps type: 0, coexist: 0
+[ 36.402] 
+[ 36.410] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 36.416] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 36.497] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 36.499] I (844) main_task: Returned from app_main()
+[ 36.697] I (1042) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 36.718] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388589,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 38.500] >>> !sem_adc
+[ 38.595] I (2942) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5217 us
+[ 39.132] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":510,"comando":"RECUPERAR","parametros":{}}
+[ 39.134] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":510,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2923393}
+[ 39.154] I (3501) wifi:flush txq
+[ 39.154] I (3502) wifi:stop sw txq
+[ 39.157] I (3502) wifi:lmac stop hw txq
+[ 39.163] ESP-ROM:esp32c6-20220919
+[ 39.163] Build:Sep 19 2022
+[ 39.165] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 39.165] Saved PC:0x4001975a
+[ 39.165] SPIWP:0xee
+[ 39.165] mode:DIO, clock div:2
+[ 39.167] load:0x40875730,len:0x1648
+[ 39.171] load:0x4086b910,len:0xdbc
+[ 39.173] load:0x4086e610,len:0x31f0
+[ 39.179] entry 0x4086b91a
+[ 39.185] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 39.185] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 39.187] I (23) boot: chip revision: v0.2
+[ 39.187] I (24) boot: efuse block revision: v0.3
+[ 39.192] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 39.196] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 39.200] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 39.204] I (37) boot: Enabling RNG early entropy source...
+[ 39.206] I (41) boot: Partition Table:
+[ 39.213] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 39.219] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 39.227] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 39.233] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 39.235] I (70) boot: End of partition table
+[ 39.243] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 39.295] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 39.323] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 39.594] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 39.619] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 39.640] I (477) boot: Loaded app from partition at offset 0x10000
+[ 39.642] I (478) boot: Disabling RNG early entropy source...
+[ 39.651] I (488) cpu_start: Unicore app
+[ 39.661] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 39.661] I (497) cpu_start: Pro cpu start user code
+[ 39.663] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 39.665] I (499) app_init: Application information:
+[ 39.669] I (503) app_init: Project name:     modulo1
+[ 39.673] I (507) app_init: App version:      1
+[ 39.677] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 39.682] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 39.686] I (519) app_init: ESP-IDF:          v6.1
+[ 39.690] I (523) efuse_init: Min chip rev:     v0.0
+[ 39.694] I (527) efuse_init: Max chip rev:     v0.99
+[ 39.698] I (531) efuse_init: Chip rev:         v0.2
+[ 39.704] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 39.708] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 39.715] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 39.721] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 39.723] I (557) spi_flash: detected chip: generic
+[ 39.727] I (560) spi_flash: flash io: dio
+[ 39.733] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 39.739] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 39.743] I (577) main_task: Started on CPU0
+[ 39.745] I (580) main_task: Calling app_main()
+[ 39.752] I (589) pp: pp rom version: 5b8dcfa
+[ 39.754] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 39.760] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 39.762] I (599) wifi:wifi firmware version: e12a754
+[ 39.766] I (600) wifi:wifi certification version: v7.0
+[ 39.771] I (604) wifi:config NVS flash: enabled
+[ 39.775] I (608) wifi:config nano formatting: disabled
+[ 39.781] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 39.785] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 39.790] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 39.794] I (627) wifi:Init management short buffer num: 32
+[ 39.798] I (632) wifi:Init dynamic tx buffer num: 32
+[ 39.802] I (636) wifi:Init static tx FG buffer num: 2
+[ 39.808] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 39.813] I (646) wifi:Init static rx buffer num: 10
+[ 39.817] I (649) wifi:Init dynamic rx buffer num: 32
+[ 39.819] I (654) wifi_init: rx ba win: 6
+[ 39.823] I (656) wifi_init: accept mbox: 6
+[ 39.825] I (659) wifi_init: tcpip mbox: 32
+[ 39.827] I (662) wifi_init: udp mbox: 6
+[ 39.831] I (665) wifi_init: tcp mbox: 6
+[ 39.833] I (668) wifi_init: tcp tx win: 5760
+[ 39.837] I (671) wifi_init: tcp rx win: 5760
+[ 39.839] I (674) wifi_init: tcp mss: 1440
+[ 39.843] I (677) wifi_init: WiFi IRAM OP enabled
+[ 39.848] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 39.852] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 39.860] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 39.907] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 39.907] I (743) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 39.907] 
+[ 39.907] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 39.907] I (744) wifi:enable tsf
+[ 39.911] I (748) wifi:Set ps type: 0, coexist: 0
+[ 39.911] 
+[ 39.918] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 39.926] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 40.006] I (843) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 40.008] I (844) main_task: Returned from app_main()
+[ 40.206] I (1042) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 40.226] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388145,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 42.002] >>> !sem_adc
+[ 42.105] I (2942) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5693 us
+[ 42.644] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":511,"comando":"RECUPERAR","parametros":{}}
+[ 42.648] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":511,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2928394}
+[ 42.669] I (3506) wifi:flush txq
+[ 42.669] I (3507) wifi:stop sw txq
+[ 42.671] I (3507) wifi:lmac stop hw txq
+[ 42.677] ESP-ROM:esp32c6-20220919
+[ 42.677] Build:Sep 19 2022
+[ 42.679] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 42.679] Saved PC:0x4001975a
+[ 42.679] SPIWP:0xee
+[ 42.679] mode:DIO, clock div:2
+[ 42.681] load:0x40875730,len:0x1648
+[ 42.685] load:0x4086b910,len:0xdbc
+[ 42.687] load:0x4086e610,len:0x31f0
+[ 42.694] entry 0x4086b91a
+[ 42.700] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 42.700] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 42.702] I (23) boot: chip revision: v0.2
+[ 42.702] I (24) boot: efuse block revision: v0.3
+[ 42.706] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 42.710] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 42.714] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 42.718] I (37) boot: Enabling RNG early entropy source...
+[ 42.720] I (41) boot: Partition Table:
+[ 42.726] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 42.735] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 42.741] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 42.747] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 42.751] I (70) boot: End of partition table
+[ 42.757] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 42.811] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 42.837] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 43.109] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 43.133] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 43.156] I (477) boot: Loaded app from partition at offset 0x10000
+[ 43.156] I (478) boot: Disabling RNG early entropy source...
+[ 43.166] I (488) cpu_start: Unicore app
+[ 43.175] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 43.175] I (497) cpu_start: Pro cpu start user code
+[ 43.177] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 43.181] I (499) app_init: Application information:
+[ 43.185] I (503) app_init: Project name:     modulo1
+[ 43.187] I (507) app_init: App version:      1
+[ 43.193] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 43.197] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 43.201] I (519) app_init: ESP-IDF:          v6.1
+[ 43.204] I (523) efuse_init: Min chip rev:     v0.0
+[ 43.208] I (527) efuse_init: Max chip rev:     v0.99
+[ 43.212] I (531) efuse_init: Chip rev:         v0.2
+[ 43.218] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 43.224] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 43.228] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 43.234] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 43.239] I (557) spi_flash: detected chip: generic
+[ 43.241] I (560) spi_flash: flash io: dio
+[ 43.247] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 43.253] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 43.257] I (577) main_task: Started on CPU0
+[ 43.259] I (580) main_task: Calling app_main()
+[ 43.267] I (589) pp: pp rom version: 5b8dcfa
+[ 43.267] I (590) net80211: net80211 rom version: 5b8dcfa
+[ 43.274] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 43.278] I (599) wifi:wifi firmware version: e12a754
+[ 43.282] I (600) wifi:wifi certification version: v7.0
+[ 43.286] I (604) wifi:config NVS flash: enabled
+[ 43.290] I (608) wifi:config nano formatting: disabled
+[ 43.296] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 43.301] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 43.305] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 43.309] I (627) wifi:Init management short buffer num: 32
+[ 43.313] I (632) wifi:Init dynamic tx buffer num: 32
+[ 43.317] I (636) wifi:Init static tx FG buffer num: 2
+[ 43.323] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 43.327] I (646) wifi:Init static rx buffer num: 10
+[ 43.331] I (649) wifi:Init dynamic rx buffer num: 32
+[ 43.333] I (654) wifi_init: rx ba win: 6
+[ 43.338] I (656) wifi_init: accept mbox: 6
+[ 43.340] I (659) wifi_init: tcpip mbox: 32
+[ 43.342] I (662) wifi_init: udp mbox: 6
+[ 43.346] I (665) wifi_init: tcp mbox: 6
+[ 43.348] I (668) wifi_init: tcp tx win: 5760
+[ 43.352] I (671) wifi_init: tcp rx win: 5760
+[ 43.354] I (674) wifi_init: tcp mss: 1440
+[ 43.358] I (677) wifi_init: WiFi IRAM OP enabled
+[ 43.362] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 43.366] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 43.375] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 43.420] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 43.420] I (743) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+[ 43.428] I (751) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 43.428] 
+[ 43.430] I (752) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 43.432] I (752) wifi:enable tsf
+[ 43.434] I (757) wifi:Set ps type: 0, coexist: 0
+[ 43.434] 
+[ 43.443] W (758) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 43.449] I (765) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 43.531] I (852) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 43.531] I (853) main_task: Returned from app_main()
+[ 43.729] I (1051) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 43.750] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":397321,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 45.502] >>> !sem_adc
+[ 45.529] I (2851) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5520 us
+[ 46.156] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":512,"comando":"RECUPERAR","parametros":{}}
+[ 46.161] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":512,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2925405}
+[ 46.181] I (3503) wifi:flush txq
+[ 46.181] I (3503) wifi:stop sw txq
+[ 46.181] I (3504) wifi:lmac stop hw txq
+[ 46.190] ESP-ROM:esp32c6-20220919
+[ 46.190] Build:Sep 19 2022
+[ 46.190] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 46.190] Saved PC:0x4001975a
+[ 46.192] SPIWP:0xee
+[ 46.192] mode:DIO, clock div:2
+[ 46.194] load:0x40875730,len:0x1648
+[ 46.196] load:0x4086b910,len:0xdbc
+[ 46.198] load:0x4086e610,len:0x31f0
+[ 46.204] entry 0x4086b91a
+[ 46.210] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 46.212] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 46.212] I (23) boot: chip revision: v0.2
+[ 46.214] I (24) boot: efuse block revision: v0.3
+[ 46.218] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 46.223] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 46.225] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 46.231] I (37) boot: Enabling RNG early entropy source...
+[ 46.233] I (41) boot: Partition Table:
+[ 46.239] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 46.245] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 46.251] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 46.257] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 46.262] I (70) boot: End of partition table
+[ 46.270] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 46.321] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 46.350] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 46.620] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 46.645] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 46.666] I (477) boot: Loaded app from partition at offset 0x10000
+[ 46.668] I (478) boot: Disabling RNG early entropy source...
+[ 46.676] I (488) cpu_start: Unicore app
+[ 46.686] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 46.686] I (497) cpu_start: Pro cpu start user code
+[ 46.688] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 46.693] I (499) app_init: Application information:
+[ 46.695] I (503) app_init: Project name:     modulo1
+[ 46.699] I (507) app_init: App version:      1
+[ 46.705] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 46.709] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 46.711] I (519) app_init: ESP-IDF:          v6.1
+[ 46.715] I (523) efuse_init: Min chip rev:     v0.0
+[ 46.720] I (527) efuse_init: Max chip rev:     v0.99
+[ 46.724] I (531) efuse_init: Chip rev:         v0.2
+[ 46.730] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 46.734] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 46.740] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 46.745] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 46.749] I (557) spi_flash: detected chip: generic
+[ 46.753] I (560) spi_flash: flash io: dio
+[ 46.759] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 46.765] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 46.769] I (577) main_task: Started on CPU0
+[ 46.771] I (580) main_task: Calling app_main()
+[ 46.777] I (588) pp: pp rom version: 5b8dcfa
+[ 46.780] I (589) net80211: net80211 rom version: 5b8dcfa
+[ 46.786] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 46.790] I (600) wifi:wifi firmware version: e12a754
+[ 46.794] I (600) wifi:wifi certification version: v7.0
+[ 46.796] I (604) wifi:config NVS flash: enabled
+[ 46.800] I (608) wifi:config nano formatting: disabled
+[ 46.806] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 46.812] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 46.817] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 46.821] I (627) wifi:Init management short buffer num: 32
+[ 46.825] I (632) wifi:Init dynamic tx buffer num: 32
+[ 46.829] I (636) wifi:Init static tx FG buffer num: 2
+[ 46.835] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 46.837] I (646) wifi:Init static rx buffer num: 10
+[ 46.841] I (649) wifi:Init dynamic rx buffer num: 32
+[ 46.846] I (654) wifi_init: rx ba win: 6
+[ 46.848] I (656) wifi_init: accept mbox: 6
+[ 46.852] I (659) wifi_init: tcpip mbox: 32
+[ 46.854] I (662) wifi_init: udp mbox: 6
+[ 46.856] I (665) wifi_init: tcp mbox: 6
+[ 46.860] I (668) wifi_init: tcp tx win: 5760
+[ 46.862] I (671) wifi_init: tcp rx win: 5760
+[ 46.866] I (674) wifi_init: tcp mss: 1440
+[ 46.871] I (677) wifi_init: WiFi IRAM OP enabled
+[ 46.873] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 46.877] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 46.885] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 46.933] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 46.933] I (744) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 46.933] 
+[ 46.933] I (745) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 46.935] I (745) wifi:enable tsf
+[ 46.937] I (748) wifi:Set ps type: 0, coexist: 0
+[ 46.939] 
+[ 46.946] W (750) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 46.952] I (757) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 47.033] I (845) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 47.035] I (845) main_task: Returned from app_main()
+[ 47.233] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 47.254] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":389505,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 49.001] >>> !sem_adc
+[ 49.032] I (2843) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 6024 us
+[ 49.671] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":513,"comando":"RECUPERAR","parametros":{}}
+[ 49.676] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":513,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2929404}
+[ 49.696] I (3507) wifi:flush txq
+[ 49.696] I (3507) wifi:stop sw txq
+[ 49.696] I (3508) wifi:lmac stop hw txq
+[ 49.705] ESP-ROM:esp32c6-20220919
+[ 49.705] Build:Sep 19 2022
+[ 49.705] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 49.705] Saved PC:0x4001975a
+[ 49.707] SPIWP:0xee
+[ 49.707] mode:DIO, clock div:2
+[ 49.709] load:0x40875730,len:0x1648
+[ 49.711] load:0x4086b910,len:0xdbc
+[ 49.713] load:0x4086e610,len:0x31f0
+[ 49.719] entry 0x4086b91a
+[ 49.725] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 49.727] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 49.727] I (23) boot: chip revision: v0.2
+[ 49.730] I (24) boot: efuse block revision: v0.3
+[ 49.734] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 49.738] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 49.740] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 49.746] I (37) boot: Enabling RNG early entropy source...
+[ 49.748] I (41) boot: Partition Table:
+[ 49.754] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 49.760] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 49.767] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 49.775] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 49.777] I (70) boot: End of partition table
+[ 49.785] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 49.837] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 49.865] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 50.136] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 50.160] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 50.183] I (477) boot: Loaded app from partition at offset 0x10000
+[ 50.183] I (478) boot: Disabling RNG early entropy source...
+[ 50.192] I (488) cpu_start: Unicore app
+[ 50.202] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 50.202] I (497) cpu_start: Pro cpu start user code
+[ 50.204] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 50.206] I (499) app_init: Application information:
+[ 50.210] I (503) app_init: Project name:     modulo1
+[ 50.214] I (507) app_init: App version:      1
+[ 50.219] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 50.223] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 50.227] I (519) app_init: ESP-IDF:          v6.1
+[ 50.231] I (523) efuse_init: Min chip rev:     v0.0
+[ 50.235] I (527) efuse_init: Max chip rev:     v0.99
+[ 50.239] I (531) efuse_init: Chip rev:         v0.2
+[ 50.246] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 50.250] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 50.256] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 50.260] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 50.265] I (557) spi_flash: detected chip: generic
+[ 50.269] I (560) spi_flash: flash io: dio
+[ 50.273] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 50.281] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 50.283] I (577) main_task: Started on CPU0
+[ 50.287] I (580) main_task: Calling app_main()
+[ 50.294] I (588) pp: pp rom version: 5b8dcfa
+[ 50.294] I (589) net80211: net80211 rom version: 5b8dcfa
+[ 50.300] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 50.304] I (600) wifi:wifi firmware version: e12a754
+[ 50.308] I (600) wifi:wifi certification version: v7.0
+[ 50.312] I (604) wifi:config NVS flash: enabled
+[ 50.317] I (608) wifi:config nano formatting: disabled
+[ 50.323] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 50.327] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 50.331] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 50.335] I (627) wifi:Init management short buffer num: 32
+[ 50.340] I (632) wifi:Init dynamic tx buffer num: 32
+[ 50.344] I (636) wifi:Init static tx FG buffer num: 2
+[ 50.350] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 50.354] I (646) wifi:Init static rx buffer num: 10
+[ 50.358] I (649) wifi:Init dynamic rx buffer num: 32
+[ 50.360] I (654) wifi_init: rx ba win: 6
+[ 50.363] I (656) wifi_init: accept mbox: 6
+[ 50.367] I (659) wifi_init: tcpip mbox: 32
+[ 50.369] I (662) wifi_init: udp mbox: 6
+[ 50.373] I (665) wifi_init: tcp mbox: 6
+[ 50.375] I (668) wifi_init: tcp tx win: 5760
+[ 50.379] I (671) wifi_init: tcp rx win: 5760
+[ 50.381] I (674) wifi_init: tcp mss: 1440
+[ 50.385] I (677) wifi_init: WiFi IRAM OP enabled
+[ 50.390] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 50.394] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 50.402] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 50.448] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 50.448] I (743) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 50.448] 
+[ 50.450] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 50.450] I (745) wifi:enable tsf
+[ 50.454] I (748) wifi:Set ps type: 0, coexist: 0
+[ 50.454] 
+[ 50.460] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 50.466] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 50.549] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 50.549] I (845) main_task: Returned from app_main()
+[ 50.747] I (1042) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 50.767] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388817,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 52.501] >>> !sem_adc
+[ 52.547] I (2842) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5431 us
+[ 53.183] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":514,"comando":"RECUPERAR","parametros":{}}
+[ 53.191] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":514,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2929394}
+[ 53.212] I (3507) wifi:flush txq
+[ 53.212] I (3508) wifi:stop sw txq
+[ 53.212] I (3508) wifi:lmac stop hw txq
+[ 53.220] ESP-ROM:esp32c6-20220919
+[ 53.220] Build:Sep 19 2022
+[ 53.220] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 53.220] Saved PC:0x4001975a
+[ 53.222] SPIWP:0xee
+[ 53.222] mode:DIO, clock div:2
+[ 53.224] load:0x40875730,len:0x1648
+[ 53.226] load:0x4086b910,len:0xdbc
+[ 53.228] load:0x4086e610,len:0x31f0
+[ 53.235] entry 0x4086b91a
+[ 53.243] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 53.243] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 53.243] I (23) boot: chip revision: v0.2
+[ 53.245] I (24) boot: efuse block revision: v0.3
+[ 53.249] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 53.253] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 53.257] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 53.262] I (37) boot: Enabling RNG early entropy source...
+[ 53.264] I (41) boot: Partition Table:
+[ 53.270] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 53.276] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 53.282] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 53.288] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 53.292] I (70) boot: End of partition table
+[ 53.301] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 53.352] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 53.379] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 53.651] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 53.676] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 53.699] I (477) boot: Loaded app from partition at offset 0x10000
+[ 53.699] I (478) boot: Disabling RNG early entropy source...
+[ 53.709] I (488) cpu_start: Unicore app
+[ 53.717] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 53.717] I (497) cpu_start: Pro cpu start user code
+[ 53.720] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 53.722] I (499) app_init: Application information:
+[ 53.726] I (503) app_init: Project name:     modulo1
+[ 53.730] I (507) app_init: App version:      1
+[ 53.734] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 53.738] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 53.743] I (519) app_init: ESP-IDF:          v6.1
+[ 53.747] I (523) efuse_init: Min chip rev:     v0.0
+[ 53.751] I (527) efuse_init: Max chip rev:     v0.99
+[ 53.755] I (531) efuse_init: Chip rev:         v0.2
+[ 53.761] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 53.766] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 53.772] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 53.776] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 53.780] I (557) spi_flash: detected chip: generic
+[ 53.782] I (560) spi_flash: flash io: dio
+[ 53.789] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 53.795] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 53.799] I (577) main_task: Started on CPU0
+[ 53.803] I (580) main_task: Calling app_main()
+[ 53.808] I (588) pp: pp rom version: 5b8dcfa
+[ 53.810] I (589) net80211: net80211 rom version: 5b8dcfa
+[ 53.816] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 53.820] I (600) wifi:wifi firmware version: e12a754
+[ 53.824] I (600) wifi:wifi certification version: v7.0
+[ 53.829] I (604) wifi:config NVS flash: enabled
+[ 53.831] I (608) wifi:config nano formatting: disabled
+[ 53.839] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 53.843] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 53.847] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 53.852] I (627) wifi:Init management short buffer num: 32
+[ 53.856] I (632) wifi:Init dynamic tx buffer num: 32
+[ 53.860] I (636) wifi:Init static tx FG buffer num: 2
+[ 53.866] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 53.868] I (646) wifi:Init static rx buffer num: 10
+[ 53.873] I (649) wifi:Init dynamic rx buffer num: 32
+[ 53.877] I (654) wifi_init: rx ba win: 6
+[ 53.879] I (656) wifi_init: accept mbox: 6
+[ 53.881] I (659) wifi_init: tcpip mbox: 32
+[ 53.885] I (662) wifi_init: udp mbox: 6
+[ 53.887] I (665) wifi_init: tcp mbox: 6
+[ 53.891] I (668) wifi_init: tcp tx win: 5760
+[ 53.894] I (671) wifi_init: tcp rx win: 5760
+[ 53.898] I (674) wifi_init: tcp mss: 1440
+[ 53.900] I (677) wifi_init: WiFi IRAM OP enabled
+[ 53.904] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 53.908] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 53.917] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 53.965] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 53.965] I (744) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 53.965] 
+[ 53.965] I (745) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 53.965] I (745) wifi:enable tsf
+[ 53.969] I (748) wifi:Set ps type: 0, coexist: 0
+[ 53.969] 
+[ 53.975] W (750) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 53.982] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 54.065] I (845) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 54.065] I (845) main_task: Returned from app_main()
+[ 54.262] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 54.285] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":389403,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 56.002] >>> !sem_adc
+[ 56.064] I (2843) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5127 us
+[ 56.697] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":515,"comando":"RECUPERAR","parametros":{}}
+[ 56.701] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":515,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2923405}
+[ 56.722] I (3501) wifi:flush txq
+[ 56.722] I (3502) wifi:stop sw txq
+[ 56.722] I (3502) wifi:lmac stop hw txq
+[ 56.730] ESP-ROM:esp32c6-20220919
+[ 56.730] Build:Sep 19 2022
+[ 56.730] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 56.730] Saved PC:0x4001975a
+[ 56.732] SPIWP:0xee
+[ 56.732] mode:DIO, clock div:2
+[ 56.732] load:0x40875730,len:0x1648
+[ 56.736] load:0x4086b910,len:0xdbc
+[ 56.738] load:0x4086e610,len:0x31f0
+[ 56.745] entry 0x4086b91a
+[ 56.751] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 56.753] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 56.753] I (23) boot: chip revision: v0.2
+[ 56.755] I (24) boot: efuse block revision: v0.3
+[ 56.759] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 56.763] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 56.765] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 56.769] I (37) boot: Enabling RNG early entropy source...
+[ 56.773] I (41) boot: Partition Table:
+[ 56.779] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 56.786] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 56.792] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 56.798] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 56.802] I (70) boot: End of partition table
+[ 56.808] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 56.862] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 56.889] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 57.159] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 57.185] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 57.208] I (477) boot: Loaded app from partition at offset 0x10000
+[ 57.208] I (478) boot: Disabling RNG early entropy source...
+[ 57.218] I (488) cpu_start: Unicore app
+[ 57.227] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 57.227] I (497) cpu_start: Pro cpu start user code
+[ 57.229] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 57.233] I (499) app_init: Application information:
+[ 57.235] I (503) app_init: Project name:     modulo1
+[ 57.239] I (507) app_init: App version:      1
+[ 57.243] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 57.250] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 57.252] I (519) app_init: ESP-IDF:          v6.1
+[ 57.256] I (523) efuse_init: Min chip rev:     v0.0
+[ 57.260] I (527) efuse_init: Max chip rev:     v0.99
+[ 57.264] I (531) efuse_init: Chip rev:         v0.2
+[ 57.270] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 57.274] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 57.281] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 57.287] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 57.289] I (557) spi_flash: detected chip: generic
+[ 57.293] I (560) spi_flash: flash io: dio
+[ 57.299] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 57.305] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 57.310] I (577) main_task: Started on CPU0
+[ 57.312] I (580) main_task: Calling app_main()
+[ 57.318] I (588) pp: pp rom version: 5b8dcfa
+[ 57.320] I (589) net80211: net80211 rom version: 5b8dcfa
+[ 57.326] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 57.330] I (600) wifi:wifi firmware version: e12a754
+[ 57.335] I (600) wifi:wifi certification version: v7.0
+[ 57.337] I (604) wifi:config NVS flash: enabled
+[ 57.341] I (608) wifi:config nano formatting: disabled
+[ 57.347] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 57.353] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 57.357] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 57.361] I (627) wifi:Init management short buffer num: 32
+[ 57.366] I (632) wifi:Init dynamic tx buffer num: 32
+[ 57.370] I (636) wifi:Init static tx FG buffer num: 2
+[ 57.374] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 57.378] I (646) wifi:Init static rx buffer num: 10
+[ 57.382] I (649) wifi:Init dynamic rx buffer num: 32
+[ 57.386] I (654) wifi_init: rx ba win: 6
+[ 57.388] I (656) wifi_init: accept mbox: 6
+[ 57.390] I (659) wifi_init: tcpip mbox: 32
+[ 57.395] I (662) wifi_init: udp mbox: 6
+[ 57.397] I (665) wifi_init: tcp mbox: 6
+[ 57.401] I (668) wifi_init: tcp tx win: 5760
+[ 57.403] I (671) wifi_init: tcp rx win: 5760
+[ 57.407] I (674) wifi_init: tcp mss: 1440
+[ 57.409] I (677) wifi_init: WiFi IRAM OP enabled
+[ 57.413] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 57.417] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 57.426] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 57.474] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 57.474] I (744) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 57.474] 
+[ 57.474] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 57.474] I (745) wifi:enable tsf
+[ 57.478] I (748) wifi:Set ps type: 0, coexist: 0
+[ 57.478] 
+[ 57.486] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 57.492] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 57.573] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 57.575] I (845) main_task: Returned from app_main()
+[ 57.772] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 57.795] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":389089,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 59.501] >>> !sem_adc
+[ 59.572] I (2843) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5379 us
+[ 60.210] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":516,"comando":"RECUPERAR","parametros":{}}
+[ 60.216] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":516,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2929394}
+[ 60.237] I (3507) wifi:flush txq
+[ 60.237] I (3508) wifi:stop sw txq
+[ 60.237] I (3508) wifi:lmac stop hw txq
+[ 60.245] ESP-ROM:esp32c6-20220919
+[ 60.245] Build:Sep 19 2022
+[ 60.245] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 60.247] Saved PC:0x4001975a
+[ 60.247] SPIWP:0xee
+[ 60.247] mode:DIO, clock div:2
+[ 60.249] load:0x40875730,len:0x1648
+[ 60.251] load:0x4086b910,len:0xdbc
+[ 60.253] load:0x4086e610,len:0x31f0
+[ 60.259] entry 0x4086b91a
+[ 60.268] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 60.268] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 60.268] I (23) boot: chip revision: v0.2
+[ 60.270] I (24) boot: efuse block revision: v0.3
+[ 60.274] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 60.278] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 60.282] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 60.286] I (37) boot: Enabling RNG early entropy source...
+[ 60.288] I (41) boot: Partition Table:
+[ 60.294] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 60.301] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 60.307] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 60.315] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 60.317] I (70) boot: End of partition table
+[ 60.325] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 60.377] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 60.404] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 60.674] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 60.701] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 60.722] I (477) boot: Loaded app from partition at offset 0x10000
+[ 60.724] I (478) boot: Disabling RNG early entropy source...
+[ 60.732] I (488) cpu_start: Unicore app
+[ 60.742] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 60.742] I (497) cpu_start: Pro cpu start user code
+[ 60.744] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 60.748] I (499) app_init: Application information:
+[ 60.750] I (503) app_init: Project name:     modulo1
+[ 60.755] I (507) app_init: App version:      1
+[ 60.761] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 60.765] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 60.767] I (519) app_init: ESP-IDF:          v6.1
+[ 60.771] I (523) efuse_init: Min chip rev:     v0.0
+[ 60.775] I (527) efuse_init: Max chip rev:     v0.99
+[ 60.779] I (531) efuse_init: Chip rev:         v0.2
+[ 60.786] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 60.792] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 60.796] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 60.802] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 60.804] I (557) spi_flash: detected chip: generic
+[ 60.809] I (560) spi_flash: flash io: dio
+[ 60.815] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 60.821] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 60.823] I (577) main_task: Started on CPU0
+[ 60.828] I (580) main_task: Calling app_main()
+[ 60.834] I (588) pp: pp rom version: 5b8dcfa
+[ 60.836] I (589) net80211: net80211 rom version: 5b8dcfa
+[ 60.840] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 60.844] I (600) wifi:wifi firmware version: e12a754
+[ 60.849] I (600) wifi:wifi certification version: v7.0
+[ 60.853] I (604) wifi:config NVS flash: enabled
+[ 60.857] I (608) wifi:config nano formatting: disabled
+[ 60.863] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 60.867] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 60.872] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 60.876] I (627) wifi:Init management short buffer num: 32
+[ 60.880] I (632) wifi:Init dynamic tx buffer num: 32
+[ 60.884] I (636) wifi:Init static tx FG buffer num: 2
+[ 60.890] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 60.894] I (646) wifi:Init static rx buffer num: 10
+[ 60.899] I (649) wifi:Init dynamic rx buffer num: 32
+[ 60.901] I (654) wifi_init: rx ba win: 6
+[ 60.905] I (656) wifi_init: accept mbox: 6
+[ 60.907] I (659) wifi_init: tcpip mbox: 32
+[ 60.909] I (662) wifi_init: udp mbox: 6
+[ 60.913] I (665) wifi_init: tcp mbox: 6
+[ 60.915] I (668) wifi_init: tcp tx win: 5760
+[ 60.919] I (671) wifi_init: tcp rx win: 5760
+[ 60.921] I (674) wifi_init: tcp mss: 1440
+[ 60.925] I (677) wifi_init: WiFi IRAM OP enabled
+[ 60.929] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 60.934] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 60.942] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 60.990] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 60.990] I (744) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 60.990] 
+[ 60.990] I (745) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 60.990] I (745) wifi:enable tsf
+[ 60.994] I (748) wifi:Set ps type: 0, coexist: 0
+[ 60.994] 
+[ 61.000] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 61.007] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 61.088] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 61.090] I (845) main_task: Returned from app_main()
+[ 61.288] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 61.310] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388955,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 63.001] >>> !sem_adc
+[ 63.089] I (2843) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5265 us
+[ 63.721] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":517,"comando":"RECUPERAR","parametros":{}}
+[ 63.726] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":517,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2923407}
+[ 63.747] I (3501) wifi:flush txq
+[ 63.747] I (3502) wifi:stop sw txq
+[ 63.747] I (3502) wifi:lmac stop hw txq
+[ 63.755] ESP-ROM:esp32c6-20220919
+[ 63.755] Build:Sep 19 2022
+[ 63.755] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 63.755] Saved PC:0x4001975a
+[ 63.757] SPIWP:0xee
+[ 63.757] mode:DIO, clock div:2
+[ 63.759] load:0x40875730,len:0x1648
+[ 63.761] load:0x4086b910,len:0xdbc
+[ 63.763] load:0x4086e610,len:0x31f0
+[ 63.769] entry 0x4086b91a
+[ 63.776] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 63.778] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 63.778] I (23) boot: chip revision: v0.2
+[ 63.780] I (24) boot: efuse block revision: v0.3
+[ 63.784] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 63.786] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 63.790] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 63.794] I (37) boot: Enabling RNG early entropy source...
+[ 63.798] I (41) boot: Partition Table:
+[ 63.805] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 63.811] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 63.817] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 63.823] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 63.827] I (70) boot: End of partition table
+[ 63.834] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 63.888] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 63.915] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 64.186] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 64.211] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 64.231] I (477) boot: Loaded app from partition at offset 0x10000
+[ 64.233] I (478) boot: Disabling RNG early entropy source...
+[ 64.243] I (488) cpu_start: Unicore app
+[ 64.252] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 64.252] I (497) cpu_start: Pro cpu start user code
+[ 64.254] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 64.258] I (499) app_init: Application information:
+[ 64.260] I (503) app_init: Project name:     modulo1
+[ 64.264] I (507) app_init: App version:      1
+[ 64.270] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 64.274] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 64.276] I (519) app_init: ESP-IDF:          v6.1
+[ 64.280] I (523) efuse_init: Min chip rev:     v0.0
+[ 64.285] I (527) efuse_init: Max chip rev:     v0.99
+[ 64.289] I (531) efuse_init: Chip rev:         v0.2
+[ 64.295] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 64.301] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 64.305] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 64.311] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 64.315] I (557) spi_flash: detected chip: generic
+[ 64.317] I (560) spi_flash: flash io: dio
+[ 64.324] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 64.330] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 64.334] I (577) main_task: Started on CPU0
+[ 64.336] I (580) main_task: Calling app_main()
+[ 64.342] I (588) pp: pp rom version: 5b8dcfa
+[ 64.344] I (589) net80211: net80211 rom version: 5b8dcfa
+[ 64.350] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 64.355] I (600) wifi:wifi firmware version: e12a754
+[ 64.359] I (600) wifi:wifi certification version: v7.0
+[ 64.361] I (604) wifi:config NVS flash: enabled
+[ 64.365] I (608) wifi:config nano formatting: disabled
+[ 64.373] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 64.378] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 64.382] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 64.386] I (627) wifi:Init management short buffer num: 32
+[ 64.390] I (632) wifi:Init dynamic tx buffer num: 32
+[ 64.394] I (636) wifi:Init static tx FG buffer num: 2
+[ 64.400] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 64.404] I (646) wifi:Init static rx buffer num: 10
+[ 64.406] I (649) wifi:Init dynamic rx buffer num: 32
+[ 64.411] I (654) wifi_init: rx ba win: 6
+[ 64.413] I (656) wifi_init: accept mbox: 6
+[ 64.417] I (659) wifi_init: tcpip mbox: 32
+[ 64.419] I (662) wifi_init: udp mbox: 6
+[ 64.423] I (665) wifi_init: tcp mbox: 6
+[ 64.425] I (668) wifi_init: tcp tx win: 5760
+[ 64.429] I (671) wifi_init: tcp rx win: 5760
+[ 64.431] I (674) wifi_init: tcp mss: 1440
+[ 64.435] I (677) wifi_init: WiFi IRAM OP enabled
+[ 64.439] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 64.443] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 64.452] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 64.497] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 64.497] I (743) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 64.497] 
+[ 64.499] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 64.499] I (744) wifi:enable tsf
+[ 64.503] I (748) wifi:Set ps type: 0, coexist: 0
+[ 64.503] 
+[ 64.510] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 64.516] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 64.599] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 64.599] I (845) main_task: Returned from app_main()
+[ 64.796] I (1042) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 64.817] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388696,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 66.500] >>> !sem_adc
+[ 66.597] I (2842) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5463 us
+[ 67.235] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":518,"comando":"RECUPERAR","parametros":{}}
+[ 67.241] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":518,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2929394}
+[ 67.262] I (3507) wifi:flush txq
+[ 67.262] I (3508) wifi:stop sw txq
+[ 67.262] I (3508) wifi:lmac stop hw txq
+[ 67.270] ESP-ROM:esp32c6-20220919
+[ 67.270] Build:Sep 19 2022
+[ 67.270] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 67.270] Saved PC:0x4001975a
+[ 67.272] SPIWP:0xee
+[ 67.272] mode:DIO, clock div:2
+[ 67.274] load:0x40875730,len:0x1648
+[ 67.276] load:0x4086b910,len:0xdbc
+[ 67.278] load:0x4086e610,len:0x31f0
+[ 67.284] entry 0x4086b91a
+[ 67.293] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 67.293] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 67.293] I (23) boot: chip revision: v0.2
+[ 67.295] I (24) boot: efuse block revision: v0.3
+[ 67.299] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 67.303] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 67.307] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 67.311] I (37) boot: Enabling RNG early entropy source...
+[ 67.313] I (41) boot: Partition Table:
+[ 67.319] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 67.326] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 67.332] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 67.340] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 67.342] I (70) boot: End of partition table
+[ 67.350] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 67.402] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 67.429] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 67.701] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 67.725] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 67.748] I (477) boot: Loaded app from partition at offset 0x10000
+[ 67.748] I (478) boot: Disabling RNG early entropy source...
+[ 67.759] I (488) cpu_start: Unicore app
+[ 67.767] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 67.767] I (497) cpu_start: Pro cpu start user code
+[ 67.769] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 67.773] I (499) app_init: Application information:
+[ 67.775] I (503) app_init: Project name:     modulo1
+[ 67.779] I (507) app_init: App version:      1
+[ 67.786] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 67.790] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 67.792] I (519) app_init: ESP-IDF:          v6.1
+[ 67.796] I (523) efuse_init: Min chip rev:     v0.0
+[ 67.800] I (527) efuse_init: Max chip rev:     v0.99
+[ 67.804] I (531) efuse_init: Chip rev:         v0.2
+[ 67.811] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 67.815] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 67.821] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 67.827] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 67.829] I (557) spi_flash: detected chip: generic
+[ 67.834] I (560) spi_flash: flash io: dio
+[ 67.840] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 67.846] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 67.848] I (577) main_task: Started on CPU0
+[ 67.852] I (580) main_task: Calling app_main()
+[ 67.858] I (588) pp: pp rom version: 5b8dcfa
+[ 67.861] I (589) net80211: net80211 rom version: 5b8dcfa
+[ 67.867] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 67.871] I (600) wifi:wifi firmware version: e12a754
+[ 67.875] I (600) wifi:wifi certification version: v7.0
+[ 67.877] I (604) wifi:config NVS flash: enabled
+[ 67.881] I (608) wifi:config nano formatting: disabled
+[ 67.887] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 67.894] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 67.898] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 67.902] I (627) wifi:Init management short buffer num: 32
+[ 67.906] I (632) wifi:Init dynamic tx buffer num: 32
+[ 67.910] I (636) wifi:Init static tx FG buffer num: 2
+[ 67.914] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 67.918] I (646) wifi:Init static rx buffer num: 10
+[ 67.923] I (649) wifi:Init dynamic rx buffer num: 32
+[ 67.927] I (654) wifi_init: rx ba win: 6
+[ 67.929] I (656) wifi_init: accept mbox: 6
+[ 67.933] I (659) wifi_init: tcpip mbox: 32
+[ 67.935] I (662) wifi_init: udp mbox: 6
+[ 67.937] I (665) wifi_init: tcp mbox: 6
+[ 67.941] I (668) wifi_init: tcp tx win: 5760
+[ 67.943] I (671) wifi_init: tcp rx win: 5760
+[ 67.947] I (674) wifi_init: tcp mss: 1440
+[ 67.949] I (677) wifi_init: WiFi IRAM OP enabled
+[ 67.953] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 67.958] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 67.966] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 68.013] I (698) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 68.013] I (744) wifi:11ax coex: WDEVAX_PTI0(0x00000000), WDEVAX_PTI1(0x00000000).
+[ 68.013] 
+[ 68.015] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 68.015] I (745) wifi:enable tsf
+[ 68.020] I (748) wifi:Set ps type: 0, coexist: 0
+[ 68.020] 
+[ 68.026] W (749) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 68.032] I (756) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 68.113] I (844) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 68.115] I (845) main_task: Returned from app_main()
+[ 68.314] I (1043) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 68.334] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":389053,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}
+[ 70.002] >>> !sem_adc
+[ 70.012] I (2743) mu: T11 x1: estado ERRO, causa ADC_SEM_QUADRO, ultimo quadro ha 5606 us
+[ 70.749] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":519,"comando":"RECUPERAR","parametros":{}}
+[ 70.757] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":519,"resultado":"ACK","causa":null,"estado":"ERRO","timestampMonotonicUs":2929396}
+[ 70.778] I (3507) wifi:flush txq
+[ 70.778] I (3508) wifi:stop sw txq
+[ 70.778] I (3508) wifi:lmac stop hw txq
+[ 70.784] ESP-ROM:esp32c6-20220919
+[ 70.786] Build:Sep 19 2022
+[ 70.786] rst:0xc (SW_CPU),boot:0x1c (SPI_FAST_FLASH_BOOT)
+[ 70.786] Saved PC:0x4001975a
+[ 70.786] SPIWP:0xee
+[ 70.788] mode:DIO, clock div:2
+[ 70.788] load:0x40875730,len:0x1648
+[ 70.792] load:0x4086b910,len:0xdbc
+[ 70.794] load:0x4086e610,len:0x31f0
+[ 70.801] entry 0x4086b91a
+[ 70.807] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[ 70.809] I (22) boot: compile time Nov  5 2026 16:19:11
+[ 70.809] I (23) boot: chip revision: v0.2
+[ 70.811] I (24) boot: efuse block revision: v0.3
+[ 70.815] I (25) boot.esp32c6: SPI Speed      : 80MHz
+[ 70.817] I (29) boot.esp32c6: SPI Mode       : DIO
+[ 70.821] I (33) boot.esp32c6: SPI Flash Size : 4MB
+[ 70.825] I (37) boot: Enabling RNG early entropy source...
+[ 70.829] I (41) boot: Partition Table:
+[ 70.836] I (44) boot: ## Label            Usage          Type ST Offset   Length
+[ 70.842] I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[ 70.848] I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[ 70.854] I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+[ 70.859] I (70) boot: End of partition table
+[ 70.865] I (73) esp_image: segment 0: paddr=00010020 vaddr=420b0020 size=20d50h (134480) map
+[ 70.918] I (131) esp_image: segment 1: paddr=00030d78 vaddr=40800000 size=0f2a0h ( 62112) load
+[ 70.945] I (159) esp_image: segment 2: paddr=00040020 vaddr=42000020 size=aec6ch (715884) map
+[ 71.215] I (429) esp_image: segment 3: paddr=000eec94 vaddr=4080f2a0 size=0dc8ch ( 56460) load
+[ 71.242] I (455) esp_image: segment 4: paddr=000fc928 vaddr=4081cf30 size=0417ch ( 16764) load
+[ 71.262] I (477) boot: Loaded app from partition at offset 0x10000
+[ 71.265] I (478) boot: Disabling RNG early entropy source...
+[ 71.273] I (488) cpu_start: Unicore app
+[ 71.281] I (497) cpu_start: GPIO 17 and 16 are used as console UART I/O pins
+[ 71.283] I (497) cpu_start: Pro cpu start user code
+[ 71.283] I (497) cpu_start: cpu freq: 160000000 Hz
+[ 71.287] I (499) app_init: Application information:
+[ 71.291] I (503) app_init: Project name:     modulo1
+[ 71.296] I (507) app_init: App version:      1
+[ 71.300] I (510) app_init: Compile time:     Nov  5 2026 16:19:08
+[ 71.304] I (515) app_init: ELF file SHA256:  6c8f39be9...
+[ 71.308] I (519) app_init: ESP-IDF:          v6.1
+[ 71.312] I (523) efuse_init: Min chip rev:     v0.0
+[ 71.316] I (527) efuse_init: Max chip rev:     v0.99
+[ 71.320] I (531) efuse_init: Chip rev:         v0.2
+[ 71.326] I (535) heap_init: Initializing. RAM available for dynamic allocation:
+[ 71.331] I (541) heap_init: At 4082CBC0 len 0004FA50 (318 KiB): RAM
+[ 71.337] I (546) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[ 71.341] I (551) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[ 71.345] I (557) spi_flash: detected chip: generic
+[ 71.349] I (560) spi_flash: flash io: dio
+[ 71.355] I (564) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[ 71.361] I (570) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[ 71.363] I (577) main_task: Started on CPU0
+[ 71.368] I (580) main_task: Calling app_main()
+[ 71.374] I (588) pp: pp rom version: 5b8dcfa
+[ 71.376] I (589) net80211: net80211 rom version: 5b8dcfa
+[ 71.382] I (592) wifi:wifi driver task: 40833894, prio:23, stack:6656, core=0
+[ 71.386] I (600) wifi:wifi firmware version: e12a754
+[ 71.390] I (600) wifi:wifi certification version: v7.0
+[ 71.392] I (604) wifi:config NVS flash: enabled
+[ 71.396] I (608) wifi:config nano formatting: disabled
+[ 71.403] I (612) wifi:mac_version:HAL_MAC_ESP32AX_761,ut_version:N, band mode:0x1
+[ 71.409] I (619) wifi:Init data frame dynamic rx buffer num: 32
+[ 71.413] I (623) wifi:Init static rx mgmt buffer num: 5
+[ 71.417] I (627) wifi:Init management short buffer num: 32
+[ 71.421] I (632) wifi:Init dynamic tx buffer num: 32
+[ 71.425] I (636) wifi:Init static tx FG buffer num: 2
+[ 71.431] I (640) wifi:Init static rx buffer size: 1700 (rxctrl:92, csi:512)
+[ 71.433] I (646) wifi:Init static rx buffer num: 10
+[ 71.438] I (649) wifi:Init dynamic rx buffer num: 32
+[ 71.442] I (654) wifi_init: rx ba win: 6
+[ 71.444] I (656) wifi_init: accept mbox: 6
+[ 71.448] I (659) wifi_init: tcpip mbox: 32
+[ 71.450] I (662) wifi_init: udp mbox: 6
+[ 71.452] I (665) wifi_init: tcp mbox: 6
+[ 71.456] I (668) wifi_init: tcp tx win: 5760
+[ 71.460] I (671) wifi_init: tcp rx win: 5760
+[ 71.462] I (674) wifi_init: tcp mss: 1440
+[ 71.466] I (677) wifi_init: WiFi IRAM OP enabled
+[ 71.471] I (681) wifi_init: WiFi RX IRAM OP enabled
+[ 71.473] I (684) wifi_init: WiFi SLP IRAM OP enabled
+[ 71.483] W (689) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+[ 71.528] I (697) phy_init: phy_version 345,552b044,Jul 14 2026,10:37:00
+[ 71.528] I (743) wifi:11ax coex: WDEVAX_PTI0(0x000a00a0), WDEVAX_PTI1(0x000082b0).
+[ 71.528] 
+[ 71.528] I (744) wifi:mode : sta (58:e6:c5:fa:d4:84)
+[ 71.530] I (744) wifi:enable tsf
+[ 71.532] I (747) wifi:Set ps type: 0, coexist: 0
+[ 71.534] 
+[ 71.541] W (748) mu_rede: sem wifi_local.h: modo de bancada, telemetria no loopback
+[ 71.547] I (755) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[ 71.629] I (843) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[ 71.629] I (844) main_task: Returned from app_main()
+[ 71.827] I (1042) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 71.848] {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":0,"timestampMonotonicUs":388332,"estado":"NORMAL","janelaRms":64,"rmsA":1.000,"rmsB":2.000,"rmsC":3.001,"iref":{"A":1.003,"B":2.005,"C":3.008},"saturado":[],"versaoConfig":0,"pacotesDescartados":0,"causaErro":null,"causaReinicio":"SOFTWARE"}

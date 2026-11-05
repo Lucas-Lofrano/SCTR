@@ -168,6 +168,7 @@ static mu_status_t armazenamento_salvar(void *ctx, const void *dados, size_t tam
     memcpy(a->dados, dados, tamanho);
     a->tamanho = tamanho;
     a->tem_dados = true;
+    a->corrompido = false; /* a gravação nova substitui o conteúdo corrompido */
     a->gravacoes++;
     return MU_OK;
 }

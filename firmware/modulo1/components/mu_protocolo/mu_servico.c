@@ -266,8 +266,8 @@ static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char
 
     /* RE-09: vem antes da versão, porque toda escrita com habilitado = falso em EVENTO recebe EM_EVENTO. */
     const cJSON *habilitado = cJSON_GetObjectItemCaseSensitive(parametros, "habilitado");
-    if (mu_maquina_estado(m) == MU_ESTADO_EVENTO && cJSON_IsFalse(habilitado)) {
-        return causa_de(mu_maquina_cfg_habilitado(m, false));
+    if (cJSON_IsFalse(habilitado) && mu_maquina_cfg_recusa_desabilitar(m) != MU_ACK) {
+        return "EM_EVENTO";
     }
 
     uint32_t nova = (uint32_t)versao->valuedouble;
@@ -299,16 +299,23 @@ static const char *atender_configuracao(mu_servico_t *s, const cJSON *raiz, char
 
     trabalho.versao = nova;
     trabalho.detector.alpha_q32 = mu_detector_alpha_q32(trabalho.tau_ref_ms);
+    /*
+     * A máquina antes da publicação (NP-03): se T07 veio depois da checagem de RE-09, a recusa ainda sai como NACK, sem
+     * nada alterado. Em DESABILITADO, a habilitação espera a gravação (mu_servico_manutencao). Se valesse já, T05 viria
+     * no quadro seguinte, e a configuração não poderia mais ser gravada: RP-06 só permite gravar em DESABILITADO. A
+     * desabilitação vale já (NP-04): uma habilitação gravada antes ainda pode estar esperando os buffers, e T05 antes
+     * da manutenção deixaria a MU publicando com a configuração dizendo falso.
+     */
+    if (cJSON_IsBool(habilitado) && (mu_maquina_estado(m) != MU_ESTADO_DESABILITADO || !trabalho.habilitado)) {
+        const char *recusa = causa_de(mu_maquina_cfg_habilitado(m, trabalho.habilitado));
+        if (recusa != NULL) {
+            return recusa;
+        }
+    }
     mu_config_publicar(s->configuracoes, &trabalho);
     s->t_proxima_gravacao_us = 0; /* configuração nova: vale tentar gravar já */
+    s->gravar_em_erro = s->gravar_em_erro || mu_maquina_estado(m) == MU_ESTADO_ERRO;
     *aplicada = true;
-    /*
-     * Em DESABILITADO, a habilitação espera a gravação (mu_servico_manutencao). Se valesse já, T05 viria no quadro
-     * seguinte, e a configuração não poderia mais ser gravada: RP-06 só permite gravar em DESABILITADO.
-     */
-    if (mu_maquina_estado(m) != MU_ESTADO_DESABILITADO) {
-        mu_maquina_cfg_habilitado(m, trabalho.habilitado);
-    }
     return NULL;
 }
 
@@ -401,9 +408,16 @@ bool mu_servico_manutencao(mu_servico_t *s)
     if (s->tem_gravada && s->versao_gravada == cfg->versao) {
         return true;
     }
+    /*
+     * RP-06: em ERRO, só depois de uma configuração aceita nele (NP-01). Sem pedido, a configuração corrompida não é
+     * trocada pelos valores iniciais: quem decide é o operador.
+     */
+    if (mu_maquina_estado(mu_proc_maquina(s->proc)) == MU_ESTADO_ERRO && !s->gravar_em_erro) {
+        return false;
+    }
     int64_t agora = s->relogio.agora_us(s->relogio.ctx);
     if (agora < s->t_proxima_gravacao_us || !mu_proc_pausar(s->proc)) {
-        return false; /* falhou há pouco, ou não está em DESABILITADO */
+        return false; /* falhou há pouco, ou não está em DESABILITADO nem em ERRO */
     }
 
     mu_status_t status = s->armazenamento.salvar(s->armazenamento.ctx, cfg, sizeof(*cfg));
@@ -452,12 +466,15 @@ size_t mu_servico_processar_linha(mu_servico_t *s, const char *linha, size_t tam
     }
 
     /*
-     * RP-04: a gravação fica para depois da resposta, porque leva até 19,6 ms quando a página da NVS vira. RP-06:
-     * persistida só é verdadeiro em DESABILITADO, com a gravação já feita; quem precisa confirmar reenvia a mesma versão.
+     * RP-04: a gravação fica para depois da resposta, porque leva até 22,3 ms quando a página da NVS vira. RP-06:
+     * persistida só é verdadeiro em DESABILITADO ou ERRO, com a gravação já feita; quem precisa confirmar reenvia a mesma
+     * versão.
      */
     const mu_config_t *atual = mu_config_ultima(s->configuracoes);
+    mu_estado_t estado = mu_maquina_estado(mu_proc_maquina(s->proc));
     bool persistida = configuracao && causa == NULL &&
-                      mu_maquina_estado(mu_proc_maquina(s->proc)) == MU_ESTADO_DESABILITADO && s->tem_gravada && s->versao_gravada == atual->versao;
+                      (estado == MU_ESTADO_DESABILITADO || estado == MU_ESTADO_ERRO) && s->tem_gravada &&
+                      s->versao_gravada == atual->versao;
     size_t n = responder(s, configuracao, id_requisicao, causa, persistida, resposta, capacidade);
 
     registrar(s, MU_REGISTRO_RESPOSTA, configuracao, causa == NULL, aplicada,

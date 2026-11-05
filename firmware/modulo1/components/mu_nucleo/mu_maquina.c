@@ -7,11 +7,30 @@
 #define AUTODIAGNOSTICO_QUADROS 128u
 #define AUTODIAGNOSTICO_TOLERANCIA 1u
 
+/* RI-05: guarda a transição para o log, com o estado e a causa desta hora. */
+static void anotar(mu_maquina_t *maquina, mu_fila_transicoes_t *fila, mu_transicao_t transicao)
+{
+    unsigned ordem = atomic_fetch_add(&maquina->ordem, 1);
+    unsigned escrita = atomic_load(&fila->escrita);
+
+    if (escrita - atomic_load(&fila->leitura) >= MU_MAQUINA_FILA_TRANSICOES) {
+        atomic_fetch_add(&maquina->transicoes_perdidas, 1);
+        return;
+    }
+    mu_registro_transicao_t *r = &fila->itens[escrita % MU_MAQUINA_FILA_TRANSICOES];
+    r->ordem = ordem;
+    r->transicao = transicao;
+    r->estado = maquina->estado;
+    r->causa = maquina->causa_erro;
+    atomic_store(&fila->escrita, escrita + 1);
+}
+
 static mu_transicao_t transitar(mu_maquina_t *maquina, mu_estado_t destino, mu_transicao_t transicao)
 {
     maquina->estado = destino;
     maquina->ultima_transicao = transicao;
     maquina->transicoes[transicao]++;
+    anotar(maquina, &maquina->fila_proc, transicao);
     return transicao;
 }
 
@@ -31,6 +50,12 @@ void mu_maquina_iniciar(mu_maquina_t *maquina, const mu_detector_config_t *cfg, 
     atomic_init(&maquina->habilitado, habilitado);
     atomic_init(&maquina->fim_evento_pedido, false);
     atomic_init(&maquina->reinicio_pedido, false);
+    atomic_init(&maquina->ordem, 0);
+    atomic_init(&maquina->transicoes_perdidas, 0);
+    atomic_init(&maquina->fila_proc.escrita, 0);
+    atomic_init(&maquina->fila_proc.leitura, 0);
+    atomic_init(&maquina->fila_cfg.escrita, 0);
+    atomic_init(&maquina->fila_cfg.leitura, 0);
 
     transitar(maquina, MU_ESTADO_INICIALIZACAO, MU_T01);
     if (!configuracao_valida) {
@@ -199,6 +224,7 @@ mu_resposta_t mu_maquina_cmd_recuperar(mu_maquina_t *maquina)
     atomic_store(&maquina->reinicio_pedido, true);
     maquina->ultima_transicao = MU_T12;
     maquina->transicoes[MU_T12]++;
+    anotar(maquina, &maquina->fila_cfg, MU_T12);
     return MU_ACK;
 }
 
@@ -214,19 +240,30 @@ mu_resposta_t mu_maquina_cmd_degrau(const mu_maquina_t *maquina)
     }
 }
 
+mu_resposta_t mu_maquina_cfg_recusa_desabilitar(mu_maquina_t *maquina)
+{
+    /* Uma leitura só do estado decide: se T08 vier depois dela, a escrita segue o caminho normal (NP-03). */
+    if (maquina->estado != MU_ESTADO_EVENTO) {
+        return MU_ACK;
+    }
+    maquina->ultima_transicao = MU_T10;
+    maquina->transicoes[MU_T10]++;
+    anotar(maquina, &maquina->fila_cfg, MU_T10);
+    return MU_NACK_EM_EVENTO; /* RE-09 */
+}
+
 mu_resposta_t mu_maquina_cfg_habilitado(mu_maquina_t *maquina, bool habilitado)
 {
     if (maquina->estado == MU_ESTADO_INICIALIZACAO) {
         return MU_NACK_ESTADO_INVALIDO;
     }
-    if (maquina->estado == MU_ESTADO_EVENTO && !habilitado) {
-        maquina->ultima_transicao = MU_T10;
-        maquina->transicoes[MU_T10]++;
-        return MU_NACK_EM_EVENTO; /* RE-09 */
+    if (!habilitado && mu_maquina_cfg_recusa_desabilitar(maquina) != MU_ACK) {
+        return MU_NACK_EM_EVENTO;
     }
     /*
-     * T05 e T06 são aplicadas na fronteira do quadro. Se o evento começar entre este ACK e o quadro, o pedido fica
-     * valendo e a desabilitação sai quando o evento terminar (quadro_normal), sem cortar a telemetria de evento.
+     * T05 e T06 são aplicadas na fronteira do quadro. Se T07 vier entre a leitura do estado acima e esta escrita, o
+     * pedido fica valendo e a desabilitação sai quando o evento terminar (quadro_normal), sem cortar a telemetria de
+     * evento.
      */
     atomic_store(&maquina->habilitado, habilitado);
     return MU_ACK;
@@ -235,4 +272,32 @@ mu_resposta_t mu_maquina_cfg_habilitado(mu_maquina_t *maquina, bool habilitado)
 bool mu_maquina_reinicio_pedido(const mu_maquina_t *maquina)
 {
     return atomic_load(&maquina->reinicio_pedido);
+}
+
+bool mu_maquina_ler_transicao(mu_maquina_t *maquina, mu_registro_transicao_t *registro)
+{
+    mu_fila_transicoes_t *filas[] = {&maquina->fila_proc, &maquina->fila_cfg};
+    mu_fila_transicoes_t *escolhida = NULL;
+
+    for (size_t i = 0; i < sizeof(filas) / sizeof(filas[0]); i++) {
+        unsigned leitura = atomic_load(&filas[i]->leitura);
+        if (leitura == atomic_load(&filas[i]->escrita)) {
+            continue;
+        }
+        const mu_registro_transicao_t *candidato = &filas[i]->itens[leitura % MU_MAQUINA_FILA_TRANSICOES];
+        if (escolhida == NULL || (int32_t)(candidato->ordem - registro->ordem) < 0) {
+            *registro = *candidato;
+            escolhida = filas[i];
+        }
+    }
+    if (escolhida == NULL) {
+        return false;
+    }
+    atomic_store(&escolhida->leitura, atomic_load(&escolhida->leitura) + 1);
+    return true;
+}
+
+uint32_t mu_maquina_transicoes_perdidas(mu_maquina_t *maquina)
+{
+    return atomic_load(&maquina->transicoes_perdidas);
 }

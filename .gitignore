@@ -29,6 +29,9 @@ sdkconfig.old
 *.fls
 *.fdb_latexmk
 
+# MX-07: os registros dos ensaios de bancada vão para o git (decisão do usuário em 05/11/2026).
+!firmware/modulo1/ferramentas/registros/*.log
+
 # Claude Code: configurações pessoais
 .claude/settings.local.json
 

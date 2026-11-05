@@ -20,6 +20,8 @@ void mu_bancada_comando(const char *linha)
         mu_rede_forcar(true, true);
     } else if (strcmp(linha, "!teste_rede") == 0) {
         mu_teste_rede_iniciar();
+    } else if (strcmp(linha, "!rajada_tcp") == 0) {
+        mu_teste_rajada_iniciar();
     } else if (strcmp(linha, "!teste_instantaneo") == 0) {
         mu_teste_instantaneo_iniciar();
     } else if (strcmp(linha, "!sem_adc") == 0) {

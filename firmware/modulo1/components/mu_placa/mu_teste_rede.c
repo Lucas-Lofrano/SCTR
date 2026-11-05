@@ -113,13 +113,21 @@ static void t_teste_rede(void *arg)
     send(a, grande, sizeof(grande), 0);
     ler_linha(a, resposta, sizeof(resposta));
     relatar("RI-08 linha acima de 1024", strstr(resposta, "FORMATO_INVALIDO") != NULL, "");
+    int n;
+
+    /* CS-01, RR-02: comandos de bancada só pela serial USB. Pelo TCP, a linha é uma mensagem comum, e recebe NACK. */
+    static const char bancada[] = "!estat\n";
+    send(a, bancada, sizeof(bancada) - 1, 0);
+    n = ler_linha(a, resposta, sizeof(resposta));
+    relatar("CS-01 comando ! pelo TCP", n > 0 && strstr(resposta, "FORMATO_INVALIDO") != NULL,
+            n > 0 ? "" : "(sem resposta: executado como comando de bancada)");
 
     /* Fechar uma libera a vaga. */
     close(b);
     vTaskDelay(pdMS_TO_TICKS(100));
     b = conectar_tcp();
     send(b, cmd, sizeof(cmd) - 1, 0);
-    int n = ler_linha(b, resposta, sizeof(resposta));
+    n = ler_linha(b, resposta, sizeof(resposta));
     relatar("RI-08 vaga liberada", n > 0, "");
 
     /* RI-07: a telemetria chega pelo UDP, com a sequência contínua. */
@@ -192,6 +200,44 @@ static void t_teste_instantaneo(void *arg)
     snprintf(texto, sizeof(texto), "leituras=%" PRIu32 " refeitas=%" PRIu32 " fora da faixa=%" PRIu32, leituras, repeticoes, fora);
     relatar("instantaneo sob preempcao", fora == 0 && repeticoes > 0, texto);
     vTaskDelete(NULL);
+}
+
+/*
+ * PL-03: um cliente com defeito manda só '\n', sem parar e sem ler as respostas, por 30 s. Prioridade 16, logo abaixo de
+ * T_CFG: na placa, quem entrega os bytes é a pilha de rede, que também fica acima de T_LED e da tarefa ociosa.
+ */
+static void t_rajada_tcp(void *arg)
+{
+    static char rajada[1024];
+    static char texto[120];
+    uint32_t enviados = 0;
+    TickType_t fim = xTaskGetTickCount() + pdMS_TO_TICKS(30000);
+    int fd = conectar_tcp();
+
+    (void)arg;
+    memset(rajada, '\n', sizeof(rajada));
+    while (fd >= 0 && xTaskGetTickCount() < fim) {
+        int n = send(fd, rajada, sizeof(rajada), 0);
+        if (n <= 0) {
+            break;
+        }
+        enviados += (uint32_t)n;
+    }
+    snprintf(texto, sizeof(texto), "linhas enviadas=%" PRIu32, enviados);
+    relatar("rajada TCP por 30 s", fd >= 0, texto);
+    if (fd >= 0) {
+        close(fd);
+    }
+    vTaskDelete(NULL);
+}
+
+void mu_teste_rajada_iniciar(void)
+{
+    if (!mu_rede_pilha_pronta()) {
+        relatar("pilha de rede", false, "nao subiu; teste nao executado");
+        return;
+    }
+    xTaskCreate(t_rajada_tcp, "teste_rajada", 4096, NULL, 16, NULL);
 }
 
 void mu_teste_instantaneo_iniciar(void)

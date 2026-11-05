@@ -344,8 +344,9 @@ static void test_desabilitar_em_evento(void)
 }
 
 /*
- * Corrida: T_CFG responde ACK a habilitado = falso em NORMAL, e o evento começa antes do quadro que aplicaria T06. A
- * desabilitação não pode cortar o evento (RE-08) nem se perder: sai quando ele acabar.
+ * Corrida: T07 vem entre a leitura do estado (NORMAL) e a escrita de habilitado em mu_maquina_cfg_habilitado, e o
+ * resultado é EVENTO com habilitado = falso, montado aqui à mão. A desabilitação não pode cortar o evento (RE-08) nem se
+ * perder: sai quando ele acabar. A corrida no atendimento de T_CFG, de ponta a ponta, está em test_protocolo.c (NP-03).
  */
 static void test_desabilitar_corrida_com_evento(void)
 {
@@ -555,6 +556,55 @@ static void test_tabela_de_comandos(void)
     }
 }
 
+static void conferir_proxima(mu_transicao_t transicao, mu_estado_t estado, uint32_t *ordem_anterior)
+{
+    mu_registro_transicao_t r;
+
+    TEST_ASSERT_TRUE(mu_maquina_ler_transicao(&s_m, &r));
+    TEST_ASSERT_EQUAL(transicao, r.transicao);
+    TEST_ASSERT_EQUAL(estado, r.estado);
+    TEST_ASSERT_TRUE((int32_t)(r.ordem - *ordem_anterior) > 0);
+    *ordem_anterior = r.ordem;
+}
+
+/*
+ * RI-05: o log recebe as transições na ordem em que ocorreram, cada uma com o estado daquela hora, mesmo T08 e T07
+ * no mesmo período de T_LED e T10, que vem de T_CFG, entre elas.
+ */
+static void test_fila_de_transicoes(void)
+{
+    uint32_t ordem = UINT32_MAX;
+    mu_registro_transicao_t r;
+
+    ate_evento(2000, 3500);
+    TEST_ASSERT_EQUAL(MU_NACK_EM_EVENTO, mu_maquina_cfg_habilitado(&s_m, false));
+    for (int q = 0; q < 300 && s_m.estado == MU_ESTADO_EVENTO; q++) {
+        quadro(2000);
+    }
+    quadro3(3500, 2000, 2000);
+    quadro3(3500, 2000, 2000);
+    TEST_ASSERT_EQUAL(MU_ESTADO_EVENTO, s_m.estado);
+
+    conferir_proxima(MU_T01, MU_ESTADO_INICIALIZACAO, &ordem);
+    conferir_proxima(MU_T04, MU_ESTADO_NORMAL, &ordem);
+    conferir_proxima(MU_T07, MU_ESTADO_EVENTO, &ordem);
+    conferir_proxima(MU_T10, MU_ESTADO_EVENTO, &ordem);
+    conferir_proxima(MU_T08, MU_ESTADO_NORMAL, &ordem);
+    conferir_proxima(MU_T07, MU_ESTADO_EVENTO, &ordem);
+    TEST_ASSERT_FALSE(mu_maquina_ler_transicao(&s_m, &r));
+    TEST_ASSERT_EQUAL_UINT32(0, mu_maquina_transicoes_perdidas(&s_m));
+
+    /* Sem leitor, a fila de T_CFG enche: as mais novas se perdem e são contadas, e as guardadas continuam em ordem. */
+    for (int i = 0; i < MU_MAQUINA_FILA_TRANSICOES + 3; i++) {
+        mu_maquina_cfg_habilitado(&s_m, false);
+    }
+    TEST_ASSERT_EQUAL_UINT32(3, mu_maquina_transicoes_perdidas(&s_m));
+    for (int i = 0; i < MU_MAQUINA_FILA_TRANSICOES; i++) {
+        conferir_proxima(MU_T10, MU_ESTADO_EVENTO, &ordem);
+    }
+    TEST_ASSERT_FALSE(mu_maquina_ler_transicao(&s_m, &r));
+}
+
 void rodar_testes_maquina(void)
 {
     RUN_TEST(test_alpha);
@@ -584,4 +634,5 @@ void rodar_testes_maquina(void)
     RUN_TEST(test_t11);
     RUN_TEST(test_t12);
     RUN_TEST(test_tabela_de_comandos);
+    RUN_TEST(test_fila_de_transicoes);
 }

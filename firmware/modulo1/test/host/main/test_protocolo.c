@@ -39,6 +39,18 @@ static void liberar_json(void)
     s_json = NULL;
 }
 
+/* MX-03, RP-06: o armazenamento mock, com a conferência de que a aquisição está pausada em cada gravação. */
+static mu_porta_armazenamento_t s_armazenamento_mock;
+static uint32_t s_gravacoes_sem_pausa;
+
+static mu_status_t salvar_conferindo_pausa(void *ctx, const void *dados, size_t tamanho)
+{
+    if (!mu_proc_pausado(&s_proc)) {
+        s_gravacoes_sem_pausa++;
+    }
+    return s_armazenamento_mock.salvar(ctx, dados, tamanho);
+}
+
 static void iniciar_com(float i_rms_a, const mu_config_t *cfg, bool persistida)
 {
     const mu_mock_sinal_t sinais[MU_NUM_FASES] = {
@@ -61,6 +73,10 @@ static void iniciar_com(float i_rms_a, const mu_config_t *cfg, bool persistida)
     mu_porta_relogio_t relogio = mu_mock_relogio_porta(&s_relogio);
     mu_porta_armazenamento_t armazenamento = mu_mock_armazenamento_porta(&s_armazenamento);
     mu_porta_degrau_t degrau = mu_mock_degrau_porta(&s_degrau);
+
+    s_armazenamento_mock = armazenamento;
+    armazenamento.salvar = salvar_conferindo_pausa;
+    s_gravacoes_sem_pausa = 0;
 
     mu_proc_iniciar(&s_proc, &adc, &calibracao, ativa->cal, &ativa->detector, ativa->habilitado, true);
     mu_proc_usar_configuracoes(&s_proc, &s_configuracoes);
@@ -278,6 +294,33 @@ static void test_periodica_em_erro(void)
     TEST_ASSERT_GREATER_THAN_INT64((int64_t)t1, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
 }
 
+/*
+ * NP-02, RI-13, DEC-08: em ERRO a CFG_ESCRITA é aceita e vale na RAM depois do ACK, sem quadro chegando. MED_PERIODICA
+ * e T_TX passam a usar a versão aplicada.
+ */
+static void test_config_aplicada_em_erro(void)
+{
+    mu_quadro_t quadro;
+
+    ate_normal(5.0f);
+    mu_mock_adc_agendar_falha(&s_adc, s_adc.quadros, MU_ERRO_SEM_QUADRO);
+    TEST_ASSERT_EQUAL(MU_ERRO_SEM_QUADRO, mu_proc_passo(&s_proc, &quadro));
+    TEST_ASSERT_EQUAL(MU_ESTADO_ERRO, s_proc.maquina.estado);
+
+    assert_ack(enviar_cfg(7, "\"tNormalMs\":20,\"destinos\":[\"10.0.0.2:6000\"]"));
+    TEST_ASSERT_EQUAL_INT(7, (int)numero(s_json, "versaoConfigAplicada"));
+    for (int i = 0; i < 10; i++) { /* T_PROC em ERRO, a cada 2 ms */
+        TEST_ASSERT_EQUAL(MU_ERRO_PARADO, mu_proc_passo(&s_proc, &quadro));
+    }
+
+    TEST_ASSERT_EQUAL_UINT32(7, cfg_ativa()->versao);
+    TEST_ASSERT_EQUAL_UINT32(20, cfg_ativa()->t_normal_ms);
+    TEST_ASSERT_EQUAL_UINT16(6000, cfg_ativa()->destinos[0].porta);
+    s_relogio.t_us += 50000;
+    TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_EQUAL_UINT32(7, (uint32_t)numero(ultimo_pacote(), "versaoConfig"));
+}
+
 /* RF-12: nada de periódico em INICIALIZACAO, DESABILITADO e EVENTO, e sem consumir sequência. */
 static void test_estados_que_nao_publicam_periodico(void)
 {
@@ -332,6 +375,33 @@ static void test_periodica_sem_quadro_novo(void)
     avancar(1);
     TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     TEST_ASSERT_GREATER_THAN_INT64(t, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
+}
+
+/*
+ * NP-06, RI-09: o quadro de T08 ainda publica MED_EVENTO (RF-09). Um MED_PERIODICA antes do quadro seguinte não pode
+ * repetir o timestamp desse MED_EVENTO.
+ */
+static void test_periodica_depois_de_t08(void)
+{
+    ate_evento();
+    mu_mock_adc_agendar_degrau(&s_adc, MU_FASE_A, s_relogio.t_us, 1.0f);
+    for (int q = 0; q < 2000 && s_proc.maquina.estado == MU_ESTADO_EVENTO; q++) {
+        avancar(1);
+    }
+    TEST_ASSERT_EQUAL(MU_T08, s_proc.saida.transicao);
+    TEST_ASSERT_EQUAL_STRING("MED_EVENTO", texto(ultimo_pacote(), "tipo"));
+    int64_t t_evento = (int64_t)numero(s_json, "timestampMonotonicUs");
+
+    mu_status_t status = mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa());
+    if (status == MU_OK) {
+        TEST_ASSERT_GREATER_THAN_INT64(t_evento, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
+    } else {
+        TEST_ASSERT_EQUAL(MU_ERRO_SEM_NOVIDADE, status);
+    }
+
+    avancar(1);
+    TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_GREATER_THAN_INT64(t_evento, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
 }
 
 /* RA-03, RE-13, RI-09: sem rede, o pacote descartado consome sequência e soma em pacotesDescartados, e o estado não muda. */
@@ -841,6 +911,107 @@ static void test_config_desabilitar_em_evento(void)
     assert_ack(enviar_cfg(1, "\"tNormalMs\":20"));
 }
 
+/*
+ * Ganchos de ligação (-Wl,--wrap, em test/host/main/CMakeLists.txt e test/rodar_qualidade.sh): passam direto, a não ser
+ * que um teste arme um. O gancho roda uma vez, como T_PROC preemptando T_CFG naquele ponto do atendimento.
+ */
+typedef void (*gancho_t)(void);
+static gancho_t s_gancho_alpha;
+static gancho_t s_gancho_is_false;
+
+uint32_t __real_mu_detector_alpha_q32(uint32_t tau_ref_ms);
+uint32_t __wrap_mu_detector_alpha_q32(uint32_t tau_ref_ms);
+cJSON_bool __real_cJSON_IsFalse(const cJSON *const item);
+cJSON_bool __wrap_cJSON_IsFalse(const cJSON *const item);
+
+static void disparar(gancho_t *gancho)
+{
+    gancho_t g = *gancho;
+
+    *gancho = NULL;
+    if (g != NULL) {
+        g();
+    }
+}
+
+uint32_t __wrap_mu_detector_alpha_q32(uint32_t tau_ref_ms)
+{
+    disparar(&s_gancho_alpha);
+    return __real_mu_detector_alpha_q32(tau_ref_ms);
+}
+
+cJSON_bool __wrap_cJSON_IsFalse(const cJSON *const item)
+{
+    disparar(&s_gancho_is_false);
+    return __real_cJSON_IsFalse(item);
+}
+
+static void processar_ate(mu_estado_t estado)
+{
+    for (int q = 0; q < 2000 && s_proc.maquina.estado != estado; q++) {
+        avancar(1);
+    }
+    TEST_ASSERT_EQUAL(estado, s_proc.maquina.estado);
+}
+
+static void gancho_t07(void)
+{
+    processar_ate(MU_ESTADO_EVENTO);
+}
+
+static void gancho_t08(void)
+{
+    processar_ate(MU_ESTADO_NORMAL);
+}
+
+/*
+ * RE-06, RE-09: a resposta a habilitado = falso tem de valer. NACK EM_EVENTO sem nada alterado, ou ACK com a versão
+ * aplicada e a desabilitação saindo, no máximo, quando o evento acabar.
+ */
+static void conferir_desabilitacao(const cJSON *r, uint32_t versao)
+{
+    const mu_config_t *ultima = mu_config_ultima(&s_configuracoes);
+
+    if (strcmp(texto(r, "resultado"), "NACK") == 0) {
+        assert_nack(r, "EM_EVENTO");
+        TEST_ASSERT_EQUAL_UINT32(0, ultima->versao);
+        TEST_ASSERT_TRUE(ultima->habilitado);
+        TEST_ASSERT_TRUE(atomic_load(&s_proc.maquina.habilitado));
+        return;
+    }
+    assert_ack(r);
+    TEST_ASSERT_EQUAL_INT((int)versao, (int)numero(r, "versaoConfigAplicada"));
+    TEST_ASSERT_FALSE(ultima->habilitado);
+    if (s_proc.maquina.estado == MU_ESTADO_EVENTO) {
+        assert_ack(enviar_cmd("FIM_EVENTO", ""));
+        avancar(1);
+    }
+    avancar(1);
+    TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
+}
+
+/* NP-03: em NORMAL, T07 acontece depois da checagem de RE-09, enquanto T_CFG valida. */
+static void test_desabilitar_com_t07_no_atendimento(void)
+{
+    ate_normal(5.0f);
+    mu_mock_adc_agendar_degrau(&s_adc, MU_FASE_A, s_relogio.t_us + 1000, 2.0f);
+    s_gancho_alpha = gancho_t07;
+    const cJSON *r = enviar_cfg(1, "\"habilitado\":false");
+    TEST_ASSERT_NULL_MESSAGE(s_gancho_alpha, "o gancho não disparou");
+    conferir_desabilitacao(r, 1);
+}
+
+/* NP-03, variante: em EVENTO, T08 acontece entre a leitura do estado e a checagem de RE-09. */
+static void test_desabilitar_com_t08_no_atendimento(void)
+{
+    ate_evento();
+    mu_mock_adc_agendar_degrau(&s_adc, MU_FASE_A, s_relogio.t_us, 1.0f);
+    s_gancho_is_false = gancho_t08;
+    const cJSON *r = enviar_cfg(1, "\"habilitado\":false");
+    TEST_ASSERT_NULL_MESSAGE(s_gancho_is_false, "o gancho não disparou");
+    conferir_desabilitacao(r, 1);
+}
+
 /* RP-03: 1000 alterações alternadas de N em regime senoidal, sem nenhum RMS fora da tolerância. */
 static void test_config_alternando_janela(void)
 {
@@ -862,6 +1033,31 @@ static void test_config_alternando_janela(void)
         TEST_ASSERT_DOUBLE_WITHIN(0.1, 5.0, numero(p, "rmsA"));
     }
     TEST_ASSERT_EQUAL_UINT32(0, s_proc.maquina.transicoes[MU_T07]);
+}
+
+/*
+ * MX-04, RP-03: a configuração nova vale para as 3 fases do mesmo quadro, nunca só para parte delas. As 3 fases têm o
+ * mesmo sinal, e o ganho alterna entre 1 e 2: com ganhos misturados, uma fase sairia com o dobro das outras.
+ */
+static void test_config_na_fronteira_do_quadro(void)
+{
+    ate_normal(5.0f);
+    avancar(128);
+
+    for (uint32_t v = 1; v <= 20; v++) {
+        const char *ganho = (v & 1u) != 0 ? "2.0" : "1.0";
+        char parametros[160];
+
+        snprintf(parametros, sizeof(parametros),
+                 "\"calibracao\":{\"A\":{\"ganho\":%s},\"B\":{\"ganho\":%s},\"C\":{\"ganho\":%s}}", ganho, ganho, ganho);
+        assert_ack(enviar_cfg(v, parametros));
+        avancar(1);
+
+        uint32_t a = s_proc.i_rap_ma[MU_FASE_A];
+        TEST_ASSERT_UINT32_WITHIN((v & 1u) != 0 ? 1000 : 500, (v & 1u) != 0 ? 10000 : 5000, a);
+        TEST_ASSERT_UINT32_WITHIN(a / 20, a, s_proc.i_rap_ma[MU_FASE_B]);
+        TEST_ASSERT_UINT32_WITHIN(a / 20, a, s_proc.i_rap_ma[MU_FASE_C]);
+    }
 }
 
 /* RP-03: duas publicações antes de T_PROC ler: vale a mais nova, e o slot em uso nunca é sobrescrito. */
@@ -1121,6 +1317,64 @@ static void test_persistencia_so_em_desabilitado(void)
     TEST_ASSERT_EQUAL_UINT32(2, s_armazenamento.gravacoes);
 }
 
+/* MX-03, RP-06, DEC-36: toda gravação da manutenção acontece com a aquisição pausada, e a aquisição volta depois. */
+static void test_gravacao_com_aquisicao_pausada(void)
+{
+    ate_normal(1.0f);
+    assert_ack(enviar_cfg(1, "\"habilitado\":false"));
+    avancar(1);
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    assert_ack(enviar_cfg(2, "\"tNormalMs\":30"));
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+
+    TEST_ASSERT_EQUAL_UINT32(2, s_armazenamento.gravacoes);
+    TEST_ASSERT_EQUAL_UINT32(0, s_gravacoes_sem_pausa);
+    TEST_ASSERT_FALSE(mu_proc_pausado(&s_proc));
+    avancar(1);
+}
+
+/*
+ * NP-01, RE-02, RE-12, RP-06: configuração corrompida leva a ERRO. A CFG_ESCRITA aceita em ERRO é gravada, e o RECUPERAR
+ * seguinte volta com ela. Sem pedido, nada é gravado em ERRO.
+ */
+static void test_reparo_da_configuracao_em_erro(void)
+{
+    mu_config_t lida;
+    mu_porta_armazenamento_t porta = mu_mock_armazenamento_porta(&s_armazenamento);
+
+    memset(&s_armazenamento, 0, sizeof(s_armazenamento));
+    mu_config_padrao(&lida, &MODULO2);
+    TEST_ASSERT_EQUAL(MU_OK, porta.salvar(porta.ctx, &lida, sizeof(lida)));
+    s_armazenamento.corrompido = true;
+    TEST_ASSERT_EQUAL(MU_CONFIG_INVALIDA, mu_config_carregar(&porta, &lida, &MODULO2));
+
+    iniciar_com(5.0f, &lida, false);
+    mu_maquina_iniciar(&s_proc.maquina, &cfg_ativa()->detector, lida.habilitado, false);
+    TEST_ASSERT_EQUAL(MU_ESTADO_ERRO, s_proc.maquina.estado);
+    TEST_ASSERT_EQUAL(MU_CAUSA_CFG_INVALIDA, s_proc.maquina.causa_erro);
+    TEST_ASSERT_FALSE(mu_servico_manutencao(&s_servico));
+    TEST_ASSERT_EQUAL_UINT32(1, s_armazenamento.gravacoes); /* a corrompida não vira a inicial sem pedido */
+
+    const cJSON *r = enviar_cfg(5, "\"tNormalMs\":40");
+    assert_ack(r);
+    TEST_ASSERT_FALSE(cJSON_IsTrue(campo(r, "persistida")));
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    TEST_ASSERT_EQUAL_UINT32(2, s_armazenamento.gravacoes);
+    TEST_ASSERT_EQUAL_UINT32(0, s_gravacoes_sem_pausa);
+    TEST_ASSERT_TRUE(cJSON_IsTrue(campo(enviar_cfg(5, "\"tNormalMs\":40"), "persistida")));
+
+    /* Uma segunda escrita em ERRO também é gravada. */
+    assert_ack(enviar_cfg(6, "\"tNormalMs\":45"));
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    TEST_ASSERT_EQUAL_UINT32(3, s_armazenamento.gravacoes);
+
+    assert_ack(enviar_cmd("RECUPERAR", ""));
+    TEST_ASSERT_TRUE(mu_maquina_reinicio_pedido(&s_proc.maquina));
+    TEST_ASSERT_EQUAL(MU_CONFIG_CARREGADA, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_EQUAL_UINT32(6, lida.versao);
+    TEST_ASSERT_EQUAL_UINT32(45, lida.t_normal_ms);
+}
+
 /* RP-06: falha ao gravar não pode virar persistida = verdadeiro. */
 static void test_persistencia_com_falha(void)
 {
@@ -1344,6 +1598,35 @@ static void test_habilitar_depois_de_gravar(void)
     TEST_ASSERT_EQUAL_UINT32(0, s_proc.maquina.transicoes[MU_T07]);
 }
 
+/*
+ * NP-04, RE-06, RP-06: a habilitação já foi gravada e T05 espera os 43 quadros dos buffers. Chega habilitado = falso,
+ * e o quadro que completa os buffers vem antes da manutenção. O ACK tem de valer: a MU fica em DESABILITADO, com a
+ * versão nova gravada.
+ */
+static void test_desabilitar_antes_de_t05(void)
+{
+    ate_normal(5.0f);
+    assert_ack(enviar_cfg(1, "\"habilitado\":false"));
+    avancar(1);
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    avancar(200);
+
+    assert_ack(enviar_cfg(2, "\"habilitado\":true"));
+    TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
+    avancar(42); /* um quadro antes de T05 */
+    TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
+
+    assert_ack(enviar_cfg(3, "\"habilitado\":false"));
+    avancar(1); /* o 43º quadro, antes da manutenção */
+    mu_servico_manutencao(&s_servico);
+    avancar(10);
+
+    TEST_ASSERT_EQUAL(MU_ESTADO_DESABILITADO, s_proc.maquina.estado);
+    TEST_ASSERT_FALSE(atomic_load(&s_proc.maquina.habilitado));
+    TEST_ASSERT_EQUAL_UINT32(3, s_armazenamento.gravacoes);
+    TEST_ASSERT_TRUE(cJSON_IsTrue(campo(enviar_cfg(3, "\"habilitado\":false"), "persistida")));
+}
+
 /* RF-15: 20 ms de filtro, um acionamento por pressão, sem repique e sem contar a soltura. */
 static void test_botao(void)
 {
@@ -1432,10 +1715,12 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_formato_das_correntes);
     RUN_TEST(test_formato_do_timestamp);
     RUN_TEST(test_periodica_em_erro);
+    RUN_TEST(test_config_aplicada_em_erro);
     RUN_TEST(test_estados_que_nao_publicam_periodico);
     RUN_TEST(test_causa_de_reinicio);
     RUN_TEST(test_descarte_consome_sequencia);
     RUN_TEST(test_periodica_sem_quadro_novo);
+    RUN_TEST(test_periodica_depois_de_t08);
     RUN_TEST(test_evento_campos_e_continuidade);
     RUN_TEST(test_evento_reconstroi_a_onda);
     RUN_TEST(test_tamanho_maximo_dos_pacotes);
@@ -1451,7 +1736,10 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_config_parcial_e_atomica);
     RUN_TEST(test_config_versao);
     RUN_TEST(test_config_desabilitar_em_evento);
+    RUN_TEST(test_desabilitar_com_t07_no_atendimento);
+    RUN_TEST(test_desabilitar_com_t08_no_atendimento);
     RUN_TEST(test_config_alternando_janela);
+    RUN_TEST(test_config_na_fronteira_do_quadro);
     RUN_TEST(test_gerente_de_configuracoes);
     RUN_TEST(test_formato_invalido);
     RUN_TEST(test_comandos_gerais);
@@ -1460,11 +1748,14 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_comando_degrau);
     RUN_TEST(test_linhas);
     RUN_TEST(test_persistencia_so_em_desabilitado);
+    RUN_TEST(test_gravacao_com_aquisicao_pausada);
+    RUN_TEST(test_reparo_da_configuracao_em_erro);
     RUN_TEST(test_persistencia_com_falha);
     RUN_TEST(test_gravacao_em_falha_nao_prende);
     RUN_TEST(test_registros_para_o_log);
     RUN_TEST(test_carregar_configuracao);
     RUN_TEST(test_habilitar_depois_de_gravar);
+    RUN_TEST(test_desabilitar_antes_de_t05);
     RUN_TEST(test_botao);
     RUN_TEST(test_intervalos);
     RUN_TEST(test_instantaneo);

@@ -11,6 +11,7 @@
 #include "mu_bancada.h"
 #include "mu_placa_interno.h"
 #include "mu_rede.h"
+#include "mu_tarefas.h"
 
 static const char *TAG = "mu_ctl";
 
@@ -18,6 +19,26 @@ static const char *TAG = "mu_ctl";
 #define CONEXOES_MAX 2 /* RI-08 */
 #define ESPERA_REINICIO_MS 20
 #define ESPERA_SEM_REDE_MS 100
+
+/*
+ * PL-01 (decisão do usuário em 05/11/2026): conexão sem tráfego por 60 s recebe 3 sondas, a cada 10 s; sem resposta,
+ * fecha. Uma conexão morta libera a vaga em até 60 + 3 * 10 = 90 s, e a queda de 30 s do roteador em VT-12 não
+ * derruba as conexões vivas.
+ */
+/*
+ * PL-03: tráfego acima de PR-07 (uma mensagem a cada 10 ms) não pode tomar a CPU de T_LED e da tarefa ociosa até o
+ * watchdog reiniciar a medição. A cada 10 linhas seguidas, T_CFG espera 10 ms: numa rajada, atende no máximo cerca de
+ * 1000 linhas/s e deixa a CPU para as tarefas abaixo. Linhas a mais de 5 ms uma da outra (metade do intervalo de PR-07)
+ * zeram a contagem, então o tráfego dentro da premissa nunca espera. Ceder só 1 tick não bastou na placa: a espera dura
+ * até o próximo tick, e esse tempo ficava com a pilha de rede e o cliente.
+ */
+#define LINHAS_ANTES_DE_CEDER 10
+#define ESPERA_AO_CEDER_MS 10
+#define LINHAS_SEGUIDAS_US 5000
+
+#define KEEPALIVE_OCIOSO_S 60
+#define KEEPALIVE_INTERVALO_S 10
+#define KEEPALIVE_SONDAS 3
 
 /* Na bancada, a serial USB depende desta espera: a 100 mensagens/s são 15 kB/s, e 5 ms de atraso cabem no buffer. */
 #if CONFIG_MU_BANCADA_SERIAL
@@ -38,11 +59,19 @@ static conexao_t s_conexoes[CONEXOES_MAX];
 static char s_resposta[MU_SERVICO_RESPOSTA_MAX];
 static uint32_t s_maior_resposta_us;
 static volatile uint32_t s_t_ultima_resposta_us;
+static uint32_t s_linhas_seguidas;
+static int64_t s_t_linha_anterior_us;
 
-/* RI-08: uma mensagem por linha, com os bytes chegando picados, de qualquer origem. */
-static void atender_bytes(mu_linha_t *linha, const char *bytes, int quantidade, escrever_t escrever, void *ctx)
+/*
+ * RI-08: uma mensagem por linha, com os bytes chegando picados, de qualquer origem. Comandos de bancada ('!') só pela
+ * serial USB (CS-01, RR-02): pelo TCP, qualquer máquina da rede poderia mandar !apagar_nvs ou !travar.
+ */
+static void atender_bytes(mu_linha_t *linha, const char *bytes, int quantidade, escrever_t escrever, void *ctx,
+                          bool pela_serial)
 {
     mu_servico_t *servico = &mu_sistema.servico;
+
+    (void)pela_serial;
 
     for (int i = 0; i < quantidade; i++) {
         mu_linha_resultado_t resultado = mu_linha_receber(linha, bytes[i]);
@@ -56,7 +85,7 @@ static void atender_bytes(mu_linha_t *linha, const char *bytes, int quantidade, 
         if (resultado == MU_LINHA_EXCEDIDA) {
             n = mu_servico_linha_excedida(servico, s_resposta, sizeof(s_resposta));
 #if CONFIG_MU_BANCADA_SERIAL
-        } else if (linha->buffer[0] == '!') {
+        } else if (pela_serial && linha->buffer[0] == '!') {
             mu_bancada_comando(linha->buffer);
 #endif
         } else {
@@ -74,8 +103,20 @@ static void atender_bytes(mu_linha_t *linha, const char *bytes, int quantidade, 
         /* RP-04: a gravação, se houver, só depois de a resposta sair. */
         mu_servico_manutencao(servico);
 
-        /* RE-12: o ACK já saiu. */
+        /* PL-03 */
+        int64_t agora = esp_timer_get_time();
+        if (agora - s_t_linha_anterior_us > LINHAS_SEGUIDAS_US) {
+            s_linhas_seguidas = 0;
+        }
+        s_t_linha_anterior_us = agora;
+        if (++s_linhas_seguidas >= LINHAS_ANTES_DE_CEDER) {
+            s_linhas_seguidas = 0;
+            vTaskDelay(pdMS_TO_TICKS(ESPERA_AO_CEDER_MS));
+        }
+
+        /* RE-12: o ACK já saiu. RI-05: T12 e o registro do ACK chegam ao log antes do reinício (PL-02). */
         if (mu_maquina_reinicio_pedido(mu_proc_maquina(&mu_sistema.proc))) {
+            mu_tarefas_esperar_log();
             vTaskDelay(pdMS_TO_TICKS(ESPERA_REINICIO_MS));
             esp_restart();
         }
@@ -116,6 +157,15 @@ static int criar_servidor(void)
     return fd;
 }
 
+/* Lê de volta o tempo sem tráfego: o ensaio rede_loopback mostra o erro se a pilha não aceitar a opção. */
+static bool keepalive_confere(int fd, int ocioso)
+{
+    int lido = 0;
+    socklen_t tamanho = sizeof(lido);
+
+    return getsockopt(fd, IPPROTO_TCP, TCP_KEEPIDLE, &lido, &tamanho) == 0 && lido == ocioso;
+}
+
 static void aceitar(int servidor)
 {
     int fd = accept(servidor, NULL, NULL);
@@ -126,7 +176,17 @@ static void aceitar(int servidor)
     for (int c = 0; c < CONEXOES_MAX; c++) {
         if (s_conexoes[c].fd < 0) {
             int um = 1;
+            int ocioso = KEEPALIVE_OCIOSO_S;
+            int intervalo = KEEPALIVE_INTERVALO_S;
+            int sondas = KEEPALIVE_SONDAS;
             setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &um, sizeof(um));
+            if (setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, &um, sizeof(um)) != 0 ||
+                setsockopt(fd, IPPROTO_TCP, TCP_KEEPIDLE, &ocioso, sizeof(ocioso)) != 0 ||
+                setsockopt(fd, IPPROTO_TCP, TCP_KEEPINTVL, &intervalo, sizeof(intervalo)) != 0 ||
+                setsockopt(fd, IPPROTO_TCP, TCP_KEEPCNT, &sondas, sizeof(sondas)) != 0 ||
+                !keepalive_confere(fd, ocioso)) {
+                ESP_LOGE(TAG, "keepalive nao configurado (PL-01)");
+            }
             s_conexoes[c].fd = fd;
             mu_linha_iniciar(&s_conexoes[c].linha);
             return;
@@ -163,7 +223,7 @@ static void atender_tcp(int servidor, char *bytes, size_t capacidade)
         }
         int lidos = recv(fd, bytes, capacidade, MSG_DONTWAIT);
         if (lidos > 0) {
-            atender_bytes(&s_conexoes[c].linha, bytes, lidos, escrever_socket, &fd);
+            atender_bytes(&s_conexoes[c].linha, bytes, lidos, escrever_socket, &fd, false);
         } else {
             close(fd);
             s_conexoes[c].fd = -1;
@@ -211,7 +271,7 @@ void mu_controle_tarefa(void *arg)
 
 #if CONFIG_MU_BANCADA_SERIAL
         int lidos = usb_serial_jtag_read_bytes(bytes, sizeof(bytes), 0);
-        atender_bytes(&linha_usb, bytes, lidos, escrever_usb, NULL);
+        atender_bytes(&linha_usb, bytes, lidos, escrever_usb, NULL, true);
 #endif
         mu_servico_manutencao(&mu_sistema.servico);
     }
