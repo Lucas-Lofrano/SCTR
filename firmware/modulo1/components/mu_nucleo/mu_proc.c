@@ -38,9 +38,25 @@ void mu_proc_usar_configuracoes(mu_proc_t *proc, mu_config_gerente_t *configurac
     proc->maquina.cfg = &ativa->detector;
 }
 
+/* RP-03: troca de configuração, só fora do cálculo de um quadro. */
+static void adotar_configuracao(mu_proc_t *proc)
+{
+    if (proc->configuracoes != NULL) {
+        const mu_config_t *nova = mu_config_adquirir(proc->configuracoes);
+        if (nova != NULL) {
+            proc->cal = nova->cal;
+            proc->maquina.cfg = &nova->detector;
+        }
+    }
+}
+
 mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro)
 {
-    if (proc->maquina.estado == MU_ESTADO_ERRO || atomic_load(&proc->pausado)) {
+    if (proc->maquina.estado == MU_ESTADO_ERRO) {
+        adotar_configuracao(proc); /* NP-02, DEC-08: sem quadros em ERRO, a configuração aceita vale mesmo assim */
+        return MU_ERRO_PARADO;
+    }
+    if (atomic_load(&proc->pausado)) {
         return MU_ERRO_PARADO;
     }
 
@@ -55,13 +71,7 @@ mu_status_t mu_proc_passo(mu_proc_t *proc, mu_quadro_t *quadro)
 
     atomic_fetch_add(&proc->geracao, 1);
 
-    if (proc->configuracoes != NULL) {
-        const mu_config_t *nova = mu_config_adquirir(proc->configuracoes);
-        if (nova != NULL) {
-            proc->cal = nova->cal;
-            proc->maquina.cfg = &nova->detector;
-        }
-    }
+    adotar_configuracao(proc);
 
     if (atomic_exchange(&proc->reiniciar_canais, false)) {
         for (int f = 0; f < MU_NUM_FASES; f++) {

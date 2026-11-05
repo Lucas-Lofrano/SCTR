@@ -278,6 +278,33 @@ static void test_periodica_em_erro(void)
     TEST_ASSERT_GREATER_THAN_INT64((int64_t)t1, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
 }
 
+/*
+ * NP-02, RI-13, DEC-08: em ERRO a CFG_ESCRITA é aceita e vale na RAM depois do ACK, sem quadro chegando. MED_PERIODICA
+ * e T_TX passam a usar a versão aplicada.
+ */
+static void test_config_aplicada_em_erro(void)
+{
+    mu_quadro_t quadro;
+
+    ate_normal(5.0f);
+    mu_mock_adc_agendar_falha(&s_adc, s_adc.quadros, MU_ERRO_SEM_QUADRO);
+    TEST_ASSERT_EQUAL(MU_ERRO_SEM_QUADRO, mu_proc_passo(&s_proc, &quadro));
+    TEST_ASSERT_EQUAL(MU_ESTADO_ERRO, s_proc.maquina.estado);
+
+    assert_ack(enviar_cfg(7, "\"tNormalMs\":20,\"destinos\":[\"10.0.0.2:6000\"]"));
+    TEST_ASSERT_EQUAL_INT(7, (int)numero(s_json, "versaoConfigAplicada"));
+    for (int i = 0; i < 10; i++) { /* T_PROC em ERRO, a cada 2 ms */
+        TEST_ASSERT_EQUAL(MU_ERRO_PARADO, mu_proc_passo(&s_proc, &quadro));
+    }
+
+    TEST_ASSERT_EQUAL_UINT32(7, cfg_ativa()->versao);
+    TEST_ASSERT_EQUAL_UINT32(20, cfg_ativa()->t_normal_ms);
+    TEST_ASSERT_EQUAL_UINT16(6000, cfg_ativa()->destinos[0].porta);
+    s_relogio.t_us += 50000;
+    TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_EQUAL_UINT32(7, (uint32_t)numero(ultimo_pacote(), "versaoConfig"));
+}
+
 /* RF-12: nada de periódico em INICIALIZACAO, DESABILITADO e EVENTO, e sem consumir sequência. */
 static void test_estados_que_nao_publicam_periodico(void)
 {
@@ -1587,6 +1614,7 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_formato_das_correntes);
     RUN_TEST(test_formato_do_timestamp);
     RUN_TEST(test_periodica_em_erro);
+    RUN_TEST(test_config_aplicada_em_erro);
     RUN_TEST(test_estados_que_nao_publicam_periodico);
     RUN_TEST(test_causa_de_reinicio);
     RUN_TEST(test_descarte_consome_sequencia);
