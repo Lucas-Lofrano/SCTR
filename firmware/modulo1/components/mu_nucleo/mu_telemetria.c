@@ -68,7 +68,9 @@ mu_status_t mu_telemetria_periodica(mu_telemetria_t *telemetria, const mu_proc_t
         return MU_ERRO_PARADO;
     }
 
-    if (agora.estado == MU_ESTADO_NORMAL && agora.t_us == telemetria->t_ultima_periodica_us) {
+    /* RI-09: timestamps estritamente crescentes em todos os pacotes; o quadro de T08 já saiu em MED_EVENTO (NP-06). */
+    if (agora.estado == MU_ESTADO_NORMAL &&
+        (agora.t_us == telemetria->t_ultima_periodica_us || agora.quadro_em_evento)) {
         return MU_ERRO_SEM_NOVIDADE;
     }
     telemetria->t_ultima_periodica_us = agora.t_us;

@@ -154,6 +154,7 @@ void mu_proc_instantaneo(const mu_proc_t *proc, uint32_t n, mu_instantaneo_t *in
         instantaneo->estado = proc->maquina.estado;
         instantaneo->causa_erro = proc->maquina.causa_erro;
         instantaneo->t_us = proc->t_ultimo_us;
+        instantaneo->quadro_em_evento = proc->saida.publicar_evento;
         for (int f = 0; f < MU_NUM_FASES; f++) {
             instantaneo->rms_ma[f] = mu_proc_rms_ma(proc, f, n);
             instantaneo->iref_ma[f] = proc->maquina.detector.iref_ma[f];

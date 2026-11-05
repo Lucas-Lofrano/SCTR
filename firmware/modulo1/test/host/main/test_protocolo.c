@@ -361,6 +361,33 @@ static void test_periodica_sem_quadro_novo(void)
     TEST_ASSERT_GREATER_THAN_INT64(t, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
 }
 
+/*
+ * NP-06, RI-09: o quadro de T08 ainda publica MED_EVENTO (RF-09). Um MED_PERIODICA antes do quadro seguinte não pode
+ * repetir o timestamp desse MED_EVENTO.
+ */
+static void test_periodica_depois_de_t08(void)
+{
+    ate_evento();
+    mu_mock_adc_agendar_degrau(&s_adc, MU_FASE_A, s_relogio.t_us, 1.0f);
+    for (int q = 0; q < 2000 && s_proc.maquina.estado == MU_ESTADO_EVENTO; q++) {
+        avancar(1);
+    }
+    TEST_ASSERT_EQUAL(MU_T08, s_proc.saida.transicao);
+    TEST_ASSERT_EQUAL_STRING("MED_EVENTO", texto(ultimo_pacote(), "tipo"));
+    int64_t t_evento = (int64_t)numero(s_json, "timestampMonotonicUs");
+
+    mu_status_t status = mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa());
+    if (status == MU_OK) {
+        TEST_ASSERT_GREATER_THAN_INT64(t_evento, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
+    } else {
+        TEST_ASSERT_EQUAL(MU_ERRO_SEM_NOVIDADE, status);
+    }
+
+    avancar(1);
+    TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_GREATER_THAN_INT64(t_evento, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
+}
+
 /* RA-03, RE-13, RI-09: sem rede, o pacote descartado consome sequência e soma em pacotesDescartados, e o estado não muda. */
 static void test_descarte_consome_sequencia(void)
 {
@@ -1619,6 +1646,7 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_causa_de_reinicio);
     RUN_TEST(test_descarte_consome_sequencia);
     RUN_TEST(test_periodica_sem_quadro_novo);
+    RUN_TEST(test_periodica_depois_de_t08);
     RUN_TEST(test_evento_campos_e_continuidade);
     RUN_TEST(test_evento_reconstroi_a_onda);
     RUN_TEST(test_tamanho_maximo_dos_pacotes);
