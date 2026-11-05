@@ -173,7 +173,7 @@ def recuperar(porta, vezes=20):
     linhas = rodar(porta, passos, t + 1)
     respostas = sum('"tipo":"CMD_RESPOSTA"' in l and '"resultado":"ACK"' in l and ">>>" not in l for l in linhas)
     t12 = sum(int(m[1]) for m in (re.search(r"mu: T12 x(\d+)", l) for l in linhas) if m)
-    acks = sum(bool(re.search(r"mu: CMD id=5\d\d: ACK", l)) for l in linhas)
+    acks = sum(bool(re.search(r"mu: CMD 5\d\d ACK", l)) for l in linhas)
     t11 = sum(int(m[1]) for m in (re.search(r"mu: T11 x(\d+)", l) for l in linhas) if m)
     print(f"  RECUPERAR: {vezes} enviados, {respostas} ACK recebidos; no log: T11 {t11}, T12 {t12}, ACK de RECUPERAR {acks}")
     resumir(linhas)

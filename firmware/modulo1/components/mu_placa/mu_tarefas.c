@@ -272,12 +272,16 @@ static void registrar_respostas(void)
     mu_registro_t r;
 
     for (int i = 0; i < MU_SERVICO_REGISTROS && mu_servico_ler_registro(&mu_sistema.servico, &r); i++) {
+        /*
+         * RD-07: linhas curtas, porque T_LED espera a UART de 115200 baud. Com CFG_ESCRITA a cada 10 ms, o log custava
+         * 15,7 % da CPU. Formato: "CFG <idRequisicao> ACK|NACK [causa] v<versao> [apl]", com apl = aplicada.
+         */
         if (r.tipo == MU_REGISTRO_GRAVACAO) {
-            ESP_LOGI(TAG, "NVS: versao %" PRIu32 " %s", r.versao, r.sucesso ? "gravada" : "NAO GRAVADA");
+            ESP_LOGI(TAG, "NVS v%" PRIu32 " %s", r.versao, r.sucesso ? "gravada" : "NAO GRAVADA");
         } else {
-            ESP_LOGI(TAG, "%s id=%" PRId64 ": %s%s%s; versao %" PRIu32 "%s", r.configuracao ? "CFG" : "CMD", r.requisicao,
+            ESP_LOGI(TAG, "%s %" PRId64 " %s%s%s v%" PRIu32 "%s", r.configuracao ? "CFG" : "CMD", r.requisicao,
                      r.sucesso ? "ACK" : "NACK", r.causa[0] != '\0' ? " " : "", r.causa, r.versao,
-                     r.aplicada ? ", aplicada" : "");
+                     r.aplicada ? " apl" : "");
         }
     }
 
