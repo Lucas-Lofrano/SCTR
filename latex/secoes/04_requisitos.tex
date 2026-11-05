@@ -424,7 +424,8 @@ outros estados, deve responder NACK com causa \texttt{ESTADO\_INVALIDO}.}
 {§9; DEC-22}
 {\prioM}
 {ACK recebido antes da reinicialização; a MU volta a \st{NORMAL} ou \st{DESABILITADO}
-conforme \rref{RE-01}; \pk{RECUPERAR} fora de \st{ERRO} gera NACK em 100\,\% das
+conforme \rref{RE-01} (com a configuração armazenada corrompida, depois de uma
+\pk{CFG\_ESCRITA} aceita em \st{ERRO}, \rref{RP-06}); \pk{RECUPERAR} fora de \st{ERRO} gera NACK em 100\,\% das
 tentativas.}
 {T -- VT-11.}
 
@@ -647,12 +648,19 @@ utilização estimada fica abaixo de 70\,\% em todos os cenários (Tabela~\ref{t
 \req{RI-08}
 {O Módulo~1 deve receber \pk{CMD} e \pk{CFG\_ESCRITA} e enviar \pk{CMD\_RESPOSTA} e
 \pk{CFG\_RESPOSTA} por TCP, na porta 5000, uma mensagem JSON por linha (terminada em
-\texttt{\textbackslash n}, até \num{1024} bytes), com até 2 conexões simultâneas.}
-{Parametrização e comandos exigem entrega confiável e têm taxa baixa.}
-{RQ-07; DEC-03; DEC-40}
+\texttt{\textbackslash n}, até \num{1024} bytes), com até 2 conexões simultâneas e
+\textit{keepalive} TCP nas conexões aceitas (\SI{60}{\second} sem tráfego, 3 sondas a cada
+\SI{10}{\second}).}
+{Parametrização e comandos exigem entrega confiável e têm taxa baixa. Sem o
+\textit{keepalive}, um cliente que some sem encerrar a conexão ocupa a vaga para sempre; com
+ele, a vaga é liberada em até $60 + 3 \times 10 = \SI{90}{\second}$, e a queda de
+\SI{30}{\second} do roteador em VT-12 não derruba as conexões vivas.}
+{RQ-07; DEC-03; DEC-40; DEC-45}
 {\prioM}
 {Mensagens válidas recebem resposta; linhas acima de \num{1024} bytes recebem NACK
-\texttt{FORMATO\_INVALIDO}; uma terceira conexão é recusada sem afetar as outras.}
+\texttt{FORMATO\_INVALIDO}; uma terceira conexão é recusada sem afetar as outras; com as 2
+vagas ocupadas por clientes que sumiram sem encerrar a conexão, uma nova é aceita em até
+\SI{90}{\second} (VT-12).}
 {T -- VT-07.}
 
 \subsubsection{Pacotes}
@@ -695,12 +703,14 @@ entre pacotes consecutivos recebidos; maior pacote $\leq \num{1472}$ bytes.}
 \req{RI-12}
 {O Módulo~1 deve aceitar \pk{CMD} com \pr{comando} $\in$ \{\texttt{FIM\_EVENTO},
 \texttt{RECUPERAR}, \texttt{DEGRAU}\} e responder a cada um com \pk{CMD\_RESPOSTA}
-(ACK ou NACK com causa) em até \SI{10}{\milli\second} após a recepção.}
+(ACK ou NACK com causa) em até \SI{10}{\milli\second} após a recepção, ou em até
+\SI{35}{\milli\second} quando o comando chegar durante uma gravação na NVS (\rref{RP-04}).}
 {Interface de controle do Módulo~2 e do cliente de configuração, com confirmação.}
-{RQ-05; RQ-07; DEC-06}
+{RQ-05; RQ-07; DEC-06; DEC-44}
 {\prioM}
 {Em VT-06, VT-07 e VT-11: 100\,\% dos comandos com resposta; tempo entre recepção e
-envio da resposta (\textit{timestamps} da MU) $\leq \SI{10}{\milli\second}$.}
+envio da resposta (\textit{timestamps} da MU) $\leq \SI{10}{\milli\second}$, ou $\leq
+\SI{35}{\milli\second}$ durante uma gravação na NVS.}
 {T -- VT-06, VT-07.}
 
 \req{RI-13}
@@ -777,12 +787,16 @@ RMS fora de \rref{RA-04}.}
 
 \req{RP-04}
 {O Módulo~1 deve enviar \pk{CFG\_RESPOSTA} em até \SI{10}{\milli\second} após a recepção
-completa de \pk{CFG\_ESCRITA}.}
-{Confirmação rápida para o cliente decidir sobre retransmissão.}
-{RQ-07; DEC-07}
+completa de \pk{CFG\_ESCRITA}, ou em até \SI{35}{\milli\second} quando ela chegar durante
+uma gravação na NVS (\rref{RP-06}).}
+{Confirmação rápida para o cliente decidir sobre retransmissão. A gravação em flash
+suspende o escalonador por até \SI{22,3}{\milli\second} (medido, com virada de página da
+NVS), e nenhuma mensagem é atendida nesse intervalo.}
+{RQ-07; DEC-07; DEC-44}
 {\prioM}
 {Diferença entre os \textit{timestamps} de recepção e de envio $\leq
-\SI{10}{\milli\second}$ em 100\,\% das 100 escritas de VT-07, inclusive em \st{EVENTO}.}
+\SI{10}{\milli\second}$ em 100\,\% das 100 escritas de VT-07, inclusive em \st{EVENTO}, e
+$\leq \SI{35}{\milli\second}$ para as recebidas durante uma gravação na NVS.}
 {A; T -- VT-07.}
 
 \req{RP-05}
@@ -797,15 +811,21 @@ completa de \pk{CFG\_ESCRITA}.}
 
 \req{RP-06}
 {O Módulo~1 deve gravar a configuração em vigor na NVS somente no estado
-\st{DESABILITADO}, ao entrar nele ou ao aceitar nele uma configuração, pausando a
-aquisição durante a gravação e reiniciando buffers e somas ao retomar.}
-{A gravação em flash suspende o escalonador; restringi-la ao estado sem telemetria
-preserva as garantias de tempo em \st{NORMAL} e \st{EVENTO}.}
-{RQ-07; DEC-08; DEC-36}
+\st{DESABILITADO}, ao entrar nele ou ao aceitar nele uma configuração, ou no estado
+\st{ERRO}, ao aceitar nele uma configuração, pausando a aquisição durante a gravação e
+reiniciando buffers e somas ao retomar.}
+{A gravação em flash suspende o escalonador; restringi-la aos estados sem telemetria de
+medição válida preserva as garantias de tempo em \st{NORMAL} e \st{EVENTO}. Em \st{ERRO},
+gravar a configuração aceita é a única saída remota quando a armazenada está corrompida
+(\rref{RE-02}, \rref{RE-12}).}
+{RQ-07; DEC-08; DEC-36; DEC-43}
 {\prioM}
-{(a) \pr{persistida}~=~falso nas respostas fora de \st{DESABILITADO} e verdadeiro após a
-gravação. (b) Após reinicialização, a configuração carregada é a última gravada. (c) Em
-\st{NORMAL} e \st{EVENTO}, nenhuma escrita em flash (instrumentação do log).}
+{(a) \pr{persistida}~=~falso nas respostas fora de \st{DESABILITADO} e \st{ERRO} e
+verdadeiro após a gravação. (b) Após reinicialização, a configuração carregada é a última
+gravada. (c) Em \st{NORMAL} e \st{EVENTO}, nenhuma escrita em flash (instrumentação do
+log). (d) Com a configuração armazenada corrompida, uma \pk{CFG\_ESCRITA} aceita em
+\st{ERRO} seguida de \pk{RECUPERAR} faz a MU voltar com ela; sem \pk{CFG\_ESCRITA},
+nada é gravado em \st{ERRO}.}
 {T -- VT-07, VT-11.}
 
 \req{RP-07}

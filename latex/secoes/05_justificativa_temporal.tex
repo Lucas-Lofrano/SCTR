@@ -244,7 +244,7 @@ wifi (ESP-IDF) & Pilha Wi-Fi & por pacote & $P_q/n_d$ & -- & 23\est & 0,050\est\
 \texttt{T\_PER} & RMS periódico; monta e enfileira \pk{MED\_PERIODICA}; pulsa GPIO22 & periódica & $T_{\mathrm{normal}}$ (1 a 90) & $D_{\mathrm{PER}}$\textsuperscript{b} & 20 & 0,080\est\\
 \texttt{T\_TX} & Retira da fila e envia por UDP a cada destino & por pacote & $P_q/n_d$ & -- (rede) & 19 & 0,100\est{} por envio\\
 tiT (lwIP) & Pilha TCP/IP & por pacote & $P_q/n_d$ & -- & 18\est & 0,030\est\\
-\texttt{T\_CFG} & Servidor TCP; valida, aplica e responde \pk{CFG}/\pk{CMD}; grava NVS só em \st{DESABILITADO} & esporádica & $\geq 10$\textsuperscript{c} & 10 & 17 & 0,500\est\\
+\texttt{T\_CFG} & Servidor TCP; valida, aplica e responde \pk{CFG}/\pk{CMD}; grava NVS só em \st{DESABILITADO} e, a configuração aceita nele, em \st{ERRO} & esporádica & $\geq 10$\textsuperscript{c} & 10 & 17 & 0,500\est\\
 \texttt{T\_LED} & LED, log e estatísticas & periódica & 100 & 100 & 5 & 0,200\est\\
 \bottomrule
 \end{tabularx}

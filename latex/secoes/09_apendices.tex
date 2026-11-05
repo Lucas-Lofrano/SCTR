@@ -21,7 +21,7 @@ PR-03 & Conteúdo espectral da entrada em torno de \SI{15,36}{\kilo\hertz} é de
 PR-04 & Harmônicas pares pequenas (cargas com simetria de meia onda). & Exatidão do RMS rápido de 32 amostras.\\
 PR-05 & Tempos de execução e bloqueio da Tabela~\ref{tab:tarefas} são estimativas até VT-08. & Tabelas~\ref{tab:piorcaso} (P6) e~\ref{tab:rta}.\\
 PR-06 & Prioridades padrão do ESP-IDF: tarefa wifi 23 e tiT (lwIP) 18. & Tabela~\ref{tab:rta}.\\
-PR-07 & Os clientes enviam no máximo uma mensagem \pk{CFG}/\pk{CMD} a cada \SI{10}{\milli\second}. & RTA de \texttt{T\_CFG}, \rref{RP-04}.\\
+PR-07 & Os clientes enviam no máximo uma mensagem \pk{CFG}/\pk{CMD} a cada \SI{10}{\milli\second}. & RTA de \texttt{T\_CFG}, \rref{RP-04}. Tráfego acima disso: DEC-46.\\
 PR-08 & Roteador dedicado, sem tráfego concorrente relevante durante os ensaios de tempo. & VT-05, VT-08, PA-05.\\
 PR-09 & Uma única MU no sistema. & \pr{idMU}, carga da rede.\\
 PR-10 & A rede Wi-Fi é protegida pelo WPA2 do roteador dedicado; não há autenticação na camada de aplicação. & \rref{RI-06}, \rref{RI-08}.\\
@@ -84,8 +84,8 @@ DEC-03 & Telemetria por UDP endereçado a cada destino; parametrização e coman
 DEC-04 & Destinos UDP: Módulo~2 obrigatório e no máximo 1 opcional (revisado em 23/10/2026: 3 destinos violariam \rref{RD-07}); o Módulo~6 não recebe pacotes do Módulo~1. & Aprovada\\
 DEC-05 & A parametrização vem de um cliente de configuração genérico. & Aprovada\\
 DEC-06 & Todo \pk{CMD} recebe \pk{CMD\_RESPOSTA}; um único pacote \pk{CMD} com \pr{comando} $\in$ \{FIM\_EVENTO, RECUPERAR, DEGRAU\}. & Aprovada\\
-DEC-07 & ACK/NACK em até \SI{10}{\milli\second}; aplicação na fronteira do próximo quadro; versão repetida recebe ACK sem reaplicar. & Aprovada\\
-DEC-08 & Gravação na NVS somente em \st{DESABILITADO}; a configuração vale na RAM após o ACK; \pk{CFG\_RESPOSTA} informa \pr{persistida}. & Aprovada\\
+DEC-07 & ACK/NACK em até \SI{10}{\milli\second} (exceção em DEC-44); aplicação na fronteira do próximo quadro; versão repetida recebe ACK sem reaplicar. & Aprovada\\
+DEC-08 & Gravação na NVS somente em \st{DESABILITADO} (ampliada por DEC-43); a configuração vale na RAM após o ACK; \pk{CFG\_RESPOSTA} informa \pr{persistida}. & Aprovada\\
 DEC-09 & Valores iniciais: \pr{habilitado} = verdadeiro, $T_{\mathrm{normal}}$ = \SI{50}{\milli\second}, $T_{\mathrm{evento}}$ = \SI{1}{\milli\second}, $N$ = 64. & Aprovada\\
 DEC-10 & Nome e senha da rede Wi-Fi fixos no firmware na versão~1; economia de energia do rádio desativada. & Aprovada\\
 DEC-11 & \pk{MED\_EVENTO} leva todas as amostras desde o pacote anterior e o índice da primeira amostra. & Aprovada\\
@@ -120,6 +120,10 @@ DEC-39 & Valores iniciais provisórios do detector: $\Delta I_{\mathrm{abs}} = \
 DEC-40 & IP fixo da MU definido no firmware, fora da faixa DHCP do roteador; servidor TCP na porta 5000; destino UDP padrão na porta 5001 do Módulo~2. & Aprovada (delegada)\\
 DEC-41 & Cadeia de conversão: FIR e decimação sobre códigos $\rightarrow$ mV pela calibração do ESP-IDF $\rightarrow$ remoção de offset CC (EMA ou Vmid) $\rightarrow$ ganho $G_p$ e $K = \SI{11,11}{\ampere\per\volt}$ $\rightarrow$ RMS $\rightarrow$ remoção do ruído de fundo $O_p$ em quadratura; parâmetro \pr{offsetRms} substitui o offset somado às amostras. & Aprovada (delegada)\\
 DEC-42 & ``Publicar'' significa enfileirar para transmissão; RQ-04 aplica-se a \st{NORMAL} e \st{EVENTO}; ensaios longos com analisador lógico e estatística de intervalos no firmware; pulsos de teste $\geq \SI{5}{\micro\second}$. & Aprovada\\
+DEC-43 & Em \st{ERRO}, a configuração aceita é gravada na NVS, com a aquisição já parada; sem \pk{CFG\_ESCRITA}, nada é gravado, e a configuração corrompida não é trocada pelos valores iniciais sem pedido (\rref{RP-06}, \rref{RE-12}). & Aprovada\\
+DEC-44 & Mensagem \pk{CFG}/\pk{CMD} recebida durante uma gravação na NVS é respondida em até \SI{35}{\milli\second}, e não \SI{10}{\milli\second}: a gravação chega a \SI{22,3}{\milli\second}, e nada é atendido nela (\rref{RP-04}, \rref{RI-12}). & Aprovada\\
+DEC-45 & \textit{Keepalive} TCP nas conexões de controle: \SI{60}{\second} sem tráfego, 3 sondas a cada \SI{10}{\second}; uma conexão morta libera a vaga em até \SI{90}{\second} (\rref{RI-08}). & Aprovada\\
+DEC-46 & Tráfego de controle acima de PR-07: \texttt{T\_CFG} espera \SI{10}{\milli\second} a cada 10 linhas seguidas (linhas a mais de \SI{5}{\milli\second} uma da outra zeram a contagem), e o log escreve no máximo um lote de registros por ciclo, contando os perdidos; a medição não é reiniciada pelo \textit{watchdog} (\rref{RA-01}). & Aprovada\\
 \bottomrule
 \end{longtable}}
 
