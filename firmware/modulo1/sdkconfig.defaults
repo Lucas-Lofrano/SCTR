@@ -1,0 +1,35 @@
+CONFIG_IDF_TARGET="esp32c6"
+
+# Flash embutida da WeAct, lida com o esptool.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# RR-08: tick de 1 kHz, sem gerenciamento de energia, ISR do ADC em IRAM.
+CONFIG_FREERTOS_HZ=1000
+# CONFIG_PM_ENABLE is not set
+CONFIG_ADC_CONTINUOUS_ISR_IRAM_SAFE=y
+
+# RA-01: watchdog de 1 s; ao estourar, reinicia.
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=1
+CONFIG_ESP_TASK_WDT_PANIC=y
+
+# RI-05: log na UART0 (TX no GPIO16, RX no GPIO17), com cópia na USB para a bancada.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG=y
+
+# RD-07(b): utilização medida pela estatística de tempo de execução do FreeRTOS.
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+
+# T_PROC monta MED_EVENTO a cada 781,25 us: o padrão do IDF (-Og, para depuração) custa caro no caminho crítico.
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+
+# RI-08: o cJSON é recursivo, e o padrão de 1000 níveis deixaria uma linha de 1023 '[' estourar a pilha de T_CFG.
+# O protocolo usa 4 níveis: raiz, parametros, calibracao e a fase.
+CONFIG_CJSON_NESTING_LIMIT=8
+
+# T_PROC na IRAM (ver mu_nucleo/linker.lf): o caminho dele não pode depender do cache da flash.
+CONFIG_GPTIMER_ISR_CACHE_SAFE=y
+CONFIG_RINGBUF_IN_IRAM=y
+
+# Com Wi-Fi, o binário passa de 1 MB, e a flash da WeAct é de 4 MB.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y

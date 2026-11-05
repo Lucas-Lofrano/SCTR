@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Ensaios na WeAct pela serial USB, com o firmware de bancada (ADC mock e injeção de falhas iniciada por '!').
+
+Usa o Python do ESP-IDF, que já tem o pyserial:
+    source ~/.espressif/tools/activate_idf_v6.1.sh
+    python firmware/modulo1/ferramentas/ensaios_bancada.py [--porta /dev/ttyACM0] [ensaio ...]
+
+Sem nome de ensaio, roda todos. Os limites não são conferidos aqui: o relatório traz os números para comparar com o
+TR-01. Os ensaios falhas, nvs e nvs_longo alteram a configuração gravada, e cada ensaio parte de um reinício.
+"""
+import argparse
+import re
+import time
+
+import serial
+
+
+def abrir(porta):
+    conexao = serial.Serial()
+    conexao.port = porta
+    conexao.baudrate = 115200
+    conexao.timeout = 0.002
+    conexao.dtr = False  # DTR e RTS reiniciam a placa
+    conexao.rts = False
+    inicio = time.time()
+    while True:
+        try:
+            conexao.open()
+            return conexao
+        except serial.SerialException:
+            if time.time() - inicio > 15:
+                raise
+            time.sleep(0.1)
+
+
+def rodar(porta, passos, duracao):
+    """Envia cada (t_segundos, linha) no seu instante e devolve as linhas recebidas, com o instante de chegada."""
+    conexao = abrir(porta)
+    inicio = time.time()
+    saida = []
+    resto = b""
+    passos = sorted(passos, key=lambda p: p[0])
+    i = 0
+    while time.time() - inicio < duracao:
+        agora = time.time() - inicio
+        if i < len(passos) and agora >= passos[i][0]:
+            saida.append(f"[{agora:7.3f}] >>> {passos[i][1]}")
+            try:
+                conexao.write((passos[i][1] + "\n").encode())
+            except serial.SerialException:
+                saida.append(f"[{agora:7.3f}] (escrita falhou)")
+            i += 1
+        try:
+            resto += conexao.read(4096)
+        except serial.SerialException:  # a USB cai quando a placa reinicia
+            conexao.close()
+            time.sleep(0.3)
+            conexao = abrir(porta)
+            continue
+        while b"\n" in resto:
+            linha, resto = resto.split(b"\n", 1)
+            texto = re.sub(r"\x1b\[[0-9;]*m", "", linha.decode("utf8", "replace")).rstrip()
+            saida.append(f"[{time.time() - inicio:7.3f}] {texto}")
+    conexao.close()
+    return saida
+
+
+def cmd(req, comando, parametros=""):
+    return ('{"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":%d,"comando":"%s","parametros":{%s}}'
+            % (req, comando, parametros))
+
+
+def cfg(versao, parametros):
+    return ('{"versao":1,"tipo":"CFG_ESCRITA","idMU":"MU-01","idRequisicao":%d,"versaoConfig":%d,"parametros":{%s}}'
+            % (1000 + versao, versao, parametros))
+
+
+LIGAR = '"acao":"LIGAR"'
+DESLIGAR = '"acao":"DESLIGAR"'
+
+
+def resumir(linhas):
+    """Soma as janelas de estatística de RI-05 e as transições registradas no log."""
+    janelas = []
+    transicoes = {}
+    respostas = [0, 0]
+    for linha in linhas:
+        m = re.search(r"MED_EVENTO: n=(\d+) min=(\d+) max=(\d+) us; MED_PERIODICA: n=(\d+) min=(\d+) max=(\d+) us; "
+                      r"falhas de fila=(\d+), descartados=(\d+)", linha)
+        if m:
+            janelas.append(tuple(map(int, m.groups())))
+        m = re.search(r"mu: T(\d\d) x(\d+)", linha)
+        if m:
+            transicoes[m[1]] = transicoes.get(m[1], 0) + int(m[2])
+        if "_RESPOSTA" in linha and ">>>" not in linha:
+            respostas[0 if '"resultado":"ACK"' in linha else 1] += 1
+        if any(k in linha for k in ("panic", "Guru", "abort", "assert failed", "task_wdt")):
+            print("  !!", linha[:160])
+
+    evento = [j for j in janelas if j[0] > 0]
+    periodica = [j for j in janelas if j[3] > 0]
+    if evento:
+        print(f"  MED_EVENTO: n={sum(j[0] for j in evento)} min={min(j[1] for j in evento)} "
+              f"max={max(j[2] for j in evento)} us")
+    if periodica:
+        print(f"  MED_PERIODICA: n={sum(j[3] for j in periodica)} min={min(j[4] for j in periodica)} "
+              f"max={max(j[5] for j in periodica)} us")
+    if janelas:
+        print(f"  falhas de fila={sum(j[6] for j in janelas)} descartados={janelas[-1][7]}")
+    print(f"  transicoes: {dict(sorted(transicoes.items()))}; respostas ACK/NACK: {respostas}")
+
+    tempos = [l for l in linhas if "T_PROC C/R" in l]
+    for estado in ("NORMAL", "EVENTO", "DESABILITADO"):
+        # O log e as respostas dividem a USB: uma linha pode chegar misturada com outra, e fica de fora da soma.
+        achados = [re.search(estado + r" (\d+)/(\d+)", l) for l in tempos]
+        pares = [tuple(map(int, m.groups())) for m in achados if m]
+        if pares and max(p[0] for p in pares) > 0:
+            print(f"  T_PROC em {estado}: C max {max(p[0] for p in pares)} us, R max {max(p[1] for p in pares)} us")
+    finais = [m[0] for m in (re.search(r"T_CFG \d+ us; NVS \d+ us", l) for l in tempos) if m]
+    if finais:
+        print("  " + finais[-1])
+    uso = [m[1] for m in (re.search(r"CPU em uso: ([\d.]+)%", l) for l in linhas) if m]
+    if uso:
+        print("  CPU em uso por janela (%): " + " ".join(uso[-6:]))
+
+
+CHAVES_LOG = ("mu: T", "mu: conf", "_RESPOSTA", '"tipo":"MED', "rst:", "panic", "Guru", "task_wdt", "assert failed")
+
+
+def mostrar_log(linhas):
+    for linha in linhas:
+        if any(k in linha for k in CHAVES_LOG) and ">>>" not in linha:
+            print("  " + linha[:230])
+
+
+def falhas(porta):
+    """VT-11, VT-12: RE-02, RE-10, RE-11, RE-12, RA-01, com T11, ERRO, RECUPERAR, NVS corrompida e watchdog."""
+    print("-- sem quadro e RECUPERAR")
+    mostrar_log(rodar(porta, [(0.3, "!reiniciar"), (3, "!sem_adc"), (3.5, "!pacote"), (4, cmd(1, "RECUPERAR"))], 7))
+    print("-- estouro e comandos fora de estado")
+    mostrar_log(rodar(porta, [(0.3, "!reiniciar"), (3, cmd(2, "FIM_EVENTO")), (3.3, cmd(3, "RECUPERAR")),
+                              (3.6, "!estouro"), (4, "!pacote"), (4.3, cmd(4, "DEGRAU", LIGAR)),
+                              (4.6, cmd(5, "RECUPERAR"))], 8))
+    print("-- NVS corrompida e volta aos valores iniciais")
+    mostrar_log(rodar(porta, [(0.3, "!corromper_nvs"), (0.6, "!reiniciar"), (4, "!pacote"), (4.5, "!apagar_nvs"),
+                              (4.8, "!reiniciar")], 8))
+    print("-- laço infinito em T_CFG (watchdog)")
+    mostrar_log(rodar(porta, [(1, "!travar")], 5))
+
+
+def nvs(porta):
+    """RP-06, RP-05, RP-07, RE-03, RE-06: grava ao desabilitar, confirma pela retransmissão, volta em DESABILITADO e habilita."""
+    mostrar_log(rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"habilitado":false')),
+                              (3.5, cfg(2, '"nPeriodico":128')), (3.8, cfg(2, '"nPeriodico":128')), (4, "!reiniciar"),
+                              (7, cfg(3, '"habilitado":true')), (7.5, "!pacote")], 9))
+
+
+def habilitacao(porta, vezes=60):
+    """RE-05: da resposta da habilitação ao primeiro MED_PERIODICA, com T_normal = 50 ms."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    t = 3.0
+    versao = 1
+    for _ in range(vezes):
+        passos += [(t, cfg(versao, '"habilitado":false')), (t + 0.3, cfg(versao + 1, '"habilitado":true')),
+                   (t + 0.6, "!estat")]
+        versao += 2
+        t += 0.9 + 0.007  # sai de fase com T_PER a cada rodada, para não esconder o pior caso
+    linhas = rodar(porta, passos, t + 0.5)
+    tempos = [int(m[1]) for m in (re.search(r"1o periodico: (\d+) us", l) for l in linhas) if m]
+    print(f"  resposta ao 1o periodico: n={len(tempos)} min={min(tempos)} max={max(tempos)} us")
+    tempos_cfg = [m[0] for m in (re.search(r"T_CFG \d+ us; NVS \d+ us", l) for l in linhas) if m]
+    print("  " + tempos_cfg[-1])
+
+
+def nvs_longo(porta, escritas=150):
+    """RP-04: escritas em DESABILITADO, em número suficiente para a NVS virar de página."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"habilitado":false'))]
+    versao = 2
+    for i in range(escritas):
+        passos.append((4 + i * 0.1, cfg(versao, '"tNormalMs":%d' % (20 + i % 60))))
+        versao += 1
+    passos.append((4 + escritas * 0.1 + 0.5, "!estat"))
+    resumir(rodar(porta, passos, 4 + escritas * 0.1 + 1))
+
+
+def eventos(porta, quantidade=20):
+    """RD-04, RF-09, RF-13, RE-07, RE-08, RI-05, RD-07: eventos de 1,2 s, com retorno por T_clear."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    t = 4.0
+    for i in range(quantidade):
+        passos += [(t, cmd(i, "DEGRAU", LIGAR)), (t + 1.2, cmd(100 + i, "DEGRAU", DESLIGAR))]
+        t += 1.8
+    passos.append((t, "!estat"))
+    resumir(rodar(porta, passos, t + 0.5))
+
+
+def periodica_lenta(porta, segundos=60):
+    """RD-05, RF-12: T_normal = 90 ms. O critério do TR-01 pede 10 min; passe --longo para isso."""
+    resumir(rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"tNormalMs":90')),
+                          (4, "!estat"), (4 + segundos, "!estat")], 5 + segundos))
+
+
+def periodica_rapida(porta):
+    """Pior caso de T_PER: T_normal = 1 ms."""
+    resumir(rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"tNormalMs":1')),
+                          (4, "!estat"), (19, "!estat")], 20))
+
+
+def carga_cfg(porta, escritas=1000):
+    """PR-07, RP-04, RP-01, RI-12, RD-04: CFG_ESCRITA a cada 10 ms durante um evento, sem perder a cadência."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cmd(1, "DEGRAU", LIGAR)), (4, "!estat")]
+    for i in range(escritas):
+        passos.append((4.5 + i * 0.01, cfg(i + 1, '"tNormalMs":%d' % (20 + i % 60))))
+    fim = 4.5 + escritas * 0.01 + 1
+    passos.append((fim, "!estat"))
+    resumir(rodar(porta, passos, fim + 1))
+
+
+def formato(porta):
+    """RI-08, RI-12 e Causas de NACK."""
+    linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, "x" * 1500), (3.3, "nao e json"),
+                           (3.6, '{"versao":1,"tipo":"CMD","idMU":"X","idRequisicao":9,"comando":"DEGRAU"}'),
+                           (3.9, "[" * 1023)], 4.5)
+    mostrar_log([l for l in linhas if "_RESPOSTA" in l])
+
+
+def inicializacao(porta, vezes=5):
+    """RE-01: da ordem de reinício à saída de INICIALIZACAO (T04), sem contar a conexão Wi-Fi. O tempo no PC é um teto."""
+    for _ in range(vezes):
+        linhas = rodar(porta, [(0.3, "!reiniciar")], 4)
+        ordem = next(float(l[1:8]) for l in linhas if ">>> !reiniciar" in l)
+        saida = next((l for l in linhas if re.search(r"T04 x", l)), None)
+        if saida is None:
+            print("  T04 nao apareceu no log")
+            continue
+        relogio = re.search(r"\((\d+)\)", saida)
+        print(f"  no PC, desde a ordem: {float(saida[1:8]) - ordem:.3f} s; no log da MU: {relogio.group(1) if relogio else '?'} ms")
+
+
+def preempcao(porta):
+    """mu_proc_instantaneo com T_PROC preemptando a leitura. Só com o mock."""
+    linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!teste_instantaneo")], 10.5)
+    for linha in linhas:
+        if "teste_rede:" in linha or "assert failed" in linha or "Guru" in linha:
+            print("  " + linha[10:150])
+
+
+def memoria(porta, minutos=10):
+    """Vazamento e estabilidade: eventos, CFG_ESCRITA, gravações na NVS e conexões TCP repetidos, olhando o heap."""
+    passos = [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")]
+    t = 4.0
+    versao = 1
+    ciclo = 0
+    while t < minutos * 60:
+        passos += [(t, cmd(ciclo, "DEGRAU", LIGAR)), (t + 1.0, cfg(versao, '"tNormalMs":%d' % (20 + ciclo % 60))),
+                   (t + 1.5, cmd(ciclo, "DEGRAU", DESLIGAR)), (t + 2.5, "!estat")]
+        versao += 1
+        if ciclo % 5 == 0:
+            passos += [(t + 3.0, cfg(versao, '"habilitado":false')), (t + 4.0, cfg(versao + 1, '"habilitado":true'))]
+            versao += 2
+        if ciclo % 5 == 2:
+            passos.append((t + 3.0, "!teste_rede"))
+        t += 8.0
+        ciclo += 1
+    linhas = rodar(porta, passos, t + 2)
+    heap = [tuple(map(int, m.groups())) for m in (re.search(r"heap livre (\d+), minimo (\d+)", l) for l in linhas) if m]
+    reinicios = sum("rst:" in l for l in linhas)
+    falhas = sum("FALHOU" in l for l in linhas)
+    if heap:
+        meio = len(heap) // 2
+        print(f"  heap livre: inicio {heap[1][0]}, meio {heap[meio][0]}, fim {heap[-1][0]}; minimo {heap[-1][1]}; "
+              f"{len(heap)} amostras em {t / 60:.1f} min")
+    print(f"  reinicios inesperados: {max(reinicios - 1, 0)}; autotestes de rede com falha: {falhas}")
+    resumir(linhas)
+
+
+def adc_taxa(porta, segundos=40):
+    """PA-02, RD-01, RR-03: taxa real do ADC, com o divisor do driver e com o ajustado. Só faz sentido com CONFIG_MU_FONTE_ADC_REAL."""
+    linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!div_driver"), (4.5, "!estat"),
+                           (4.5 + segundos, "!estat"), (5 + segundos, "!div_ajustado"), (5.5 + segundos, "!estat"),
+                           (5.5 + 2 * segundos, "!estat")], 6.5 + 2 * segundos)
+    fases = {"driver": [], "ajustado": []}
+    atual = None
+    for linha in linhas:
+        if ">>> !div_driver" in linha:
+            atual = "driver"
+        elif ">>> !div_ajustado" in linha:
+            atual = "ajustado"
+        m = re.search(r"ADC: (\d+) quadros em (\d+) us, desvio (-?\d+) ppm; invalidos (\d+); ISR max (\d+) us", linha)
+        if m and atual:
+            fases[atual].append(tuple(map(int, m.groups())))
+        if any(k in linha for k in ("mu_adc:", "Guru", "abort", "assert", "task_wdt")):
+            print("  " + linha[:210])
+    for nome, janelas in fases.items():
+        # A primeira janela de cada fase mistura o divisor anterior.
+        uteis = janelas[1:]
+        if not uteis:
+            continue
+        quadros = sum(j[0] for j in uteis)
+        tempo = sum(j[1] for j in uteis)
+        taxa = quadros * 1e6 / tempo
+        print(f"  {nome}: {quadros} quadros em {tempo / 1e6:.2f} s = {taxa:.3f} quadros/s = {taxa * 36:.1f} conversoes/s; "
+              f"desvio {(taxa / 1280 - 1) * 100:+.4f} % (RD-01: 0,17 %); invalidos {uteis[-1][3]}; "
+              f"ISR max {max(j[4] for j in uteis)} us")
+    resumir(linhas)
+
+
+ENSAIOS = {
+    "falhas": falhas,
+    "nvs": nvs,
+    "habilitacao": habilitacao,
+    "nvs_longo": nvs_longo,
+    "eventos": eventos,
+    "periodica_lenta": periodica_lenta,
+    "periodica_rapida": periodica_rapida,
+    "carga_cfg": carga_cfg,
+    "formato": formato,
+    "inicializacao": inicializacao,
+    "preempcao": preempcao,
+    "memoria": memoria,
+    "adc_taxa": adc_taxa,
+}
+
+
+def main():
+    argumentos = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    argumentos.add_argument("--porta", default="/dev/ttyACM0")
+    argumentos.add_argument("--longo", action="store_true", help="periodica_lenta com os 10 min do critério de RD-05")
+    argumentos.add_argument("ensaios", nargs="*", choices=[[], *ENSAIOS], default=[])
+    opcoes = argumentos.parse_args()
+
+    for nome in opcoes.ensaios or ENSAIOS:
+        print(f"=== {nome}: {ENSAIOS[nome].__doc__.splitlines()[0]}")
+        if nome == "periodica_lenta" and opcoes.longo:
+            periodica_lenta(opcoes.porta, 600)
+        else:
+            ENSAIOS[nome](opcoes.porta)
+
+
+if __name__ == "__main__":
+    main()

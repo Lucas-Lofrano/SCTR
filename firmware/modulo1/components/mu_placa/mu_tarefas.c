@@ -1,0 +1,423 @@
+#include "mu_tarefas.h"
+
+#include <inttypes.h>
+#include <stdatomic.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "esp_log.h"
+#include "esp_system.h"
+#include "esp_task_wdt.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/ringbuf.h"
+#include "freertos/task.h"
+#include "mu_controle.h"
+#include "mu_fonte_adc.h"
+#include "mu_intervalos.h"
+#include "mu_nvs.h"
+#include "mu_pacote.h"
+#include "mu_placa_interno.h"
+#include "mu_rede.h"
+#include "mu_saidas.h"
+
+static const char *TAG = "mu";
+
+/* Tabela de tarefas do TR-01. */
+#define PRIORIDADE_T_PROC 24
+#define PRIORIDADE_T_PER 20
+#define PRIORIDADE_T_TX 19
+#define PRIORIDADE_T_CFG 17
+#define PRIORIDADE_T_LED 5
+
+/* 16 KB comportam cerca de 30 MED_EVENTO de 540 bytes: 23 ms sem T_TX antes de haver descarte (RA-03). */
+#define FILA_BYTES (16u * 1024u)
+
+#define QUADROS_ENTRE_WDT 128u
+#define ESPERA_PAUSA_MS 2
+#define ESPERA_FILA_MS 100
+#define PERIODO_T_LED_MS 100u
+#define PERIODOS_ENTRE_ESTATISTICAS 100u
+#define MAX_TAREFAS 24
+
+typedef struct {
+    uint32_t c_max_us[MU_ESTADO_ERRO + 1]; /* do despertar ao fim do quadro */
+    uint32_t r_max_us[MU_ESTADO_ERRO + 1]; /* da interrupção do quadro ao fim do quadro */
+    uint32_t falhas_fila;
+} estatistica_proc_t;
+
+static RingbufHandle_t s_fila;
+static TaskHandle_t s_t_per;
+static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
+
+static mu_intervalos_t s_intervalos_evento;
+static mu_intervalos_t s_intervalos_periodica;
+static estatistica_proc_t s_estatistica_proc;
+static uint32_t s_enviados;
+static uint32_t s_falhas_envio;
+
+/* 32 bits, para T_LED ler sem proteção: 71 minutos de alcance, e só interessam diferenças curtas. */
+static volatile uint32_t s_idade_quadro_no_erro_us;
+static uint32_t s_resposta_ao_periodico_us;
+
+static atomic_bool s_mostrar_estatisticas;
+static atomic_bool s_mostrar_tarefas;
+static atomic_bool s_mostrar_pacote;
+static atomic_bool s_pacote_pronto;
+static char s_pacote[MU_PACOTE_MAX + 1];
+
+static mu_status_t IRAM_ATTR fila_enfileirar(void *ctx, const void *dados, size_t tamanho)
+{
+    (void)ctx;
+    /* RA-03, RE-13: sem rede, o pacote é descartado e a sequência continua; a medição não muda de estado. */
+    if (!mu_rede_conectada()) {
+        return MU_ERRO_REDE;
+    }
+    return xRingbufferSend(s_fila, dados, tamanho, 0) == pdTRUE ? MU_OK : MU_ERRO_REDE;
+}
+
+static inline void IRAM_ATTR guardar_maior(uint32_t *maior, uint32_t valor)
+{
+    if (valor > *maior) {
+        *maior = valor;
+    }
+}
+
+static void IRAM_ATTR t_proc(void *arg)
+{
+    uint32_t quadros = 0;
+
+    (void)arg;
+    ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
+    mu_fonte_adc_ligar(xTaskGetCurrentTaskHandle());
+
+    while (true) {
+        mu_quadro_t quadro;
+        mu_status_t status = mu_proc_passo(&mu_sistema.proc, &quadro);
+
+        if (status != MU_OK) {
+            if (status != MU_ERRO_PARADO) {
+                s_idade_quadro_no_erro_us = mu_fonte_adc_idade_do_quadro_us(); /* RE-10: 5 a 7 ms */
+            }
+            /* ERRO ou pausa de gravação. Limpa o que acumulou, para a volta da pausa não parecer estouro. */
+            esp_task_wdt_reset();
+            vTaskDelay(pdMS_TO_TICKS(ESPERA_PAUSA_MS));
+            mu_fonte_adc_descartar_atrasados();
+            continue;
+        }
+
+        const mu_saida_quadro_t *saida = mu_proc_saida(&mu_sistema.proc);
+        if (saida->publicar_evento) {
+            if (mu_telemetria_evento(&mu_sistema.telemetria, &mu_sistema.proc,
+                                     mu_config_ativa(&mu_sistema.configuracoes), quadro.t_us) == MU_OK) {
+                mu_saidas_pulso(MU_PINO_PULSO_EVENTO);
+                mu_intervalos_registrar(&s_intervalos_evento, esp_timer_get_time());
+            } else {
+                s_estatistica_proc.falhas_fila++;
+            }
+        } else {
+            mu_intervalos_interromper(&s_intervalos_evento);
+        }
+
+        /* Tabela de transições: T04 e T05 iniciam T_PER (RE-05). */
+        if (saida->transicao == MU_T04 || saida->transicao == MU_T05) {
+            xTaskNotifyGive(s_t_per);
+        }
+
+        int64_t fim = esp_timer_get_time();
+        mu_estado_t estado = mu_maquina_estado(mu_proc_maquina(&mu_sistema.proc));
+        guardar_maior(&s_estatistica_proc.c_max_us[estado], (uint32_t)(fim - mu_fonte_adc_t_despertar_us()));
+        guardar_maior(&s_estatistica_proc.r_max_us[estado], (uint32_t)(fim - quadro.t_us));
+
+        if (++quadros % QUADROS_ENTRE_WDT == 0) {
+            esp_task_wdt_reset();
+        }
+    }
+}
+
+static void t_per(void *arg)
+{
+    TickType_t proximo = xTaskGetTickCount();
+
+    (void)arg;
+    ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
+    while (true) {
+        /* Até o próximo período, ou até T_PROC avisar que T04 ou T05 iniciaram T_PER. */
+        proximo += pdMS_TO_TICKS(mu_config_ativa(&mu_sistema.configuracoes)->t_normal_ms);
+        TickType_t agora = xTaskGetTickCount();
+        TickType_t espera = (int32_t)(proximo - agora) > 0 ? proximo - agora : 0;
+        if (ulTaskNotifyTake(pdTRUE, espera) != 0) {
+            proximo = xTaskGetTickCount();
+        }
+        esp_task_wdt_reset();
+
+        /* Lida depois da espera: durante ela, T_CFG pode ter reutilizado o slot da configuração anterior. */
+        const mu_config_t *cfg = mu_config_ativa(&mu_sistema.configuracoes);
+        mu_status_t status = mu_telemetria_periodica(&mu_sistema.telemetria, &mu_sistema.proc, cfg);
+
+        if (status == MU_OK) {
+            mu_saidas_pulso(MU_PINO_PULSO_PERIODICA);
+            int64_t t_pulso = esp_timer_get_time();
+            if (s_intervalos_periodica.ultimo_us < 0) {
+                /* RE-05, se a última resposta é a habilitação. */
+                s_resposta_ao_periodico_us = (uint32_t)t_pulso - mu_controle_t_ultima_resposta_us();
+            }
+            mu_intervalos_registrar(&s_intervalos_periodica, t_pulso);
+        } else if (status != MU_ERRO_SEM_NOVIDADE) {
+            /* Fora de NORMAL e ERRO, ou sem rede: o tempo até voltar não é intervalo de RD-05. */
+            mu_intervalos_interromper(&s_intervalos_periodica);
+        }
+    }
+}
+
+static void t_tx(void *arg)
+{
+    (void)arg;
+    ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
+    while (true) {
+        size_t tamanho;
+        void *pacote = xRingbufferReceive(s_fila, &tamanho, pdMS_TO_TICKS(ESPERA_FILA_MS));
+
+        esp_task_wdt_reset();
+        if (pacote == NULL) {
+            continue;
+        }
+        /*
+         * Só copia: imprimir aqui leva 47 ms a 115200 baud, e a fila de 23 ms transbordava. Quem imprime é T_LED.
+         */
+        if (atomic_load(&s_mostrar_pacote) && !atomic_load(&s_pacote_pronto) && tamanho < sizeof(s_pacote)) {
+            memcpy(s_pacote, pacote, tamanho);
+            s_pacote[tamanho] = '\0';
+            atomic_store(&s_mostrar_pacote, false);
+            atomic_store(&s_pacote_pronto, true);
+        }
+
+        /* Cópia antes de enviar: o envio espera a pilha de rede, e nessa espera T_CFG pode reutilizar o slot. */
+        const mu_config_t *cfg = mu_config_ativa(&mu_sistema.configuracoes);
+        uint32_t num_destinos = cfg->num_destinos;
+        mu_destino_t destinos[MU_CONFIG_DESTINOS_MAX];
+        memcpy(destinos, cfg->destinos, sizeof(destinos));
+
+        for (uint32_t d = 0; d < num_destinos; d++) {
+            if (mu_rede_enviar(&destinos[d], pacote, tamanho) == MU_OK) {
+                s_enviados++;
+            } else {
+                s_falhas_envio++;
+                if (d == 0) { /* RI-07: o 1º destino é o Módulo 2 */
+                    mu_telemetria_contar_descarte(&mu_sistema.telemetria);
+                }
+            }
+        }
+        vRingbufferReturnItem(s_fila, pacote);
+    }
+}
+
+static const char *nome_causa(mu_causa_erro_t causa)
+{
+    switch (causa) {
+    case MU_CAUSA_AUTODIAGNOSTICO_ADC:
+        return "AUTODIAGNOSTICO_ADC";
+    case MU_CAUSA_CFG_INVALIDA:
+        return "CFG_INVALIDA";
+    case MU_CAUSA_ADC_SEM_QUADRO:
+        return "ADC_SEM_QUADRO";
+    case MU_CAUSA_ADC_ESTOURO:
+        return "ADC_ESTOURO";
+    case MU_CAUSA_NENHUMA:
+        break;
+    }
+    return "-";
+}
+
+/* RI-05: T_LED é quem faz log; as outras tarefas só acumulam. */
+static void registrar_transicoes(uint32_t vistas[MU_T_TOTAL])
+{
+    const mu_maquina_t *maquina = mu_proc_maquina(&mu_sistema.proc);
+
+    for (int t = 1; t < MU_T_TOTAL; t++) {
+        uint32_t agora = mu_maquina_contagem(maquina, (mu_transicao_t)t);
+        if (agora != vistas[t]) {
+            ESP_LOGI(TAG, "T%02d x%" PRIu32 ": estado %s, causa %s, ultimo quadro ha %" PRIu32 " us", t, agora - vistas[t],
+                     mu_pacote_nome_estado(mu_maquina_estado(maquina)), nome_causa(mu_maquina_causa_erro(maquina)),
+                     s_idade_quadro_no_erro_us);
+            vistas[t] = agora;
+        }
+    }
+}
+
+/* RI-05, RP-05, RP-06(c): respostas de configuração e comandos, e gravações na NVS. */
+static void registrar_respostas(void)
+{
+    static unsigned perdidos_vistos;
+    mu_registro_t r;
+
+    while (mu_servico_ler_registro(&mu_sistema.servico, &r)) {
+        if (r.tipo == MU_REGISTRO_GRAVACAO) {
+            ESP_LOGI(TAG, "NVS: versao %" PRIu32 " %s", r.versao, r.sucesso ? "gravada" : "NAO GRAVADA");
+        } else {
+            ESP_LOGI(TAG, "%s id=%" PRId64 ": %s%s%s; versao %" PRIu32 "%s", r.configuracao ? "CFG" : "CMD", r.requisicao,
+                     r.sucesso ? "ACK" : "NACK", r.causa[0] != '\0' ? " " : "", r.causa, r.versao,
+                     r.aplicada ? ", aplicada" : "");
+        }
+    }
+
+    unsigned perdidos = mu_servico_registros_perdidos(&mu_sistema.servico);
+    if (perdidos != perdidos_vistos) {
+        ESP_LOGW(TAG, "log: %u registros perdidos", perdidos - perdidos_vistos);
+        perdidos_vistos = perdidos;
+    }
+}
+
+/*
+ * RD-07(b): utilização pelo tempo da tarefa ociosa. Não usa uxTaskGetSystemState no ciclo normal: ela suspende o
+ * escalonador enquanto varre a pilha de todas as tarefas, e isso atrasou T_PROC em até 650 us, com MED_EVENTO a 1368 us
+ * do anterior, acima do limite de RD-04. A leitura completa, por tarefa, fica só no comando de bancada !tarefas.
+ */
+static void mostrar_estatisticas(void)
+{
+    static uint32_t ocioso_anterior;
+    static int64_t t_anterior;
+    mu_intervalos_t evento;
+    mu_intervalos_t periodica;
+    estatistica_proc_t proc;
+
+    /* Mais baixa que T_PROC e T_PER, T_LED precisa impedir a preempção só durante a cópia. */
+    portENTER_CRITICAL(&s_mux);
+    evento = s_intervalos_evento;
+    periodica = s_intervalos_periodica;
+    proc = s_estatistica_proc;
+    mu_intervalos_reiniciar_janela(&s_intervalos_evento);
+    mu_intervalos_reiniciar_janela(&s_intervalos_periodica);
+    memset(&s_estatistica_proc, 0, sizeof(s_estatistica_proc));
+    portEXIT_CRITICAL(&s_mux);
+
+    uint32_t ocioso = ulTaskGetIdleRunTimeCounter();
+    int64_t agora = esp_timer_get_time();
+    uint32_t decimos_ocioso = (uint32_t)((uint64_t)(ocioso - ocioso_anterior) * 1000u / (uint64_t)(agora - t_anterior));
+    ocioso_anterior = ocioso;
+    t_anterior = agora;
+
+    ESP_LOGI(TAG, "MED_EVENTO: n=%" PRIu32 " min=%" PRIu32 " max=%" PRIu32 " us; MED_PERIODICA: n=%" PRIu32
+                  " min=%" PRIu32 " max=%" PRIu32 " us; falhas de fila=%" PRIu32 ", descartados=%u",
+             evento.contagem, evento.contagem > 0 ? evento.minimo_us : 0, evento.maximo_us, periodica.contagem,
+             periodica.contagem > 0 ? periodica.minimo_us : 0, periodica.maximo_us, proc.falhas_fila,
+             mu_telemetria_descartados(&mu_sistema.telemetria));
+    ESP_LOGI(TAG, "T_PROC C/R max (com o mock): NORMAL %" PRIu32 "/%" PRIu32 " us, EVENTO %" PRIu32 "/%" PRIu32
+                  " us, DESABILITADO %" PRIu32 "/%" PRIu32 " us; T_CFG %" PRIu32 " us; NVS %" PRIu32 " us",
+             proc.c_max_us[MU_ESTADO_NORMAL], proc.r_max_us[MU_ESTADO_NORMAL], proc.c_max_us[MU_ESTADO_EVENTO],
+             proc.r_max_us[MU_ESTADO_EVENTO], proc.c_max_us[MU_ESTADO_DESABILITADO],
+             proc.r_max_us[MU_ESTADO_DESABILITADO], mu_controle_maior_resposta_us(), mu_nvs_maior_gravacao_us());
+    /* RD-01, PA-02: quadros por segundo em relação aos 1280 nominais, em partes por milhão. */
+    static uint32_t quadros_anteriores;
+    static int64_t t_quadros_anterior;
+    mu_fonte_adc_estatistica_t adc;
+    mu_fonte_adc_ler_estatistica(&adc);
+    int64_t t_adc = esp_timer_get_time();
+    uint32_t quadros = adc.quadros - quadros_anteriores;
+    int64_t janela_us = t_adc - t_quadros_anterior;
+    int64_t ppm = janela_us > 0 ? (int64_t)quadros * 1000000000000LL / (janela_us * MU_QUADROS_POR_SEGUNDO) - 1000000 : 0;
+    quadros_anteriores = adc.quadros;
+    t_quadros_anterior = t_adc;
+    ESP_LOGI(TAG, "ADC: %" PRIu32 " quadros em %" PRId64 " us, desvio %" PRId64 " ppm; invalidos %" PRIu32 "; ISR max %" PRIu32 " us",
+             quadros, janela_us, ppm, adc.invalidos, adc.isr_max_us);
+    ESP_LOGI(TAG, "ultima resposta ao 1o periodico: %" PRIu32 " us", s_resposta_ao_periodico_us);
+    ESP_LOGI(TAG, "CPU em uso: %" PRIu32 ".%" PRIu32 "%%; enviados %" PRIu32 ", falhas de envio %" PRIu32
+                  "; rede %s; estado %s; heap livre %" PRIu32 ", minimo %" PRIu32,
+             (1000u - decimos_ocioso) / 10u, (1000u - decimos_ocioso) % 10u, s_enviados, s_falhas_envio,
+             mu_rede_conectada() ? "sim" : "nao",
+             mu_pacote_nome_estado(mu_maquina_estado(mu_proc_maquina(&mu_sistema.proc))), esp_get_free_heap_size(),
+             esp_get_minimum_free_heap_size());
+}
+
+/* Só para VT-08 (!tarefas): suspende o escalonador, e o atraso em T_PROC aparece nas estatísticas seguintes. */
+static void mostrar_tarefas(void)
+{
+    static TaskStatus_t tarefas[MAX_TAREFAS];
+    uint32_t total;
+    UBaseType_t n = uxTaskGetSystemState(tarefas, MAX_TAREFAS, &total);
+
+    /* PA-07: as prioridades reais da pilha do ESP-IDF também aparecem aqui. */
+    for (UBaseType_t i = 0; i < n; i++) {
+        ESP_LOGI(TAG, "%s: prioridade %u, %" PRIu32 ".%" PRIu32 "%% desde o inicio, pilha livre %" PRIu32,
+                 tarefas[i].pcTaskName, (unsigned)tarefas[i].uxCurrentPriority,
+                 (uint32_t)((uint64_t)tarefas[i].ulRunTimeCounter * 100u / total),
+                 (uint32_t)((uint64_t)tarefas[i].ulRunTimeCounter * 1000u / total) % 10u,
+                 (uint32_t)tarefas[i].usStackHighWaterMark);
+    }
+}
+
+static void t_led(void *arg)
+{
+    TickType_t ultimo = xTaskGetTickCount();
+    uint32_t vistas[MU_T_TOTAL] = {0};
+    mu_estado_t mostrado = MU_ESTADO_ERRO;
+    bool primeira = true;
+    uint32_t ciclos = 0;
+
+    (void)arg;
+    ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
+    while (true) {
+        mu_estado_t estado = mu_maquina_estado(mu_proc_maquina(&mu_sistema.proc));
+
+        if (primeira || estado != mostrado) {
+            mu_saidas_cor_do_estado(estado);
+            mostrado = estado;
+            primeira = false;
+        }
+        registrar_transicoes(vistas);
+        registrar_respostas();
+        if (atomic_load(&s_pacote_pronto)) {
+            printf("%s\n", s_pacote);
+            atomic_store(&s_pacote_pronto, false);
+        }
+
+        if (++ciclos >= PERIODOS_ENTRE_ESTATISTICAS || atomic_exchange(&s_mostrar_estatisticas, false)) {
+            ciclos = 0;
+            mostrar_estatisticas();
+        }
+        if (atomic_exchange(&s_mostrar_tarefas, false)) {
+            mostrar_tarefas();
+        }
+
+        esp_task_wdt_reset();
+        vTaskDelayUntil(&ultimo, pdMS_TO_TICKS(PERIODO_T_LED_MS));
+    }
+}
+
+void mu_tarefas_pedir_estatisticas(void)
+{
+    atomic_store(&s_mostrar_estatisticas, true);
+}
+
+void mu_tarefas_pedir_lista_de_tarefas(void)
+{
+    atomic_store(&s_mostrar_tarefas, true);
+}
+
+void mu_tarefas_pedir_pacote(void)
+{
+    atomic_store(&s_mostrar_pacote, true);
+}
+
+mu_porta_fila_t mu_tarefas_porta_da_fila(void)
+{
+    return (mu_porta_fila_t){.enfileirar = fila_enfileirar};
+}
+
+void mu_tarefas_criar_fila(void)
+{
+    s_fila = xRingbufferCreate(FILA_BYTES, RINGBUF_TYPE_NOSPLIT);
+    configASSERT(s_fila != NULL);
+}
+
+void mu_tarefas_iniciar(void)
+{
+    mu_intervalos_iniciar(&s_intervalos_evento);
+    mu_intervalos_iniciar(&s_intervalos_periodica);
+
+    xTaskCreate(t_led, "T_LED", 4096, NULL, PRIORIDADE_T_LED, NULL);
+    xTaskCreate(mu_controle_tarefa, "T_CFG", 8192, NULL, PRIORIDADE_T_CFG, NULL);
+    xTaskCreate(t_tx, "T_TX", 2560, NULL, PRIORIDADE_T_TX, NULL);
+    xTaskCreate(t_per, "T_PER", 3072, NULL, PRIORIDADE_T_PER, &s_t_per);
+    xTaskCreate(t_proc, "T_PROC", 3072, NULL, PRIORIDADE_T_PROC, NULL);
+}
