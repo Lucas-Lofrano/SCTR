@@ -145,9 +145,20 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   para MX-03 e MX-04. Os testes de corrida usam ganchos: `test_corridas.c` recompila `mu_config.c` com `atomic_load`
   redefinido, e `test_protocolo.c` usa `-Wl,--wrap` em `mu_detector_alpha_q32` e `cJSON_IsFalse`. Ensaio novo
   `recuperar` (PL-02); `ensaios_bancada.py` grava cada execução em `ferramentas/registros/` (MX-07). RE-12 passou a
-  Ressalva (MX-02). **As medições acima são de antes dessas mudanças em `mu_nucleo` e `mu_placa`**: falta regravar e
-  repetir os ensaios. Pendentes de decisão: NP-01, PL-01 (tempos do keepalive), PL-03, PL-04 e os critérios
+  Ressalva (MX-02). Pendentes de decisão: NP-01, PL-01 (tempos do keepalive), PL-03, PL-04 e os critérios
   automáticos de MX-07.
+- Ensaios repetidos na WeAct depois da correção (05/11/2026, firmware de `c5a4c03`, mock, modo de bancada com a pilha de rede,
+  sem pacote pelo rádio; registros em `ferramentas/registros/`, fora do git até a decisão de MX-07):
+  - `recuperar` (PL-02): T12 e ACK de RECUPERAR no log em 1 de 20 ciclos com o firmware de `dca9d2b` e em 20 de 20 com o
+    corrigido; os 20 ACK chegaram ao cliente nos dois. A conta de 20 % (20 ms / 100 ms) era um teto, porque T_LED ainda
+    precisa terminar de escrever antes do reinício; com p = 0,2, P(≤ 1 em 20) = 0,8^20 + 20 × 0,2 × 0,8^19 = 6,9 %.
+  - Comparados com os valores "com a pilha de rede ativa" acima: T_PROC C/R até 163/168 us em EVENTO (antes 165/170) e
+    152/163 us com CFG_ESCRITA a cada 10 ms; MED_EVENTO máx 843 us em `eventos` e 853 us em `carga_cfg` (antes 852); T_CFG
+    até 4,0 ms a 100 mensagens/s (antes 6,3); CPU de 37 % em EVENTO e pico de 71,1 % com a carga de CFG (antes 70,6 %).
+  - RE-05 (`habilitacao`, 60 rodadas): 36,1 a 54,9 ms, com a gravação chegando a 20,2 ms; dentro dos 60 ms aprovados e do pior
+    caso calculado de 22,3 + 33,6 = 55,9 ms. RD-05 (60 s): máx 90,864 ms. T11 a 6,0 ms do último quadro (RE-10: 5 a 7 ms).
+    Watchdog: do `!travar` ao reinício, 2,333 − 1,001 = 1,332 s (antes 1,35 s), com `causaReinicio` = WATCHDOG. T04 em 1042 a
+    1052 ms. `preempcao`: 319.296 leituras, 1728 refeitas, 0 fora da faixa. `nvs` e `formato` sem diferença.
 - Mudanças apontadas ao usuário, a aplicar por ele: referência `[espidf]` do TR-01 (cita v5.2.2; usar v6.1);
   PA-07/PR-06 (prioridade 23 da tarefa `wifi` não confirmada; `tiT` = 18 confirmada na v6.1); menções ao Vmid
   no GPIO3 no TR-01 e no CONTEXTO_PROJETO.md (opção retirada do hardware; offset só por média móvel); PA-10
