@@ -66,6 +66,24 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   bloquear em T_PER e T_TX (só usar `mu_config_ativa` sem bloquear entre leitura e uso); log de RI-05, que T_LED escreve
   a partir de um registro de `mu_servico`; falha de Wi-Fi, NVS, LED ou temporizador sem abortar; leitura de 64 bits do
   instante do quadro.
+- Etapa 9 (ADC real, `CONFIG_MU_FONTE_ADC_REAL`): `mu_fonte_adc_real.c` com ADC contínuo em DMA, quadros copiados na ISR para
+  um anel próprio, `mu_quadro_decodificar` e `mu_calibracao` (17 pontos da curva do IDF, interpolados em T_PROC). O padrão
+  segue sendo o mock, porque sem a PCB os pinos flutuam. Para compilar:
+  `idf.py -B build_real -DSDKCONFIG=build_real/sdkconfig "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.adc_real" build`.
+- PA-02 (medido na WeAct contra `esp_timer`, em 40 s): o driver dá 46.296 conversões/s (+0,47 %), fora dos 0,17 % de RD-01,
+  porque usa divisor fixo de 16 e trunca o intervalo. Com o divisor fracionário 15 + 3/40, aplicado depois de
+  `adc_continuous_start`: 46.080,0 conversões/s (0,0004 % ou menos). Zero quadro inválido. Medir o período com instrumento
+  externo depende do pino de teste de RD-01, que o TR-01 não define.
+- Eq. (c2) e PR-11, medidos no chip: curva do IDF 468 -> 466 mV, 2048 -> 2039 mV, 3627 -> 3605 mV, sem diferença entre os
+  canais. Na faixa de RI-01, tabela erra até 1,8 mV e uma reta única 4,4 mV. Custo por conversão: curva 3 us, tabela 0,2 us.
+  ISR_ADC 2 us. **Sem sinal real ainda**: nada disso diz a exatidão com entrada ligada.
+- Com o ADC real, pinos flutuando e rádio procurando rede: T_PROC C/R 115/151 us em EVENTO, até 152/165 us com CFG_ESCRITA a
+  cada 10 ms; 859 us entre MED_EVENTO; CPU de 47 % em EVENTO.
+- RA-06 (decisão do usuário em 05/11/2026): mantém o limite do TR-01, código 0 ou 4095. Limitação conhecida: pela curva
+  deste chip, 3300 mV (limite útil, datasheet v1.5, Tabela 5-6, ATTEN3) é o código 3319 e o código 4095 seria 4068 mV; com o
+  grampeamento em 3V3A, o lado de cima pode não ser indicado. Falta confirmar com tensão real. Resolução real: 0,994
+  mV/código, ou 11 mA/código (CONTEXTO §6.3.1 diz 9 mA).
+- O driver do ADC guarda um mutex tomado em `adc_continuous_start`: só T_PROC pode chamar `adc_continuous_stop`.
 - Entrada de bancada (`CONFIG_MU_BANCADA_SERIAL`, desligar no firmware final por RR-02): T_CFG lê a serial USB, com
   injeção de falhas iniciada por '!'. Ensaios: `firmware/modulo1/ferramentas/ensaios_bancada.py`. Receptor no PC, para
   VT-04, VT-05, VT-08 e VT-12: `firmware/modulo1/ferramentas/receptor_telemetria.py`.

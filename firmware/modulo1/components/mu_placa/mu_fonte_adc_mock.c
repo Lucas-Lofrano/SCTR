@@ -1,3 +1,7 @@
+#include "sdkconfig.h"
+
+#if !CONFIG_MU_FONTE_ADC_REAL
+
 #include "mu_fonte_adc.h"
 
 #include <stdatomic.h>
@@ -28,6 +32,7 @@ static int64_t s_t_despertar_us;
 static atomic_bool s_degrau_ligado;
 static atomic_bool s_degrau_pedido;
 static atomic_bool s_forcar_estouro;
+static volatile uint32_t s_quadros;
 
 static bool IRAM_ATTR ao_fim_do_quadro(gptimer_handle_t temporizador, const gptimer_alarm_event_data_t *dados, void *ctx)
 {
@@ -37,6 +42,7 @@ static bool IRAM_ATTR ao_fim_do_quadro(gptimer_handle_t temporizador, const gpti
     (void)dados;
     (void)ctx;
     s_t_quadro_us = esp_timer_get_time();
+    s_quadros++;
     vTaskNotifyGiveFromISR(s_tarefa, &acordou);
     return acordou == pdTRUE;
 }
@@ -181,3 +187,17 @@ void mu_fonte_adc_forcar_estouro(void)
 {
     atomic_store(&s_forcar_estouro, true);
 }
+
+void mu_fonte_adc_ler_estatistica(mu_fonte_adc_estatistica_t *estatistica)
+{
+    estatistica->quadros = s_quadros;
+    estatistica->invalidos = 0;
+    estatistica->isr_max_us = 0;
+}
+
+void mu_fonte_adc_divisor(bool ajustado)
+{
+    (void)ajustado;
+}
+
+#endif

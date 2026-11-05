@@ -94,7 +94,7 @@ def resumir(linhas):
             transicoes[m[1]] = transicoes.get(m[1], 0) + int(m[2])
         if "_RESPOSTA" in linha and ">>>" not in linha:
             respostas[0 if '"resultado":"ACK"' in linha else 1] += 1
-        if any(k in linha for k in ("panic", "Guru", "abort", "assert", "task_wdt")):
+        if any(k in linha for k in ("panic", "Guru", "abort", "assert failed", "task_wdt")):
             print("  !!", linha[:160])
 
     evento = [j for j in janelas if j[0] > 0]
@@ -124,7 +124,7 @@ def resumir(linhas):
         print("  CPU em uso por janela (%): " + " ".join(uso[-6:]))
 
 
-CHAVES_LOG = ("mu: T", "mu: conf", "_RESPOSTA", '"tipo":"MED', "rst:", "panic", "Guru", "task_wdt")
+CHAVES_LOG = ("mu: T", "mu: conf", "_RESPOSTA", '"tipo":"MED', "rst:", "panic", "Guru", "task_wdt", "assert failed")
 
 
 def mostrar_log(linhas):
@@ -224,6 +224,37 @@ def formato(porta):
     mostrar_log([l for l in linhas if "_RESPOSTA" in l])
 
 
+def adc_taxa(porta, segundos=40):
+    """PA-02, RD-01: taxa real do ADC, com o divisor do driver e com o ajustado. Só faz sentido com CONFIG_MU_FONTE_ADC_REAL."""
+    linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!div_driver"), (4.5, "!estat"),
+                           (4.5 + segundos, "!estat"), (5 + segundos, "!div_ajustado"), (5.5 + segundos, "!estat"),
+                           (5.5 + 2 * segundos, "!estat")], 6.5 + 2 * segundos)
+    fases = {"driver": [], "ajustado": []}
+    atual = None
+    for linha in linhas:
+        if ">>> !div_driver" in linha:
+            atual = "driver"
+        elif ">>> !div_ajustado" in linha:
+            atual = "ajustado"
+        m = re.search(r"ADC: (\d+) quadros em (\d+) us, desvio (-?\d+) ppm; invalidos (\d+); ISR max (\d+) us", linha)
+        if m and atual:
+            fases[atual].append(tuple(map(int, m.groups())))
+        if any(k in linha for k in ("mu_adc:", "Guru", "abort", "assert", "task_wdt")):
+            print("  " + linha[:210])
+    for nome, janelas in fases.items():
+        # A primeira janela de cada fase mistura o divisor anterior.
+        uteis = janelas[1:]
+        if not uteis:
+            continue
+        quadros = sum(j[0] for j in uteis)
+        tempo = sum(j[1] for j in uteis)
+        taxa = quadros * 1e6 / tempo
+        print(f"  {nome}: {quadros} quadros em {tempo / 1e6:.2f} s = {taxa:.3f} quadros/s = {taxa * 36:.1f} conversoes/s; "
+              f"desvio {(taxa / 1280 - 1) * 100:+.4f} % (RD-01: 0,17 %); invalidos {uteis[-1][3]}; "
+              f"ISR max {max(j[4] for j in uteis)} us")
+    resumir(linhas)
+
+
 ENSAIOS = {
     "falhas": falhas,
     "nvs": nvs,
@@ -234,6 +265,7 @@ ENSAIOS = {
     "periodica_rapida": periodica_rapida,
     "carga_cfg": carga_cfg,
     "formato": formato,
+    "adc_taxa": adc_taxa,
 }
 
 

@@ -63,6 +63,8 @@ static uint32_t s_resposta_ao_periodico_us;
 static atomic_bool s_mostrar_estatisticas;
 static atomic_bool s_mostrar_tarefas;
 static atomic_bool s_mostrar_pacote;
+static atomic_bool s_pacote_pronto;
+static char s_pacote[MU_PACOTE_MAX + 1];
 
 static mu_status_t IRAM_ATTR fila_enfileirar(void *ctx, const void *dados, size_t tamanho)
 {
@@ -180,8 +182,14 @@ static void t_tx(void *arg)
         if (pacote == NULL) {
             continue;
         }
-        if (atomic_exchange(&s_mostrar_pacote, false)) {
-            printf("%.*s\n", (int)tamanho, (const char *)pacote);
+        /*
+         * Só copia: imprimir aqui leva 47 ms a 115200 baud, e a fila de 23 ms transbordava. Quem imprime é T_LED.
+         */
+        if (atomic_load(&s_mostrar_pacote) && !atomic_load(&s_pacote_pronto) && tamanho < sizeof(s_pacote)) {
+            memcpy(s_pacote, pacote, tamanho);
+            s_pacote[tamanho] = '\0';
+            atomic_store(&s_mostrar_pacote, false);
+            atomic_store(&s_pacote_pronto, true);
         }
 
         /* Cópia antes de enviar: o envio espera a pilha de rede, e nessa espera T_CFG pode reutilizar o slot. */
@@ -299,6 +307,19 @@ static void mostrar_estatisticas(void)
              proc.c_max_us[MU_ESTADO_NORMAL], proc.r_max_us[MU_ESTADO_NORMAL], proc.c_max_us[MU_ESTADO_EVENTO],
              proc.r_max_us[MU_ESTADO_EVENTO], proc.c_max_us[MU_ESTADO_DESABILITADO],
              proc.r_max_us[MU_ESTADO_DESABILITADO], mu_controle_maior_resposta_us(), mu_nvs_maior_gravacao_us());
+    /* RD-01, PA-02: quadros por segundo em relação aos 1280 nominais, em partes por milhão. */
+    static uint32_t quadros_anteriores;
+    static int64_t t_quadros_anterior;
+    mu_fonte_adc_estatistica_t adc;
+    mu_fonte_adc_ler_estatistica(&adc);
+    int64_t t_adc = esp_timer_get_time();
+    uint32_t quadros = adc.quadros - quadros_anteriores;
+    int64_t janela_us = t_adc - t_quadros_anterior;
+    int64_t ppm = janela_us > 0 ? (int64_t)quadros * 1000000000000LL / (janela_us * MU_QUADROS_POR_SEGUNDO) - 1000000 : 0;
+    quadros_anteriores = adc.quadros;
+    t_quadros_anterior = t_adc;
+    ESP_LOGI(TAG, "ADC: %" PRIu32 " quadros em %" PRId64 " us, desvio %" PRId64 " ppm; invalidos %" PRIu32 "; ISR max %" PRIu32 " us",
+             quadros, janela_us, ppm, adc.invalidos, adc.isr_max_us);
     ESP_LOGI(TAG, "ultima resposta ao 1o periodico: %" PRIu32 " us", s_resposta_ao_periodico_us);
     ESP_LOGI(TAG, "CPU em uso: %" PRIu32 ".%" PRIu32 "%%; enviados %" PRIu32 ", falhas de envio %" PRIu32
                   "; rede %s; estado %s; heap livre %" PRIu32 ", minimo %" PRIu32,
@@ -345,6 +366,10 @@ static void t_led(void *arg)
         }
         registrar_transicoes(vistas);
         registrar_respostas();
+        if (atomic_load(&s_pacote_pronto)) {
+            printf("%s\n", s_pacote);
+            atomic_store(&s_pacote_pronto, false);
+        }
 
         if (++ciclos >= PERIODOS_ENTRE_ESTATISTICAS || atomic_exchange(&s_mostrar_estatisticas, false)) {
             ciclos = 0;

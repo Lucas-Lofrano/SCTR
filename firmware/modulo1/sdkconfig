@@ -3172,6 +3172,8 @@ CONFIG_VFS_INITIALIZE_DEV_NULL=y
 #
 # default:
 CONFIG_MU_BANCADA_SERIAL=y
+# default:
+# CONFIG_MU_FONTE_ADC_REAL is not set
 # end of Modulo 1
 
 #

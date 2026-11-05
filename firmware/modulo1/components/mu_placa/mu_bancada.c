@@ -22,6 +22,10 @@ void mu_bancada_comando(const char *linha)
         mu_teste_rede_iniciar();
     } else if (strcmp(linha, "!sem_adc") == 0) {
         mu_fonte_adc_parar();
+    } else if (strcmp(linha, "!div_driver") == 0) {
+        mu_fonte_adc_divisor(false);
+    } else if (strcmp(linha, "!div_ajustado") == 0) {
+        mu_fonte_adc_divisor(true);
     } else if (strcmp(linha, "!estouro") == 0) {
         mu_fonte_adc_forcar_estouro();
     } else if (strcmp(linha, "!travar") == 0) {

@@ -1,6 +1,6 @@
 /*
- * De onde T_PROC recebe os quadros. Por enquanto é o ADC mock, cadenciado por um temporizador de 16 MHz, que faz o papel
- * da interrupção de fim de quadro do DMA (ISR_ADC na Tabela de tarefas do TR-01).
+ * De onde T_PROC recebe os quadros. CONFIG_MU_FONTE_ADC_REAL escolhe entre o ADC real (mu_fonte_adc_real.c) e o mock
+ * cadenciado por temporizador (mu_fonte_adc_mock.c), para os ensaios sem sinal analógico.
  */
 #pragma once
 
@@ -29,6 +29,17 @@ uint32_t mu_fonte_adc_idade_do_quadro_us(void);
 
 /* O degrau de teste muda a amplitude do mock, como a chave de GPIO23 muda a do barramento de teste. */
 void mu_fonte_adc_degrau(bool ligado);
+
+typedef struct {
+    uint32_t quadros;    /* desde o início; a taxa real sai da diferença (RD-01, PA-02) */
+    uint32_t invalidos;  /* quadros com conversões perdidas */
+    uint32_t isr_max_us; /* ISR_ADC, desde a leitura anterior */
+} mu_fonte_adc_estatistica_t;
+
+void mu_fonte_adc_ler_estatistica(mu_fonte_adc_estatistica_t *estatistica);
+
+/* Bancada: divisor de relógio fracionário (padrão) ou o que o driver usa, para medir a diferença. No mock, não faz nada. */
+void mu_fonte_adc_divisor(bool ajustado);
 
 /* Injeção de falhas de VT-11. */
 void mu_fonte_adc_parar(void);

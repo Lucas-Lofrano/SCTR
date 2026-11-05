@@ -1,0 +1,2 @@
+# ADC real, em vez do mock: idf.py -B build_real -DSDKCONFIG=build_real/sdkconfig -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.adc_real" build
+CONFIG_MU_FONTE_ADC_REAL=y

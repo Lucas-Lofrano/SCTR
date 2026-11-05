@@ -15,6 +15,7 @@ fp-info-cache
 # ESP-IDF
 firmware/**/wifi_local.h
 firmware/**/build/
+firmware/**/build_*/
 firmware/**/managed_components/
 sdkconfig.old
 .cache/
