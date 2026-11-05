@@ -20,6 +20,15 @@ static const char *TAG = "mu_ctl";
 #define ESPERA_REINICIO_MS 20
 #define ESPERA_SEM_REDE_MS 100
 
+/*
+ * PL-01 (decisão do usuário em 05/11/2026): conexão sem tráfego por 60 s recebe 3 sondas, a cada 10 s; sem resposta,
+ * fecha. Uma conexão morta libera a vaga em até 60 + 3 * 10 = 90 s, e a queda de 30 s do roteador em VT-12 não
+ * derruba as conexões vivas.
+ */
+#define KEEPALIVE_OCIOSO_S 60
+#define KEEPALIVE_INTERVALO_S 10
+#define KEEPALIVE_SONDAS 3
+
 /* Na bancada, a serial USB depende desta espera: a 100 mensagens/s são 15 kB/s, e 5 ms de atraso cabem no buffer. */
 #if CONFIG_MU_BANCADA_SERIAL
 #define ESPERA_SELECT_MS 5
@@ -118,6 +127,15 @@ static int criar_servidor(void)
     return fd;
 }
 
+/* Lê de volta o tempo sem tráfego: o ensaio rede_loopback mostra o erro se a pilha não aceitar a opção. */
+static bool keepalive_confere(int fd, int ocioso)
+{
+    int lido = 0;
+    socklen_t tamanho = sizeof(lido);
+
+    return getsockopt(fd, IPPROTO_TCP, TCP_KEEPIDLE, &lido, &tamanho) == 0 && lido == ocioso;
+}
+
 static void aceitar(int servidor)
 {
     int fd = accept(servidor, NULL, NULL);
@@ -128,7 +146,17 @@ static void aceitar(int servidor)
     for (int c = 0; c < CONEXOES_MAX; c++) {
         if (s_conexoes[c].fd < 0) {
             int um = 1;
+            int ocioso = KEEPALIVE_OCIOSO_S;
+            int intervalo = KEEPALIVE_INTERVALO_S;
+            int sondas = KEEPALIVE_SONDAS;
             setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &um, sizeof(um));
+            if (setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, &um, sizeof(um)) != 0 ||
+                setsockopt(fd, IPPROTO_TCP, TCP_KEEPIDLE, &ocioso, sizeof(ocioso)) != 0 ||
+                setsockopt(fd, IPPROTO_TCP, TCP_KEEPINTVL, &intervalo, sizeof(intervalo)) != 0 ||
+                setsockopt(fd, IPPROTO_TCP, TCP_KEEPCNT, &sondas, sizeof(sondas)) != 0 ||
+                !keepalive_confere(fd, ocioso)) {
+                ESP_LOGE(TAG, "keepalive nao configurado (PL-01)");
+            }
             s_conexoes[c].fd = fd;
             mu_linha_iniciar(&s_conexoes[c].linha);
             return;
