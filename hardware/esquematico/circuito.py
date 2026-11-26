@@ -142,6 +142,14 @@ COMPONENTES += [
       "recebem marcador de não conexão (X)."),
 ]
 
+# Furos de fixação M2.5 (26/11/2026, decisão do usuário): um por canto, centro a 4 mm das bordas,
+# pad ligado ao GND. Fora da BOM (o símbolo MountingHole_Pad vem com in_bom = no).
+for _n in range(1, 5):
+    COMPONENTES.append(
+        c(f"H{_n}", "Mechanical:MountingHole_Pad", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5_Pad",
+          {"1": "GND"}, "05_controlador_conectores",
+          nota="Furo de 2,7 mm com pad Ø 5,4 mm em B.Cu; pad em GND."))
+
 # Pinos da WeAct sem uso (marcador de não conexão)
 NAO_CONECTADOS = {"U3": ["4", "5", "6", "7", "9", "10", "11", "17", "18", "19", "20", "21", "22", "23",
                          "24", "25", "26", "27", "28"],

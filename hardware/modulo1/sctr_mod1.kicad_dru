@@ -1,0 +1,11 @@
+(version 1)
+# Gerado por hardware/layout/gera_placa_base.py. Todo valor numérico precisa de unidade (ex.: 0.3mm):
+# sem ela o KiCad ignora o arquivo inteiro, sem aviso.
+# Placa de face única: cobre só em B.Cu (decisão do usuário). O KiCad exige 2 camadas de cobre no
+# setup; F.Cu existe no arquivo, mas não recebe trilha, via nem preenchimento. Pads THT continuam
+# com cobre em *.Cu no arquivo (é como a biblioteca os define); a CNC só grava B.Cu.
+(rule "Face superior sem cobre"
+	(layer "F.Cu")
+	(constraint disallow track via zone))
+(rule "Sem vias"
+	(constraint disallow via))
