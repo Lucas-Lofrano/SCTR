@@ -32,7 +32,7 @@ hardware/_arquivo/       projeto vazio antigo + bibliotecas da abordagem descart
 
 ## Requisitos de hardware que a placa deve atender (TR-01)
 
-RI-01 a RI-04 (sensor, jumpers SCT/gerador, entrada do gerador, conector J7), RR-01 a RR-06 (plataforma, ADC,
+RI-01 a RI-03 (sensor, jumpers SCT/gerador, entrada do gerador), RR-01 a RR-06 (plataforma, ADC,
 condicionamento, mapa de pinos, fabricação), RS-01 a RS-05 (segurança elétrica), RA-05 (troca de faixa só pelo
 burden) e o suporte de hardware a RF-15 e RF-16 (degrau e LED). Entregar tabela
 requisito → elemento do esquemático/layout → como verificar.
@@ -46,9 +46,10 @@ requisito → elemento do esquemático/layout → como verificar.
   GPIO23 com pull-down 100 kΩ) → nó B (R_b 10 kΩ para Vmid, BAT85) → buffer MCP6002-B → barramento de teste.
   Botão no GPIO7.
 - 3V3A: 3V3 da WeAct → ferrite → 10 µF + 100 nF.
-- Alimentação: USB-C da WeAct e entrada externa 9 a 18 V (borne → PTC 500 mA → 1N5819 → P6KE22A →
-  100 µF/25 V → Mini560 5 V → 1N5819 → jumper EXT → pino 5V).
-- Conectores: barras fêmea para a WeAct, J7 (GPIO21, GPIO22, GPIO23, GND).
+- Alimentação: **só pela USB-C da WeAct** (o regulador externo foi retirado em 26/11/2026; RS-03 e RS-04 deixam
+  de se aplicar à placa).
+- Conectores: barras fêmea para a WeAct. Sem J7 (tempos) e sem J8 (UART), retirados em 26/11/2026: os pulsos
+  do RI-04 (GPIO21/22) são medidos direto nos pinos da WeAct, e o log sai pela USB.
 
 ## Verificações de cálculo obrigatórias (mostrar a conta; conferir com script em hardware/calc/)
 
@@ -61,23 +62,8 @@ requisito → elemento do esquemático/layout → como verificar.
    (≤ 1,6 Hz, RI-03).
 5. Estabilidade do buffer Vmid com 100 Ω + 10 µF e capacidade de corrente do MCP6002.
 6. Degrau de +100 % (RF-15) e ausência de salto de nível CC ao chavear.
-7. Orçamento de corrente em 5 V e 3V3 (com picos do Wi-Fi), PTC de 500 mA, dissipação nos diodos, faixa de
-   entrada do Mini560 com as quedas, tensão de trabalho do P6KE22A. Incluir os três pontos abaixo, levantados
-   depois da etapa 3:
-   - Faixa sem proteção para o Mini560: entrada testada só até 20 V (relatório Gogo:Tronics; não há datasheet
-     oficial), e o P6KE22A só começa a conduzir com VBR mín. = 20,9 V (Vishay 88369, tabela de características).
-     De 20 V a ~21 V em VIN_P nada protege o conversor. Decidir se aceita (com a regra de não passar de 18 V na
-     entrada) ou se troca o TVS.
-   - C12 de 25 V contra o grampeamento do TVS: VC máx. = 30,6 V a IPPM = 19,6 A (10/1000 µs; Vishay 88369).
-     Num transiente forte, o C12 fica acima da tensão nominal. Conferir a tensão de surto no datasheet da peça
-     comprada, ou trocar por 35 V.
-   - Dissipação do TVS com sobretensão CC (ex.: fonte de 24 V): PD = 5,0 W em regime, com dissipador infinito
-     (Vishay 88369), e o MF-R050 leva até 4,0 s para desarmar a 2,5 A (Bourns MF-R). Com cerca de 22 V × 1 a
-     2,5 A = 22 a 55 W por até 4 s, o TVS pode queimar antes de o PTC desarmar; com uma fonte limitada abaixo de
-     1 A (I_trip do MF-R050), o PTC pode nem desarmar e o TVS fica dissipando. O
-     TVS protege só contra transientes, não contra fonte errada. Registrar a regra de procedimento (fonte
-     ≤ 18 V e com limite de corrente) e avaliar se precisa de proteção de sobretensão CC.
-8. Retorno de corrente para a USB (RS-04, ≤ 1 mA) considerando que o U4 da WeAct ainda é desconhecido (PA-01).
+7. Orçamento de corrente em 5 V (USB) e 3V3 (com picos do Wi-Fi). Os pontos da entrada externa (Mini560,
+   P6KE22A, PTC, retorno para a USB) saíram com o regulador em 26/11/2026.
 
 ## Restrições de fabricação (RR-06)
 
@@ -87,8 +73,8 @@ requisito → elemento do esquemático/layout → como verificar.
   ligações de THT (barras fêmea, jack P2, borne, botão) pela face inferior sempre que possível e apontar cada exceção.
 - SMD em 0805, SOIC-8 e SOT-23-5; diodos THT.
 - Face inferior como plano de GND; antena da WeAct para fora da borda ou sem cobre nas duas faces; trilhas
-  analógicas curtas e afastadas da antena e do Mini560.
-- Serigrafia: fases A/B/C, posição dos jumpers, GEN/GND, EXT, polaridade e faixa da entrada externa, e o aviso
+  analógicas curtas e afastadas da antena.
+- Serigrafia: fases A/B/C, posição dos jumpers, GEN e o aviso
   "não desconectar SCT com carga".
 
 ## Etapas
@@ -139,3 +125,9 @@ requisito → elemento do esquemático/layout → como verificar.
   - A folha agora é mantida no KiCad; `gera_esquematico.py` ficou só como registro e se recusa a rodar.
     Para mudar o circuito: no KiCad e no `circuito.py` (depois `gera_instrucoes.py`; não editar os .md),
     conferindo com `compara_netlist.py`.
+  - Retiradas em 26/11/2026 (decisão do usuário): todo o subcircuito 01 (J4, F1, D9, D11, C12, M1, D10, JP4,
+    #FLG01), J7 e J8. A placa é alimentada e ligada ao computador só pela USB-C. Pinos 17, 18, 22, 23 e 28
+    da WeAct com marcador X; #FLG02 passou para o GND do R8. A garra de terra do gerador fica sem ponto
+    dedicado (prende em um GND exposto da placa), substituindo a decisão do J7.4. Edição direto no
+    `.kicad_sch` com o KiCad fechado: ERC 0 violações; `compara_netlist.py` 0 divergências
+    (48 componentes, 24 redes). O layout da branch `claude/quirky-cori-747ee8` é anterior a esta mudança.

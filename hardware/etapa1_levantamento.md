@@ -279,6 +279,9 @@ Premissas da tabela: 3V3A = 3,3 V; Vf máximo do BAT85S, interpolado entre 0,24 
 | CONTEXTO §6.2 | Janela do SCT de 13 × 13 mm para as voltas adicionais; faixa de 0–10 A abaixo da região de linearidade especificada (10–120 A) | Seção 5 (SCT-013-000) |
 | TR-01 RF-02 e texto da eq. (c3); CONTEXTO §5.4, §6.3.4, §6.3.5 e §6.3.7 | Canal Vmid no GPIO3 (R10, R11, C7) **retirado** em 01/11/2026 (decisão do usuário): offset só pela média móvel exponencial com τ ≥ 1 s; GPIO3 sem uso; taxa agregada fica em 46.080 amostras/s (some a opção de 61.440) | Decisão de 01/11/2026 |
 | CONTEXTO §6.3.7 | Sem pinos de teste além de TP1 (GEN) e TP3 (BUS_TESTE): medir em pads e terminais (ex.: terminais THT dos BAT85S para ADC_x e 3V3A, corpo do jack para VMID) | Ajustes de 27/10/2026 |
+| TR-01 RS-03, RS-04, §3 (descrição geral), Tab. de rastreabilidade; CONTEXTO §6.3.6, §12 | Entrada externa 9–18 V (J4, PTC, 1N5819, P6KE22A, 100 µF, Mini560, jumper EXT) **retirada**: alimentação só pela USB-C da WeAct. RS-03 e RS-04 deixam de se aplicar (sem entrada externa nem retorno para a USB) | Decisão de 26/11/2026 |
+| TR-01 RI-04, VT-04/VT-05; CONTEXTO §6.3.5, §6.3.7 | Conector J7 **retirado**: GPIO21, GPIO22 e GPIO23 medidos direto nos pinos da WeAct (o firmware não muda). A garra de terra do gerador fica sem ponto dedicado | Decisão de 26/11/2026 |
+| TR-01 RI-05; CONTEXTO §6.3.7 | J8 (UART opcional) **retirado**: log e comunicação serial só pela USB Serial/JTAG | Decisão de 26/11/2026 |
 
 ---
 

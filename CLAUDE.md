@@ -21,7 +21,7 @@ nesta pasta (raiz do repositório): é daqui que ele lê `.claude/settings.json`
   interno do ESP32-C6.
 - Sensor SCT-013-000, fundo de escala aceito de 10 A RMS. A placa aceita o SCT e também a entrada de um
   gerador de funções (bancada: FNIRSI 2C53P, osciloscópio de 2 canais + multímetro + gerador).
-- Alimentação: USB-C da WeAct, ou entrada externa via Mini560 5 V (fonte de bancada ou bateria de 9 V+).
+- Alimentação: só pela USB-C da WeAct (a entrada externa via Mini560 foi retirada em 26/11/2026).
 - Comunicação só por Wi-Fi, numa rede gerenciada por um roteador que atende o Módulo 1 e os demais módulos.
 - Exatidão do RMS não é o foco (tolerância de até 10 %); o objetivo é integrar as ferramentas.
   O Módulo 1 responde apenas pela sua parcela do orçamento de 32 ms; o restante é dos Módulos 2/6.

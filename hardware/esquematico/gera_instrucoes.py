@@ -19,24 +19,12 @@ NOMES_PINO = {
     "Amplifier_Operational:MCP6002-xSN": {"1": "OUT A", "2": "−IN A", "3": "+IN A", "4": "V−",
                                           "5": "+IN B", "6": "−IN B", "7": "OUT B", "8": "V+"},
     "74xGxx:74LVC1G66": {"1": "A", "2": "B", "3": "GND", "4": "C, controle", "5": "VCC"},
-    "sctr:Mini560_5V": {"1": "IN+", "2": "IN−", "3": "OUT+", "4": "OUT−"},
     "sctr:WeAct_ESP32-C6-Mini": PINOS_WEACT,
 }
 
 DIAGRAMAS = {
-    "01_alimentacao": r"""
-J4.1 (+) ── VIN_EXT ── F1 MF-R050 ── VIN_F ──|>|── VIN_P ─┬──────────┬──────────┬──────────┐
-                                           D9 1N5819      │          │          │          │
-                                           (A → K)    D11 P6KE22A  C12 100u   #FLG01    M1 IN+
-                                                      (K em VIN_P) (+ em VIN_P)
-                                                          │          │
-J4.2 ── GND                                              GND        GND        M1 IN− ── GND
-
-M1 OUT+ ── 5V_EXT ──|>|── 5V_EXT_D ── JP4 (EXT) ── +5V          M1 OUT− ── GND
-                  D10 1N5819                                    #FLG02 em GND
-""",
     "02_vmid_3v3a": r"""
-+3V3 ── FB1 ── +3.3VA ─┬── C10 10uF ── GND         #FLG03 em +3.3VA
++3V3 ── FB1 ── +3.3VA ─┬── C10 10uF ── GND         #FLG03 em +3.3VA ; #FLG02 em GND
                        ├── C11 100nF ── GND
                        ├── C6 100nF ── GND         (junto do pino 8 do U1)
                        └── R7 10K ── VMID_DIV ─┬── R8 10K ── GND
@@ -69,29 +57,24 @@ TP1 (GEN) ── GEN_IN ── R15 1K ── GEN_R ── C8 22u NP ── GEN_X
 U1B: OUT (7) ligado a −IN (6) → BUS_TESTE (label) ── TP3
 U2: GND (3) = GND ; VCC (5) = +3.3VA, com C9 100nF até GND ; C (4) = DEGRAU (label) ── R14 4K7 ── GND
 SW1: pino 1 = BOTAO (label) ; pino 2 = GND
-Garra de terra do gerador: pino 4 (GND) do J7
+Garra de terra do gerador: em um GND exposto da placa (sem ponto dedicado)
 """,
     "05_controlador_conectores": r"""
 U3 (WeAct) lado esquerdo                         U3 (WeAct) lado direito
  1 IO0      ── ADC_A                              16 IO23     ── DEGRAU
- 2 IO1      ── ADC_B                              17 IO22     ── T_PERIODICO
- 3 IO2      ── ADC_C                              18 IO21     ── T_EVENTO
- 4-7 IO3..IO6: X                                  19-21 IO20, IO19, IO18: X
-                                                  22 RX/IO17  ── UART_RX
- 8 IO7      ── BOTAO                              23 TX/IO16  ── UART_TX
- 9 IO8, 10 IO9, 11 CHIP_PU: X                     24-27 IO15, IO14, IO13, IO12: X
-12, 13 3V3  ── +3V3                               28 5V       ── +5V
-14, 15 GND  ── GND                                29, 30 GND  ── GND
+ 2 IO1      ── ADC_B                              17-21 IO22..IO18: X
+ 3 IO2      ── ADC_C                              22 RX/IO17, 23 TX/IO16: X
+ 4-7 IO3..IO6: X                                  24-27 IO15, IO14, IO13, IO12: X
+ 8 IO7      ── BOTAO                              28 5V: X
+ 9 IO8, 10 IO9, 11 CHIP_PU: X                     29, 30 GND  ── GND
+12, 13 3V3  ── +3V3
+14, 15 GND  ── GND
 
-J7: 1 T_EVENTO, 2 T_PERIODICO, 3 DEGRAU, 4 GND
-J8: 1 GND, 2 UART_TX, 3 UART_RX
+Alimentação, programação e log: só pela USB-C da WeAct.
 """,
 }
 
 OBJETIVOS = {
-    "01_alimentacao": "Entrada externa de 9 a 18 V (borne → PTC → diodo de polaridade → TVS → "
-                      "100 µF → Mini560 5 V → diodo → jumper EXT → pino 5V da WeAct). Requisitos: "
-                      "RS-01, RS-03, RS-04.",
     "02_vmid_3v3a": "Alimentação analógica 3V3A (ferrite a partir do 3V3 da WeAct) e referência "
                     "Vmid = 3V3A/2 com buffer MCP6002-A. "
                     "Requisitos: RR-04, RF-02.",
@@ -101,8 +84,8 @@ OBJETIVOS = {
     "04_gerador_degrau": "Entrada do gerador com acoplamento CA e proteção a ±10 V, degrau de +100 % "
                          "pela chave SN74LVC1G66 (GPIO23) e buffer MCP6002-B que gera o barramento de "
                          "teste. Requisitos: RI-03, RS-05, RF-15.",
-    "05_controlador_conectores": "WeAct ESP32-C6-Mini (barras fêmea 1×15), conector de tempos J7, "
-                                 "UART opcional J8. Requisitos: RR-01, RR-05, RI-04, "
+    "05_controlador_conectores": "WeAct ESP32-C6-Mini (barras fêmea 1×15), alimentada e ligada ao "
+                                 "computador só pela USB-C. Requisitos: RR-01, RR-05, "
                                  "RF-16 (LED da própria WeAct).",
 }
 
@@ -126,7 +109,7 @@ def md_sub(chave, titulo):
         linhas.append(f"| {c['ref']} | `{c['simbolo']}` | {c['valor']} | {fp} | {obs} |")
     linhas += ["", "## Ligações (pino → rede)", "",
                "Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** = "
-               "GND, +5V, +3V3 ou +3.3VA; **fio** = ligação local (nome só de referência).", "",
+               "GND, +3V3 ou +3.3VA; **fio** = ligação local (nome só de referência).", "",
                "| Ref. | Pino | Rede | Tipo |", "|---|---|---|---|"]
     for c in comps:
         nomes = NOMES_PINO.get(c["simbolo"], {})
@@ -160,15 +143,15 @@ Gerado por `gera_instrucoes.py` a partir de `circuito.py` (fonte única). As dec
 
 - Projeto: `hardware/modulo1/sctr_mod1.kicad_pro` (KiCad 10). Folha única **A3 paisagem**, já com o bloco de
   título preenchido.
-- As tabelas de biblioteca do projeto já incluem `sctr` (símbolos `sctr:WeAct_ESP32-C6-Mini` e
-  `sctr:Mini560_5V`; footprints `sctr:WeAct_ESP32-C6-Mini` e `sctr:Fuse_Bourns_MF-R050`).
+- As tabelas de biblioteca do projeto já incluem `sctr` (símbolo e footprint `sctr:WeAct_ESP32-C6-Mini`).
+- Alimentação só pela USB-C da WeAct (o regulador externo, o J7 e o J8 foram retirados em 26/11/2026).
 
-Disposição sugerida (sinal da esquerda para a direita; alimentação em cima):
+Disposição sugerida (sinal da esquerda para a direita):
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  01 Alimentação              02 Vmid e 3V3A                  05 Controlador (U3)     │
-│  (J4 … JP4)                  (FB1, U1A, R9/C4)               + J7, J8                │
+│                              02 Vmid e 3V3A                  05 Controlador (U3)     │
+│                              (FB1, U1A, R9/C4)                                       │
 │                                                                                        │
 │  03 Canal A        03 Canal B        03 Canal C              04 Gerador e degrau     │
 │  (J1 … D2)         (J2 … D4)         (J3 … D6)               (TP1 … U1B, SW1)        │
@@ -184,17 +167,15 @@ Disposição sugerida (sinal da esquerda para a direita; alimentação em cima):
 
 1. **Referências:** usar exatamente as da tabela (ex.: `R13`, `D12`). Se usar a anotação automática, conferir
    e corrigir depois; a comparação da netlist é feita por referência.
-2. **Campos:** preencher Valor, Footprint e Datasheet como nas tabelas. O M1 (Mini560) fica com o footprint
-   vazio até o módulo ser comprado.
+2. **Campos:** preencher Valor, Footprint e Datasheet como nas tabelas.
 3. **Valores:** no formato da folha (`4.7nF`, `10K`, `150R`…). C0G/NP0 nos capacitores do RC e 1 % no
    burden e no divisor do Vmid ficam na coluna de observação e entram na BOM da etapa 4.
 4. **Redes:**
    - **label** (tecla L, label local): nome exato. Labels nesta placa: {labels}.
-   - **símbolos de alimentação** (tecla P): `power:GND`, `power:+5V`, `power:+3V3`, `power:+3.3VA`.
+   - **símbolos de alimentação** (tecla P): `power:GND`, `power:+3V3`, `power:+3.3VA`.
    - **fio**: ligação direta; label opcional (ajuda a ler, não muda a netlist).
-5. **PWR_FLAG** (`power:PWR_FLAG`): um em VIN_P (#FLG01), um em GND (#FLG02) e um em +3.3VA (#FLG03).
-   Sem eles o ERC acusa "entrada de alimentação sem fonte", porque essas redes são alimentadas por peças
-   passivas (borne, ferrite).
+5. **PWR_FLAG** (`power:PWR_FLAG`): um em GND (#FLG02) e um em +3.3VA (#FLG03). Sem eles o ERC acusa
+   "entrada de alimentação sem fonte", porque essas redes chegam por peças passivas (barra, ferrite).
 6. **Não conexão:** marcador X nos pinos sem uso do U3 (lista no arquivo 05) e no anel (R) de J1, J2 e J3.
 7. **MCP6002 (U1):** o símbolo tem 3 unidades. A (buffer de Vmid) e C (alimentação) no subcircuito 02;
    B (buffer do barramento) no subcircuito 04.

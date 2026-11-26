@@ -6,8 +6,7 @@ conferir o desenho do usuário (compara_netlist.py). Valores e topologia: hardwa
 (rev. 2, Seção 4); cálculos completos na etapa 4.
 
 Convenção das redes:
-  - nomes com "+" ou "GND": símbolos de alimentação do KiCad (power:GND, power:+5V, power:+3V3,
-    power:+3.3VA);
+  - nomes com "+" ou "GND": símbolos de alimentação do KiCad (power:GND, power:+3V3, power:+3.3VA);
   - nomes em LABELS: label de rede (tecla L) com o nome exato; ligam subcircuitos na folha;
   - demais nomes: fio local (o nome serve só para estas instruções; label opcional).
 """
@@ -17,23 +16,20 @@ DS = "${KIPRJMOD}/../../datasheets/"
 # Redes que devem receber label (ligam subcircuitos ou precisam de nome no layout)
 LABELS = {
     "VMID", "BUS_TESTE", "ADC_A", "ADC_B", "ADC_C", "DEGRAU", "BOTAO",
-    "T_EVENTO", "T_PERIODICO", "UART_TX", "UART_RX",
 }
-ALIMENTACAO = {"GND", "+5V", "+3V3", "+3.3VA"}
+ALIMENTACAO = {"GND", "+3V3", "+3.3VA"}
 
 FP_R = "Resistor_SMD:R_0805_2012Metric"
 FP_C = "Capacitor_SMD:C_0805_2012Metric"
 FP_BAT85 = "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
-FP_1N5819 = "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal"
 FP_PIN1 = "Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical"
 FP_LOOP = "TestPoint:TestPoint_Loop_D3.80mm_Drill2.0mm"
 
 SUBCIRCUITOS = [
-    ("01_alimentacao", "Alimentação"),
     ("02_vmid_3v3a", "Vmid e 3V3A"),
     ("03_canais", "Canais de medição A, B e C"),
     ("04_gerador_degrau", "Entrada do gerador e degrau"),
-    ("05_controlador_conectores", "Controlador e conectores"),
+    ("05_controlador_conectores", "Controlador"),
 ]
 
 
@@ -43,40 +39,13 @@ def c(ref, simbolo, valor, footprint, ligacoes, sub, datasheet="", nota="", dnp=
 
 
 COMPONENTES = [
-    # ------------------------------------------------------------------ 01 Alimentação
-    c("J4", "Connector:Screw_Terminal_01x02", "VIN 9-18V",
-      "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",
-      {"1": "VIN_EXT", "2": "GND"}, "01_alimentacao",
-      nota="Borne 2 vias, passo 2,54 mm (Phoenix MPT 0,5 ou equivalente; escolha do usuário). Pino 1 = +."),
-    c("F1", "Device:Polyfuse", "MF-R050", "sctr:Fuse_Bourns_MF-R050",
-      {"1": "VIN_EXT", "2": "VIN_F"}, "01_alimentacao", DS + "MF-R_Bourns.pdf",
-      "0,5 A hold / 1,0 A trip / 60 V."),
-    c("D9", "Diode:1N5819", "1N5819", FP_1N5819, {"1": "VIN_P", "2": "VIN_F"},
-      "01_alimentacao", DS + "1N5817-1N5819_Vishay_88525.pdf", "Proteção de polaridade (K = VIN_P)."),
-    c("D11", "Device:D_Zener", "P6KE22A", "Diode_THT:D_DO-15_P12.70mm_Horizontal",
-      {"1": "VIN_P", "2": "GND"}, "01_alimentacao", DS + "P6KE6.8A-P6KE540A_Vishay_88369.pdf",
-      "TVS unidirecional (símbolo de Zener; K = VIN_P, A = GND)."),
-    c("C12", "Device:C_Polarized", "100u/25V", "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm",
-      {"1": "VIN_P", "2": "GND"}, "01_alimentacao",
-      nota="Eletrolítico; conferir diâmetro/passo da peça comprada."),
-    c("M1", "sctr:Mini560_5V", "Mini560_5V", "", {"1": "VIN_P", "2": "GND", "3": "5V_EXT", "4": "GND"},
-      "01_alimentacao", DS + "Mini560/Mini560_5V_GogoTronics_testes.pdf",
-      "Footprint pendente (depende do módulo comprado); deixar o campo vazio."),
-    c("D10", "Diode:1N5819", "1N5819", FP_1N5819, {"1": "5V_EXT_D", "2": "5V_EXT"},
-      "01_alimentacao", DS + "1N5817-1N5819_Vishay_88525.pdf", "\"OU\" com a USB (K = 5V_EXT_D)."),
-    c("JP4", "Connector_Generic:Conn_01x02", "EXT", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
-      {"1": "5V_EXT_D", "2": "+5V"}, "01_alimentacao",
-      nota="Jumper EXT: aberto com a USB num PC até o teste reverso do U4 (PA-01)."),
-    c("#FLG01", "power:PWR_FLAG", "PWR_FLAG", "", {"1": "VIN_P"}, "01_alimentacao",
-      nota="Indica ao ERC que VIN_P tem fonte (entrada externa)."),
-    c("#FLG02", "power:PWR_FLAG", "PWR_FLAG", "", {"1": "GND"}, "01_alimentacao",
-      nota="Indica ao ERC que GND tem fonte."),
-
     # ------------------------------------------------------------------ 02 Vmid e 3V3A
     c("FB1", "Device:FerriteBead_Small", "BLM21PG221SN1D", "Inductor_SMD:L_0805_2012Metric",
       {"1": "+3V3", "2": "+3.3VA"}, "02_vmid_3v3a", DS + "BLM21P_Murata_copia2011.pdf"),
     c("C10", "Device:C", "10uF", FP_C, {"1": "+3.3VA", "2": "GND"}, "02_vmid_3v3a"),
     c("C11", "Device:C", "100nF", FP_C, {"1": "+3.3VA", "2": "GND"}, "02_vmid_3v3a"),
+    c("#FLG02", "power:PWR_FLAG", "PWR_FLAG", "", {"1": "GND"}, "02_vmid_3v3a",
+      nota="Indica ao ERC que GND tem fonte (a placa é alimentada só pela USB da WeAct)."),
     c("#FLG03", "power:PWR_FLAG", "PWR_FLAG", "", {"1": "+3.3VA"}, "02_vmid_3v3a",
       nota="O 3V3A vem do 3V3 pela ferrite (passiva)."),
     c("R7", "Device:R", "10K", FP_R, {"1": "+3.3VA", "2": "VMID_DIV"}, "02_vmid_3v3a",
@@ -166,24 +135,16 @@ COMPONENTES += [
     c("U3", "sctr:WeAct_ESP32-C6-Mini", "WeAct_ESP32-C6-Mini", "sctr:WeAct_ESP32-C6-Mini",
       {"1": "ADC_A", "2": "ADC_B", "3": "ADC_C", "8": "BOTAO",
        "12": "+3V3", "13": "+3V3", "14": "GND", "15": "GND",
-       "16": "DEGRAU", "17": "T_PERIODICO", "18": "T_EVENTO",
-       "22": "UART_RX", "23": "UART_TX", "28": "+5V", "29": "GND", "30": "GND"},
+       "16": "DEGRAU", "29": "GND", "30": "GND"},
       "05_controlador_conectores",
       "${KIPRJMOD}/../../docs/referencias/WeActStudio_ESP32-C6-MINI/ESP32_C6_MINI_Sch.pdf",
-      "Montada sobre 2 barras fêmea 1x15. Pinos sem uso recebem marcador de não conexão (X)."),
-    c("J7", "Connector_Generic:Conn_01x04", "TESTE TEMPO",
-      "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
-      {"1": "T_EVENTO", "2": "T_PERIODICO", "3": "DEGRAU", "4": "GND"}, "05_controlador_conectores",
-      nota="RI-04: GPIO21, GPIO22, GPIO23, GND. O pino 4 (GND) também recebe a garra de terra do "
-           "gerador (o laço TP2 foi retirado)."),
-    c("J8", "Connector_Generic:Conn_01x03", "UART (opc.)",
-      "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
-      {"1": "GND", "2": "UART_TX", "3": "UART_RX"}, "05_controlador_conectores",
-      nota="Opcional (K6); o log padrão sai pela USB. TX = saída do ESP32."),
+      "Montada sobre 2 barras fêmea 1x15; alimentada e programada só pela USB-C. Pinos sem uso "
+      "recebem marcador de não conexão (X)."),
 ]
 
 # Pinos da WeAct sem uso (marcador de não conexão)
-NAO_CONECTADOS = {"U3": ["4", "5", "6", "7", "9", "10", "11", "19", "20", "21", "24", "25", "26", "27"],
+NAO_CONECTADOS = {"U3": ["4", "5", "6", "7", "9", "10", "11", "17", "18", "19", "20", "21", "22", "23",
+                         "24", "25", "26", "27", "28"],
                   "J1": ["R"], "J2": ["R"], "J3": ["R"]}
 
 # Nomes dos pinos da WeAct (sctr.kicad_sym), para as instruções

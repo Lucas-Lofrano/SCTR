@@ -5,7 +5,7 @@ Alimentação analógica 3V3A (ferrite a partir do 3V3 da WeAct) e referência V
 ## Diagrama de ligação
 
 ```text
-+3V3 ── FB1 ── +3.3VA ─┬── C10 10uF ── GND         #FLG03 em +3.3VA
++3V3 ── FB1 ── +3.3VA ─┬── C10 10uF ── GND         #FLG03 em +3.3VA ; #FLG02 em GND
                        ├── C11 100nF ── GND
                        ├── C6 100nF ── GND         (junto do pino 8 do U1)
                        └── R7 10K ── VMID_DIV ─┬── R8 10K ── GND
@@ -23,6 +23,7 @@ U1C (alimentação): V+ (8) = +3.3VA ; V− (4) = GND
 | FB1 | `Device:FerriteBead_Small` | BLM21PG221SN1D | `Inductor_SMD:L_0805_2012Metric` |  |
 | C10 | `Device:C` | 10uF | `Capacitor_SMD:C_0805_2012Metric` |  |
 | C11 | `Device:C` | 100nF | `Capacitor_SMD:C_0805_2012Metric` |  |
+| #FLG02 | `power:PWR_FLAG` | PWR_FLAG | (vazio) | Indica ao ERC que GND tem fonte (a placa é alimentada só pela USB da WeAct). |
 | #FLG03 | `power:PWR_FLAG` | PWR_FLAG | (vazio) | O 3V3A vem do 3V3 pela ferrite (passiva). |
 | R7 | `Device:R` | 10K | `Resistor_SMD:R_0805_2012Metric` | 1 % (divisor do Vmid). |
 | R8 | `Device:R` | 10K | `Resistor_SMD:R_0805_2012Metric` | 1 % (divisor do Vmid). |
@@ -34,7 +35,7 @@ U1C (alimentação): V+ (8) = +3.3VA ; V− (4) = GND
 
 ## Ligações (pino → rede)
 
-Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** = GND, +5V, +3V3 ou +3.3VA; **fio** = ligação local (nome só de referência).
+Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** = GND, +3V3 ou +3.3VA; **fio** = ligação local (nome só de referência).
 
 | Ref. | Pino | Rede | Tipo |
 |---|---|---|---|
@@ -44,6 +45,7 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | C10 | 2 | GND | símbolo de alimentação |
 | C11 | 1 | +3.3VA | símbolo de alimentação |
 | C11 | 2 | GND | símbolo de alimentação |
+| #FLG02 | 1 | GND | símbolo de alimentação |
 | #FLG03 | 1 | +3.3VA | símbolo de alimentação |
 | R7 | 1 | +3.3VA | símbolo de alimentação |
 | R7 | 2 | VMID_DIV | fio |
