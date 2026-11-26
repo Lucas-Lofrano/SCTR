@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolução – Prova de SCTR</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1b1f24; --muted:#5b6470; --line:#dfe3e8;
+    --card:#f5f7fa; --accent:#0b6bcb; --warn-bg:#fff6e0; --warn-line:#e6b84d;
+    --ok-bg:#e9f7ef; --ok-line:#3aa46b; --code-bg:#f0f2f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121417; --fg:#e8eaed; --muted:#a0a8b3; --line:#2d3239;
+      --card:#1b1f24; --accent:#5aa9ff; --warn-bg:#2e2614; --warn-line:#b58a2a;
+      --ok-bg:#14261c; --ok-line:#3aa46b; --code-bg:#1b1f24;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  main{max-width:760px; margin:0 auto; padding:18px 16px 60px}
+  h1{font-size:1.55rem; line-height:1.25; margin:.2em 0 .3em}
+  h2{font-size:1.3rem; line-height:1.3; margin:2.2em 0 .6em; padding-top:.6em; border-top:3px solid var(--accent)}
+  h3{font-size:1.08rem; margin:1.6em 0 .5em; color:var(--accent)}
+  p{margin:.6em 0}
+  ul,ol{padding-left:1.25em; margin:.5em 0}
+  li{margin:.3em 0}
+  .sub{color:var(--muted); font-size:.95rem}
+  nav{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:16px 0}
+  nav b{display:block; margin-bottom:6px}
+  nav a{display:block; padding:7px 0; color:var(--accent); text-decoration:none; border-bottom:1px solid var(--line)}
+  nav a:last-child{border-bottom:0}
+  .tbl{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:.8em 0; border:1px solid var(--line); border-radius:10px}
+  table{border-collapse:collapse; width:100%; font-size:.93rem}
+  th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top}
+  th{background:var(--card); font-weight:600}
+  tr:last-child td{border-bottom:0}
+  td.n{text-align:right; white-space:nowrap}
+  pre{
+    background:var(--code-bg); border:1px solid var(--line); border-radius:10px;
+    padding:12px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    font:13.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; margin:.8em 0;
+  }
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.9em; background:var(--code-bg); padding:1px 5px; border-radius:5px}
+  pre code{background:none; padding:0; font-size:inherit}
+  .box{border-left:4px solid var(--accent); background:var(--card); padding:10px 14px; border-radius:8px; margin:1em 0}
+  .warn{border-left-color:var(--warn-line); background:var(--warn-bg)}
+  .ok{border-left-color:var(--ok-line); background:var(--ok-bg)}
+  .eq{display:block; text-align:center; font-weight:600; font-size:1.05rem; margin:.7em 0; padding:8px; background:var(--card); border-radius:8px}
+  .top{display:inline-block; margin-top:1em; font-size:.9rem; color:var(--accent); text-decoration:none}
+</style>
+</head>
+<body>
+<main id="topo">
+
+<h1>Resolução – Prova de Sistemas Computacionais em Tempo Real</h1>
+<p class="sub">Prova de 16/3/26 (Q1 a Q4) + questão das arquiteturas da prova de 3/9/25. Na Q1 (obrigatória), escolha 2 entre as demais.</p>
+
+<nav>
+  <b>Sumário</b>
+  <a href="#q1">Q1 – findmax, multithread e Amdahl</a>
+  <a href="#q2">Q2 – Reflectometria (cabo rompido)</a>
+  <a href="#q3">Q3 – Seleção de gado</a>
+  <a href="#q4">Q4 – Seletora de café</a>
+  <a href="#bonus">Bônus – Arquiteturas de acesso a periféricos</a>
+  <a href="#roteiro">Roteiro para questões de projeto</a>
+</nav>
+
+<!-- ================= Q1 ================= -->
+<h2 id="q1">Q1 – findmax, multithread e Amdahl</h2>
+<p>Convenção: <b>1 instrução = 1 ciclo = 1 ns</b> (RISC ideal).</p>
+
+<h3>a) Tempo sequencial</h3>
+<div class="tbl"><table>
+<tr><th>Trecho</th><th>Instr.</th><th>Vezes</th><th>Ciclos</th></tr>
+<tr><td>Prólogo: <code>ldr, ldr, str, mov</code></td><td class="n">4</td><td class="n">1</td><td class="n">4</td></tr>
+<tr><td>Laço <code>.L7</code>: <code>ldr, ldr, add, cmp, strgt, cmp, movhi, b</code></td><td class="n">8</td><td class="n">8</td><td class="n">64</td></tr>
+<tr><td>Última iteração (o <code>movhi</code> retorna, o <code>b</code> não executa)</td><td class="n">7</td><td class="n">1</td><td class="n">7</td></tr>
+<tr><td><b>Total</b></td><td></td><td></td><td class="n"><b>75 ciclos = 75 ns</b></td></tr>
+</table></div>
+<ul>
+  <li>O laço roda 9 vezes (ip = 1…9). Sai quando ip = 10, porque <code>cmp ip,#9</code> + <code>hi</code> significa "maior que 9".</li>
+  <li><code>strgt</code> ocupa ciclo mesmo quando não grava.</li>
+  <li>Se contar 9 × 8 + 4 = 76, deixe a convenção escrita.</li>
+</ul>
+
+<h3>b) Versão com 4 threads, i ∈ [1, 1024]</h3>
+<p>Cada thread acha o máximo do seu bloco de 256 elementos. No fim, a thread principal faz a redução.</p>
+<pre><code>#define N   1025          // a[0..1024]
+#define NT  4
+int a[N];
+int max_local[NT];
+
+void *worker(void *arg) {
+    int id  = (int)(intptr_t)arg;
+    int ini = 1 + id * 256, fim = ini + 256; // [ini, fim)
+    int m = a[ini];
+    for (int i = ini + 1; i &lt; fim; i++)
+        if (a[i] &gt; m) m = a[i];
+    max_local[id] = m;   // só a sua posição
+    return NULL;
+}
+
+int findmax(void) {
+    pthread_t t[NT];
+    for (int k = 0; k &lt; NT; k++)
+        pthread_create(&amp;t[k], NULL, worker,
+                       (void*)(intptr_t)k);
+    for (int k = 0; k &lt; NT; k++)
+        pthread_join(t[k], NULL);
+    int max = a[0];      // parte sequencial
+    for (int k = 0; k &lt; NT; k++)
+        if (max_local[k] &gt; max) max = max_local[k];
+    return max;
+}</code></pre>
+<div class="box ok"><b>Vale nota:</b> nenhuma thread escreve no <code>max</code> global dentro do laço. Se escrevesse, haveria condição de corrida, e protegê-la com mutex serializaria o código.</div>
+
+<h3>c) Curva de speedup</h3>
+<span class="eq">T(p) = 4 + 8·1024/p + 4·p</span>
+<p class="sub">Prólogo + laço dividido + redução (cerca de 4 ciclos por thread).</p>
+<div class="tbl"><table>
+<tr><th>p</th><th>T(p) [ciclos]</th><th>Speedup</th><th>Ideal</th></tr>
+<tr><td class="n">1</td><td class="n">8196</td><td class="n">1,00</td><td class="n">1</td></tr>
+<tr><td class="n">2</td><td class="n">4108</td><td class="n">1,99</td><td class="n">2</td></tr>
+<tr><td class="n">4</td><td class="n">2068</td><td class="n">3,96</td><td class="n">4</td></tr>
+<tr><td class="n">8</td><td class="n">1060</td><td class="n">7,73</td><td class="n">8</td></tr>
+</table></div>
+<p>A curva é quase linear e se afasta da ideal à medida que p cresce, por causa da redução.</p>
+<div class="box warn">Na prática, criar uma thread custa microssegundos, mais que os ~8 µs do laço inteiro. Para um vetor desse tamanho, o speedup real pode até ficar <b>menor que 1</b>.</div>
+
+<h3>d) Lei de Amdahl</h3>
+<span class="eq">S(p) = 1 / ( f + (1 − f)/p )</span>
+<p>No código original: <b>f = 4/75 ≈ 0,053</b>.</p>
+<ul>
+  <li>S∞ = 1/f ≈ <b>18,7</b> (limite teórico).</li>
+  <li>O laço tem só <b>9 iterações independentes</b>, então o máximo útil é <b>9 núcleos</b>.</li>
+  <li>S(9) = 1/(0,053 + 0,947/9) ≈ <b>6,3</b>. Mais de 9 núcleos não dá ganho.</li>
+</ul>
+<p>Na versão de 1024 elementos, o limite seria 1024 núcleos. Como a redução (4p) cresce com p, T(p) = 4 + 8192/p + 4p é mínimo em p = √(8192/4) ≈ <b>45 núcleos</b>. Acima disso o tempo piora, a menos que a redução seja feita em árvore (custo ∝ log₂p).</p>
+<a class="top" href="#topo">↑ topo</a>
+
+<!-- ================= Q2 ================= -->
+<h2 id="q2">Q2 – Reflectometria (cabo rompido)</h2>
+<p>O pulso vai até a ruptura e volta:</p>
+<span class="eq">d = v · t / 2</span>
+<div class="box warn">O enunciado diz <b>150 km/s</b>. A velocidade física num cabo é cerca de <b>150 000 km/s</b> (≈ 0,5c). Abaixo uso o valor do enunciado; com o valor físico, todos os tempos ficam 1000× menores (ms → µs, kHz → MHz). Escreva essa observação na prova.</div>
+
+<h3>a) Requisitos de tempo</h3>
+<ul>
+  <li><b>Janela de aquisição:</b> t<sub>max</sub> = 2L/v = 2·4000/150 000 = <b>53,3 ms</b>. Para "4 km ou mais", dê folga (5 km → 66,7 ms). Sem eco na janela: não há falha dentro do alcance.</li>
+  <li><b>Resolução:</b> para Δd = 1 m, Δt = 2Δd/v = <b>13,3 µs</b>. Exige amostragem ou timer ≥ 75 kHz; na prática ~10× (≈ 750 kSa/s ou timer de 1 MHz → 1 µs ≈ 7,5 cm).</li>
+  <li><b>Largura do pulso:</b> τ ≤ 13,3 µs. Define a zona morta d<sub>min</sub> = v·τ/2.</li>
+  <li><b>Hard real-time:</b> disparo do pulso e início da contagem precisam ser simultâneos, com jitter ≪ 13,3 µs. Faça isso <b>por hardware</b> (output compare dispara, input capture/DMA registra o retorno), sem depender da latência de interrupção.</li>
+  <li><b>Soft:</b> processamento e exibição (≤ ~1 s, o operador está esperando).</li>
+</ul>
+
+<h3>b) Elementos de projeto e tempos</h3>
+<div class="tbl"><table>
+<tr><th>Elemento</th><th>Função</th><th>Tempo exigido</th></tr>
+<tr><td>Gerador de pulso (driver MOSFET)</td><td>Injeta o pulso</td><td>Subida ≤ ~1 µs; largura ≤ 13 µs</td></tr>
+<tr><td>Acoplamento / casamento de impedância</td><td>Liga o gerador ao cabo e protege o receptor</td><td>–</td></tr>
+<tr><td>Receptor: proteção + amplificador + comparador/ADC</td><td>Detecta o eco</td><td>ADC ≥ 75 kSa/s (ideal 750 kSa/s)</td></tr>
+<tr><td>Timer de captura / DMA</td><td>Mede t ou grava o buffer</td><td>Resolução ≤ 13,3 µs; buffer ≈ 40 k amostras</td></tr>
+<tr><td>Microcontrolador</td><td>Controla o ensaio e calcula d</td><td>Processamento &lt; 1 s</td></tr>
+<tr><td>IHM (display/botão) e fonte/bateria</td><td>Operação em campo</td><td>Atualização &lt; 1 s</td></tr>
+</table></div>
+
+<h3>c) Máquina de estados de um teste</h3>
+<ol>
+  <li><b>INICIALIZA</b>: autoteste, calibra v e offset → OCIOSO</li>
+  <li><b>OCIOSO</b>: espera o botão → ARMA</li>
+  <li><b>ARMA</b>: limpa buffer, configura timer/ADC/DMA → DISPARA</li>
+  <li><b>DISPARA</b>: pulso + início do timer no mesmo evento de HW → AQUISIÇÃO</li>
+  <li><b>AQUISIÇÃO</b>:
+    <ul><li>eco detectado → PROCESSA</li><li>timeout t<sub>max</sub> → SEM_ECO ("sem falha até L")</li></ul></li>
+  <li><b>PROCESSA</b>: pico → t, d = v·t/2, média de N ensaios → EXIBE</li>
+  <li><b>EXIBE</b> → OCIOSO</li>
+  <li>Qualquer falha de HW → <b>ERRO</b></li>
+</ol>
+<a class="top" href="#topo">↑ topo</a>
+
+<!-- ================= Q3 ================= -->
+<h2 id="q3">Q3 – Seleção de gado</h2>
+<div class="box"><b>Requisito central:</b> v &lt; 3 m/s e a balança fica 6 m antes do seletor.
+<span class="eq">deadline = 6 m / 3 m/s = 2 s</span>
+É o tempo mínimo entre a pesagem e a chegada ao seletor.</div>
+
+<h3>a) Blocos</h3>
+<p><b>Hardware</b></p>
+<ul>
+  <li>Leitor RFID com antena</li>
+  <li>Balança: célula de carga + indicador com saída RS-232/485</li>
+  <li>Sensores de presença (fotocélula) na balança e antes do seletor</li>
+  <li>Controlador local ("seu hardware"): MCU com serial, Ethernet e saída para o driver</li>
+  <li>Driver + motor do portão, com fim de curso</li>
+  <li>Fonte com nobreak; switch Ethernet; servidor (BD + algoritmo)</li>
+</ul>
+<p><b>Software</b></p>
+<ul>
+  <li>Firmware do controlador local (FSM)</li>
+  <li>Serviço de decisão no servidor</li>
+  <li>Banco de dados com o histórico de pesos</li>
+</ul>
+
+<h3>b) Atrasos (convenção adotada)</h3>
+<div class="tbl"><table>
+<tr><th>Elemento</th><th>Atraso</th></tr>
+<tr><td>Leitura RFID</td><td class="n">100 ms</td></tr>
+<tr><td>Pesagem dinâmica (estabilizar + filtrar)</td><td class="n">500 ms</td></tr>
+<tr><td>Serial RS-232/485 (≈ 20 bytes a 9600 bps)</td><td class="n">20 ms</td></tr>
+<tr><td>Ethernet ida e volta (LAN)</td><td class="n">10 ms</td></tr>
+<tr><td>Consulta ao BD + algoritmo</td><td class="n">60 ms</td></tr>
+<tr><td>Acionamento mecânico do portão</td><td class="n">500 ms</td></tr>
+<tr><td><b>Total</b></td><td class="n"><b>≈ 1,2 s &lt; 2 s</b></td></tr>
+</table></div>
+<p>Folga ≈ 0,8 s.</p>
+
+<h3>c) É STR?</h3>
+<p><b>Sim.</b> A correção depende do instante da resposta: se a decisão chegar depois de 2 s, o animal entra no caminho errado. Como mandar para o abate é <b>irreversível</b>, trate como <b>hard real-time</b>.</p>
+<div class="box ok"><b>Fail-safe:</b> sem decisão a tempo (rede caiu, ID não lido), o portão fica em <b>engorda</b>. O sistema não é rápido, mas o deadline é rígido e determinístico.</div>
+
+<h3>Algoritmo</h3>
+<pre><code>ao detectar animal na balança:
+  id ← lê RFID   (sem leitura → engorda + log)
+  peso ← média móvel das N amostras
+         enquanto o animal está na balança
+  envia (id, peso, t) ao servidor
+  inicia timer de (2 s − t_motor)
+
+servidor:
+  reg ← BD[id]; grava peso no histórico
+  p̄[k] ← média móvel dos últimos M dias
+         (suaviza "pequenas variações")
+  ganho ← p̄[k] − p̄[k−1]
+  se 12 ≤ idade ≤ 24 meses
+     E ganho ≤ ε por K dias seguidos  (ápice)
+       decisão ← CORTE
+  senão
+       decisão ← ENGORDA
+
+controlador:
+  se decisão chegou antes do timer
+       posiciona portão
+  senão
+       ENGORDA  (fail-safe)</code></pre>
+
+<h3>FSMs por módulo</h3>
+<p><b>Módulo 1 – Controlador local</b></p>
+<ol>
+  <li>INICIALIZA (sensores, Ethernet) → LÊ_ID</li>
+  <li>LÊ_ID: sem tag → permanece; com tag → LÊ_BALANÇA</li>
+  <li>LÊ_BALANÇA: ID e peso OK → VERIFICA_CONEXÃO</li>
+  <li>VERIFICA_CONEXÃO: aberta → ENVIA_PACOTE</li>
+  <li>ENVIA_PACOTE → AGUARDA_DECISÃO (timeout → fail-safe) → LÊ_ID</li>
+  <li>Falha → ERRO</li>
+</ol>
+<p><b>Módulo 2 – Servidor</b></p>
+<ol>
+  <li>VERIFICA (BD, conexão) → AGUARDA_PACOTE</li>
+  <li>AGUARDA_PACOTE → CONSULTA_BD</li>
+  <li>CONSULTA_BD: existe → APLICA_ALGORITMO; não existe → NÃO_CADASTRADO (responde engorda)</li>
+  <li>APLICA_ALGORITMO → ENVIA_DECISÃO → AGUARDA_PACOTE</li>
+</ol>
+<p><b>Módulo 3 – Acionamento</b></p>
+<ol>
+  <li>AGUARDA_DECISÃO → MOVE_PORTÃO</li>
+  <li>MOVE_PORTÃO: fim de curso → CONFIRMA → AGUARDA_DECISÃO</li>
+  <li>Timeout no movimento → ERRO</li>
+</ol>
+<div class="box warn"><b>Sobre suas anotações:</b> faltou incluir o <b>tempo do motor</b> na soma (ele também precisa caber nos 2 s), o <b>fail-safe</b> e a FSM do módulo 3.</div>
+<a class="top" href="#topo">↑ topo</a>
+
+<!-- ================= Q4 ================= -->
+<h2 id="q4">Q4 – Seletora de café</h2>
+
+<h3>a) Requisitos de tempo</h3>
+<ul>
+  <li><b>Deadline:</b> captura, classificação, comando e abertura da válvula precisam caber em
+    <span class="eq">t = 0,10 m / 10 m/s = 10 ms</span></li>
+  <li><b>Janela de disparo (jitter):</b> um grão de ~1 cm mais um jato de ~1 cm passam pelo bico em 2 cm / 10 m/s = <b>2 ms</b>. O sopro precisa cair nessa janela, com jitter ≲ ±0,5 ms. É <b>hard real-time</b>: deadline e jitter ao mesmo tempo.</li>
+  <li><b>Instante de comando:</b> t<sub>cmd</sub> = t<sub>captura</sub> + 10 ms − t<sub>válvula</sub> (a solenoide leva alguns ms para abrir; use o valor do datasheet).</li>
+  <li><b>Vazão:</b> cada canal termina um grão antes da chegada do próximo (período ≥ espaçamento/v) ou trabalha em pipeline.</li>
+  <li>A velocidade é "até 10 m/s". Se variar, o instante de disparo muda: dimensione pelo pior caso e meça v (por exemplo, com duas linhas de detecção).</li>
+</ul>
+
+<h3>b) Máquina de estados</h3>
+<p><b>Global:</b> INICIALIZA → CALIBRA (balanço de branco, limiar de cor) → OPERANDO ↔ ERRO</p>
+<p><b>Por canal i</b> (15 instâncias):</p>
+<ol>
+  <li><b>AGUARDA_GRÃO</b>: frame com grão → CAPTURA</li>
+  <li><b>CAPTURA</b>: guarda o timestamp t0 → CLASSIFICA</li>
+  <li><b>CLASSIFICA</b> (cor média vs limiar):
+    <ul><li>BOM → DESCARTA → AGUARDA_GRÃO</li><li>PRETO → AGENDA</li></ul></li>
+  <li><b>AGENDA</b>: espera até t0 + 10 ms − t<sub>válvula</sub> → ABRE_VÁLVULA</li>
+  <li><b>ABRE_VÁLVULA</b>: mantém por t<sub>pulso</sub> → FECHA_VÁLVULA → AGUARDA_GRÃO</li>
+</ol>
+<div class="box">Com um só computador, o disparo <b>não pode depender de <code>sleep</code> comum</b>. Use uma fila de eventos ordenada por instante absoluto (<code>clock_nanosleep(TIMER_ABSTIME)</code>) ou timers de hardware para as válvulas.</div>
+
+<h3>c) Paralelização</h3>
+<p>Os 15 canais são <b>independentes</b> (câmera, classificação e válvula próprias, sem dados compartilhados). Use <b>1 thread por canal</b> com prioridade de tempo real (<code>SCHED_FIFO</code>) e afinidade de CPU, sem locks entre elas.</p>
+<pre><code>void *canal(void *arg) {
+  int i = (int)(intptr_t)arg;
+  set_affinity(i % NCORES);
+  set_sched_fifo(PRIO_ALTA);
+  for (;;) {
+    frame f = captura(cam[i]); // bloqueante, t0
+    if (classifica(f) == PRETO)
+      agenda_valvula(i,
+         f.t0 + 10ms - T_VALVULA, T_PULSO);
+  }
+}
+
+int main(void) {
+  for (int i = 0; i &lt; 15; i++)
+    pthread_create(&amp;t[i], NULL, canal,
+                   (void*)(intptr_t)i);
+  ...
+}</code></pre>
+<ul>
+  <li>Mais rápido: dividir cada canal em pipeline captura → classificação → disparo, com filas lock-free.</li>
+  <li>Mais robusto: levar o disparo para hardware dedicado (um microcontrolador ou FPGA por válvula), deixando ao PC só a classificação.</li>
+</ul>
+<a class="top" href="#topo">↑ topo</a>
+
+<!-- ================= Bônus ================= -->
+<h2 id="bonus">Bônus – Arquiteturas de acesso a periféricos (prova 3/9/25)</h2>
+<div class="tbl"><table>
+<tr><th>Arquitetura</th><th>Vantagem</th><th>Desvantagem</th></tr>
+<tr><td><b>Polled</b> (varredura)</td><td>Simples e determinística, com tempo previsível</td><td>Gasta CPU; latência de até um período de varredura</td></tr>
+<tr><td><b>Interrupt-driven</b></td><td>Baixa latência; CPU só trabalha quando há evento</td><td>Muitas interrupções tornam o tempo difícil de prever (sobrecarga, aninhamento)</td></tr>
+<tr><td><b>Publish-subscriber</b></td><td>Desacopla produtor e consumidores; escala bem</td><td>Broker adiciona latência variável e é ponto único de falha</td></tr>
+</table></div>
+<a class="top" href="#topo">↑ topo</a>
+
+<!-- ================= Roteiro ================= -->
+<h2 id="roteiro">Roteiro para questões de projeto</h2>
+<ol>
+  <li><b>Requisito de tempo</b> = distância / velocidade (e janela/jitter, se houver atuação precisa).</li>
+  <li><b>Blocos de HW e SW</b>, com um tempo atribuído a cada um; a soma tem de ser menor que o deadline, com folga.</li>
+  <li><b>É STR?</b> Diga se é hard ou soft e qual a consequência de perder o deadline (e o fail-safe).</li>
+  <li><b>FSM</b> com inicialização, estados normais, timeout e erro.</li>
+  <li>Deixe todas as <b>convenções escritas</b>.</li>
+</ol>
+<a class="top" href="#topo">↑ topo</a>
+
+</main>
+</body>
+</html>
