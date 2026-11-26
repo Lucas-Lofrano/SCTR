@@ -45,7 +45,7 @@ JP1.3 ── BUS_TESTE                 ├── D1 BAT85S: A em ADC_A, K em +3.
 
 ## Ligações (pino → rede)
 
-Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** = GND, +5V, +3V3 ou +3.3VA; **fio** = ligação local (nome só de referência).
+Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** = GND, +3V3 ou +3.3VA; **fio** = ligação local (nome só de referência).
 
 | Ref. | Pino | Rede | Tipo |
 |---|---|---|---|

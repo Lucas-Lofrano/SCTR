@@ -15,7 +15,7 @@ TP1 (GEN) ── GEN_IN ── R15 1K ── GEN_R ── C8 22u NP ── GEN_X
 U1B: OUT (7) ligado a −IN (6) → BUS_TESTE (label) ── TP3
 U2: GND (3) = GND ; VCC (5) = +3.3VA, com C9 100nF até GND ; C (4) = DEGRAU (label) ── R14 4K7 ── GND
 SW1: pino 1 = BOTAO (label) ; pino 2 = GND
-Garra de terra do gerador: pino 4 (GND) do J7
+Garra de terra do gerador: em um GND exposto da placa (sem ponto dedicado)
 ```
 
 ## Componentes
@@ -41,7 +41,7 @@ Garra de terra do gerador: pino 4 (GND) do J7
 
 ## Ligações (pino → rede)
 
-Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** = GND, +5V, +3V3 ou +3.3VA; **fio** = ligação local (nome só de referência).
+Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** = GND, +3V3 ou +3.3VA; **fio** = ligação local (nome só de referência).
 
 | Ref. | Pino | Rede | Tipo |
 |---|---|---|---|
