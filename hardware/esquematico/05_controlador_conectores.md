@@ -23,6 +23,10 @@ Alimentação, programação e log: só pela USB-C da WeAct.
 | Ref. | Símbolo | Valor | Footprint | Observação |
 |---|---|---|---|---|
 | U3 | `sctr:WeAct_ESP32-C6-Mini` | WeAct_ESP32-C6-Mini | `sctr:WeAct_ESP32-C6-Mini` | Montada sobre 2 barras fêmea 1x15; alimentada e programada só pela USB-C. Pinos sem uso recebem marcador de não conexão (X). |
+| H1 | `Mechanical:MountingHole_Pad` | M2.5 | `MountingHole:MountingHole_2.7mm_M2.5_Pad` | Furo de 2,7 mm com pad Ø 5,4 mm em B.Cu; pad em GND. |
+| H2 | `Mechanical:MountingHole_Pad` | M2.5 | `MountingHole:MountingHole_2.7mm_M2.5_Pad` | Furo de 2,7 mm com pad Ø 5,4 mm em B.Cu; pad em GND. |
+| H3 | `Mechanical:MountingHole_Pad` | M2.5 | `MountingHole:MountingHole_2.7mm_M2.5_Pad` | Furo de 2,7 mm com pad Ø 5,4 mm em B.Cu; pad em GND. |
+| H4 | `Mechanical:MountingHole_Pad` | M2.5 | `MountingHole:MountingHole_2.7mm_M2.5_Pad` | Furo de 2,7 mm com pad Ø 5,4 mm em B.Cu; pad em GND. |
 
 ## Ligações (pino → rede)
 
@@ -41,6 +45,10 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | U3 | 16 (IO23) | DEGRAU | label |
 | U3 | 29 (GND) | GND | símbolo de alimentação |
 | U3 | 30 (GND) | GND | símbolo de alimentação |
+| H1 | 1 | GND | símbolo de alimentação |
+| H2 | 1 | GND | símbolo de alimentação |
+| H3 | 1 | GND | símbolo de alimentação |
+| H4 | 1 | GND | símbolo de alimentação |
 
 **Marcador de não conexão (X, tecla Q) nos pinos do U3:** 4 (IO3), 5 (IO4), 6 (IO5), 7 (IO6), 9 (IO8), 10 (IO9), 11 (CHIP_PU), 17 (IO22), 18 (IO21), 19 (IO20), 20 (IO19), 21 (IO18), 22 (RX/IO17), 23 (TX/IO16), 24 (IO15), 25 (IO14), 26 (IO13), 27 (IO12), 28 (5V).
 

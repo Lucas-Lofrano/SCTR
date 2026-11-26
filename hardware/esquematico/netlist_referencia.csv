@@ -74,6 +74,10 @@ GND,D2,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
 GND,D4,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
 GND,D6,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
 GND,D8,2,BAT85S,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+GND,H1,1,M2.5,MountingHole:MountingHole_2.7mm_M2.5_Pad
+GND,H2,1,M2.5,MountingHole:MountingHole_2.7mm_M2.5_Pad
+GND,H3,1,M2.5,MountingHole:MountingHole_2.7mm_M2.5_Pad
+GND,H4,1,M2.5,MountingHole:MountingHole_2.7mm_M2.5_Pad
 GND,R14,2,4K7,Resistor_SMD:R_0805_2012Metric
 GND,R8,2,10K,Resistor_SMD:R_0805_2012Metric
 GND,SW1,2,PB,Button_Switch_THT:SW_PUSH_6mm

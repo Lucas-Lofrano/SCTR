@@ -4,7 +4,7 @@ Caminhos abaixo são relativos à raiz do repositório.
 
 ## Ambiente
 
-- Fedora 44. KiCad **10.0.7** (pacote dnf); `kicad-cli` em `/usr/bin/kicad-cli`.
+- Fedora 44. KiCad **10.0.8** (pacote dnf); `kicad-cli` em `/usr/bin/kicad-cli`.
   Todo arquivo gerado (`.kicad_sch`, `.kicad_pcb`, `.kicad_sym`, `.kicad_mod`) deve estar no formato do KiCad 10.
 - Bibliotecas padrão do KiCad: `/usr/share/kicad/` (somente leitura; nunca editar).
 - `easyeda2kicad` 1.0.1 (pipx). O `--output` recebe o caminho-base da biblioteca:
@@ -131,3 +131,12 @@ requisito → elemento do esquemático/layout → como verificar.
     dedicado (prende em um GND exposto da placa), substituindo a decisão do J7.4. Edição direto no
     `.kicad_sch` com o KiCad fechado: ERC 0 violações; `compara_netlist.py` 0 divergências
     (48 componentes, 24 redes). O layout da branch `claude/quirky-cori-747ee8` é anterior a esta mudança.
+- Placa base (26/11/2026, decisões do usuário): `hardware/modulo1/sctr_mod1.kicad_pcb` só com o contorno
+  80 × 80 mm (cantos retos) e 4 furos M2.5 (`MountingHole:MountingHole_2.7mm_M2.5_Pad`, centro a 4 mm das
+  bordas). Furos no esquemático como H1–H4 (`Mechanical:MountingHole_Pad`, pad em GND; fora da BOM):
+  ERC 0 violações; `compara_netlist.py` 0 divergências (52 componentes, 24 redes).
+  **Face única**: cobre só em B.Cu. F.Cu fica no setup (o KiCad exige 2 camadas), proibida pela área de regra
+  `Face_unica_F.Cu` e pelo `sctr_mod1.kicad_dru` (sem trilha/via/zona em F.Cu; sem vias). Cada mecanismo
+  foi testado sozinho com trilha em F.Cu e via injetadas. Placa gerada por `hardware/layout/gera_placa_base.py`
+  (registro; recusa sobrescrever a placa, que passa a ser mantida no KiCad). Conflita com o RR-06 (2 faces) e
+  com "Restrições de fabricação" acima: apontado ao usuário, TR-01 não editado.
