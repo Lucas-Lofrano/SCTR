@@ -13,6 +13,278 @@
 		(comment 2 "Requisitos: TR-01 v1.1; decisões: hardware/etapa1_levantamento.md (rev. 2)")
 	)
 	(lib_symbols
+		(symbol "Amplifier_Operational:MCP6002-xP"
+			(pin_names
+				(offset 0.127)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "MCP6002-xP"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21733j.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "1MHz, Low-Power Op Amp, DIP-8"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_locked" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "dual opamp"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "MCP6002-xP_1_1"
+				(polyline
+					(pts
+						(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin output line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 -2.54 0)
+					(length 2.54)
+					(name "-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 2.54 0)
+					(length 2.54)
+					(name "+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "MCP6002-xP_2_1"
+				(polyline
+					(pts
+						(xy -5.08 5.08) (xy 5.08 0) (xy -5.08 -5.08) (xy -5.08 5.08)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(pin input line
+					(at -7.62 2.54 0)
+					(length 2.54)
+					(name "+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -7.62 -2.54 0)
+					(length 2.54)
+					(name "-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin output line
+					(at 7.62 0 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "MCP6002-xP_3_1"
+				(pin power_in line
+					(at -2.54 -7.62 90)
+					(length 3.81)
+					(name "V-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -2.54 7.62 270)
+					(length 3.81)
+					(name "V+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:TestPoint"
 			(pin_numbers
 				(hide yes)
@@ -231,11 +503,7 @@
 				)
 				(polyline
 					(pts
-						(xy -1.905 -2.54)
-						(xy -1.27 -3.175)
-						(xy -0.635 -2.54)
-						(xy -0.635 0)
-						(xy 2.54 0)
+						(xy -1.905 -2.54) (xy -1.27 -3.175) (xy -0.635 -2.54) (xy -0.635 0) (xy 2.54 0)
 					)
 					(stroke
 						(width 0.254)
@@ -247,10 +515,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 -2.54)
-						(xy 0.635 -3.175)
-						(xy 1.27 -2.54)
-						(xy 2.54 -2.54)
+						(xy 0 -2.54) (xy 0.635 -3.175) (xy 1.27 -2.54) (xy 2.54 -2.54)
 					)
 					(stroke
 						(width 0.254)
@@ -273,11 +538,7 @@
 				)
 				(polyline
 					(pts
-						(xy 2.54 2.54)
-						(xy -2.54 2.54)
-						(xy -2.54 -2.54)
-						(xy -3.175 -3.175)
-						(xy -3.81 -2.54)
+						(xy 2.54 2.54) (xy -2.54 2.54) (xy -2.54 -2.54) (xy -3.175 -3.175) (xy -3.81 -2.54)
 					)
 					(stroke
 						(width 0.254)
@@ -625,8 +886,7 @@
 			(symbol "C_0_1"
 				(polyline
 					(pts
-						(xy -2.032 0.762)
-						(xy 2.032 0.762)
+						(xy -2.032 0.762) (xy 2.032 0.762)
 					)
 					(stroke
 						(width 0.508)
@@ -638,8 +898,7 @@
 				)
 				(polyline
 					(pts
-						(xy -2.032 -0.762)
-						(xy 2.032 -0.762)
+						(xy -2.032 -0.762) (xy 2.032 -0.762)
 					)
 					(stroke
 						(width 0.508)
@@ -782,11 +1041,7 @@
 			(symbol "FerriteBead_Small_0_1"
 				(polyline
 					(pts
-						(xy -1.8288 0.2794)
-						(xy -1.1176 1.4986)
-						(xy 1.8288 -0.2032)
-						(xy 1.1176 -1.4224)
-						(xy -1.8288 0.2794)
+						(xy -1.8288 0.2794) (xy -1.1176 1.4986) (xy 1.8288 -0.2032) (xy 1.1176 -1.4224) (xy -1.8288 0.2794)
 					)
 					(stroke
 						(width 0)
@@ -798,8 +1053,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 0.889)
-						(xy 0 1.2954)
+						(xy 0 0.889) (xy 0 1.2954)
 					)
 					(stroke
 						(width 0)
@@ -811,8 +1065,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 -1.27)
-						(xy 0 -0.7874)
+						(xy 0 -1.27) (xy 0 -0.7874)
 					)
 					(stroke
 						(width 0)
@@ -1003,6 +1256,193 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Diode:1N4148"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "1N4148"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/1N4148_1N4448.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "100V 0.15A standard switching diode, DO-35"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Device" "D"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "D*DO?35*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "1N4148_0_1"
+				(polyline
+					(pts
+						(xy -1.27 1.27) (xy -1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "1N4148_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Diode:BAT85"
 			(pin_numbers
 				(hide yes)
@@ -1094,12 +1534,7 @@
 			(symbol "BAT85_0_1"
 				(polyline
 					(pts
-						(xy -1.905 0.635)
-						(xy -1.905 1.27)
-						(xy -1.27 1.27)
-						(xy -1.27 -1.27)
-						(xy -0.635 -1.27)
-						(xy -0.635 -0.635)
+						(xy -1.905 0.635) (xy -1.905 1.27) (xy -1.27 1.27) (xy -1.27 -1.27) (xy -0.635 -1.27) (xy -0.635 -0.635)
 					)
 					(stroke
 						(width 0.254)
@@ -1111,10 +1546,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 1.27)
-						(xy 1.27 -1.27)
-						(xy -1.27 0)
-						(xy 1.27 1.27)
+						(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
 					)
 					(stroke
 						(width 0.254)
@@ -1126,8 +1558,7 @@
 				)
 				(polyline
 					(pts
-						(xy 1.27 0)
-						(xy -1.27 0)
+						(xy 1.27 0) (xy -1.27 0)
 					)
 					(stroke
 						(width 0)
@@ -1301,6 +1732,324 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Relay:SILxx-1Axx-71x"
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "K"
+				(at 8.89 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "SILxx-1Axx-71x"
+				(at 8.89 1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Relay_THT:Relay_SPST_StandexMeder_SIL_Form1A"
+				(at 8.89 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://standexelectronics.com/wp-content/uploads/datasheet_reed_relay_SIL.pdf"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Standex Meder SIL reed relay, SPST, Closing Contact"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "Single Pole Reed Relay SPST"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Relay*SPST*StandexMeder*SIL*Form1A*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SILxx-1Axx-71x_0_0"
+				(polyline
+					(pts
+						(xy 5.08 5.08) (xy 5.08 2.54) (xy 4.445 3.175) (xy 5.08 3.81)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SILxx-1Axx-71x_0_1"
+				(rectangle
+					(start -10.16 5.08)
+					(end 7.62 -5.08)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -8.255 1.905)
+					(end -1.905 -1.905)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -7.62 -1.905) (xy -2.54 1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 5.08) (xy -5.08 1.905)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 -5.08) (xy -5.08 -1.905)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.905 0) (xy -1.27 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.635 0) (xy 0 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.905 0) (xy 2.54 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.175 0) (xy 3.81 0)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 5.08 -2.54) (xy 3.175 3.81)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 5.08 -2.54) (xy 5.08 -5.08)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SILxx-1Axx-71x_1_1"
+				(pin passive line
+					(at 5.08 -7.62 90)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 90)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 7.62 270)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 7.62 270)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Switch:SW_Push"
 			(pin_numbers
 				(hide yes)
@@ -1393,8 +2142,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 1.27)
-						(xy 0 3.048)
+						(xy 0 1.27) (xy 0 3.048)
 					)
 					(stroke
 						(width 0)
@@ -1417,8 +2165,7 @@
 				)
 				(polyline
 					(pts
-						(xy 2.54 1.27)
-						(xy -2.54 1.27)
+						(xy 2.54 1.27) (xy -2.54 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1457,6 +2204,249 @@
 						)
 					)
 					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Transistor_BJT:2N3904"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "2N3904"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
+				(at 5.08 -1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+						(italic yes)
+					)
+					(justify left)
+				)
+			)
+			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/2N3903-D.PDF"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Description" "0.2A Ic, 40V Vce, Small Signal NPN Transistor, TO-92"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Device" "NPN"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=E 2=B 3=C"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "NPN Transistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "TO?92*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "2N3904_0_1"
+				(polyline
+					(pts
+						(xy -2.54 0) (xy 0.635 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 1.905) (xy 0.635 -1.905)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.27 0)
+					(radius 2.8194)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "2N3904_1_1"
+				(polyline
+					(pts
+						(xy 0.635 0.635) (xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.635 -0.635) (xy 2.54 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "E"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "C"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1549,8 +2539,7 @@
 			(symbol "+3.3VA_0_1"
 				(polyline
 					(pts
-						(xy -0.762 1.27)
-						(xy 0 2.54)
+						(xy -0.762 1.27) (xy 0 2.54)
 					)
 					(stroke
 						(width 0)
@@ -1562,8 +2551,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 2.54)
-						(xy 0.762 1.27)
+						(xy 0 2.54) (xy 0.762 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1575,8 +2563,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 0)
-						(xy 0 2.54)
+						(xy 0 0) (xy 0 2.54)
 					)
 					(stroke
 						(width 0)
@@ -1691,8 +2678,7 @@
 			(symbol "+3V3_0_1"
 				(polyline
 					(pts
-						(xy -0.762 1.27)
-						(xy 0 2.54)
+						(xy -0.762 1.27) (xy 0 2.54)
 					)
 					(stroke
 						(width 0)
@@ -1704,8 +2690,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 2.54)
-						(xy 0.762 1.27)
+						(xy 0 2.54) (xy 0.762 1.27)
 					)
 					(stroke
 						(width 0)
@@ -1717,8 +2702,7 @@
 				)
 				(polyline
 					(pts
-						(xy 0 0)
-						(xy 0 2.54)
+						(xy 0 0) (xy 0 2.54)
 					)
 					(stroke
 						(width 0)
@@ -1730,6 +2714,145 @@
 				)
 			)
 			(symbol "+3V3_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "power:+5V"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+5V"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+5V\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+5V_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+5V_1_1"
 				(pin power_in line
 					(at 0 0 90)
 					(length 0)
@@ -1833,12 +2956,7 @@
 			(symbol "GND_0_1"
 				(polyline
 					(pts
-						(xy 0 0)
-						(xy 0 -1.27)
-						(xy 1.27 -1.27)
-						(xy 0 -2.54)
-						(xy -1.27 -1.27)
-						(xy 0 -1.27)
+						(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
 					)
 					(stroke
 						(width 0)
@@ -1973,12 +3091,7 @@
 			(symbol "PWR_FLAG_0_1"
 				(polyline
 					(pts
-						(xy 0 0)
-						(xy 0 1.27)
-						(xy -1.016 1.905)
-						(xy 0 2.54)
-						(xy 1.016 1.905)
-						(xy 0 1.27)
+						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
 					)
 					(stroke
 						(width 0)
@@ -2616,1199 +3729,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Amplifier_Operational:MCP6002-xP"
-			(pin_names
-				(offset 0.127)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "U"
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "MCP6002-xP"
-				(at 0 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/21733j.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "1MHz, Low-Power Op Amp, DIP-8"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_locked" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "dual opamp"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "SOIC*3.9x4.9mm*P1.27mm* DIP*W7.62mm* TO*99* OnSemi*Micro8* TSSOP*3x3mm*P0.65mm* TSSOP*4.4x3mm*P0.65mm* MSOP*3x3mm*P0.65mm* SSOP*3.9x4.9mm*P0.635mm* LFCSP*2x2mm*P0.5mm* *SIP* SOIC*5.3x6.2mm*P1.27mm*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "MCP6002-xP_1_1"
-				(polyline
-					(pts
-						(xy -5.08 5.08)
-						(xy 5.08 0)
-						(xy -5.08 -5.08)
-						(xy -5.08 5.08)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin output line
-					(at 7.62 0 180)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -7.62 -2.54 0)
-					(length 2.54)
-					(name "-"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -7.62 2.54 0)
-					(length 2.54)
-					(name "+"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "MCP6002-xP_2_1"
-				(polyline
-					(pts
-						(xy -5.08 5.08)
-						(xy 5.08 0)
-						(xy -5.08 -5.08)
-						(xy -5.08 5.08)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(pin input line
-					(at -7.62 2.54 0)
-					(length 2.54)
-					(name "+"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -7.62 -2.54 0)
-					(length 2.54)
-					(name "-"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin output line
-					(at 7.62 0 180)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(symbol "MCP6002-xP_3_1"
-				(pin power_in line
-					(at -2.54 -7.62 90)
-					(length 3.81)
-					(name "V-"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin power_in line
-					(at -2.54 7.62 270)
-					(length 3.81)
-					(name "V+"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "8"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Relay:SILxx-1Axx-71x"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "K"
-				(at 8.89 3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "SILxx-1Axx-71x"
-				(at 8.89 1.27 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "Relay_THT:Relay_SPST_StandexMeder_SIL_Form1A"
-				(at 8.89 -1.27 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Datasheet" "https://standexelectronics.com/wp-content/uploads/datasheet_reed_relay_SIL.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Standex Meder SIL reed relay, SPST, Closing Contact"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "Single Pole Reed Relay SPST"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Relay*SPST*StandexMeder*SIL*Form1A*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SILxx-1Axx-71x_0_0"
-				(polyline
-					(pts
-						(xy 5.08 5.08)
-						(xy 5.08 2.54)
-						(xy 4.445 3.175)
-						(xy 5.08 3.81)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SILxx-1Axx-71x_0_1"
-				(rectangle
-					(start -10.16 5.08)
-					(end 7.62 -5.08)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(rectangle
-					(start -8.255 1.905)
-					(end -1.905 -1.905)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -7.62 -1.905)
-						(xy -2.54 1.905)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -5.08 5.08)
-						(xy -5.08 1.905)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -5.08 -5.08)
-						(xy -5.08 -1.905)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 0)
-						(xy -1.27 0)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -0.635 0)
-						(xy 0 0)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 0)
-						(xy 1.27 0)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.905 0)
-						(xy 2.54 0)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 3.175 0)
-						(xy 3.81 0)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 5.08 -2.54)
-						(xy 3.175 3.81)
-					)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 5.08 -2.54)
-						(xy 5.08 -5.08)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SILxx-1Axx-71x_1_1"
-				(pin passive line
-					(at 5.08 -7.62 90)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 -7.62 90)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at -5.08 7.62 270)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 7.62 270)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "7"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Transistor_BJT:2N3904"
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "Q"
-				(at 5.08 1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "2N3904"
-				(at 5.08 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
-				(at 5.08 -1.905 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-						(italic yes)
-					)
-					(justify left)
-				)
-			)
-			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/2N3903-D.PDF"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Description" "0.2A Ic, 40V Vce, Small Signal NPN Transistor, TO-92"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Device" "NPN"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Pins" "1=E 2=B 3=C"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "NPN Transistor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "TO?92*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "2N3904_0_1"
-				(polyline
-					(pts
-						(xy -2.54 0)
-						(xy 0.635 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 1.905)
-						(xy 0.635 -1.905)
-					)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 1.27 0)
-					(radius 2.8194)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "2N3904_1_1"
-				(polyline
-					(pts
-						(xy 0.635 0.635)
-						(xy 2.54 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0.635 -0.635)
-						(xy 2.54 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 -1.778)
-						(xy 1.778 -1.27)
-						(xy 2.286 -2.286)
-						(xy 1.27 -1.778)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(pin passive line
-					(at 2.54 -5.08 90)
-					(length 2.54)
-					(name "E"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin input line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 2.54 5.08 270)
-					(length 2.54)
-					(name "C"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Diode:1N4148"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "D"
-				(at 0 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "1N4148"
-				(at 0 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" "https://assets.nexperia.com/documents/data-sheet/1N4148_1N4448.pdf"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "100V 0.15A standard switching diode, DO-35"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Device" "D"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Sim.Pins" "1=K 2=A"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "diode"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "D*DO?35*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "1N4148_0_1"
-				(polyline
-					(pts
-						(xy -1.27 1.27)
-						(xy -1.27 -1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 1.27)
-						(xy 1.27 -1.27)
-						(xy -1.27 0)
-						(xy 1.27 1.27)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.27 0)
-						(xy -1.27 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "1N4148_1_1"
-				(pin passive line
-					(at -3.81 0 0)
-					(length 2.54)
-					(name "K"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 3.81 0 180)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "power:+5V"
-			(power global)
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "#PWR"
-				(at 0 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "+5V"
-				(at 0 3.556 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Power symbol creates a global label with name \"+5V\""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "global power"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "+5V_0_1"
-				(polyline
-					(pts
-						(xy -0.762 1.27)
-						(xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.54)
-						(xy 0.762 1.27)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 0)
-						(xy 0 2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "+5V_1_1"
-				(pin power_in line
-					(at 0 0 90)
-					(length 0)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 	)
 	(text "Furos de fixação M2.5 (pad em GND)"
 		(exclude_from_sim no)
@@ -3822,10 +3742,22 @@
 		(uuid "e96f28de-a129-4768-ae11-0da5236f420c")
 	)
 	(junction
+		(at 187.96 190.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "17836334-796e-5d49-9f2e-62331c2d7ddd")
+	)
+	(junction
 		(at 52.07 171.45)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "1a70316f-3022-4114-8c5c-c0755909a55f")
+	)
+	(junction
+		(at 172.72 199.39)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1fb73261-69d4-5066-af29-4ad6ba33def6")
 	)
 	(junction
 		(at 153.67 167.64)
@@ -4057,8 +3989,27 @@
 	)
 	(wire
 		(pts
-			(xy 166.37 167.64)
-			(xy 166.37 180.34)
+			(xy 153.67 208.28) (xy 157.48 208.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "018411b7-022b-546a-a93c-627db1d7ef57")
+	)
+	(wire
+		(pts
+			(xy 187.96 180.34) (xy 194.31 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "05a3d3b5-3d01-5865-9478-986c4e9a4dfd")
+	)
+	(wire
+		(pts
+			(xy 166.37 167.64) (xy 166.37 180.34)
 		)
 		(stroke
 			(width 0)
@@ -4068,8 +4019,7 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 73.66)
-			(xy 252.73 73.66)
+			(xy 256.54 73.66) (xy 252.73 73.66)
 		)
 		(stroke
 			(width 0)
@@ -4079,8 +4029,7 @@
 	)
 	(wire
 		(pts
-			(xy 248.92 170.18)
-			(xy 256.54 170.18)
+			(xy 248.92 170.18) (xy 256.54 170.18)
 		)
 		(stroke
 			(width 0)
@@ -4090,8 +4039,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 82.55)
-			(xy 95.25 83.82)
+			(xy 95.25 82.55) (xy 95.25 83.82)
 		)
 		(stroke
 			(width 0)
@@ -4101,8 +4049,7 @@
 	)
 	(wire
 		(pts
-			(xy 194.31 180.34)
-			(xy 194.31 167.64)
+			(xy 194.31 180.34) (xy 194.31 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4112,8 +4059,7 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 213.36)
-			(xy 52.07 213.36)
+			(xy 31.75 213.36) (xy 52.07 213.36)
 		)
 		(stroke
 			(width 0)
@@ -4123,8 +4069,27 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 171.45)
-			(xy 66.04 171.45)
+			(xy 172.72 190.5) (xy 172.72 199.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1eacf682-53a0-553e-ae31-928f7dba28dc")
+	)
+	(wire
+		(pts
+			(xy 187.96 199.39) (xy 184.15 199.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2144d09e-a153-5292-9f44-0049261598fa")
+	)
+	(wire
+		(pts
+			(xy 63.5 171.45) (xy 66.04 171.45)
 		)
 		(stroke
 			(width 0)
@@ -4134,8 +4099,7 @@
 	)
 	(wire
 		(pts
-			(xy 241.3 170.18)
-			(xy 243.84 170.18)
+			(xy 241.3 170.18) (xy 243.84 170.18)
 		)
 		(stroke
 			(width 0)
@@ -4145,8 +4109,7 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 81.28)
-			(xy 254 81.28)
+			(xy 256.54 81.28) (xy 254 81.28)
 		)
 		(stroke
 			(width 0)
@@ -4156,8 +4119,7 @@
 	)
 	(wire
 		(pts
-			(xy 148.59 80.01)
-			(xy 148.59 85.09)
+			(xy 148.59 80.01) (xy 148.59 85.09)
 		)
 		(stroke
 			(width 0)
@@ -4167,8 +4129,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 130.81)
-			(xy 58.42 130.81)
+			(xy 52.07 130.81) (xy 58.42 130.81)
 		)
 		(stroke
 			(width 0)
@@ -4178,8 +4139,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 213.36)
-			(xy 58.42 213.36)
+			(xy 52.07 213.36) (xy 58.42 213.36)
 		)
 		(stroke
 			(width 0)
@@ -4189,8 +4149,7 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 78.74)
-			(xy 254 78.74)
+			(xy 256.54 78.74) (xy 254 78.74)
 		)
 		(stroke
 			(width 0)
@@ -4200,8 +4159,7 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 158.75)
-			(xy 200.66 158.75)
+			(xy 199.39 158.75) (xy 200.66 158.75)
 		)
 		(stroke
 			(width 0)
@@ -4211,8 +4169,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 171.45)
-			(xy 60.96 173.99)
+			(xy 60.96 171.45) (xy 60.96 173.99)
 		)
 		(stroke
 			(width 0)
@@ -4222,8 +4179,7 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 160.02)
-			(xy 199.39 158.75)
+			(xy 199.39 160.02) (xy 199.39 158.75)
 		)
 		(stroke
 			(width 0)
@@ -4233,8 +4189,7 @@
 	)
 	(wire
 		(pts
-			(xy 148.59 80.01)
-			(xy 151.13 80.01)
+			(xy 148.59 80.01) (xy 151.13 80.01)
 		)
 		(stroke
 			(width 0)
@@ -4244,8 +4199,7 @@
 	)
 	(wire
 		(pts
-			(xy 243.84 191.77)
-			(xy 243.84 194.31)
+			(xy 243.84 191.77) (xy 243.84 194.31)
 		)
 		(stroke
 			(width 0)
@@ -4255,8 +4209,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 204.47)
-			(xy 52.07 205.74)
+			(xy 52.07 204.47) (xy 52.07 205.74)
 		)
 		(stroke
 			(width 0)
@@ -4266,8 +4219,7 @@
 	)
 	(wire
 		(pts
-			(xy 166.37 167.64)
-			(xy 170.18 167.64)
+			(xy 166.37 167.64) (xy 170.18 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4277,8 +4229,7 @@
 	)
 	(wire
 		(pts
-			(xy 53.34 121.92)
-			(xy 52.07 121.92)
+			(xy 53.34 121.92) (xy 52.07 121.92)
 		)
 		(stroke
 			(width 0)
@@ -4288,8 +4239,7 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 125.73)
-			(xy 33.02 125.73)
+			(xy 31.75 125.73) (xy 33.02 125.73)
 		)
 		(stroke
 			(width 0)
@@ -4299,8 +4249,7 @@
 	)
 	(wire
 		(pts
-			(xy 143.51 85.09)
-			(xy 148.59 85.09)
+			(xy 143.51 85.09) (xy 148.59 85.09)
 		)
 		(stroke
 			(width 0)
@@ -4310,8 +4259,7 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 171.45)
-			(xy 52.07 171.45)
+			(xy 31.75 171.45) (xy 52.07 171.45)
 		)
 		(stroke
 			(width 0)
@@ -4321,8 +4269,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 121.92)
-			(xy 52.07 123.19)
+			(xy 52.07 121.92) (xy 52.07 123.19)
 		)
 		(stroke
 			(width 0)
@@ -4332,8 +4279,7 @@
 	)
 	(wire
 		(pts
-			(xy 43.18 77.47)
-			(xy 48.26 77.47)
+			(xy 43.18 77.47) (xy 48.26 77.47)
 		)
 		(stroke
 			(width 0)
@@ -4343,8 +4289,7 @@
 	)
 	(wire
 		(pts
-			(xy 226.06 172.72)
-			(xy 223.52 172.72)
+			(xy 226.06 172.72) (xy 223.52 172.72)
 		)
 		(stroke
 			(width 0)
@@ -4354,8 +4299,7 @@
 	)
 	(wire
 		(pts
-			(xy 133.35 93.98)
-			(xy 133.35 85.09)
+			(xy 133.35 93.98) (xy 133.35 85.09)
 		)
 		(stroke
 			(width 0)
@@ -4365,8 +4309,7 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 172.72)
-			(xy 223.52 177.8)
+			(xy 223.52 172.72) (xy 223.52 177.8)
 		)
 		(stroke
 			(width 0)
@@ -4376,8 +4319,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 142.24)
-			(xy 60.96 143.51)
+			(xy 60.96 142.24) (xy 60.96 143.51)
 		)
 		(stroke
 			(width 0)
@@ -4387,8 +4329,7 @@
 	)
 	(wire
 		(pts
-			(xy 194.31 167.64)
-			(xy 199.39 167.64)
+			(xy 194.31 167.64) (xy 199.39 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4398,8 +4339,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 182.88)
-			(xy 83.82 182.88)
+			(xy 81.28 182.88) (xy 83.82 182.88)
 		)
 		(stroke
 			(width 0)
@@ -4409,8 +4349,7 @@
 	)
 	(wire
 		(pts
-			(xy 147.32 167.64)
-			(xy 153.67 167.64)
+			(xy 147.32 167.64) (xy 153.67 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4420,8 +4359,7 @@
 	)
 	(wire
 		(pts
-			(xy 53.34 162.56)
-			(xy 52.07 162.56)
+			(xy 53.34 162.56) (xy 52.07 162.56)
 		)
 		(stroke
 			(width 0)
@@ -4431,8 +4369,7 @@
 	)
 	(wire
 		(pts
-			(xy 241.3 191.77)
-			(xy 243.84 191.77)
+			(xy 241.3 191.77) (xy 243.84 191.77)
 		)
 		(stroke
 			(width 0)
@@ -4442,8 +4379,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 208.28)
-			(xy 33.02 204.47)
+			(xy 33.02 208.28) (xy 33.02 204.47)
 		)
 		(stroke
 			(width 0)
@@ -4453,8 +4389,7 @@
 	)
 	(wire
 		(pts
-			(xy 133.35 85.09)
-			(xy 135.89 85.09)
+			(xy 133.35 85.09) (xy 135.89 85.09)
 		)
 		(stroke
 			(width 0)
@@ -4464,8 +4399,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 80.01)
-			(xy 95.25 82.55)
+			(xy 95.25 80.01) (xy 95.25 82.55)
 		)
 		(stroke
 			(width 0)
@@ -4475,8 +4409,7 @@
 	)
 	(wire
 		(pts
-			(xy 254 78.74)
-			(xy 254 81.28)
+			(xy 254 78.74) (xy 254 81.28)
 		)
 		(stroke
 			(width 0)
@@ -4486,8 +4419,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 125.73)
-			(xy 33.02 121.92)
+			(xy 33.02 125.73) (xy 33.02 121.92)
 		)
 		(stroke
 			(width 0)
@@ -4497,8 +4429,7 @@
 	)
 	(wire
 		(pts
-			(xy 166.37 187.96)
-			(xy 166.37 190.5)
+			(xy 166.37 187.96) (xy 166.37 190.5)
 		)
 		(stroke
 			(width 0)
@@ -4508,8 +4439,7 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 130.81)
-			(xy 52.07 130.81)
+			(xy 31.75 130.81) (xy 52.07 130.81)
 		)
 		(stroke
 			(width 0)
@@ -4519,8 +4449,7 @@
 	)
 	(wire
 		(pts
-			(xy 115.57 87.63)
-			(xy 113.03 87.63)
+			(xy 115.57 87.63) (xy 113.03 87.63)
 		)
 		(stroke
 			(width 0)
@@ -4530,8 +4459,7 @@
 	)
 	(wire
 		(pts
-			(xy 289.56 78.74)
-			(xy 292.1 78.74)
+			(xy 289.56 78.74) (xy 292.1 78.74)
 		)
 		(stroke
 			(width 0)
@@ -4541,8 +4469,17 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 142.24)
-			(xy 83.82 142.24)
+			(xy 172.72 199.39) (xy 176.53 199.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "82105772-3914-52a1-aa9e-93340d04e1a0")
+	)
+	(wire
+		(pts
+			(xy 81.28 142.24) (xy 83.82 142.24)
 		)
 		(stroke
 			(width 0)
@@ -4552,8 +4489,17 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 130.81)
-			(xy 60.96 133.35)
+			(xy 187.96 190.5) (xy 187.96 199.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "897d2259-9764-565d-bf3c-e1147f6b7d26")
+	)
+	(wire
+		(pts
+			(xy 60.96 130.81) (xy 60.96 133.35)
 		)
 		(stroke
 			(width 0)
@@ -4563,8 +4509,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 191.77)
-			(xy 81.28 190.5)
+			(xy 81.28 191.77) (xy 81.28 190.5)
 		)
 		(stroke
 			(width 0)
@@ -4574,8 +4519,7 @@
 	)
 	(wire
 		(pts
-			(xy 289.56 81.28)
-			(xy 292.1 81.28)
+			(xy 289.56 81.28) (xy 292.1 81.28)
 		)
 		(stroke
 			(width 0)
@@ -4585,8 +4529,7 @@
 	)
 	(wire
 		(pts
-			(xy 292.1 78.74)
-			(xy 292.1 81.28)
+			(xy 292.1 78.74) (xy 292.1 81.28)
 		)
 		(stroke
 			(width 0)
@@ -4596,8 +4539,7 @@
 	)
 	(wire
 		(pts
-			(xy 199.39 167.64)
-			(xy 210.82 167.64)
+			(xy 199.39 167.64) (xy 210.82 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4607,8 +4549,7 @@
 	)
 	(wire
 		(pts
-			(xy 125.73 167.64)
-			(xy 129.54 167.64)
+			(xy 125.73 167.64) (xy 129.54 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4618,8 +4559,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 233.68)
-			(xy 81.28 232.41)
+			(xy 81.28 233.68) (xy 81.28 232.41)
 		)
 		(stroke
 			(width 0)
@@ -4629,8 +4569,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 130.81)
-			(xy 66.04 130.81)
+			(xy 63.5 130.81) (xy 66.04 130.81)
 		)
 		(stroke
 			(width 0)
@@ -4640,8 +4579,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 171.45)
-			(xy 58.42 171.45)
+			(xy 52.07 171.45) (xy 58.42 171.45)
 		)
 		(stroke
 			(width 0)
@@ -4651,8 +4589,7 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 77.47)
-			(xy 22.86 77.47)
+			(xy 20.32 77.47) (xy 22.86 77.47)
 		)
 		(stroke
 			(width 0)
@@ -4662,8 +4599,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 224.79)
-			(xy 81.28 224.79)
+			(xy 60.96 224.79) (xy 81.28 224.79)
 		)
 		(stroke
 			(width 0)
@@ -4673,8 +4609,7 @@
 	)
 	(wire
 		(pts
-			(xy 252.73 76.2)
-			(xy 252.73 73.66)
+			(xy 252.73 76.2) (xy 252.73 73.66)
 		)
 		(stroke
 			(width 0)
@@ -4684,8 +4619,7 @@
 	)
 	(wire
 		(pts
-			(xy 102.87 82.55)
-			(xy 102.87 83.82)
+			(xy 102.87 82.55) (xy 102.87 83.82)
 		)
 		(stroke
 			(width 0)
@@ -4695,8 +4629,7 @@
 	)
 	(wire
 		(pts
-			(xy 254 81.28)
-			(xy 254 83.82)
+			(xy 254 81.28) (xy 254 83.82)
 		)
 		(stroke
 			(width 0)
@@ -4706,8 +4639,7 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 166.37)
-			(xy 33.02 166.37)
+			(xy 31.75 166.37) (xy 33.02 166.37)
 		)
 		(stroke
 			(width 0)
@@ -4717,8 +4649,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 223.52)
-			(xy 60.96 224.79)
+			(xy 60.96 223.52) (xy 60.96 224.79)
 		)
 		(stroke
 			(width 0)
@@ -4728,8 +4659,27 @@
 	)
 	(wire
 		(pts
-			(xy 190.5 167.64)
-			(xy 194.31 167.64)
+			(xy 289.56 76.2) (xy 297.18 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a9bb3881-7697-5038-bc15-14675e7234e2")
+	)
+	(wire
+		(pts
+			(xy 172.72 199.39) (xy 172.72 203.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aa1e0af3-5965-526d-8227-0f324242a968")
+	)
+	(wire
+		(pts
+			(xy 190.5 167.64) (xy 194.31 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4739,8 +4689,7 @@
 	)
 	(wire
 		(pts
-			(xy 165.1 187.96)
-			(xy 166.37 187.96)
+			(xy 165.1 187.96) (xy 166.37 187.96)
 		)
 		(stroke
 			(width 0)
@@ -4750,8 +4699,7 @@
 	)
 	(wire
 		(pts
-			(xy 102.87 82.55)
-			(xy 115.57 82.55)
+			(xy 102.87 82.55) (xy 115.57 82.55)
 		)
 		(stroke
 			(width 0)
@@ -4761,8 +4709,17 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 213.36)
-			(xy 60.96 215.9)
+			(xy 187.96 190.5) (xy 191.77 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b8563e1a-51af-5bee-8660-10004e6166ee")
+	)
+	(wire
+		(pts
+			(xy 60.96 213.36) (xy 60.96 215.9)
 		)
 		(stroke
 			(width 0)
@@ -4772,8 +4729,7 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 177.8)
-			(xy 243.84 177.8)
+			(xy 223.52 177.8) (xy 243.84 177.8)
 		)
 		(stroke
 			(width 0)
@@ -4783,8 +4739,7 @@
 	)
 	(wire
 		(pts
-			(xy 256.54 76.2)
-			(xy 252.73 76.2)
+			(xy 256.54 76.2) (xy 252.73 76.2)
 		)
 		(stroke
 			(width 0)
@@ -4794,8 +4749,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 121.92)
-			(xy 34.29 121.92)
+			(xy 33.02 121.92) (xy 34.29 121.92)
 		)
 		(stroke
 			(width 0)
@@ -4805,8 +4759,7 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 77.47)
-			(xy 48.26 81.28)
+			(xy 48.26 77.47) (xy 48.26 81.28)
 		)
 		(stroke
 			(width 0)
@@ -4816,8 +4769,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 140.97)
-			(xy 60.96 142.24)
+			(xy 60.96 140.97) (xy 60.96 142.24)
 		)
 		(stroke
 			(width 0)
@@ -4827,8 +4779,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 162.56)
-			(xy 34.29 162.56)
+			(xy 33.02 162.56) (xy 34.29 162.56)
 		)
 		(stroke
 			(width 0)
@@ -4838,8 +4789,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 204.47)
-			(xy 34.29 204.47)
+			(xy 33.02 204.47) (xy 34.29 204.47)
 		)
 		(stroke
 			(width 0)
@@ -4849,8 +4799,7 @@
 	)
 	(wire
 		(pts
-			(xy 33.02 166.37)
-			(xy 33.02 162.56)
+			(xy 33.02 166.37) (xy 33.02 162.56)
 		)
 		(stroke
 			(width 0)
@@ -4860,8 +4809,7 @@
 	)
 	(wire
 		(pts
-			(xy 210.82 167.64)
-			(xy 215.9 167.64)
+			(xy 210.82 167.64) (xy 215.9 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4871,8 +4819,7 @@
 	)
 	(wire
 		(pts
-			(xy 243.84 177.8)
-			(xy 243.84 170.18)
+			(xy 243.84 177.8) (xy 243.84 170.18)
 		)
 		(stroke
 			(width 0)
@@ -4882,8 +4829,7 @@
 	)
 	(wire
 		(pts
-			(xy 27.94 77.47)
-			(xy 38.1 77.47)
+			(xy 27.94 77.47) (xy 38.1 77.47)
 		)
 		(stroke
 			(width 0)
@@ -4893,8 +4839,7 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 77.47)
-			(xy 38.1 81.28)
+			(xy 38.1 77.47) (xy 38.1 81.28)
 		)
 		(stroke
 			(width 0)
@@ -4904,8 +4849,7 @@
 	)
 	(wire
 		(pts
-			(xy 148.59 85.09)
-			(xy 148.59 87.63)
+			(xy 148.59 85.09) (xy 148.59 87.63)
 		)
 		(stroke
 			(width 0)
@@ -4915,8 +4859,7 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 167.64)
-			(xy 226.06 167.64)
+			(xy 223.52 167.64) (xy 226.06 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4926,8 +4869,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 224.79)
-			(xy 60.96 226.06)
+			(xy 60.96 224.79) (xy 60.96 226.06)
 		)
 		(stroke
 			(width 0)
@@ -4937,8 +4879,7 @@
 	)
 	(wire
 		(pts
-			(xy 137.16 167.64)
-			(xy 139.7 167.64)
+			(xy 137.16 167.64) (xy 139.7 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4948,8 +4889,7 @@
 	)
 	(wire
 		(pts
-			(xy 31.75 208.28)
-			(xy 33.02 208.28)
+			(xy 31.75 208.28) (xy 33.02 208.28)
 		)
 		(stroke
 			(width 0)
@@ -4959,8 +4899,7 @@
 	)
 	(wire
 		(pts
-			(xy 153.67 167.64)
-			(xy 166.37 167.64)
+			(xy 153.67 167.64) (xy 166.37 167.64)
 		)
 		(stroke
 			(width 0)
@@ -4970,8 +4909,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 224.79)
-			(xy 83.82 224.79)
+			(xy 81.28 224.79) (xy 83.82 224.79)
 		)
 		(stroke
 			(width 0)
@@ -4981,8 +4919,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 182.88)
-			(xy 81.28 182.88)
+			(xy 60.96 182.88) (xy 81.28 182.88)
 		)
 		(stroke
 			(width 0)
@@ -4992,8 +4929,7 @@
 	)
 	(wire
 		(pts
-			(xy 95.25 82.55)
-			(xy 102.87 82.55)
+			(xy 95.25 82.55) (xy 102.87 82.55)
 		)
 		(stroke
 			(width 0)
@@ -5003,8 +4939,7 @@
 	)
 	(wire
 		(pts
-			(xy 38.1 77.47)
-			(xy 43.18 77.47)
+			(xy 38.1 77.47) (xy 43.18 77.47)
 		)
 		(stroke
 			(width 0)
@@ -5014,8 +4949,7 @@
 	)
 	(wire
 		(pts
-			(xy 53.34 204.47)
-			(xy 52.07 204.47)
+			(xy 53.34 204.47) (xy 52.07 204.47)
 		)
 		(stroke
 			(width 0)
@@ -5025,8 +4959,7 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 87.63)
-			(xy 113.03 93.98)
+			(xy 113.03 87.63) (xy 113.03 93.98)
 		)
 		(stroke
 			(width 0)
@@ -5036,8 +4969,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 182.88)
-			(xy 60.96 184.15)
+			(xy 60.96 182.88) (xy 60.96 184.15)
 		)
 		(stroke
 			(width 0)
@@ -5047,8 +4979,7 @@
 	)
 	(wire
 		(pts
-			(xy 63.5 213.36)
-			(xy 66.04 213.36)
+			(xy 63.5 213.36) (xy 66.04 213.36)
 		)
 		(stroke
 			(width 0)
@@ -5058,8 +4989,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 181.61)
-			(xy 60.96 182.88)
+			(xy 60.96 181.61) (xy 60.96 182.88)
 		)
 		(stroke
 			(width 0)
@@ -5069,8 +4999,7 @@
 	)
 	(wire
 		(pts
-			(xy 81.28 151.13)
-			(xy 81.28 149.86)
+			(xy 81.28 151.13) (xy 81.28 149.86)
 		)
 		(stroke
 			(width 0)
@@ -5080,8 +5009,7 @@
 	)
 	(wire
 		(pts
-			(xy 113.03 93.98)
-			(xy 133.35 93.98)
+			(xy 113.03 93.98) (xy 133.35 93.98)
 		)
 		(stroke
 			(width 0)
@@ -5091,8 +5019,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 167.64)
-			(xy 182.88 167.64)
+			(xy 177.8 167.64) (xy 182.88 167.64)
 		)
 		(stroke
 			(width 0)
@@ -5102,8 +5029,7 @@
 	)
 	(wire
 		(pts
-			(xy 292.1 81.28)
-			(xy 292.1 83.82)
+			(xy 292.1 81.28) (xy 292.1 83.82)
 		)
 		(stroke
 			(width 0)
@@ -5113,8 +5039,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 142.24)
-			(xy 81.28 142.24)
+			(xy 60.96 142.24) (xy 81.28 142.24)
 		)
 		(stroke
 			(width 0)
@@ -5124,8 +5049,17 @@
 	)
 	(wire
 		(pts
-			(xy 130.81 85.09)
-			(xy 133.35 85.09)
+			(xy 166.37 180.34) (xy 172.72 180.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ef100b71-9107-59a4-99d5-0f0848e5a172")
+	)
+	(wire
+		(pts
+			(xy 130.81 85.09) (xy 133.35 85.09)
 		)
 		(stroke
 			(width 0)
@@ -5135,8 +5069,7 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 162.56)
-			(xy 52.07 163.83)
+			(xy 52.07 162.56) (xy 52.07 163.83)
 		)
 		(stroke
 			(width 0)
@@ -5146,8 +5079,7 @@
 	)
 	(wire
 		(pts
-			(xy 243.84 170.18)
-			(xy 248.92 170.18)
+			(xy 243.84 170.18) (xy 248.92 170.18)
 		)
 		(stroke
 			(width 0)
@@ -5214,6 +5146,16 @@
 			(justify left bottom)
 		)
 		(uuid "347ff808-fd9d-4172-b235-c3621f914343")
+	)
+	(label "DEGRAU"
+		(at 153.67 208.28 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3f49e4b5-1972-5c27-8826-b5331962529a")
 	)
 	(label "ADC_A"
 		(at 256.54 45.72 180)
@@ -9400,6 +9342,170 @@
 		)
 	)
 	(symbol
+		(lib_id "Relay:SILxx-1Axx-71x")
+		(at 180.34 185.42 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "81fb2b97-031d-5aa6-b07b-295aa8dfae7d")
+		(property "Reference" "K1"
+			(at 173.99 175.26 270)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SH1NAC-5V"
+			(at 177.8 175.26 270)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "sctr:Relay_SPST_Metaltex_SH_SIL_CNC"
+			(at 180.34 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Metaltex_SH_rele_reed.pdf"
+			(at 180.34 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Relé reed SPST-NA (Metaltex SH1NAC-5V)"
+			(at 180.34 185.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8ac17aa1-1c24-5e78-bd31-0ddb3a0b14a9")
+		)
+		(pin "3"
+			(uuid "f72b101b-300b-5d25-82b3-b86cff732276")
+		)
+		(pin "5"
+			(uuid "c0e7ff1b-28db-51b1-9bf7-394701fd200d")
+		)
+		(pin "7"
+			(uuid "e3749423-85a3-5360-a126-75deb3efac4e")
+		)
+		(instances
+			(project "sctr_mod1"
+				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
+					(reference "K1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 297.18 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "858d857e-dbe9-5740-823b-527462580866")
+		(property "Reference" "#PWR50"
+			(at 297.18 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 297.18 72.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 297.18 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 297.18 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 297.18 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fb7683d5-31ea-5e2c-a2d7-ebed8e692e5e")
+		)
+		(instances
+			(project "sctr_mod1"
+				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
+					(reference "#PWR50")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 199.39 163.83 180)
 		(unit 1)
@@ -9805,6 +9911,83 @@
 	)
 	(symbol
 		(lib_id "power:GND")
+		(at 172.72 213.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "97001b31-614c-5597-aa80-cfe0d8b5878c")
+		(property "Reference" "#PWR49"
+			(at 172.72 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 172.72 217.17 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 172.72 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 172.72 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 172.72 213.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a3302f00-a6b0-5475-ac8f-7006cb83ba37")
+		)
+		(instances
+			(project "sctr_mod1"
+				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
+					(reference "#PWR49")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
 		(at 81.28 151.13 0)
 		(unit 1)
 		(body_style 1)
@@ -10196,6 +10379,87 @@
 			(project "sctr_mod1"
 				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
 					(reference "JP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 161.29 208.28 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a362b7c5-29d9-51f8-86c7-1b492de28302")
+		(property "Reference" "R21"
+			(at 159.385 205.74 270)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1K2"
+			(at 159.385 211.455 270)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
+			(at 161.29 208.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
+			(at 161.29 208.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 161.29 208.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1bc4baf9-c61d-5334-a2e0-de18922b7b92")
+		)
+		(pin "2"
+			(uuid "12892d64-1115-5c98-b89b-90b886392a09")
+		)
+		(instances
+			(project "sctr_mod1"
+				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
+					(reference "R21")
 					(unit 1)
 				)
 			)
@@ -11214,6 +11478,90 @@
 		)
 	)
 	(symbol
+		(lib_id "Transistor_BJT:2N3904")
+		(at 170.18 208.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d8e6cb6c-61f2-595d-925f-a2917992b10b")
+		(property "Reference" "Q1"
+			(at 175.26 207.01 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2N3904"
+			(at 175.26 209.55 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "sctr:TO-92_Inline_Wide_CNC"
+			(at 170.18 208.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/2N3903_2N3904_onsemi.pdf"
+			(at 170.18 208.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "NPN que aciona a bobina do K1"
+			(at 170.18 208.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b037414b-f22b-5441-954b-af77d0005dbb")
+		)
+		(pin "2"
+			(uuid "059ac11e-1213-5407-a537-deb37b0cf8ef")
+		)
+		(pin "3"
+			(uuid "5b573d88-ac36-57f9-a59b-4220f58d7518")
+		)
+		(instances
+			(project "sctr_mod1"
+				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
+					(reference "Q1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 102.87 91.44 0)
 		(unit 1)
@@ -11445,6 +11793,164 @@
 			(project "sctr_mod1"
 				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
 					(reference "TP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Diode:1N4148")
+		(at 180.34 199.39 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "dff30bde-2d70-5a2d-bb50-d387179b6142")
+		(property "Reference" "D14"
+			(at 176.53 197.485 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1N4148"
+			(at 176.53 203.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
+			(at 180.34 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "${KIPRJMOD}/../../datasheets/1N4148_Vishay_81857.pdf"
+			(at 180.34 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Diodo de sinal (roda-livre da bobina do K1)"
+			(at 180.34 199.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "abcfd3f7-d4ea-5850-87fc-57a00db12c59")
+		)
+		(pin "2"
+			(uuid "71f2a78f-2e03-5c76-846a-f17d8bb3548a")
+		)
+		(instances
+			(project "sctr_mod1"
+				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
+					(reference "D14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 191.77 190.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "e23c44cb-4455-5f69-a53e-c55e7115ed6d")
+		(property "Reference" "#PWR48"
+			(at 191.77 186.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 191.77 186.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 191.77 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 191.77 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 191.77 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b372c88b-a78f-50b3-bf1d-3bf518c204f3")
+		)
+		(instances
+			(project "sctr_mod1"
+				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
+					(reference "#PWR48")
 					(unit 1)
 				)
 			)
@@ -12476,702 +12982,6 @@
 			(project "sctr_mod1"
 				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
 					(reference "U3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 166.37 180.34)
-			(xy 172.72 180.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ef100b71-9107-59a4-99d5-0f0848e5a172")
-	)
-	(wire
-		(pts
-			(xy 187.96 180.34)
-			(xy 194.31 180.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "05a3d3b5-3d01-5865-9478-986c4e9a4dfd")
-	)
-	(wire
-		(pts
-			(xy 187.96 190.5)
-			(xy 191.77 190.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b8563e1a-51af-5bee-8660-10004e6166ee")
-	)
-	(wire
-		(pts
-			(xy 187.96 190.5)
-			(xy 187.96 199.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "897d2259-9764-565d-bf3c-e1147f6b7d26")
-	)
-	(wire
-		(pts
-			(xy 187.96 199.39)
-			(xy 184.15 199.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2144d09e-a153-5292-9f44-0049261598fa")
-	)
-	(wire
-		(pts
-			(xy 172.72 190.5)
-			(xy 172.72 199.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1eacf682-53a0-553e-ae31-928f7dba28dc")
-	)
-	(wire
-		(pts
-			(xy 172.72 199.39)
-			(xy 176.53 199.39)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "82105772-3914-52a1-aa9e-93340d04e1a0")
-	)
-	(wire
-		(pts
-			(xy 172.72 199.39)
-			(xy 172.72 203.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "aa1e0af3-5965-526d-8227-0f324242a968")
-	)
-	(wire
-		(pts
-			(xy 153.67 208.28)
-			(xy 157.48 208.28)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "018411b7-022b-546a-a93c-627db1d7ef57")
-	)
-	(wire
-		(pts
-			(xy 289.56 76.2)
-			(xy 297.18 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a9bb3881-7697-5038-bc15-14675e7234e2")
-	)
-	(junction
-		(at 187.96 190.5)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "17836334-796e-5d49-9f2e-62331c2d7ddd")
-	)
-	(junction
-		(at 172.72 199.39)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "1fb73261-69d4-5066-af29-4ad6ba33def6")
-	)
-	(label "DEGRAU"
-		(at 153.67 208.28 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3f49e4b5-1972-5c27-8826-b5331962529a")
-	)
-	(symbol
-		(lib_id "Relay:SILxx-1Axx-71x")
-		(at 180.34 185.42 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "81fb2b97-031d-5aa6-b07b-295aa8dfae7d")
-		(property "Reference" "K1"
-			(at 173.99 175.26 270)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "SH1NAC-5V"
-			(at 177.8 175.26 270)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "sctr:Relay_SPST_Metaltex_SH_SIL_CNC"
-			(at 180.34 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Metaltex_SH_rele_reed.pdf"
-			(at 180.34 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Relé reed SPST-NA (Metaltex SH1NAC-5V)"
-			(at 180.34 185.42 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "8ac17aa1-1c24-5e78-bd31-0ddb3a0b14a9")
-		)
-		(pin "3"
-			(uuid "f72b101b-300b-5d25-82b3-b86cff732276")
-		)
-		(pin "5"
-			(uuid "c0e7ff1b-28db-51b1-9bf7-394701fd200d")
-		)
-		(pin "7"
-			(uuid "e3749423-85a3-5360-a126-75deb3efac4e")
-		)
-		(instances
-			(project "sctr_mod1"
-				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
-					(reference "K1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Diode:1N4148")
-		(at 180.34 199.39 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "dff30bde-2d70-5a2d-bb50-d387179b6142")
-		(property "Reference" "D14"
-			(at 176.53 197.485 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1N4148"
-			(at 176.53 203.2 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
-			(at 180.34 199.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "${KIPRJMOD}/../../datasheets/1N4148_Vishay_81857.pdf"
-			(at 180.34 199.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Diodo de sinal (roda-livre da bobina do K1)"
-			(at 180.34 199.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "abcfd3f7-d4ea-5850-87fc-57a00db12c59")
-		)
-		(pin "2"
-			(uuid "71f2a78f-2e03-5c76-846a-f17d8bb3548a")
-		)
-		(instances
-			(project "sctr_mod1"
-				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
-					(reference "D14")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Transistor_BJT:2N3904")
-		(at 170.18 208.28 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d8e6cb6c-61f2-595d-925f-a2917992b10b")
-		(property "Reference" "Q1"
-			(at 175.26 207.01 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "2N3904"
-			(at 175.26 209.55 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "sctr:TO-92_Inline_Wide_CNC"
-			(at 170.18 208.28 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "${KIPRJMOD}/../../datasheets/2N3903_2N3904_onsemi.pdf"
-			(at 170.18 208.28 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "NPN que aciona a bobina do K1"
-			(at 170.18 208.28 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "b037414b-f22b-5441-954b-af77d0005dbb")
-		)
-		(pin "2"
-			(uuid "059ac11e-1213-5407-a537-deb37b0cf8ef")
-		)
-		(pin "3"
-			(uuid "5b573d88-ac36-57f9-a59b-4220f58d7518")
-		)
-		(instances
-			(project "sctr_mod1"
-				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
-					(reference "Q1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 161.29 208.28 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a362b7c5-29d9-51f8-86c7-1b492de28302")
-		(property "Reference" "R21"
-			(at 159.385 205.74 270)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "1K2"
-			(at 159.385 211.455 270)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
-			(at 161.29 208.28 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 161.29 208.28 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 161.29 208.28 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "1bc4baf9-c61d-5334-a2e0-de18922b7b92")
-		)
-		(pin "2"
-			(uuid "12892d64-1115-5c98-b89b-90b886392a09")
-		)
-		(instances
-			(project "sctr_mod1"
-				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
-					(reference "R21")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 191.77 190.5 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "e23c44cb-4455-5f69-a53e-c55e7115ed6d")
-		(property "Reference" "#PWR48"
-			(at 191.77 186.69 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 191.77 186.69 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 191.77 190.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 191.77 190.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 191.77 190.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "b372c88b-a78f-50b3-bf1d-3bf518c204f3")
-		)
-		(instances
-			(project "sctr_mod1"
-				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
-					(reference "#PWR48")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 172.72 213.36 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "97001b31-614c-5597-aa80-cfe0d8b5878c")
-		(property "Reference" "#PWR49"
-			(at 172.72 209.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 172.72 217.17 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 172.72 213.36 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 172.72 213.36 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 172.72 213.36 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a3302f00-a6b0-5475-ac8f-7006cb83ba37")
-		)
-		(instances
-			(project "sctr_mod1"
-				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
-					(reference "#PWR49")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 297.18 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board no)
-		(in_pos_files no)
-		(dnp no)
-		(uuid "858d857e-dbe9-5740-823b-527462580866")
-		(property "Reference" "#PWR50"
-			(at 297.18 72.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 297.18 72.39 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 297.18 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 297.18 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+5V\""
-			(at 297.18 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "fb7683d5-31ea-5e2c-a2d7-ebed8e692e5e")
-		)
-		(instances
-			(project "sctr_mod1"
-				(path "/542b7421-83e2-573f-87f2-a3e1bc04b3b7"
-					(reference "#PWR50")
 					(unit 1)
 				)
 			)
