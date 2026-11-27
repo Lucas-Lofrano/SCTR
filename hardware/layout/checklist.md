@@ -25,7 +25,7 @@ Regra dos furos: furo ≥ maior dimensão do terminal + 0,2 mm, anel ≥ 0,6 mm 
 | D14 | idem | 0,8 / 2,0 | 1N4148: Ø 0,55 máx. (`1N4148_Vishay_81857.pdf`, desenho DO-35) | OK |
 | U1 | `DIP-8_W7.62mm_CNC` | 0,8 / 2,0 | PDIP-8: b 0,014–0,022″ (0,36–0,56 mm); e = 0,100″; fileiras a 0,300″ (`MCP6001-2-4…DS20001733L.pdf`, desenho 8-Lead PDIP) | OK |
 | Q1 | `TO-92_Inline_Wide_CNC` (passo 2,54) | 0,8 / 2,0 | 2N3904: D 0,407–0,533; **passo G de 1,15–1,39 mm no terminal reto e de 2,40–2,80 mm no terminal dobrado** (`2N3903_2N3904_onsemi.pdf`, Case 29-11) | **Atenção**: comprar a versão com terminal dobrado (embalagem ammo pack, ex.: 2N3904RLRMG) ou abrir os terminais à mão |
-| C1–C3 | `C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC` | 0,8 / 2,0 | C320: passo 0,100″ (2,54); L 5,08 × A 5,84 × E 3,18; terminal 0,51 (`KEMET…C1049.pdf` p.3) | OK. **Altura de 5,84 mm embaixo da WeAct**: a barra fêmea é a comum de 2,54 mm (usuário); falta a altura medida (item 1 da seção 5) |
+| C1–C3 | `C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC` | 0,8 / 2,0 | C320: passo 0,100″ (2,54); L 5,08 × A 5,84 × E 3,18; terminal 0,51 (`KEMET…C1049.pdf` p.3) | OK. Embaixo da WeAct (5,84 mm de altura); se não couber sob a barra fêmea, montar deitado (usuário) |
 | C4, C10 | `C_Rect_L5.5mm_W3.5mm_P2.50mm_TDK_FG16_CNC` | 0,8 / 2,0 | FG16: passo 2,5; L 5,5 × E 3,5 máx. (página do produto TDK) | **Sem PDF em `datasheets/`**: o servidor da TDK bloqueia download por script. Baixar pelo navegador para citar página |
 | C5, C6, C11 | `C_Rect_L4.0mm_W2.5mm_P2.50mm_CNC` | 0,8 / 2,0 | FG18: passo 2,5; 4,0 × 5,5 × 2,5 (página do produto TDK) | idem |
 | C8 | `C_Radial_D6.3mm_H11.0mm_P2.50mm_CNC` | 0,8 / 2,0 | Eletrolítico bipolar genérico, Ø 6,3 × 11 mm | **Peça genérica, sem datasheet**: conferir passo e diâmetro na peça comprada |
@@ -59,9 +59,8 @@ Regra dos furos: furo ≥ maior dimensão do terminal + 0,2 mm, anel ≥ 0,6 mm 
 
 ## 5. Pendências (decisão do usuário)
 
-1. **Altura do corpo da barra fêmea**: o usuário indicou a barra comum de 2,54 mm. A altura do corpo não está em
-   nenhum documento do repositório. C1–C3 (5,84 mm) ficam embaixo da WeAct, então é preciso medir a altura
-   com o paquímetro e confirmar que é maior que 5,84 mm com folga.
+1. ~~Altura do corpo da barra fêmea~~: o usuário decidiu manter C1–C3 embaixo da WeAct; se não couberem, eles são
+   montados deitados (27/11/2026).
 2. **2N3904**: terminal dobrado (passo de 2,54) ou abrir os terminais.
 3. **Catálogo TDK (FG16/FG18)**: baixar pelo navegador e salvar em `datasheets/`.
 4. **Garra de GND**: borda esquerda (marcada) ou parafuso do H3.
@@ -75,3 +74,9 @@ Regra dos furos: furo ≥ maior dimensão do terminal + 0,2 mm, anel ≥ 0,6 mm 
 | CONTEXTO **§6.3.8** | "Minimizar vias, que serão feitas manualmente" → **sem vias**. Tirar a menção ao **Mini560** (retirado em 26/11/2026). Acrescentar: placa 80 × 80 mm com 4 furos M2.5; trilha 0,5 / isolação 0,4; entalhes dos jacks; área sem cobre ao lado da antena; plano de GND com ligação sólida |
 | CONTEXTO **§5 / testes com gerador** | Ponto da garra de GND do gerador: borda esquerda da placa (plano exposto) ou parafuso do H3; TP1 (GEN) no centro da placa; TP3 (BUS_TESTE) embaixo do U1 |
 | `hardware/CLAUDE.md` | "Restrições de fabricação": trilha 0,5 / isolação 0,4 confirmadas, sem vias, todas as redes a 0,5 mm; anel ≥ 0,6 mm, exceto nas barras a 2,54 mm (pad 2,1 / anel 0,55). "Estado atual": etapas 1–3 do layout, scripts em `hardware/layout/` e o Freerouting 2.5.0 (fora do repositório) |
+
+## 7. Arquivos de fabricação
+
+`hardware/fab/` (gerado por `hardware/fab/gera_fab.sh`; detalhes em `hardware/fab/README.md`): Gerber de B.Cu, contorno
+e serigrafia; furação Excellon com mapa; cobre 1:1 em PDF/SVG (vista de cima e espelhado); desenho de montagem; BOM
+em CSV e interativa.
