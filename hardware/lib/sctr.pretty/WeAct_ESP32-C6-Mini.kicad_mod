@@ -3,7 +3,7 @@
 	(generator "sctr_gera_pecas")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "WeAct Studio ESP32-C6-Mini sobre 2 barras fêmea 1x15 (passo 2,54 mm, filas a 17,73 mm pelo 3D.step). Pads com anel de 0,6 mm para placa sem metalização. Área sem cobre sob a antena (3,94 mm + 0,5 mm de margem).")
+	(descr "WeAct Studio ESP32-C6-Mini sobre 2 barras fêmea 1x15 (passo 2,54 mm, filas a 17,73 mm pelo 3D.step). Pads de 2,1 mm (anel de 0,55 mm; 0,44 mm entre pads) para placa sem metalização. Área sem cobre sob a antena (3,94 mm + 0,5 mm de margem).")
 	(tags "WeAct ESP32-C6 module socket")
 	(property "Reference" "REF**"
 		(at -33.26 -3.0335 0)
@@ -458,7 +458,7 @@
 	)
 	(pad "1" thru_hole rect
 		(at 0 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -466,7 +466,7 @@
 	)
 	(pad "2" thru_hole circle
 		(at -2.54 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -474,7 +474,7 @@
 	)
 	(pad "3" thru_hole circle
 		(at -5.08 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -482,7 +482,7 @@
 	)
 	(pad "4" thru_hole circle
 		(at -7.62 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -490,7 +490,7 @@
 	)
 	(pad "5" thru_hole circle
 		(at -10.16 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -498,7 +498,7 @@
 	)
 	(pad "6" thru_hole circle
 		(at -12.7 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -506,7 +506,7 @@
 	)
 	(pad "7" thru_hole circle
 		(at -15.24 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -514,7 +514,7 @@
 	)
 	(pad "8" thru_hole circle
 		(at -17.78 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -522,7 +522,7 @@
 	)
 	(pad "9" thru_hole circle
 		(at -20.32 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -530,7 +530,7 @@
 	)
 	(pad "10" thru_hole circle
 		(at -22.86 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -538,7 +538,7 @@
 	)
 	(pad "11" thru_hole circle
 		(at -25.4 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -546,7 +546,7 @@
 	)
 	(pad "12" thru_hole circle
 		(at -27.94 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -554,7 +554,7 @@
 	)
 	(pad "13" thru_hole circle
 		(at -30.48 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -562,7 +562,7 @@
 	)
 	(pad "14" thru_hole circle
 		(at -33.02 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -570,7 +570,7 @@
 	)
 	(pad "15" thru_hole circle
 		(at -35.56 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -578,7 +578,7 @@
 	)
 	(pad "16" thru_hole circle
 		(at 0 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -586,7 +586,7 @@
 	)
 	(pad "17" thru_hole circle
 		(at -2.54 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -594,7 +594,7 @@
 	)
 	(pad "18" thru_hole circle
 		(at -5.08 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -602,7 +602,7 @@
 	)
 	(pad "19" thru_hole circle
 		(at -7.62 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -610,7 +610,7 @@
 	)
 	(pad "20" thru_hole circle
 		(at -10.16 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -618,7 +618,7 @@
 	)
 	(pad "21" thru_hole circle
 		(at -12.7 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -626,7 +626,7 @@
 	)
 	(pad "22" thru_hole circle
 		(at -15.24 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -634,7 +634,7 @@
 	)
 	(pad "23" thru_hole circle
 		(at -17.78 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -642,7 +642,7 @@
 	)
 	(pad "24" thru_hole circle
 		(at -20.32 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -650,7 +650,7 @@
 	)
 	(pad "25" thru_hole circle
 		(at -22.86 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -658,7 +658,7 @@
 	)
 	(pad "26" thru_hole circle
 		(at -25.4 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -666,7 +666,7 @@
 	)
 	(pad "27" thru_hole circle
 		(at -27.94 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -674,7 +674,7 @@
 	)
 	(pad "28" thru_hole circle
 		(at -30.48 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -682,7 +682,7 @@
 	)
 	(pad "29" thru_hole circle
 		(at -33.02 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -690,7 +690,7 @@
 	)
 	(pad "30" thru_hole circle
 		(at -35.56 17.73)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)

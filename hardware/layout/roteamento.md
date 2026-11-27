@@ -22,7 +22,7 @@ Ferramentas e passo a passo em `roteamento/README.md`.
 | ERC | **0** |
 | Trilhas | 182, todas em B.Cu, todas de 0,5 mm, **nenhuma via**; 1172 mm |
 | Plano de GND | um pedaço só (3098 mm²), com os 27 pads de GND |
-| Isolação | **62 violações, todas entre pads vizinhos do mesmo conector**: U3 (50) e JP1–JP3 (12), 0,34 mm < 0,4 mm. Vêm do footprint (pad de 2,2 mm a 2,54 mm), não do roteamento. **Decisão do usuário** (ver abaixo) |
+| Isolação | 0 violações depois da troca dos pads a 2,54 mm para 2,1 mm (etapa 3, `pads_barras.py`). Antes eram 62, todas entre pads vizinhos do U3 e dos JP1–JP3 (0,34 mm) |
 | Serigrafia | 133 avisos (só documentação; etapa 3) |
 | Antena | Nenhum cobre na área da antena nem na área sem cobre ao lado dela (x 106,5–121,9; y 50–77,5). Só 0,9 mm de ADC_A, logo na saída do pino 1, ficam em x < 124 |
 | Frente da USB-C | Nenhuma peça. Passam por ali o +5V (27,6 mm) e um trecho de GND (4,4 mm) |
@@ -71,9 +71,6 @@ Ferramentas e passo a passo em `roteamento/README.md`.
 
 ## Pendências
 
-1. **Pads a 2,54 mm** (WeAct, JP1–JP3, TP3): a folga entre pads é de 0,34 mm, menor que os 0,4 mm da CNC. As opções:
-   - pad oval de 2,2 × 1,9 mm, que deixa 0,64 mm, mas o anel fica com 0,45 mm de um lado;
-   - pad redondo de 2,1 mm, com anel de 0,55 mm e folga de 0,44 mm;
-   - aceitar 0,34 mm só entre esses pads.
+1. ~~Pads a 2,54 mm~~: resolvido na etapa 3 (pad de 2,1 mm, anel de 0,55 mm, 0,44 mm entre pads).
 2. **Altura das barras fêmea:** C1–C3 (5,84 mm) estão embaixo da WeAct.
 3. **Serigrafia e checklist final:** etapa 3.

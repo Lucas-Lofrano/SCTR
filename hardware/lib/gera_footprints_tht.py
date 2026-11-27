@@ -47,6 +47,10 @@ DERIVADOS = [
      "placa (entalhe desenhado por hardware/layout/entalhe_jacks.py)."),
 ]
 
+# Barras a 2,54 mm: pad de 2,1 mm (anel 0,55 mm) para sobrar 0,44 mm entre pads; com 2,2 mm eram 0,34 mm,
+# abaixo da isolação de 0,4 mm da CNC (decisão do usuário em 27/11/2026).
+PAD_ESPECIAL = {"PinHeader_1x03_P2.54mm_Vertical": 2.1, "PinHeader_1x01_P2.54mm_Vertical": 2.1}
+
 # Desenhos do footprint padrão que ficariam no contorno da placa. A posição da borda depende de onde o
 # jack fica, então o contorno é desenhado na placa; no footprint eles viram documentação.
 BORDA_PARA = "Dwgs.User"
@@ -56,10 +60,10 @@ GRAFICOS = ("fp_line", "fp_arc", "fp_rect", "fp_circle", "fp_poly")
 def deriva(lib, nome, furo, obs):
     arv = parse(open(os.path.join(KICAD, lib + ".pretty", nome + ".kicad_mod"), encoding="utf-8").read())
     novo = nome + "_CNC"
-    pad_d = round(furo + 2 * ANEL, 3)
+    pad_d = PAD_ESPECIAL.get(nome, round(furo + 2 * ANEL, 3))
     arv[1] = Q(novo)
     d = filho(arv, "descr")
-    texto = (f"{obs} Derivado de {lib}:{nome}: furo {furo} mm, pad {pad_d} mm (anel {ANEL} mm, CNC "
+    texto = (f"{obs} Derivado de {lib}:{nome}: furo {furo} mm, pad {pad_d} mm (anel {(pad_d - furo) / 2:g} mm, CNC "
              f"sem metalização).")
     if d is None:
         arv.insert(2, ["descr", Q(texto)])
