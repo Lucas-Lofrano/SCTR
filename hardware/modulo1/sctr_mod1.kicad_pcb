@@ -13342,6 +13342,149 @@
 		(layer "Edge.Cuts")
 		(uuid "e0190f09-2ac8-5298-8335-11e4661643b0")
 	)
+	(gr_text "GER"
+		(at 122.35 109.42 0)
+		(layer "F.SilkS")
+		(uuid "347dab9b-d3fe-45e2-be2e-ee86057b524d")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "SCT"
+		(at 122.35 114.5 0)
+		(layer "F.SilkS")
+		(uuid "11dac302-3d00-4aab-8f0c-9463c6454ba4")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "GER"
+		(at 142 109.42 0)
+		(layer "F.SilkS")
+		(uuid "39010fab-5994-44cc-8228-359d3f53ab2e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "SCT"
+		(at 142 114.5 0)
+		(layer "F.SilkS")
+		(uuid "5d20e463-f6e5-405b-8146-baa9da7d2858")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "GER"
+		(at 161.65 109.42 0)
+		(layer "F.SilkS")
+		(uuid "3581cb32-f89a-4471-9dea-f4cf89d2131d")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "SCT"
+		(at 161.65 114.5 0)
+		(layer "F.SilkS")
+		(uuid "9eacaa13-7e95-4080-811b-c5e31b37d768")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(gr_text "NÃO DESCONECTAR"
+		(at 108.6 74.4 0)
+		(layer "F.SilkS")
+		(uuid "bbb64ce3-d8c4-4591-9dfa-bcbfe7044c46")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "SCT COM CARGA"
+		(at 108.6 76.2 0)
+		(layer "F.SilkS")
+		(uuid "a3347971-4e7f-4744-a401-7707c601e2f6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GEN"
+		(at 133.6 96.6 0)
+		(layer "F.SilkS")
+		(uuid "7aba75a1-ceb0-4831-9993-e06ff5ec5bef")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "GND (garra)"
+		(at 101.9 90 90)
+		(layer "F.SilkS")
+		(uuid "c211ebd4-097b-4f33-b360-1f12901a1bfd")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "A"
+		(at 117.75 122 0)
+		(layer "F.SilkS")
+		(uuid "74483e91-f6a6-4494-8e60-4988d112e938")
+		(effects
+			(font
+				(size 2 2)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "B"
+		(at 137.4 122 0)
+		(layer "F.SilkS")
+		(uuid "58e167c6-a6da-473b-9877-4e5c43051501")
+		(effects
+			(font
+				(size 2 2)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "C"
+		(at 157.05 122 0)
+		(layer "F.SilkS")
+		(uuid "29384680-5fd2-41e0-bf2c-da509e2e73b1")
+		(effects
+			(font
+				(size 2 2)
+				(thickness 0.3)
+			)
+		)
+	)
 	(segment
 		(start 147.3 109.42)
 		(end 145 109.42)

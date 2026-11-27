@@ -1,0 +1,79 @@
+# Layout – Etapa 3: checklist final
+
+**27/11/2026.** Placa `hardware/modulo1/sctr_mod1.kicad_pcb`. Imagens: `roteamento.png` (cobre) e `serigrafia.png`
+(documentação). Etapas anteriores: `posicionamento.md` e `roteamento.md`.
+
+## 1. ERC, DRC e paridade
+
+| Conferência | Resultado |
+|---|---|
+| `kicad-cli sch erc --severity-all` | **0 violações** |
+| `kicad-cli pcb drc --schematic-parity` – ligações abertas | **0** |
+| Paridade com o esquemático | **0** |
+| Trilhas e vias | só B.Cu, todas de 0,5 mm, **nenhuma via** |
+| Isolação | **62 violações, todas entre pads vizinhos do mesmo conector** (U3: 50; JP1–JP3: 12): 0,34 mm < 0,4 mm. Vêm do footprint e dependem da sua decisão (seção 5, item 1) |
+| Serigrafia | 133 avisos, todos de desenhos dos footprints (contorno sobre os pads aumentados, textos sobrepostos, o bico do jack para fora da borda). A serigrafia é só documentação: a CNC não grava. Os 13 textos novos não geram aviso nenhum |
+
+## 2. Footprints × datasheets
+
+Regra dos furos: furo ≥ maior dimensão do terminal + 0,2 mm, anel ≥ 0,6 mm (furo + 1,2 mm).
+
+| Ref. | Footprint | Furo / pad | Terminal e passo (fonte) | Situação |
+|---|---|---|---|---|
+| R1–R9, R12–R17, R21 | `R_Axial_DIN0207…P10.16mm…_CNC` | 0,8 / 2,0 | MFR-25: Ø 0,55 ± 0,05; corpo 6,3 ± 0,5 × Ø 2,4 ± 0,2 (`Yageo_MFR.pdf`, tabela de dimensões) | OK |
+| D1–D8, D12, D13 | `D_DO-35…P7.62mm…_CNC` | 0,8 / 2,0 | BAT85S: Ø 0,6 máx.; corpo 3,9 máx. (`BAT85S_Vishay_85513.pdf`, desenho DO-35) | OK |
+| D14 | idem | 0,8 / 2,0 | 1N4148: Ø 0,55 máx. (`1N4148_Vishay_81857.pdf`, desenho DO-35) | OK |
+| U1 | `DIP-8_W7.62mm_CNC` | 0,8 / 2,0 | PDIP-8: b 0,014–0,022″ (0,36–0,56 mm); e = 0,100″; fileiras a 0,300″ (`MCP6001-2-4…DS20001733L.pdf`, desenho 8-Lead PDIP) | OK |
+| Q1 | `TO-92_Inline_Wide_CNC` (passo 2,54) | 0,8 / 2,0 | 2N3904: D 0,407–0,533; **passo G de 1,15–1,39 mm no terminal reto e de 2,40–2,80 mm no terminal dobrado** (`2N3903_2N3904_onsemi.pdf`, Case 29-11) | **Atenção**: comprar a versão com terminal dobrado (embalagem ammo pack, ex.: 2N3904RLRMG) ou abrir os terminais à mão |
+| C1–C3 | `C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC` | 0,8 / 2,0 | C320: passo 0,100″ (2,54); L 5,08 × A 5,84 × E 3,18; terminal 0,51 (`KEMET…C1049.pdf` p.3) | OK. **Altura de 5,84 mm embaixo da WeAct**: depende da barra fêmea (item 2 da seção 5) |
+| C4, C10 | `C_Rect_L5.5mm_W3.5mm_P2.50mm_TDK_FG16_CNC` | 0,8 / 2,0 | FG16: passo 2,5; L 5,5 × E 3,5 máx. (página do produto TDK) | **Sem PDF em `datasheets/`**: o servidor da TDK bloqueia download por script. Baixar pelo navegador para citar página |
+| C5, C6, C11 | `C_Rect_L4.0mm_W2.5mm_P2.50mm_CNC` | 0,8 / 2,0 | FG18: passo 2,5; 4,0 × 5,5 × 2,5 (página do produto TDK) | idem |
+| C8 | `C_Radial_D6.3mm_H11.0mm_P2.50mm_CNC` | 0,8 / 2,0 | Eletrolítico bipolar genérico, Ø 6,3 × 11 mm | **Peça genérica, sem datasheet**: conferir passo e diâmetro na peça comprada |
+| FB1 | `Ferrite_Axial_FairRite_2743009112_P20.32mm_CNC` | 0,8 / 2,0 | Fio #22 (Ø ≈ 0,64); corpo Ø 3,5 × 13,8 (`Fair-Rite_2743009112.pdf` p.1; o PDF é imagem, os valores vêm de `tht_etapa1_pecas.md`) | OK (folga de 0,16 mm no furo) |
+| K1 | `Relay_SPST_Metaltex_SH_SIL_CNC` | 0,8 / 2,0 | SIP 20 × 5 × 7,5; pinos 1/3/5/7 a 5,08; terminal 0,5 × 0,25 (`Metaltex_SH_rele_reed.pdf`; PDF em imagem, conferido na etapa THT) | OK |
+| SW1 | `SW_PUSH_6mm_CNC` | 1,1 / 2,3 | B3F: 6,5 × 4,5 mm entre terminais (`B3F_Omron.pdf`, desenho; o mesmo do footprint padrão do KiCad) | OK |
+| J1–J3 | `Jack_3.5mm_CUI_SJ1-3523N_Horizontal_CNC` | 1,3 / 2,5 + guias de 1,2 sem cobre | Terminais 1,0 × 0,2 (diagonal 1,02); S a 3,5 mm da frente do corpo; guias Ø 0,90 (`SJ1-352XN_SameSky.pdf` p.2) | OK; entalhe na borda para o bico |
+| JP1–JP3, TP3 | `PinHeader_1x0N_P2.54mm_Vertical_CNC` | 1,0 / 2,2 | Barra genérica, pino quadrado de 0,64 mm (diagonal 0,91) | OK no furo; **pads a 0,34 mm um do outro** (seção 5) |
+| U3 | `WeAct_ESP32-C6-Mini` | 1,0 / 2,2 | Barras fêmea 1 × 15, filas a 17,73 mm (`docs/referencias/WeActStudio_ESP32-C6-MINI/3D.step`) | OK no furo; pads a 0,34 mm (seção 5) |
+| TP1 | `TestPoint_Loop_D3.80mm_Drill2.0mm` | 2,0 / 3,6 | Laço de fio genérico | Furo de 2,0 mm aceito pelo usuário |
+| H1–H4 | `MountingHole_2.7mm_M2.5_Pad` | 2,7 / 5,4 | Parafuso M2.5 | Decisão do usuário |
+
+## 3. Serigrafia (`hardware/layout/serigrafia.py`; só documentação)
+
+- **A / B / C** no corpo de J1 / J2 / J3 (J1 → ADC_A/GPIO0, J2 → ADC_B/GPIO1, J3 → ADC_C/GPIO2).
+- **SCT** (pinos 1–2) e **GER** (pinos 2–3) ao lado de cada jumper JP1–JP3.
+- **GEN** junto do TP1.
+- **GND (garra)** na borda esquerda, onde o plano de GND chega à borda. A garra morde a borda e encosta no cobre de
+  baixo. Alternativa: o parafuso do H3, que tem pad de GND.
+- **NÃO DESCONECTAR / SCT COM CARGA** na área livre à esquerda da WeAct.
+
+## 4. RR-06 → layout → como verificar
+
+| Item do RR-06 | Na placa | Verificação |
+|---|---|---|
+| Face única, cobre só em B.Cu | Nenhuma trilha nem zona em F.Cu; área de regra `Face_unica_F.Cu` + `sctr_mod1.kicad_dru` | DRC (regras de face única) |
+| Só THT, corpo em cima | 54 footprints THT em F | Inspeção |
+| Furos de 0,8–1,3 mm e anel ≥ 0,6 mm | 0,8 / 1,0 / 1,1 / 1,3 com anel de 0,6. **Fora da faixa**: 1,2 (guias do jack, sem cobre), 2,0 (TP1) e 2,7 (furos M2.5) | Seção 2 |
+| Plano de GND em B.Cu | Zona GND_B, um pedaço só com os 27 pads de GND; ligação sólida | DRC: 0 abertos |
+| Sem cobre sob a antena | Zona da antena do footprint (B.Cu e F.Cu) + área sem cobre ao lado dela (x 106,5–121,9; y 50–77,5) | DRC e inspeção |
+
+## 5. Pendências (decisão do usuário)
+
+1. **Pads a 2,54 mm** (U3, JP1–JP3, TP3): folga de 0,34 mm, abaixo da isolação de 0,4 mm da CNC. As opções:
+   - pad oval de 2,2 × 1,9 mm, que deixa 0,64 mm, mas o anel fica com 0,45 mm de um lado;
+   - pad redondo de 2,1 mm, com anel de 0,55 mm e folga de 0,44 mm;
+   - aceitar 0,34 mm só entre esses pads.
+2. **Altura da barra fêmea**: C1–C3 (5,84 mm) estão embaixo da WeAct.
+3. **2N3904**: terminal dobrado (passo de 2,54) ou abrir os terminais.
+4. **Catálogo TDK (FG16/FG18)**: baixar pelo navegador e salvar em `datasheets/`.
+5. **Garra de GND**: borda esquerda (marcada) ou parafuso do H3.
+
+## 6. Mudanças a apontar (não editadas)
+
+| Documento / item | Mudança proposta |
+|---|---|
+| TR-01 **RR-06** | Acrescentar: trilha mínima de 0,5 mm e isolação mínima de 0,4 mm (CNC, usuário 27/11/2026); **sem vias**; entalhes na borda para o bico dos jacks (cortados à mão); área sem cobre ao lado da antena. Corrigir a faixa de furos: guias do jack de 1,2 mm (sem cobre), TP1 de 2,0 mm e furos M2.5 de 2,7 mm. O anel dos pads a 2,54 mm depende do item 1 da seção 5 |
+| TR-01 **rastreabilidade (RR-06)** | Verificação: DRC sem erros (exceto os aceitos) e paridade 0, citando `hardware/layout/checklist.md` |
+| CONTEXTO **§6.3.8** | "Minimizar vias, que serão feitas manualmente" → **sem vias**. Tirar a menção ao **Mini560** (retirado em 26/11/2026). Acrescentar: placa 80 × 80 mm com 4 furos M2.5; trilha 0,5 / isolação 0,4; entalhes dos jacks; área sem cobre ao lado da antena; plano de GND com ligação sólida |
+| CONTEXTO **§5 / testes com gerador** | Ponto da garra de GND do gerador: borda esquerda da placa (plano exposto) ou parafuso do H3; TP1 (GEN) no centro da placa; TP3 (BUS_TESTE) embaixo do U1 |
+| `hardware/CLAUDE.md` | "Restrições de fabricação": trilha 0,5 / isolação 0,4 confirmadas, sem vias, todas as redes a 0,5 mm. "Estado atual": etapas 1–3 do layout, scripts em `hardware/layout/` e o Freerouting 2.5.0 (fora do repositório) |
