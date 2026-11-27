@@ -268,6 +268,7 @@ Y_BOT = Y_TOP + 20.597
 X_ANT_LIVRE = X_ANT - 3.94         # início da faixa sem cobre da antena na própria WeAct
 FURO_BARRA = 1.0                   # barra fêmea 2,54 mm (pino quadrado de 0,64 mm)
 PAD_BARRA = FURO_BARRA + 2 * 0.6   # anel de 0,6 mm (CNC, sem metalização)
+BARRA_MEIA = 1.27                  # meia largura do corpo da barra fêmea (passo 2,54 mm)
 
 
 def footprint_weact():
@@ -282,7 +283,13 @@ def footprint_weact():
     # contorno do módulo (F.Fab) e na serigrafia, afastado 0,2 mm
     s += ret(X_USB, Y_TOP, X_ANT, Y_BOT, "F.Fab", 0.1)
     s += ret(X_USB - 0.2, Y_TOP - 0.2, X_ANT + 0.2, Y_BOT + 0.2, "F.SilkS", 0.12)
-    s += ret(X_USB - 0.45, Y_TOP - 0.45, X_ANT + 0.45, Y_BOT + 0.45, "F.CrtYd", 0.05)
+    # Courtyard só nas faixas das barras fêmea: o módulo fica elevado sobre elas e a face de baixo da
+    # WeAct não tem componentes; o usuário liberou peças baixas embaixo dela (26/11/2026). O contorno
+    # do módulo continua em F.Fab e F.SilkS; a área da antena é protegida pela zona de exclusão.
+    x_fim, x_ini = -14 * PASSO - BARRA_MEIA, BARRA_MEIA
+    for y_fila in (0.0, FILAS):
+        s += ret(x_fim - 0.25, y_fila - BARRA_MEIA - 0.25, x_ini + 0.25, y_fila + BARRA_MEIA + 0.25,
+                 "F.CrtYd", 0.05)
     # limite da faixa da antena
     s += linha(X_ANT_LIVRE, Y_TOP, X_ANT_LIVRE, Y_BOT, "F.Fab", 0.1)
     s += linha(X_ANT_LIVRE, Y_TOP - 0.2, X_ANT_LIVRE, Y_BOT + 0.2, "F.SilkS", 0.12)

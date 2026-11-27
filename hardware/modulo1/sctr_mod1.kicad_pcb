@@ -98,7 +98,7 @@
 	(footprint "sctr:PinHeader_1x01_P2.54mm_Vertical_CNC"
 		(layer "F.Cu")
 		(uuid "023112d8-a8ab-4ff8-b122-cafc90507ab3")
-		(at 213.215 105.085)
+		(at 102.5 112)
 		(descr "TP3 (BUS_TESTE). Derivado de Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical: furo 1.0 mm, pad 2.2 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Through hole pin header THT 1x01 2.54mm single row")
 		(property "Reference" "TP3"
@@ -326,7 +326,7 @@
 		)
 	)
 	(footprint "sctr:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_CNC"
-		(layer "F.Cu")
+		(locked yes)		(locked yes)		(locked yes)		(layer "F.Cu")
 		(uuid "030eeccd-e10f-4823-9c5f-f1ee98398b2c")
 		(at 159.65 124.5)
 		(descr "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm (diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. A borda com entalhe do footprint padrão (Edge.Cuts) passa para Dwgs.User: o contorno fica só na placa (entalhe desenhado por hardware/layout/entalhe_jacks.py). Derivado de Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal: furo 1.3 mm, pad 2.5 mm (anel 0.6 mm, CNC sem metalização).")
@@ -927,11 +927,11 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "05255ef3-0960-4ef3-9e8d-f324b8882975")
-		(at 196.575 82.025)
+		(at 146.1 66 90)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D6"
-			(at 3.81 -2.12 0)
+			(at 3.81 -2.12 90)
 			(layer "F.SilkS")
 			(uuid "7df3e8df-2a33-41a5-a074-8a2879b7cc34")
 			(effects
@@ -942,7 +942,7 @@
 			)
 		)
 		(property "Value" "BAT85S"
-			(at 3.81 2.12 0)
+			(at 3.81 2.12 90)
 			(layer "F.Fab")
 			(uuid "0d450f40-8819-421f-979a-867fe2b25b9b")
 			(effects
@@ -953,7 +953,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/BAT85S_Vishay_85513.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "a05e46e1-bdd2-4fdd-ab9e-728d83411301")
@@ -964,7 +964,7 @@
 			)
 		)
 		(property "Description" "30V 0.2A Schottky barrier single diode, DO-35"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "5e18ccdc-14d3-484b-bf7d-e9872270f6d3")
@@ -975,7 +975,7 @@
 			)
 		)
 		(property "KiLib_Generator" "diode/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "8d6ab91c-5a5b-4685-85a9-f599bed419ae")
@@ -1132,7 +1132,7 @@
 			(uuid "7ec74b8e-0c0e-426f-9009-af6e15f1877d")
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.SilkS")
 			(uuid "28297185-d380-4e0d-8d16-4e9d1c6c9256")
 			(effects
@@ -1143,7 +1143,7 @@
 			)
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.Fab")
 			(uuid "827a9947-4580-4df5-a46e-2446a050d08b")
 			(effects
@@ -1154,7 +1154,7 @@
 			)
 		)
 		(fp_text user "${REFERENCE}"
-			(at 4.11 0 0)
+			(at 4.11 0 90)
 			(layer "F.Fab")
 			(uuid "6872fa28-9934-4ae3-8add-e439b8bca355")
 			(effects
@@ -1165,7 +1165,7 @@
 			)
 		)
 		(pad "1" thru_hole roundrect
-			(at 0 0)
+			(at 0 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -1177,7 +1177,7 @@
 			(uuid "93307ac9-c516-45ca-9abc-2f50b8e490af")
 		)
 		(pad "2" thru_hole circle
-			(at 7.62 0)
+			(at 7.62 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -1203,11 +1203,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "07480eef-25a0-430c-bf3b-3eb6e13a7720")
-		(at 210.075 68.915)
+		(at 134.2 75.4 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R21"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "1f7eab20-1bed-425d-a316-a47a11bd16bb")
 			(effects
@@ -1218,7 +1218,7 @@
 			)
 		)
 		(property "Value" "1K2"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "8b122d16-4cdb-4e4a-9e33-19918ebcf55a")
 			(effects
@@ -1229,7 +1229,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "90216d46-83fb-4cd1-85e3-bc00ee9c635d")
@@ -1240,7 +1240,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "b0302b77-8b86-4ef2-92ec-56ba12669ff3")
@@ -1251,7 +1251,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "7c40a508-0a01-4002-be84-93571b0a9550")
@@ -1348,7 +1348,7 @@
 			(uuid "4d78add8-7dba-4251-ac7d-a4591d28c523")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "401d9cfe-558f-464a-904b-3c02563cac06")
 			(effects
@@ -1359,7 +1359,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -1369,7 +1369,7 @@
 			(uuid "3e5f01fb-69ed-44f1-9b98-9ad4d7861a39")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -1394,11 +1394,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "07dac5ea-ed6f-4a8d-a3e0-327b740ac8a3")
-		(at 212.385 86.565)
+		(at 102 84 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R7"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "c10caa9a-f757-4bbe-9603-3e4e5f0d3ce4")
 			(effects
@@ -1409,7 +1409,7 @@
 			)
 		)
 		(property "Value" "10K"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "b4cd45bf-fe1b-4d08-85a7-5bbec0c13820")
 			(effects
@@ -1420,7 +1420,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "1d143d10-a4f0-4278-9e2c-0e2a0b024477")
@@ -1431,7 +1431,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "1b9e4b49-9870-4ada-857f-2b79a40dba95")
@@ -1442,7 +1442,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "dcd2aca2-e71c-44c0-9c30-7227b3fba193")
@@ -1539,7 +1539,7 @@
 			(uuid "7a5432e8-c466-46db-99e5-2a88b1a3f87c")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "ce7e230b-0cda-499d-9b9e-341fa1de7569")
 			(effects
@@ -1550,7 +1550,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -1560,7 +1560,7 @@
 			(uuid "7378dd8b-b757-4940-8302-06c543914fb0")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -1706,7 +1706,7 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "11c2e73e-d560-492b-b38b-7f537c02c610")
-		(at 196.575 92.675)
+		(at 153.2 104 180)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D12"
@@ -1944,7 +1944,7 @@
 			)
 		)
 		(pad "1" thru_hole roundrect
-			(at 0 0)
+			(at 0 0 180)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -1956,7 +1956,7 @@
 			(uuid "7091ad8e-58bb-47ac-9d7c-3c678cc30a0b")
 		)
 		(pad "2" thru_hole circle
-			(at 7.62 0)
+			(at 7.62 0 180)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -1982,11 +1982,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "17389149-ce4c-4748-8647-d687fe740ef2")
-		(at 207.975 92.465)
+		(at 149.825 115.59 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R3"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "4f0838bf-0673-4f5d-9a3e-aa2c4bd22741")
 			(effects
@@ -1997,7 +1997,7 @@
 			)
 		)
 		(property "Value" "150R"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "07ddc869-4359-4fc0-80ab-641756884600")
 			(effects
@@ -2008,7 +2008,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "e047305f-8aaa-4615-ae63-96826cdec8ed")
@@ -2019,7 +2019,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "9688c773-ed88-4996-9048-f33be77905b4")
@@ -2030,7 +2030,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "544ed896-8c15-4a6d-accd-75edddf37e42")
@@ -2127,7 +2127,7 @@
 			(uuid "f69b3aa0-6471-4b7a-80b4-620a6e78f259")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "fe5c9076-31dd-46f0-8b2b-adcfdfda5ba0")
 			(effects
@@ -2138,7 +2138,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -2148,7 +2148,7 @@
 			(uuid "07326f6a-bb58-40cc-bad9-b4df44432db1")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -2173,7 +2173,7 @@
 	(footprint "sctr:PinHeader_1x03_P2.54mm_Vertical_CNC"
 		(layer "F.Cu")
 		(uuid "1e71dd6b-70c2-4a7c-9aeb-f865fa44dec4")
-		(at 230.475 102.935)
+		(at 164.65 114.5 180)
 		(descr "Jumpers JP1-JP3. Derivado de Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical: furo 1.0 mm, pad 2.2 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "JP3"
@@ -2377,7 +2377,7 @@
 			)
 		)
 		(pad "1" thru_hole rect
-			(at 0 0)
+			(at 0 0 180)
 			(size 2.2 2.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -2388,7 +2388,7 @@
 			(uuid "7c81536d-c4e5-4c8e-b6ab-4cafe4a40b9a")
 		)
 		(pad "2" thru_hole circle
-			(at 0 2.54)
+			(at 0 2.54 180)
 			(size 2.2 2.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -2399,7 +2399,7 @@
 			(uuid "9a80b02e-3147-431f-b14d-e35a780abea6")
 		)
 		(pad "3" thru_hole circle
-			(at 0 5.08)
+			(at 0 5.08 180)
 			(size 2.2 2.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -2423,7 +2423,7 @@
 		)
 	)
 	(footprint "sctr:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_CNC"
-		(layer "F.Cu")
+		(locked yes)		(locked yes)		(locked yes)		(layer "F.Cu")
 		(uuid "1faf2439-e827-4dd8-b61c-be898a922130")
 		(at 140 124.5)
 		(descr "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm (diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. A borda com entalhe do footprint padrão (Edge.Cuts) passa para Dwgs.User: o contorno fica só na placa (entalhe desenhado por hardware/layout/entalhe_jacks.py). Derivado de Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal: furo 1.3 mm, pad 2.5 mm (anel 0.6 mm, CNC sem metalização).")
@@ -3024,11 +3024,11 @@
 	(footprint "sctr:Ferrite_Axial_FairRite_2743009112_P20.32mm_CNC"
 		(layer "F.Cu")
 		(uuid "1fb5d4ab-398d-4b70-a8bc-f0cf743697c9")
-		(at 237.05 46 -90)
+		(at 153.22 75)
 		(descr "Ferrite Fair-Rite 2743009112 (contas em fio #22): corpo Ø 3,5 x 13,8 mm (Fair-Rite_2743009112.pdf). Passo 20,32 mm; furo 0,8 mm, pad 2,0 mm (CNC).")
 		(tags "ferrite bead axial Fair-Rite")
 		(property "Reference" "FB1"
-			(at 10.16 -3.25 90)
+			(at 10.16 -3.25 0)
 			(layer "F.SilkS")
 			(uuid "31ebdbca-75a9-4cd8-a88d-0e04a7130c3f")
 			(effects
@@ -3039,7 +3039,7 @@
 			)
 		)
 		(property "Value" "2743009112"
-			(at 10.16 3.25 90)
+			(at 10.16 3.25 0)
 			(layer "F.Fab")
 			(uuid "ae7a0adc-9c67-4f6b-8697-1b9c74a1ba1b")
 			(effects
@@ -3050,7 +3050,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Fair-Rite_2743009112.pdf"
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "99ed8a65-fa85-4283-9ca3-f4bfc3b30c36")
@@ -3061,7 +3061,7 @@
 			)
 		)
 		(property "Description" "Ferrite bead, small symbol"
-			(at 0 0 90)
+			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "889e4cda-f813-4e56-ad27-fac7f2a0b4b0")
@@ -3157,7 +3157,7 @@
 			(uuid "b679c454-06ad-4abd-83e2-c0ba0a5d9733")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 10.16 0 90)
+			(at 10.16 0 0)
 			(layer "F.Fab")
 			(uuid "db08db09-8a36-4fcc-8e81-a4442194a96f")
 			(effects
@@ -3168,7 +3168,7 @@
 			)
 		)
 		(pad "1" thru_hole rect
-			(at 0 0 270)
+			(at 0 0 0)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -3178,7 +3178,7 @@
 			(uuid "68571b3a-9213-4ebf-bf1a-d2264befae3f")
 		)
 		(pad "2" thru_hole circle
-			(at 20.32 0 270)
+			(at 20.32 0 0)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -3190,7 +3190,7 @@
 		(embedded_fonts no)
 	)
 	(footprint "sctr:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_CNC"
-		(layer "F.Cu")
+		(locked yes)		(locked yes)		(locked yes)		(layer "F.Cu")
 		(uuid "247ca118-c3c3-401a-872d-31b39914c40b")
 		(at 120.35 124.5)
 		(descr "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm (diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. A borda com entalhe do footprint padrão (Edge.Cuts) passa para Dwgs.User: o contorno fica só na placa (entalhe desenhado por hardware/layout/entalhe_jacks.py). Derivado de Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal: furo 1.3 mm, pad 2.5 mm (anel 0.6 mm, CNC sem metalização).")
@@ -3791,11 +3791,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "25b03fbe-c164-44f1-a501-427856a5a580")
-		(at 207.975 89.515)
+		(at 130.175 115.59 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R2"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "7368f882-c21a-4557-b7e3-c0acd7d1714f")
 			(effects
@@ -3806,7 +3806,7 @@
 			)
 		)
 		(property "Value" "150R"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "e92d2bff-0af4-4837-83f9-e612b9c932fa")
 			(effects
@@ -3817,7 +3817,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "07235236-26bf-495f-8c2f-ed504d28493e")
@@ -3828,7 +3828,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "58f9964b-c01b-47ea-a0e8-c9e7fdeb8bab")
@@ -3839,7 +3839,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "8a9f3714-6c1f-4c2a-b48c-0552c715d75b")
@@ -3936,7 +3936,7 @@
 			(uuid "5765b7be-8dbe-486e-8c9c-1ce7326fb620")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "59b3e065-31b5-4899-88ee-c105a37e15d1")
 			(effects
@@ -3947,7 +3947,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -3957,7 +3957,7 @@
 			(uuid "43ac95bc-8b3c-4e99-b4b2-c1e7225e9013")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -3982,7 +3982,7 @@
 	(footprint "sctr:PinHeader_1x03_P2.54mm_Vertical_CNC"
 		(layer "F.Cu")
 		(uuid "2763ee92-dfec-44fb-9ea3-bac3307e0999")
-		(at 225.885 102.935)
+		(at 145 114.5 180)
 		(descr "Jumpers JP1-JP3. Derivado de Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical: furo 1.0 mm, pad 2.2 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "JP2"
@@ -4186,7 +4186,7 @@
 			)
 		)
 		(pad "1" thru_hole rect
-			(at 0 0)
+			(at 0 0 180)
 			(size 2.2 2.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -4197,7 +4197,7 @@
 			(uuid "d5597e8d-414b-467c-9242-96acf7f982e0")
 		)
 		(pad "2" thru_hole circle
-			(at 0 2.54)
+			(at 0 2.54 180)
 			(size 2.2 2.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -4208,7 +4208,7 @@
 			(uuid "5b51ce97-20ca-4e10-8a61-644f1e2a9544")
 		)
 		(pad "3" thru_hole circle
-			(at 0 5.08)
+			(at 0 5.08 180)
 			(size 2.2 2.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -4234,11 +4234,11 @@
 	(footprint "sctr:C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC"
 		(layer "F.Cu")
 		(uuid "36c91373-4acc-4656-a9b5-1c698bf8be8e")
-		(at 234.995 102.145)
+		(at 130.5 66 90)
 		(descr "KEMET GoldMax C320 (L 5,08 x T 3,18 mm, passo 2,54 mm, terminal 0,51 mm; KEMET_GoldMax300_C0G_KEM_C1049.pdf p.3). Furo 0,8 mm, pad 2,0 mm (CNC).")
 		(tags "capacitor MLCC radial KEMET C320")
 		(property "Reference" "C1"
-			(at 1.27 -3.09 0)
+			(at 1.27 -3.09 90)
 			(layer "F.SilkS")
 			(uuid "adde1006-f202-415d-b627-32e6dafae9d4")
 			(effects
@@ -4249,7 +4249,7 @@
 			)
 		)
 		(property "Value" "4.7nF"
-			(at 1.27 3.09 0)
+			(at 1.27 3.09 90)
 			(layer "F.Fab")
 			(uuid "e8904f14-be6e-47ff-9b7c-9ffd6a95b0fb")
 			(effects
@@ -4260,7 +4260,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/KEMET_GoldMax300_C0G_KEM_C1049.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "06b78fc0-6ab0-4d36-9d3d-b60226b46849")
@@ -4271,7 +4271,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "8032c42a-64a7-423c-bfcf-31ebc5250025")
@@ -4327,7 +4327,7 @@
 			(uuid "f5d79c1e-2f77-4528-9288-565cee723b26")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 1.27 0 0)
+			(at 1.27 0 90)
 			(layer "F.Fab")
 			(uuid "5381ef0e-c3e7-4968-ac71-f513bddc8b7f")
 			(effects
@@ -4338,7 +4338,7 @@
 			)
 		)
 		(pad "1" thru_hole rect
-			(at 0 0)
+			(at 0 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -4348,7 +4348,7 @@
 			(uuid "ec599607-c304-42cb-9a1e-601d6bf9baea")
 		)
 		(pad "2" thru_hole circle
-			(at 2.54 0)
+			(at 2.54 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -4362,11 +4362,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "4c695ed6-59c1-44d9-9287-bc71067273cc")
-		(at 207.975 98.365)
+		(at 127.82 75.6 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R5"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "afcfcdf8-c0fd-4fb1-9a80-a52f6f7431d9")
 			(effects
@@ -4377,7 +4377,7 @@
 			)
 		)
 		(property "Value" "4K7"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "3b0bd6dc-771b-47be-b0e5-de87b92c4087")
 			(effects
@@ -4388,7 +4388,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "d63bce65-4a92-461b-afc2-df8e4f60fa2c")
@@ -4399,7 +4399,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "bd512b63-7b99-4f67-9a8a-1eeae1cc4dcc")
@@ -4410,7 +4410,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "4cee2c7a-63a1-487a-9d12-341973b2bc93")
@@ -4507,7 +4507,7 @@
 			(uuid "049c81de-92f3-4603-b747-81fb86b1a19e")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "0887e5c0-8c26-4106-a00b-9c4106f3f96d")
 			(effects
@@ -4518,7 +4518,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -4528,7 +4528,7 @@
 			(uuid "d371a328-cadb-4ba0-a200-ac6457e91a37")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -4674,7 +4674,7 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "4e1eead3-3e1b-48a8-a096-c01988c04d32")
-		(at 196.575 96.225)
+		(at 145.4 100.6)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D13"
@@ -4950,11 +4950,11 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "5ae45eb7-13ec-469f-9a41-57b4256f08da")
-		(at 196.575 85.575)
+		(at 166.8 80.4 -90)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D7"
-			(at 3.81 -2.12 0)
+			(at 3.81 -2.12 90)
 			(layer "F.SilkS")
 			(uuid "a9ae6a17-47d9-4da1-a839-84bd9c58969e")
 			(effects
@@ -4965,7 +4965,7 @@
 			)
 		)
 		(property "Value" "BAT85S"
-			(at 3.81 2.12 0)
+			(at 3.81 2.12 90)
 			(layer "F.Fab")
 			(uuid "abde9254-0932-49a2-b9dc-548092e24c8d")
 			(effects
@@ -4976,7 +4976,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/BAT85S_Vishay_85513.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "42c6324a-9a80-4b10-a34f-7a9cbb395864")
@@ -4987,7 +4987,7 @@
 			)
 		)
 		(property "Description" "30V 0.2A Schottky barrier single diode, DO-35"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "7fa3f48f-2f16-4e04-ac3d-4d1f6e022372")
@@ -4998,7 +4998,7 @@
 			)
 		)
 		(property "KiLib_Generator" "diode/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "c0cd8e7a-c7f3-4777-832e-7fa9daadf009")
@@ -5155,7 +5155,7 @@
 			(uuid "d64a83ba-2d71-41e7-881a-b6a2ffda0ab2")
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.SilkS")
 			(uuid "83715285-e0c0-40d1-bccc-cd86a27736d3")
 			(effects
@@ -5166,7 +5166,7 @@
 			)
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.Fab")
 			(uuid "7a199341-3ed6-4d52-ab48-365fe7f8b45f")
 			(effects
@@ -5177,7 +5177,7 @@
 			)
 		)
 		(fp_text user "${REFERENCE}"
-			(at 4.11 0 0)
+			(at 4.11 0 90)
 			(layer "F.Fab")
 			(uuid "4bec2b26-b0e0-4d12-982b-4e7de30b2250")
 			(effects
@@ -5188,7 +5188,7 @@
 			)
 		)
 		(pad "1" thru_hole roundrect
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -5200,7 +5200,7 @@
 			(uuid "31dce183-2d9c-4639-bd7c-86e3c1bfe295")
 		)
 		(pad "2" thru_hole circle
-			(at 7.62 0)
+			(at 7.62 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -5226,11 +5226,11 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "5e050058-8111-4617-b2db-3e568e8d6e44")
-		(at 196.575 78.475)
+		(at 143.4 58.38 -90)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D5"
-			(at 3.81 -2.12 0)
+			(at 3.81 -2.12 90)
 			(layer "F.SilkS")
 			(uuid "f10d03cc-0284-45b1-930e-9869157db812")
 			(effects
@@ -5241,7 +5241,7 @@
 			)
 		)
 		(property "Value" "BAT85S"
-			(at 3.81 2.12 0)
+			(at 3.81 2.12 90)
 			(layer "F.Fab")
 			(uuid "2fb546cb-ee02-492a-9009-65f9f273185c")
 			(effects
@@ -5252,7 +5252,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/BAT85S_Vishay_85513.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "59a5c36d-4486-4c3d-9b7e-c996b2f0b760")
@@ -5263,7 +5263,7 @@
 			)
 		)
 		(property "Description" "30V 0.2A Schottky barrier single diode, DO-35"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "42dbc432-9efe-4f7b-818b-b41977d1a7c0")
@@ -5274,7 +5274,7 @@
 			)
 		)
 		(property "KiLib_Generator" "diode/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "feddc8b3-6049-4cf1-bf3c-b6c68d7491e1")
@@ -5431,7 +5431,7 @@
 			(uuid "564a60c1-467e-4211-a5d2-51c216ac6f06")
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.SilkS")
 			(uuid "98aad1f9-788d-4c3e-96c6-91ddd9fed8d4")
 			(effects
@@ -5442,7 +5442,7 @@
 			)
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.Fab")
 			(uuid "aef80209-9206-4221-a3e5-6aa7e91217eb")
 			(effects
@@ -5453,7 +5453,7 @@
 			)
 		)
 		(fp_text user "${REFERENCE}"
-			(at 4.11 0 0)
+			(at 4.11 0 90)
 			(layer "F.Fab")
 			(uuid "d2f80c24-1b66-42e1-a920-1818ea3b4f7c")
 			(effects
@@ -5464,7 +5464,7 @@
 			)
 		)
 		(pad "1" thru_hole roundrect
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -5476,7 +5476,7 @@
 			(uuid "c2859b7c-1848-473c-8fab-30d16864954d")
 		)
 		(pad "2" thru_hole circle
-			(at 7.62 0)
+			(at 7.62 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -5502,11 +5502,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "634801cd-61cf-4ba6-b1f5-f0b4d87bcc49")
-		(at 207.975 95.415)
+		(at 123.2 75.6 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R4"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "73e99b19-0e7a-4976-8c91-ac3a850506b2")
 			(effects
@@ -5517,7 +5517,7 @@
 			)
 		)
 		(property "Value" "4K7"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "2ca21737-5694-44d6-ad9e-2f607c6aff0e")
 			(effects
@@ -5528,7 +5528,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "09423ef8-bc39-498f-b657-1cdc623e0eb7")
@@ -5539,7 +5539,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "28350e69-a00a-43ae-b7b9-bacab7800e77")
@@ -5550,7 +5550,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "2d881d38-1c28-4280-9676-f03b1dcbc1c4")
@@ -5647,7 +5647,7 @@
 			(uuid "059d3f21-934e-46b0-a6ee-6ccfeca04ef9")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "ad8928d8-91e9-40f8-9a30-b0bd89cfa844")
 			(effects
@@ -5658,7 +5658,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -5668,7 +5668,7 @@
 			(uuid "a267d01f-cf95-4ae9-8044-a20517b0a25e")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -5693,11 +5693,11 @@
 	(footprint "sctr:C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC"
 		(layer "F.Cu")
 		(uuid "691976b5-0448-4da4-af52-4991384ba677")
-		(at 234.995 105.155)
+		(at 139.9 66 90)
 		(descr "KEMET GoldMax C320 (L 5,08 x T 3,18 mm, passo 2,54 mm, terminal 0,51 mm; KEMET_GoldMax300_C0G_KEM_C1049.pdf p.3). Furo 0,8 mm, pad 2,0 mm (CNC).")
 		(tags "capacitor MLCC radial KEMET C320")
 		(property "Reference" "C2"
-			(at 1.27 -3.09 0)
+			(at 1.27 -3.09 90)
 			(layer "F.SilkS")
 			(uuid "03eee71a-967e-4a5a-a366-dfea769e1828")
 			(effects
@@ -5708,7 +5708,7 @@
 			)
 		)
 		(property "Value" "4.7nF"
-			(at 1.27 3.09 0)
+			(at 1.27 3.09 90)
 			(layer "F.Fab")
 			(uuid "44e887c9-0fd9-4619-a18b-749cff046fed")
 			(effects
@@ -5719,7 +5719,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/KEMET_GoldMax300_C0G_KEM_C1049.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "a0743d3a-9d7d-4af1-b710-49f6a0c0b48a")
@@ -5730,7 +5730,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "ec6d5b2c-4093-4c8e-b2b2-76bbce3baeec")
@@ -5786,7 +5786,7 @@
 			(uuid "2375077a-0c7f-4dfa-8c9b-0c6bcc207d95")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 1.27 0 0)
+			(at 1.27 0 90)
 			(layer "F.Fab")
 			(uuid "69b5a393-37bb-4b62-b91f-2d786e0b4fb5")
 			(effects
@@ -5797,7 +5797,7 @@
 			)
 		)
 		(pad "1" thru_hole rect
-			(at 0 0)
+			(at 0 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -5807,7 +5807,7 @@
 			(uuid "609eeb02-d09e-4f6c-b389-d4a4881b5dc6")
 		)
 		(pad "2" thru_hole circle
-			(at 2.54 0)
+			(at 2.54 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -5821,11 +5821,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "6cfdac3b-d07d-40ba-9191-ccacdee806b9")
-		(at 207.975 86.565)
+		(at 110.525 115.59 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R1"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "5c29c8e1-3ca3-415e-b462-ac33d99d2395")
 			(effects
@@ -5836,7 +5836,7 @@
 			)
 		)
 		(property "Value" "150R"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "13365fd2-c8d5-42ee-b5b1-dfa410619e4a")
 			(effects
@@ -5847,7 +5847,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "bc9ebd02-1d09-4a89-80e2-daeafbba0365")
@@ -5858,7 +5858,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "6f2deb42-99a0-4873-9b08-370d14f6e0b9")
@@ -5869,7 +5869,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "8eb42616-845d-45aa-abee-09a53117f8b1")
@@ -5966,7 +5966,7 @@
 			(uuid "b08ad1dd-94bd-4769-b5c1-feba99d16565")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "6d847e78-da4e-4d37-ae26-da905fca40d5")
 			(effects
@@ -5977,7 +5977,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -5987,7 +5987,7 @@
 			(uuid "85b5d617-d419-4b2c-afbf-bef9a0e60660")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -6012,7 +6012,7 @@
 	(footprint "sctr:SW_PUSH_6mm_CNC"
 		(layer "F.Cu")
 		(uuid "738ba92b-c64a-4c32-af39-26f8c38f7cd4")
-		(at 248.145 102.665)
+		(at 141 75)
 		(descr "SW1 (botão 6 x 6 mm). Derivado de Button_Switch_THT:SW_PUSH_6mm: furo 1.1 mm, pad 2.3 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "tact sw push 6mm")
 		(property "Reference" "SW1"
@@ -6366,11 +6366,11 @@
 	(footprint "sctr:C_Rect_L4.0mm_W2.5mm_P2.50mm_CNC"
 		(layer "F.Cu")
 		(uuid "74a0c9b5-4f15-4fd8-8f97-66472eb5b995")
-		(at 243.895 108.165)
+		(at 176 85.6 -90)
 		(descr "TDK FG18 (L 4,0 x T 2,5 mm máx., passo 2,5 mm, terminal 0,5 mm; página do produto TDK). Derivado de Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "C Rect series Radial pin pitch 2.50mm length 4mm width 2.5mm Capacitor")
 		(property "Reference" "C11"
-			(at 1.25 -2.5 0)
+			(at 1.25 -2.5 90)
 			(layer "F.SilkS")
 			(uuid "38cf3ea3-939f-4a76-9282-03cbe376161d")
 			(effects
@@ -6381,7 +6381,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 1.25 2.5 0)
+			(at 1.25 2.5 90)
 			(layer "F.Fab")
 			(uuid "3d7ef3c6-2bed-4906-8687-7addaf104db6")
 			(effects
@@ -6392,7 +6392,7 @@
 			)
 		)
 		(property "Datasheet" "https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/catalog"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "50a0b057-a98f-4c90-8a88-367564f58dad")
@@ -6403,7 +6403,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "147a8f4c-1018-48bb-a49d-faa664ca2eed")
@@ -6414,7 +6414,7 @@
 			)
 		)
 		(property "KiLib_Generator" "capacitor/THT/other"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "e299a0da-1d83-497d-895e-f7949298757e")
@@ -6520,7 +6520,7 @@
 			(uuid "f9c3509f-fe65-4b06-ac5f-ba90fb8a91a9")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 1.25 0 0)
+			(at 1.25 0 90)
 			(layer "F.Fab")
 			(uuid "da9b4180-5876-4169-a734-2bc590c7d044")
 			(effects
@@ -6531,7 +6531,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -6541,7 +6541,7 @@
 			(uuid "cfb94360-e67d-4ab7-9657-5a01103f3df2")
 		)
 		(pad "2" thru_hole circle
-			(at 2.5 0)
+			(at 2.5 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -6566,7 +6566,7 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "771b9c1f-67e4-40dd-ae93-6ce8da053e9e")
-		(at 216.795 86.565)
+		(at 133 104.6)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R15"
@@ -6722,7 +6722,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 0)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -6732,7 +6732,7 @@
 			(uuid "d24ff24b-9205-4ce4-a7fc-3758bb31224d")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 0)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -6757,11 +6757,11 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "7f4ee52f-51e6-4afe-85af-276867d3f5c9")
-		(at 196.575 67.825)
+		(at 127.3 66 90)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D2"
-			(at 3.81 -2.12 0)
+			(at 3.81 -2.12 90)
 			(layer "F.SilkS")
 			(uuid "4cfce284-bf09-43ec-a180-8ccddc9227bb")
 			(effects
@@ -6772,7 +6772,7 @@
 			)
 		)
 		(property "Value" "BAT85S"
-			(at 3.81 2.12 0)
+			(at 3.81 2.12 90)
 			(layer "F.Fab")
 			(uuid "ee72eaff-8c77-4d46-a19b-ffb09db6d098")
 			(effects
@@ -6783,7 +6783,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/BAT85S_Vishay_85513.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "303d1f82-dc01-4c6f-8045-26b44becf730")
@@ -6794,7 +6794,7 @@
 			)
 		)
 		(property "Description" "30V 0.2A Schottky barrier single diode, DO-35"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "75d62415-3a8d-4f5a-ba3b-d4e957e4af45")
@@ -6805,7 +6805,7 @@
 			)
 		)
 		(property "KiLib_Generator" "diode/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "cd0e8f61-7bf9-4100-a262-8153526ef405")
@@ -6962,7 +6962,7 @@
 			(uuid "5443f987-16c8-4ed4-848f-28d0ffca0f95")
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.SilkS")
 			(uuid "d6cdbda4-4ae4-49ae-93c2-217669fa91db")
 			(effects
@@ -6973,7 +6973,7 @@
 			)
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.Fab")
 			(uuid "dcb5cba8-cc77-4bbc-9d46-5c06effc0546")
 			(effects
@@ -6984,7 +6984,7 @@
 			)
 		)
 		(fp_text user "${REFERENCE}"
-			(at 4.11 0 0)
+			(at 4.11 0 90)
 			(layer "F.Fab")
 			(uuid "67ea0ed4-1cec-4bdb-803b-0ce8e0b24a6e")
 			(effects
@@ -6995,7 +6995,7 @@
 			)
 		)
 		(pad "1" thru_hole roundrect
-			(at 0 0)
+			(at 0 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -7007,7 +7007,7 @@
 			(uuid "9b0f2671-0fcc-4688-88c5-1e5f99a502ee")
 		)
 		(pad "2" thru_hole circle
-			(at 7.62 0)
+			(at 7.62 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -7033,7 +7033,7 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "86b618a7-3030-49a9-8ee8-a9ba0e627cfe")
-		(at 216.795 89.515)
+		(at 155.4 100.8)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R16"
@@ -7189,7 +7189,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 0)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -7199,7 +7199,7 @@
 			(uuid "fc85e48c-af4d-4498-b09d-790934fd5b27")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 0)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -7224,7 +7224,7 @@
 	(footprint "sctr:C_Radial_D6.3mm_H11.0mm_P2.50mm_CNC"
 		(layer "F.Cu")
 		(uuid "8deb1ad4-d3dc-4220-b877-445b03856a24")
-		(at 255.505 66.425)
+		(at 138.2 98.6)
 		(descr "C8 eletrolítico bipolar 22 uF/50 V. Derivado de Capacitor_THT:C_Radial_D6.3mm_H11.0mm_P2.50mm: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "C Radial series Radial pin pitch 2.50mm diameter 6.3mm height 11mm Non-Polar Electrolytic Capacitor")
 		(property "Reference" "C8"
@@ -7375,11 +7375,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "90d1667b-9587-40cf-8b33-f2d092fbe319")
-		(at 212.385 98.365)
+		(at 168.4 96 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R13"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "8246241e-5029-4bfc-92c8-4c9bbd0421fc")
 			(effects
@@ -7390,7 +7390,7 @@
 			)
 		)
 		(property "Value" "10K"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "81805b43-3338-4c70-a83b-fcfe939ced41")
 			(effects
@@ -7401,7 +7401,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "93efe403-c23f-42ad-8a78-72fb76ebdc85")
@@ -7412,7 +7412,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "e172d939-c7c9-4aba-b7d4-61df7cad20da")
@@ -7423,7 +7423,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "ff5d4f7b-3f1c-4e56-a967-29a10a76a84a")
@@ -7520,7 +7520,7 @@
 			(uuid "5ed14b87-65f9-427e-ba16-4dc5ecf6cba0")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "a3b3e376-5e18-42e6-91db-8a611aaf56c3")
 			(effects
@@ -7531,7 +7531,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -7541,7 +7541,7 @@
 			(uuid "fbd1d41e-0741-49c2-8199-12092ba6db39")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -7566,7 +7566,7 @@
 	(footprint "TestPoint:TestPoint_Loop_D3.80mm_Drill2.0mm"
 		(layer "F.Cu")
 		(uuid "9af2e507-106e-43fa-82e5-d0a8f2411c04")
-		(at 255.655 79.755)
+		(at 133.6 99.8)
 		(descr "wire loop as test point, loop diameter 3.8mm, hole diameter 2.0mm")
 		(tags "test point wire loop bead")
 		(property "Reference" "TP1"
@@ -7729,7 +7729,7 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "9bcbb71b-d259-49f0-9a3c-0233a5768753")
-		(at 212.385 95.415)
+		(at 144.2 97.2)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R12"
@@ -7920,7 +7920,7 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "9bccee86-4ad6-4948-a91c-52d05bcae9fd")
-		(at 196.575 89.125)
+		(at 165.38 92.6)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D8"
@@ -8196,7 +8196,7 @@
 	(footprint "sctr:DIP-8_W7.62mm_CNC"
 		(layer "F.Cu")
 		(uuid "9db4ecdd-9081-4520-b80a-e8ef837af6d2")
-		(at 257.055 73.71)
+		(at 106 88)
 		(descr "U1 MCP6002-I/P (PDIP-8). Derivado de Package_DIP:DIP-8_W7.62mm: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "THT DIP DIL PDIP 2.54mm 7.62mm 300mil")
 		(property "Reference" "U1"
@@ -8517,7 +8517,7 @@
 	(footprint "sctr:Relay_SPST_Metaltex_SH_SIL_CNC"
 		(layer "F.Cu")
 		(uuid "a264aa31-bbba-4f65-b928-5eaf81a652ac")
-		(at 193.72 51.4)
+		(at 158.6 92 180)
 		(descr "Relé reed Metaltex SH1NAC-5V (SIP 20 x 5 mm, pinos 1/3/5/7 a 5,08 mm; Metaltex_SH_rele_reed.pdf). Furo 0,8 mm, pad 2,0 mm (anel 0,6 mm, CNC).")
 		(tags "relay reed SIL Metaltex SH")
 		(property "Reference" "K1"
@@ -8631,7 +8631,7 @@
 			)
 		)
 		(pad "1" thru_hole rect
-			(at 0 0)
+			(at 0 0 180)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -8641,7 +8641,7 @@
 			(uuid "ec94745e-f58c-4da6-9efd-d47b78a63873")
 		)
 		(pad "3" thru_hole circle
-			(at 5.08 0)
+			(at 5.08 0 180)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -8651,7 +8651,7 @@
 			(uuid "b2b96287-6642-4b32-beed-8573a80fa691")
 		)
 		(pad "5" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 180)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -8661,7 +8661,7 @@
 			(uuid "ef97ed18-393d-4718-ac07-69e025e0c9a9")
 		)
 		(pad "7" thru_hole circle
-			(at 15.24 0)
+			(at 15.24 0 180)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -8675,7 +8675,7 @@
 	(footprint "sctr:TO-92_Inline_Wide_CNC"
 		(layer "F.Cu")
 		(uuid "a68b2d42-74f3-4db9-9704-b3a7e7905aef")
-		(at 223.345 70.145)
+		(at 133.8 89.6)
 		(descr "Q1 2N3904 (TO-92, terminais abertos a 2,54 mm). Derivado de Package_TO_SOT_THT:TO-92_Inline_Wide: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "to-92 sc-43 sc-43a sot54 PA33 transistor")
 		(property "Reference" "Q1"
@@ -8924,7 +8924,7 @@
 	(footprint "sctr:C_Rect_L5.5mm_W3.5mm_P2.50mm_TDK_FG16_CNC"
 		(layer "F.Cu")
 		(uuid "af5f848e-824d-475f-ad6f-32daa2569cec")
-		(at 237.85 50.2)
+		(at 171 81)
 		(descr "TDK FG16 (L 5,5 x T 3,5 mm máx., passo 2,5 mm, terminal 0,5 mm; página do produto TDK FG16X7R1E106KRT06). Furo 0,8 mm, pad 2,0 mm (CNC).")
 		(tags "capacitor MLCC radial TDK FG16")
 		(property "Reference" "C10"
@@ -9052,11 +9052,11 @@
 	(footprint "sctr:C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC"
 		(layer "F.Cu")
 		(uuid "b46599f4-415f-42f9-b968-8faebc59c6cc")
-		(at 234.995 108.165)
+		(at 149.3 66 90)
 		(descr "KEMET GoldMax C320 (L 5,08 x T 3,18 mm, passo 2,54 mm, terminal 0,51 mm; KEMET_GoldMax300_C0G_KEM_C1049.pdf p.3). Furo 0,8 mm, pad 2,0 mm (CNC).")
 		(tags "capacitor MLCC radial KEMET C320")
 		(property "Reference" "C3"
-			(at 1.27 -3.09 0)
+			(at 1.27 -3.09 90)
 			(layer "F.SilkS")
 			(uuid "d5f2d170-49e0-457f-ba67-1282b28d8179")
 			(effects
@@ -9067,7 +9067,7 @@
 			)
 		)
 		(property "Value" "4.7nF"
-			(at 1.27 3.09 0)
+			(at 1.27 3.09 90)
 			(layer "F.Fab")
 			(uuid "332c79fb-faf1-41b8-abfe-51038e4d851e")
 			(effects
@@ -9078,7 +9078,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/KEMET_GoldMax300_C0G_KEM_C1049.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "2d30155b-b144-4cdb-9731-6c151cd184e0")
@@ -9089,7 +9089,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "d9bc37ca-0c51-463b-86f9-0aec7b4cc63b")
@@ -9145,7 +9145,7 @@
 			(uuid "8b8953b5-422d-4819-8dcd-26e379b86cf5")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 1.27 0 0)
+			(at 1.27 0 90)
 			(layer "F.Fab")
 			(uuid "ad08d401-59ce-4722-8b55-9322c06488a4")
 			(effects
@@ -9156,7 +9156,7 @@
 			)
 		)
 		(pad "1" thru_hole rect
-			(at 0 0)
+			(at 0 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -9166,7 +9166,7 @@
 			(uuid "b892904f-d3d5-41a9-83d8-476b0d6a5c87")
 		)
 		(pad "2" thru_hole circle
-			(at 2.54 0)
+			(at 2.54 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -9301,11 +9301,11 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "bd94b4a1-439c-40b7-b6cf-1f90252bd69f")
-		(at 196.575 71.375)
+		(at 134 58.38 -90)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D3"
-			(at 3.81 -2.12 0)
+			(at 3.81 -2.12 90)
 			(layer "F.SilkS")
 			(uuid "096a5e96-d617-46e9-a723-acda3b71142b")
 			(effects
@@ -9316,7 +9316,7 @@
 			)
 		)
 		(property "Value" "BAT85S"
-			(at 3.81 2.12 0)
+			(at 3.81 2.12 90)
 			(layer "F.Fab")
 			(uuid "7dedad5f-bfdf-4429-bf80-1eb7302e7f18")
 			(effects
@@ -9327,7 +9327,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/BAT85S_Vishay_85513.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f45df554-b3bb-42b7-adc6-0c91d476ec89")
@@ -9338,7 +9338,7 @@
 			)
 		)
 		(property "Description" "30V 0.2A Schottky barrier single diode, DO-35"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "6e1a5aa5-7f7b-4f60-b6f5-957e380e1a39")
@@ -9349,7 +9349,7 @@
 			)
 		)
 		(property "KiLib_Generator" "diode/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "49358533-4600-4538-ae44-eab7ca654c4d")
@@ -9506,7 +9506,7 @@
 			(uuid "15ffdb1b-7c9d-4970-a25e-60c12ceb6d72")
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.SilkS")
 			(uuid "8f6a3cb0-e840-4f2d-a901-b95763140323")
 			(effects
@@ -9517,7 +9517,7 @@
 			)
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.Fab")
 			(uuid "bf616015-95f5-4418-8265-c16129298e44")
 			(effects
@@ -9528,7 +9528,7 @@
 			)
 		)
 		(fp_text user "${REFERENCE}"
-			(at 4.11 0 0)
+			(at 4.11 0 90)
 			(layer "F.Fab")
 			(uuid "cd1ae071-47a2-45ef-93ff-04962e301f51")
 			(effects
@@ -9539,7 +9539,7 @@
 			)
 		)
 		(pad "1" thru_hole roundrect
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -9551,7 +9551,7 @@
 			(uuid "bba48699-5bf7-45c5-b444-231bef80cbbd")
 		)
 		(pad "2" thru_hole circle
-			(at 7.62 0)
+			(at 7.62 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -9577,11 +9577,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "bf86d4bb-41e4-4a58-826f-ec384e570374")
-		(at 212.385 101.315)
+		(at 137.6 75.4 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R14"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "8bbbc3e9-b675-44fc-8695-93ed1475f553")
 			(effects
@@ -9592,7 +9592,7 @@
 			)
 		)
 		(property "Value" "4K7"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "3663c0d3-5c67-484a-9a3a-c5990721593a")
 			(effects
@@ -9603,7 +9603,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "eb69f52c-cc89-4887-bd19-4c4c833917b5")
@@ -9614,7 +9614,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "6fae6253-3fe4-44b8-80b2-59a5d0fe78fb")
@@ -9625,7 +9625,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "51c44b9e-5a90-40c3-acba-7c5e41aa3c0e")
@@ -9722,7 +9722,7 @@
 			(uuid "254b3790-b6ed-42ef-819e-351f7ab97181")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "ba6707fc-9a42-405c-9b2d-6db9eef4f24f")
 			(effects
@@ -9733,7 +9733,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -9743,7 +9743,7 @@
 			(uuid "871d09ef-b407-4219-9c77-44db479fb549")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -9768,11 +9768,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "c048a5d2-ba29-4f74-820a-6b0e09524ff9")
-		(at 212.385 89.515)
+		(at 102 97 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R8"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "e4d116c8-4e5a-4a13-81e4-a0909a742054")
 			(effects
@@ -9783,7 +9783,7 @@
 			)
 		)
 		(property "Value" "10K"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "cb9fcd05-36f7-41d3-a2d9-5781192288e4")
 			(effects
@@ -9794,7 +9794,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "f6c7b171-2790-48b8-8ef2-4b262f0ae523")
@@ -9805,7 +9805,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "ab360ef7-fc96-42de-9659-7e1b01335e74")
@@ -9816,7 +9816,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "449e7142-51b2-4420-b3f8-957af9fc27b7")
@@ -9913,7 +9913,7 @@
 			(uuid "2233bc8e-0ccc-4b9b-8cca-d53fa6bb3872")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "271b3744-9010-447a-ba15-ed1a7664d72d")
 			(effects
@@ -9924,7 +9924,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -9934,7 +9934,7 @@
 			(uuid "9144bb1c-8b78-40a1-8c88-249e6ac01cb8")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -9957,7 +9957,7 @@
 		)
 	)
 	(footprint "sctr:WeAct_ESP32-C6-Mini"
-		(layer "F.Cu")
+		(locked yes)		(locked yes)		(locked yes)		(layer "F.Cu")
 		(uuid "c1936d43-187a-404e-9aa9-178ea33167ba")
 		(at 125.2835 70.865 180)
 		(descr "WeAct Studio ESP32-C6-Mini sobre 2 barras fêmea 1x15 (passo 2,54 mm, filas a 17,73 mm pelo 3D.step). Pads com anel de 0,6 mm para placa sem metalização. Área sem cobre sob a antena (3,94 mm + 0,5 mm de margem).")
@@ -10042,15 +10042,26 @@
 			(uuid "d694e3b9-983c-4b24-be59-e5da135d377d")
 		)
 		(fp_rect
-			(start -37.71 -1.8835)
-			(end 8.277 19.6135)
+			(start -37.08 -1.52)
+			(end 1.52 1.52)
 			(stroke
 				(width 0.05)
 				(type solid)
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "74c63c53-1406-4b36-8df2-11ab4c6124ff")
+			(uuid "03aa94ad-0388-5844-9016-a7d646cfb18a")
+		)
+		(fp_rect
+			(start -37.08 16.21)
+			(end 1.52 19.25)
+			(stroke
+				(width 0.05)
+				(type solid)
+			)
+			(fill no)
+			(layer "F.CrtYd")
+			(uuid "fda61b46-a472-5d48-9efc-4ede40bbaff3")
 		)
 		(fp_line
 			(start 3.887 -1.4335)
@@ -10802,7 +10813,7 @@
 	(footprint "sctr:PinHeader_1x03_P2.54mm_Vertical_CNC"
 		(layer "F.Cu")
 		(uuid "c2ab91ae-601f-42ea-a709-adf4173c96cc")
-		(at 222.5 119)
+		(at 125.35 114.5 180)
 		(descr "Jumpers JP1-JP3. Derivado de Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical: furo 1.0 mm, pad 2.2 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Through hole pin header THT 1x03 2.54mm single row")
 		(property "Reference" "JP1"
@@ -11006,7 +11017,7 @@
 			)
 		)
 		(pad "1" thru_hole rect
-			(at 0 0)
+			(at 0 0 180)
 			(size 2.2 2.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -11017,7 +11028,7 @@
 			(uuid "cd682fce-274c-4538-899a-b8bb6f6e3291")
 		)
 		(pad "2" thru_hole circle
-			(at 0 2.54)
+			(at 0 2.54 180)
 			(size 2.2 2.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -11028,7 +11039,7 @@
 			(uuid "cb21211d-bd43-45c9-aa2f-b5ed55e460a4")
 		)
 		(pad "3" thru_hole circle
-			(at 0 5.08)
+			(at 0 5.08 180)
 			(size 2.2 2.2)
 			(drill 1)
 			(layers "*.Cu" "*.Mask")
@@ -11175,11 +11186,11 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "cadf5c69-900a-4df9-aa99-747b3a330928")
-		(at 196.575 74.925)
+		(at 136.7 66 90)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D4"
-			(at 3.81 -2.12 0)
+			(at 3.81 -2.12 90)
 			(layer "F.SilkS")
 			(uuid "0aad9da7-ecdc-4485-8c91-de83504a28d8")
 			(effects
@@ -11190,7 +11201,7 @@
 			)
 		)
 		(property "Value" "BAT85S"
-			(at 3.81 2.12 0)
+			(at 3.81 2.12 90)
 			(layer "F.Fab")
 			(uuid "e85831a3-8ba8-4088-99a5-33846278b67e")
 			(effects
@@ -11201,7 +11212,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/BAT85S_Vishay_85513.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "d329a9a1-55dc-4e8c-bd45-cd2361791163")
@@ -11212,7 +11223,7 @@
 			)
 		)
 		(property "Description" "30V 0.2A Schottky barrier single diode, DO-35"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "163af12a-d715-4e78-bd13-8325cee45803")
@@ -11223,7 +11234,7 @@
 			)
 		)
 		(property "KiLib_Generator" "diode/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "7a562b93-f232-471b-b47d-fdf8a04f48e7")
@@ -11380,7 +11391,7 @@
 			(uuid "0dda4505-5d05-4415-aa05-7fc34669fc90")
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.SilkS")
 			(uuid "0856a440-9938-4a00-91b6-1eb75ae358fa")
 			(effects
@@ -11391,7 +11402,7 @@
 			)
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.Fab")
 			(uuid "dea0e506-3fe0-4b5d-8937-f83284756f93")
 			(effects
@@ -11402,7 +11413,7 @@
 			)
 		)
 		(fp_text user "${REFERENCE}"
-			(at 4.11 0 0)
+			(at 4.11 0 90)
 			(layer "F.Fab")
 			(uuid "b33491b8-4aec-4c1c-b073-b089b8b413be")
 			(effects
@@ -11413,7 +11424,7 @@
 			)
 		)
 		(pad "1" thru_hole roundrect
-			(at 0 0)
+			(at 0 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -11425,7 +11436,7 @@
 			(uuid "a4196a17-39c1-4198-af27-f22aecf635d6")
 		)
 		(pad "2" thru_hole circle
-			(at 7.62 0)
+			(at 7.62 0 90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -11451,11 +11462,11 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "d0f06c23-85f4-40c4-a586-7ec78fbb6e05")
-		(at 196.575 64.275)
+		(at 124.6 58.38 -90)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D1"
-			(at 3.81 -2.12 0)
+			(at 3.81 -2.12 90)
 			(layer "F.SilkS")
 			(uuid "8fc01afc-7d09-4956-8133-b3d4945d5e0a")
 			(effects
@@ -11466,7 +11477,7 @@
 			)
 		)
 		(property "Value" "BAT85S"
-			(at 3.81 2.12 0)
+			(at 3.81 2.12 90)
 			(layer "F.Fab")
 			(uuid "1bf3c4ac-0fbc-4af2-94cd-2c97fdc740a2")
 			(effects
@@ -11477,7 +11488,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/BAT85S_Vishay_85513.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "9bfbf42e-2cea-4231-8818-98f7af546f1d")
@@ -11488,7 +11499,7 @@
 			)
 		)
 		(property "Description" "30V 0.2A Schottky barrier single diode, DO-35"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "59fe6df6-d6da-4849-bed5-f9f9a1547b0c")
@@ -11499,7 +11510,7 @@
 			)
 		)
 		(property "KiLib_Generator" "diode/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "1bcaed9c-29a3-41d7-9c03-fd273ecf94de")
@@ -11656,7 +11667,7 @@
 			(uuid "489c073e-d29a-4828-bccf-e543ad72d952")
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.SilkS")
 			(uuid "b09171da-bf77-40fb-879c-96d777a4ca67")
 			(effects
@@ -11667,7 +11678,7 @@
 			)
 		)
 		(fp_text user "K"
-			(at 0 -1.8 0)
+			(at 0 -1.8 90)
 			(layer "F.Fab")
 			(uuid "dbbe907d-766f-4ef7-975a-b3ce19564c9e")
 			(effects
@@ -11678,7 +11689,7 @@
 			)
 		)
 		(fp_text user "${REFERENCE}"
-			(at 4.11 0 0)
+			(at 4.11 0 90)
 			(layer "F.Fab")
 			(uuid "1f5b1db0-9cff-49b2-9f24-69b178c1c7ba")
 			(effects
@@ -11689,7 +11700,7 @@
 			)
 		)
 		(pad "1" thru_hole roundrect
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -11701,7 +11712,7 @@
 			(uuid "4eeafac2-a3dd-4044-b5e8-24183441692c")
 		)
 		(pad "2" thru_hole circle
-			(at 7.62 0)
+			(at 7.62 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -11727,11 +11738,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "e9c3e0ee-87c0-40c1-a077-f69a302e5572")
-		(at 216.795 92.465)
+		(at 162.6 83 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R17"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "8c6c514c-085e-4abc-a681-0e3f7c598c0b")
 			(effects
@@ -11742,7 +11753,7 @@
 			)
 		)
 		(property "Value" "10K"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "6bbb4815-27bf-48b2-929b-01f1d7882195")
 			(effects
@@ -11753,7 +11764,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "c92f2962-c718-4cc1-b2cb-023e86eff910")
@@ -11764,7 +11775,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "0f10f76e-d774-42b2-a303-83004a54ff51")
@@ -11775,7 +11786,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "cab2e0af-9936-49f8-8189-beb178f2194e")
@@ -11872,7 +11883,7 @@
 			(uuid "9c2dcbe2-8117-49c6-ac63-5e10395bfac9")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "15ed1f44-47dc-4a2e-be4c-2227e4103ef4")
 			(effects
@@ -11883,7 +11894,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -11893,7 +11904,7 @@
 			(uuid "ff2ce394-9962-4402-bfb5-6699cb81b602")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -11918,11 +11929,11 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "ea750843-3879-4228-9fee-35e66a580512")
-		(at 207.975 101.315)
+		(at 131 75.6 -90)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R6"
-			(at 5.08 -2.37 0)
+			(at 5.08 -2.37 90)
 			(layer "F.SilkS")
 			(uuid "0479e0d8-8808-4f1d-a95a-91ee53699743")
 			(effects
@@ -11933,7 +11944,7 @@
 			)
 		)
 		(property "Value" "4K7"
-			(at 5.08 2.37 0)
+			(at 5.08 2.37 90)
 			(layer "F.Fab")
 			(uuid "646cc6b1-d8ea-4307-8511-6a0f7668a277")
 			(effects
@@ -11944,7 +11955,7 @@
 			)
 		)
 		(property "Datasheet" "${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "554ad387-4438-4c0b-8f78-1ad8b6a64f9e")
@@ -11955,7 +11966,7 @@
 			)
 		)
 		(property "Description" "Resistor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "4b8f1147-bf5b-430b-b076-b1750a0f0441")
@@ -11966,7 +11977,7 @@
 			)
 		)
 		(property "KiLib_Generator" "resistor/THT"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "86ecc6b1-fdfd-4abf-8ba7-bf5b62042336")
@@ -12063,7 +12074,7 @@
 			(uuid "74ceaa7b-04b6-4f16-8be7-279fe57b3f05")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 5.08 0 0)
+			(at 5.08 0 90)
 			(layer "F.Fab")
 			(uuid "0fd8a339-a536-4b9b-93a2-861facb5175c")
 			(effects
@@ -12074,7 +12085,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -12084,7 +12095,7 @@
 			(uuid "3e067d4e-b420-4448-b6b5-421e8b9af80b")
 		)
 		(pad "2" thru_hole circle
-			(at 10.16 0)
+			(at 10.16 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -12109,7 +12120,7 @@
 	(footprint "sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "f09a19fc-eea1-4b0d-adda-cc4d57e69448")
-		(at 210.075 72.715)
+		(at 155 87.4 180)
 		(descr "BAT85S e 1N4148 (DO-35). Derivado de Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Diode DO-35_SOD27 series Axial Horizontal pin pitch 7.62mm  length 4mm diameter 2mm")
 		(property "Reference" "D14"
@@ -12347,7 +12358,7 @@
 			)
 		)
 		(pad "1" thru_hole roundrect
-			(at 0 0)
+			(at 0 0 180)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -12359,7 +12370,7 @@
 			(uuid "5af4bb21-623b-438a-b634-e165297b2ba8")
 		)
 		(pad "2" thru_hole circle
-			(at 7.62 0)
+			(at 7.62 0 180)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -12385,11 +12396,11 @@
 	(footprint "sctr:C_Rect_L4.0mm_W2.5mm_P2.50mm_CNC"
 		(layer "F.Cu")
 		(uuid "f48b6c3a-2ea7-45b7-b733-55ca18015869")
-		(at 239.445 108.165)
+		(at 117 88 -90)
 		(descr "TDK FG18 (L 4,0 x T 2,5 mm máx., passo 2,5 mm, terminal 0,5 mm; página do produto TDK). Derivado de Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "C Rect series Radial pin pitch 2.50mm length 4mm width 2.5mm Capacitor")
 		(property "Reference" "C6"
-			(at 1.25 -2.5 0)
+			(at 1.25 -2.5 90)
 			(layer "F.SilkS")
 			(uuid "67dbfc30-12e9-4dff-ae6d-07200337b77f")
 			(effects
@@ -12400,7 +12411,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 1.25 2.5 0)
+			(at 1.25 2.5 90)
 			(layer "F.Fab")
 			(uuid "3c855092-8759-407e-b82f-3fd8abd8d0b4")
 			(effects
@@ -12411,7 +12422,7 @@
 			)
 		)
 		(property "Datasheet" "https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/catalog"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "90df5765-463e-474f-926c-b7490bebf0a7")
@@ -12422,7 +12433,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "18bac74a-f6e6-4a80-84ce-8d7d5f216826")
@@ -12433,7 +12444,7 @@
 			)
 		)
 		(property "KiLib_Generator" "capacitor/THT/other"
-			(at 0 0 0)
+			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
 			(uuid "83755608-0258-4a19-b961-77d710692200")
@@ -12539,7 +12550,7 @@
 			(uuid "0e59bfda-6e8c-4373-b279-462244edeb36")
 		)
 		(fp_text user "${REFERENCE}"
-			(at 1.25 0 0)
+			(at 1.25 0 90)
 			(layer "F.Fab")
 			(uuid "1843b7c2-23f4-4dd4-a366-9d437ccbe278")
 			(effects
@@ -12550,7 +12561,7 @@
 			)
 		)
 		(pad "1" thru_hole circle
-			(at 0 0)
+			(at 0 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -12560,7 +12571,7 @@
 			(uuid "2fad7be7-1de0-4939-b6b0-ab27835c1ef8")
 		)
 		(pad "2" thru_hole circle
-			(at 2.5 0)
+			(at 2.5 0 -90)
 			(size 2 2)
 			(drill 0.8)
 			(layers "*.Cu" "*.Mask")
@@ -12585,7 +12596,7 @@
 	(footprint "sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC"
 		(layer "F.Cu")
 		(uuid "faaf659b-df95-46ec-b0e7-8c4edc65645d")
-		(at 212.385 92.465)
+		(at 106 84)
 		(descr "Resistores Yageo MFR-25 (L 6,3 x D 2,4 mm, terminal 0,55 mm; Yageo_MFR.pdf p.3). Derivado de Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "Resistor Axial_DIN0207 series Axial Horizontal pin pitch 10.16mm 0.25W = 1/4W length 6.3mm diameter 2.5mm")
 		(property "Reference" "R9"
@@ -12776,7 +12787,7 @@
 	(footprint "sctr:C_Rect_L4.0mm_W2.5mm_P2.50mm_CNC"
 		(layer "F.Cu")
 		(uuid "facb1c98-5e01-478f-b1a7-67a245594a13")
-		(at 239.445 105.155)
+		(at 106 99.5)
 		(descr "TDK FG18 (L 4,0 x T 2,5 mm máx., passo 2,5 mm, terminal 0,5 mm; página do produto TDK). Derivado de Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm: furo 0.8 mm, pad 2.0 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "C Rect series Radial pin pitch 2.50mm length 4mm width 2.5mm Capacitor")
 		(property "Reference" "C5"
@@ -12976,7 +12987,7 @@
 	(footprint "sctr:C_Rect_L5.5mm_W3.5mm_P2.50mm_TDK_FG16_CNC"
 		(layer "F.Cu")
 		(uuid "feede1b4-9a46-4593-9d13-ad0e88a9a5fa")
-		(at 239.445 102.145)
+		(at 108.5 104)
 		(descr "TDK FG16 (L 5,5 x T 3,5 mm máx., passo 2,5 mm, terminal 0,5 mm; página do produto TDK FG16X7R1E106KRT06). Furo 0,8 mm, pad 2,0 mm (CNC).")
 		(tags "capacitor MLCC radial TDK FG16")
 		(property "Reference" "C4"
