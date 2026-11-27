@@ -69,4 +69,4 @@ Mudanças de circuito: no KiCad e no `circuito.py`, conferidas com `compara_netl
 
 ## Números do esquemático
 
-- 52 componentes (sem contar PWR_FLAG), 24 redes.
+- 54 componentes (sem contar PWR_FLAG), 27 redes.

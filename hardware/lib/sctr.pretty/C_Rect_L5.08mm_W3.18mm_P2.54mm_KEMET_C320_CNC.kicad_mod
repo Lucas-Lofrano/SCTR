@@ -1,0 +1,93 @@
+(footprint "C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC"
+	(version 20260206)
+	(generator "sctr_gera_pecas")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "KEMET GoldMax C320 (L 5,08 x T 3,18 mm, passo 2,54 mm, terminal 0,51 mm; KEMET_GoldMax300_C0G_KEM_C1049.pdf p.3). Furo 0,8 mm, pad 2,0 mm (CNC).")
+	(tags "capacitor MLCC radial KEMET C320")
+	(property "Reference" "REF**"
+		(at 1.27 -3.09 0)
+		(layer "F.SilkS")
+		(uuid "ea590c82-9e5f-511b-800a-c4185dc1bcae")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC"
+		(at 1.27 3.09 0)
+		(layer "F.Fab")
+		(uuid "6d52cc48-8c40-5568-b717-d369d4d7f63a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_rect
+		(start -1.27 -1.59)
+		(end 3.81 1.59)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "140c59a0-30a4-58d1-a90c-d941c21260b9")
+	)
+	(fp_rect
+		(start -1.39 -1.71)
+		(end 3.93 1.71)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "db1aebf7-a8c4-56bd-a519-18dcbf222ecb")
+	)
+	(fp_rect
+		(start -1.52 -1.84)
+		(end 4.06 1.84)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "e66612c5-8b7d-5103-84cd-876517a19ba9")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 1.27 0 0)
+		(layer "F.Fab")
+		(uuid "9e2bebe0-31ef-5780-84b6-ca5c1ca59b1f")
+		(effects
+			(font
+				(size 0.6 0.6)
+				(thickness 0.09)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 2 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "9fec73b1-d3ec-5a04-b208-75b5d9d5fa10")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 2 2)
+		(drill 0.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "e74f9eed-1148-5124-9296-c5d34b692c3b")
+	)
+	(embedded_fonts no)
+)

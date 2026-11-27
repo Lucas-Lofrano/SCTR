@@ -16,9 +16,11 @@ NOMES_PINO = {
     "Diode:1N5819": {"1": "K", "2": "A"},
     "Device:D_Zener": {"1": "K", "2": "A"},
     "Device:C_Polarized": {"1": "+", "2": "−"},
-    "Amplifier_Operational:MCP6002-xSN": {"1": "OUT A", "2": "−IN A", "3": "+IN A", "4": "V−",
-                                          "5": "+IN B", "6": "−IN B", "7": "OUT B", "8": "V+"},
-    "74xGxx:74LVC1G66": {"1": "A", "2": "B", "3": "GND", "4": "C, controle", "5": "VCC"},
+    "Diode:1N4148": {"1": "K", "2": "A"},
+    "Amplifier_Operational:MCP6002-xP": {"1": "OUT A", "2": "−IN A", "3": "+IN A", "4": "V−",
+                                         "5": "+IN B", "6": "−IN B", "7": "OUT B", "8": "V+"},
+    "Relay:SILxx-1Axx-71x": {"1": "contato", "7": "contato", "3": "bobina", "5": "bobina"},
+    "Transistor_BJT:2N3904": {"1": "E", "2": "B", "3": "C"},
     "sctr:WeAct_ESP32-C6-Mini": PINOS_WEACT,
 }
 
@@ -48,14 +50,20 @@ JP1.3 ── BUS_TESTE                 ├── D1 BAT85S: A em ADC_A, K em +3.
 """,
     "04_gerador_degrau": r"""
 TP1 (GEN) ── GEN_IN ── R15 1K ── GEN_R ── C8 22u NP ── GEN_X ─┬── R12 10K ── GEN_M ── R16 1K ──┬── GEN_B
-                                                             ├── U2 A (1)          U2 B (2) ───┤
+                                                             ├── K1 contato (1)  K1 contato (7)┤
                                                              ├── D12: A em GEN_X, K em +3.3VA ├── R13 10K ── VMID
                                                              └── D13: K em GEN_X, A em GND    ├── D7: A em GEN_B, K em +3.3VA
                                                                                               ├── D8: K em GEN_B, A em GND
                                                                                               └── R17 10K ── GEN_BUF_IN ── U1B +IN (5)
 
 U1B: OUT (7) ligado a −IN (6) → BUS_TESTE (label) ── TP3
-U2: GND (3) = GND ; VCC (5) = +3.3VA, com C9 100nF até GND ; C (4) = DEGRAU (label) ── R14 4K7 ── GND
+DEGRAU (label) ─┬── R14 4K7 ── GND
+                └── R21 1K2 ── Q1_B ── Q1 base (2) ; Q1 emissor (1) = GND
++5V ─┬── K1 bobina (3)
+     └── D14 1N4148 K (1)
+BOBINA ─┬── K1 bobina (5)
+        ├── D14 1N4148 A (2)
+        └── Q1 coletor (3)
 SW1: pino 1 = BOTAO (label) ; pino 2 = GND
 Garra de terra do gerador: em um GND exposto da placa (sem ponto dedicado)
 """,
@@ -65,7 +73,7 @@ U3 (WeAct) lado esquerdo                         U3 (WeAct) lado direito
  2 IO1      ── ADC_B                              17-21 IO22..IO18: X
  3 IO2      ── ADC_C                              22 RX/IO17, 23 TX/IO16: X
  4-7 IO3..IO6: X                                  24-27 IO15, IO14, IO13, IO12: X
- 8 IO7      ── BOTAO                              28 5V: X
+ 8 IO7      ── BOTAO                              28 5V       ── +5V (bobina do K1)
  9 IO8, 10 IO9, 11 CHIP_PU: X                     29, 30 GND  ── GND
 12, 13 3V3  ── +3V3
 14, 15 GND  ── GND
@@ -82,7 +90,7 @@ OBJETIVOS = {
                  "jumper SCT/barramento → RC 4,7 kΩ + 4,7 nF → pino do ADC, com grampeamento "
                  "BAT85S. Requisitos: RI-01, RI-02, RR-04, RS-02, RS-05, RA-05.",
     "04_gerador_degrau": "Entrada do gerador com acoplamento CA e proteção a ±10 V, degrau de +100 % "
-                         "pela chave SN74LVC1G66 (GPIO23) e buffer MCP6002-B que gera o barramento de "
+                         "pelo relé reed K1 (GPIO23, via Q1 e +5V) e buffer MCP6002-B que gera o barramento de "
                          "teste. Requisitos: RI-03, RS-05, RF-15.",
     "05_controlador_conectores": "WeAct ESP32-C6-Mini (barras fêmea 1×15), alimentada e ligada ao "
                                  "computador só pela USB-C. Requisitos: RR-01, RR-05, "

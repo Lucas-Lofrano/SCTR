@@ -21,27 +21,27 @@ JP1.3 ── BUS_TESTE                 ├── D1 BAT85S: A em ADC_A, K em +3.
 
 | Ref. | Símbolo | Valor | Footprint | Observação |
 |---|---|---|---|---|
-| J1 | `Connector_Audio:AudioJack3` | SCT A | `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` | Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X). |
-| R1 | `Device:R` | 150R | `Resistor_SMD:R_0805_2012Metric` | Burden 1 %: sempre ligado ao jack (RS-02). |
-| JP1 | `Connector_Generic:Conn_01x03` | SCT/GER A | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` | Shunt em 1-2 = sensor; 2-3 = barramento de teste (RI-02). |
-| R4 | `Device:R` | 4K7 | `Resistor_SMD:R_0805_2012Metric` |  |
-| C1 | `Device:C` | 4.7nF | `Capacitor_SMD:C_0805_2012Metric` | C0G/NP0. |
-| D1 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para 3V3A (K = 3V3A). |
-| D2 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para GND (A = GND). |
-| J2 | `Connector_Audio:AudioJack3` | SCT A | `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` | Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X). |
-| R2 | `Device:R` | 150R | `Resistor_SMD:R_0805_2012Metric` | Burden 1 %: sempre ligado ao jack (RS-02). |
-| JP2 | `Connector_Generic:Conn_01x03` | SCT/GER A | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` | Shunt em 1-2 = sensor; 2-3 = barramento de teste (RI-02). |
-| R5 | `Device:R` | 4K7 | `Resistor_SMD:R_0805_2012Metric` |  |
-| C2 | `Device:C` | 4.7nF | `Capacitor_SMD:C_0805_2012Metric` | C0G/NP0. |
-| D3 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para 3V3A (K = 3V3A). |
-| D4 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para GND (A = GND). |
-| J3 | `Connector_Audio:AudioJack3` | SCT A | `Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal` | Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X). |
-| R3 | `Device:R` | 150R | `Resistor_SMD:R_0805_2012Metric` | Burden 1 %: sempre ligado ao jack (RS-02). |
-| JP3 | `Connector_Generic:Conn_01x03` | SCT/GER A | `Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical` | Shunt em 1-2 = sensor; 2-3 = barramento de teste (RI-02). |
-| R6 | `Device:R` | 4K7 | `Resistor_SMD:R_0805_2012Metric` |  |
-| C3 | `Device:C` | 4.7nF | `Capacitor_SMD:C_0805_2012Metric` | C0G/NP0. |
-| D5 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para 3V3A (K = 3V3A). |
-| D6 | `Diode:BAT85` | BAT85S | `Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal` | Grampo para GND (A = GND). |
+| J1 | `Connector_Audio:AudioJack3` | SCT A | `sctr:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_CNC` | Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X). |
+| R1 | `Device:R` | 150R | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-150R. Burden 1 %: sempre ligado ao jack (RS-02). |
+| JP1 | `Connector_Generic:Conn_01x03` | SCT/GER A | `sctr:PinHeader_1x03_P2.54mm_Vertical_CNC` | Shunt em 1-2 = sensor; 2-3 = barramento de teste (RI-02). |
+| R4 | `Device:R` | 4K7 | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-4K7, 1 %. |
+| C1 | `Device:C` | 4.7nF | `sctr:C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC` | KEMET C320C472J5G5TA: C0G/NP0, 5 %, 50 V. |
+| D1 | `Diode:BAT85` | BAT85S | `sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC` | Grampo para 3V3A (K = 3V3A). |
+| D2 | `Diode:BAT85` | BAT85S | `sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC` | Grampo para GND (A = GND). |
+| J2 | `Connector_Audio:AudioJack3` | SCT A | `sctr:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_CNC` | Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X). |
+| R2 | `Device:R` | 150R | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-150R. Burden 1 %: sempre ligado ao jack (RS-02). |
+| JP2 | `Connector_Generic:Conn_01x03` | SCT/GER A | `sctr:PinHeader_1x03_P2.54mm_Vertical_CNC` | Shunt em 1-2 = sensor; 2-3 = barramento de teste (RI-02). |
+| R5 | `Device:R` | 4K7 | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-4K7, 1 %. |
+| C2 | `Device:C` | 4.7nF | `sctr:C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC` | KEMET C320C472J5G5TA: C0G/NP0, 5 %, 50 V. |
+| D3 | `Diode:BAT85` | BAT85S | `sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC` | Grampo para 3V3A (K = 3V3A). |
+| D4 | `Diode:BAT85` | BAT85S | `sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC` | Grampo para GND (A = GND). |
+| J3 | `Connector_Audio:AudioJack3` | SCT A | `sctr:Jack_3.5mm_CUI_SJ1-3523N_Horizontal_CNC` | Ponta = secundário; corpo = VMID (o SCT é isolado); anel sem ligação (X). |
+| R3 | `Device:R` | 150R | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-150R. Burden 1 %: sempre ligado ao jack (RS-02). |
+| JP3 | `Connector_Generic:Conn_01x03` | SCT/GER A | `sctr:PinHeader_1x03_P2.54mm_Vertical_CNC` | Shunt em 1-2 = sensor; 2-3 = barramento de teste (RI-02). |
+| R6 | `Device:R` | 4K7 | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-4K7, 1 %. |
+| C3 | `Device:C` | 4.7nF | `sctr:C_Rect_L5.08mm_W3.18mm_P2.54mm_KEMET_C320_CNC` | KEMET C320C472J5G5TA: C0G/NP0, 5 %, 50 V. |
+| D5 | `Diode:BAT85` | BAT85S | `sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC` | Grampo para 3V3A (K = 3V3A). |
+| D6 | `Diode:BAT85` | BAT85S | `sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC` | Grampo para GND (A = GND). |
 
 ## Ligações (pino → rede)
 
@@ -100,4 +100,6 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 ## Campo Datasheet
 
 - `${KIPRJMOD}/../../datasheets/BAT85S_Vishay_85513.pdf`
+- `${KIPRJMOD}/../../datasheets/KEMET_GoldMax300_C0G_KEM_C1049.pdf`
 - `${KIPRJMOD}/../../datasheets/SJ1-352XN_SameSky.pdf`
+- `${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf`
