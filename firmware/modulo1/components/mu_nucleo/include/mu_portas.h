@@ -61,5 +61,5 @@ typedef struct {
 
 typedef struct {
     void *ctx;
-    void (*comandar)(void *ctx, bool ligar); /* RF-15: chave de degrau no GPIO23 */
+    void (*comandar)(void *ctx, bool ligar); /* RF-15: relé de degrau no GPIO3 */
 } mu_porta_degrau_t;

@@ -27,7 +27,7 @@ int64_t mu_fonte_adc_t_despertar_us(void);
 /* Tempo desde a última interrupção de quadro; RE-10. */
 uint32_t mu_fonte_adc_idade_do_quadro_us(void);
 
-/* O degrau de teste muda a amplitude do mock, como a chave de GPIO23 muda a do barramento de teste. */
+/* O degrau de teste muda a amplitude do mock, como o relé do GPIO3 muda a do barramento de teste. */
 void mu_fonte_adc_degrau(bool ligado);
 
 typedef struct {

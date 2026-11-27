@@ -20,18 +20,18 @@ U1C (alimentação): V+ (8) = +3.3VA ; V− (4) = GND
 
 | Ref. | Símbolo | Valor | Footprint | Observação |
 |---|---|---|---|---|
-| FB1 | `Device:FerriteBead_Small` | BLM21PG221SN1D | `Inductor_SMD:L_0805_2012Metric` |  |
-| C10 | `Device:C` | 10uF | `Capacitor_SMD:C_0805_2012Metric` |  |
-| C11 | `Device:C` | 100nF | `Capacitor_SMD:C_0805_2012Metric` |  |
+| FB1 | `Device:FerriteBead_Small` | 2743009112 | `sctr:Ferrite_Axial_FairRite_2743009112_P20.32mm_CNC` | Fair-Rite 2743009112 (>= 176 ohm a 100 MHz), no lugar da BLM21PG221SN1D. |
+| C10 | `Device:C` | 10uF | `sctr:C_Rect_L5.5mm_W3.5mm_P2.50mm_TDK_FG16_CNC` | TDK FG16X7R1E106KRT06 (X7R, 25 V, 10 %). |
+| C11 | `Device:C` | 100nF | `sctr:C_Rect_L4.0mm_W2.5mm_P2.50mm_CNC` | TDK FG18X7R1H104KNT06 (X7R, 50 V, 10 %). |
 | #FLG02 | `power:PWR_FLAG` | PWR_FLAG | (vazio) | Indica ao ERC que GND tem fonte (a placa é alimentada só pela USB da WeAct). |
 | #FLG03 | `power:PWR_FLAG` | PWR_FLAG | (vazio) | O 3V3A vem do 3V3 pela ferrite (passiva). |
-| R7 | `Device:R` | 10K | `Resistor_SMD:R_0805_2012Metric` | 1 % (divisor do Vmid). |
-| R8 | `Device:R` | 10K | `Resistor_SMD:R_0805_2012Metric` | 1 % (divisor do Vmid). |
-| C5 | `Device:C` | 100nF | `Capacitor_SMD:C_0805_2012Metric` |  |
-| U1 | `Amplifier_Operational:MCP6002-xSN` | MCP6002-I/SN | `Package_SO:SOIC-8_3.9x4.9mm_P1.27mm` | Unidade A (pinos 1-3) e unidade C (alimentação 4/8) nesta parte; unidade B (5-7) no subcircuito 04. |
-| C6 | `Device:C` | 100nF | `Capacitor_SMD:C_0805_2012Metric` | Desacoplamento do U1, junto do pino 8. |
-| R9 | `Device:R` | 100R | `Resistor_SMD:R_0805_2012Metric` | Isolação da carga capacitiva do buffer. |
-| C4 | `Device:C` | 10uF | `Capacitor_SMD:C_0805_2012Metric` |  |
+| R7 | `Device:R` | 10K | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-10K, 1 % (divisor do Vmid). |
+| R8 | `Device:R` | 10K | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-10K, 1 % (divisor do Vmid). |
+| C5 | `Device:C` | 100nF | `sctr:C_Rect_L4.0mm_W2.5mm_P2.50mm_CNC` | TDK FG18X7R1H104KNT06. |
+| U1 | `Amplifier_Operational:MCP6002-xP` | MCP6002-I/P | `sctr:DIP-8_W7.62mm_CNC` | Unidade A (pinos 1-3) e unidade C (alimentação 4/8) nesta parte; unidade B (5-7) no subcircuito 04. |
+| C6 | `Device:C` | 100nF | `sctr:C_Rect_L4.0mm_W2.5mm_P2.50mm_CNC` | TDK FG18X7R1H104KNT06. Desacoplamento do U1, junto do pino 8. |
+| R9 | `Device:R` | 100R | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-100R. Isolação da carga capacitiva do buffer. |
+| C4 | `Device:C` | 10uF | `sctr:C_Rect_L5.5mm_W3.5mm_P2.50mm_TDK_FG16_CNC` | TDK FG16X7R1E106KRT06 (X7R, 25 V, 10 %). |
 
 ## Ligações (pino → rede)
 
@@ -67,5 +67,7 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 
 ## Campo Datasheet
 
-- `${KIPRJMOD}/../../datasheets/BLM21P_Murata_copia2011.pdf`
+- `${KIPRJMOD}/../../datasheets/Fair-Rite_2743009112.pdf`
 - `${KIPRJMOD}/../../datasheets/MCP6001-2-4_Microchip_DS20001733L.pdf`
+- `${KIPRJMOD}/../../datasheets/Yageo_MFR.pdf`
+- `https://product.tdk.com/en/search/capacitor/ceramic/lead-mlcc/catalog`

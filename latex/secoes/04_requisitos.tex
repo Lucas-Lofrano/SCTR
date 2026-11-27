@@ -223,8 +223,8 @@ novo evento em \SI{1}{\second} após o comando. (c) \pk{CMD\_RESPOSTA} ACK confo
 {RQ-06; §3}
 {\prioM}
 {Os formatos do Apêndice~\ref{ap:pacotes} não contêm campos de classificação ou de
-comando de atuação; nenhum GPIO aciona carga externa (GPIO23 comanda apenas a chave
-interna de teste).}
+comando de atuação; nenhum GPIO aciona carga externa (GPIO3 comanda apenas o relé
+interno de teste, por um transistor).}
 {I.}
 
 \req{RF-12}
@@ -264,15 +264,17 @@ fases acima do limiar naquela avaliação.}
 {T -- VT-06.}
 
 \req{RF-15}
-{O Módulo~1 deve alternar a chave de degrau (GPIO23) a cada acionamento do botão
+{O Módulo~1 deve alternar o relé de degrau (GPIO3) a cada acionamento do botão
 (GPIO7) e acioná-la conforme \pk{CMD} \pk{DEGRAU} (\texttt{LIGAR} ou \texttt{DESLIGAR}).}
 {Gera um degrau de +100\,\% reprodutível e com referência temporal para os ensaios de
 latência.}
 {§6.3.2; DEC-27}
 {\prioC}
-{GPIO23 muda de nível até \SI{30}{\milli\second} após o acionamento do botão (incluindo
+{GPIO3 muda de nível até \SI{30}{\milli\second} após o acionamento do botão (incluindo
 filtro de \SI{20}{\milli\second}) e até \SI{10}{\milli\second} após a recepção do
-comando; a amplitude no barramento de teste dobra ($+100\,\% \pm 10\,\%$).}
+comando; a amplitude no barramento de teste dobra ($+100\,\% \pm 10\,\%$). O contato do
+relé fecha até \SI{1}{\milli\second} após o GPIO3; o VT-05 mede a latência a partir do
+degrau no barramento.}
 {D -- VT-05.}
 
 \req{RF-16}
@@ -599,7 +601,7 @@ publicada como $\approx \SI{9,8}{\ampere}$ RMS dentro de \rref{RA-04}.}
 \req{RI-04}
 {O Módulo~1 deve disponibilizar no conector J7 os pontos de teste GPIO21 (pulso a cada
 enfileiramento de \pk{MED\_EVENTO}), GPIO22 (pulso a cada enfileiramento de
-\pk{MED\_PERIODICA}), GPIO23 (comando do degrau) e GND, com pulsos de largura mínima de
+\pk{MED\_PERIODICA}), GPIO3 (comando do degrau) e GND, com pulsos de largura mínima de
 \SI{5}{\micro\second}.}
 {Medição externa dos tempos com o osciloscópio e o analisador lógico, sem depender do
 relógio da MU; a largura mínima garante a detecção com amostragem de \SI{1}{\mega\hertz}.}
@@ -917,9 +919,10 @@ pinos de \textit{strapping} (GPIO4, 5, 9 e 15) e sem uso dos pinos USB (GPIO12 e
 {I.}
 
 \req{RR-06}
-{O Módulo~1 deve ter PCB de 2 faces fabricável em CNC a laser, com componentes SMD em
-0805, SOIC-8 ou SOT-23-5, diodos THT, face inferior como plano de GND e sem cobre sob a
-antena da WeAct.}
+{O Módulo~1 deve ter PCB de face única (cobre só na face inferior) fabricável em CNC a
+laser, só com componentes THT (corpo na face superior e solda na inferior), furos de
+\SI{0,8}{\milli\meter} a \SI{1,3}{\milli\meter} com anel de pelo menos \SI{0,6}{\milli\meter},
+plano de GND na face inferior onde couber e sem cobre sob a antena da WeAct.}
 {Processo de fabricação disponível e desempenho do rádio.}
 {§6.3.8}
 {\prioS}

@@ -6,11 +6,12 @@ WeAct ESP32-C6-Mini (barras fêmea 1×15), alimentada e ligada ao computador só
 
 ```text
 U3 (WeAct) lado esquerdo                         U3 (WeAct) lado direito
- 1 IO0      ── ADC_A                              16 IO23     ── DEGRAU
+ 1 IO0      ── ADC_A                              16 IO23: X
  2 IO1      ── ADC_B                              17-21 IO22..IO18: X
  3 IO2      ── ADC_C                              22 RX/IO17, 23 TX/IO16: X
- 4-7 IO3..IO6: X                                  24-27 IO15, IO14, IO13, IO12: X
- 8 IO7      ── BOTAO                              28 5V: X
+ 4 IO3      ── DEGRAU                             24-27 IO15, IO14, IO13, IO12: X
+ 5-7 IO4..IO6: X
+ 8 IO7      ── BOTAO                              28 5V       ── +5V (bobina do K1)
  9 IO8, 10 IO9, 11 CHIP_PU: X                     29, 30 GND  ── GND
 12, 13 3V3  ── +3V3
 14, 15 GND  ── GND
@@ -42,7 +43,8 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | U3 | 13 (3V3) | +3V3 | símbolo de alimentação |
 | U3 | 14 (GND) | GND | símbolo de alimentação |
 | U3 | 15 (GND) | GND | símbolo de alimentação |
-| U3 | 16 (IO23) | DEGRAU | label |
+| U3 | 4 (IO3) | DEGRAU | label |
+| U3 | 28 (5V) | +5V | símbolo de alimentação |
 | U3 | 29 (GND) | GND | símbolo de alimentação |
 | U3 | 30 (GND) | GND | símbolo de alimentação |
 | H1 | 1 | GND | símbolo de alimentação |
@@ -50,7 +52,7 @@ Tipo: **label** = label de rede com o nome exato; **símbolo de alimentação** 
 | H3 | 1 | GND | símbolo de alimentação |
 | H4 | 1 | GND | símbolo de alimentação |
 
-**Marcador de não conexão (X, tecla Q) nos pinos do U3:** 4 (IO3), 5 (IO4), 6 (IO5), 7 (IO6), 9 (IO8), 10 (IO9), 11 (CHIP_PU), 17 (IO22), 18 (IO21), 19 (IO20), 20 (IO19), 21 (IO18), 22 (RX/IO17), 23 (TX/IO16), 24 (IO15), 25 (IO14), 26 (IO13), 27 (IO12), 28 (5V).
+**Marcador de não conexão (X, tecla Q) nos pinos do U3:** 5 (IO4), 6 (IO5), 7 (IO6), 9 (IO8), 10 (IO9), 11 (CHIP_PU), 16 (IO23), 17 (IO22), 18 (IO21), 19 (IO20), 20 (IO19), 21 (IO18), 22 (RX/IO17), 23 (TX/IO16), 24 (IO15), 25 (IO14), 26 (IO13), 27 (IO12).
 
 ## Campo Datasheet
 

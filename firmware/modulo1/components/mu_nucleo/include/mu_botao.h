@@ -1,6 +1,6 @@
 /*
  * Filtro do botão do degrau (RF-15). Amostrado a 1 kHz: o estado só muda depois de 20 amostras iguais, os 20 ms que o
- * critério de RF-15 inclui nos 30 ms até GPIO23 mudar.
+ * critério de RF-15 inclui nos 30 ms até GPIO3 mudar.
  */
 #pragma once
 

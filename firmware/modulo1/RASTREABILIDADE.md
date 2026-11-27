@@ -32,7 +32,7 @@ Total: 78 requisitos.
 | RF-12 | M | T – VT-04, VT-11 | Lógica ok | `estados_que_nao_publicam_periodico` | `periodica_lenta` | VT-04 e VT-11 pelo receptor, na rede |
 | RF-13 | M | T – VT-05 | Lógica ok | `evento_campos_e_continuidade`, `evento_completo`, `evento_publica_e_congela` | `eventos` | VT-05 com sinal e rede |
 | RF-14 | M | T – VT-06 | Lógica ok | `fases_acumuladas_e_ativas` | – | VT-06 com degrau em duas fases |
-| RF-15 | C | D – VT-05 | Lógica ok | `botao`, `comando_degrau`, `degrau_em_uma_fase` | – | VT-05: observar GPIO23 e o botão com instrumento |
+| RF-15 | C | D – VT-05 | Lógica ok | `botao`, `comando_degrau`, `degrau_em_uma_fase` | – | VT-05: observar GPIO3 e o botão com instrumento |
 | RF-16 | S | D – VT-11 | Só código | – | – | VT-11: conferir as cores e os 100 ms olhando a placa |
 | RE-01 | M | T – VT-11 | Verificado | `128_quadros_em_100_ms`, `buffers_completam_em_66_quadros`, `inicializacao_de_ponta_a_ponta`, `inicializacao_espera_buffers`, `t04_inicializacao_para_normal` | `inicializacao` | – |
 | RE-02 | M | T – VT-11 | Lógica ok | `carregar_configuracao`, `reparo_da_configuracao_em_erro`, `t02_configuracao_invalida`, `t02_de_ponta_a_ponta`, `t02_falha_de_adc` | `falhas`, `reparo_nvs` | VT-11: as 5 repetições de cada caso |
