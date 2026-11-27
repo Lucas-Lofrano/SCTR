@@ -12,7 +12,7 @@ static const char *TAG = "mu_saidas";
 
 #define PINO_BOTAO GPIO_NUM_7
 #define PINO_LED GPIO_NUM_8
-#define PINO_DEGRAU GPIO_NUM_23
+#define PINO_DEGRAU GPIO_NUM_3 /* relé reed K1 via Q1 (placa só THT, 26/11/2026) */
 
 static led_strip_handle_t s_led;
 static mu_botao_t s_botao;
@@ -25,7 +25,7 @@ static void IRAM_ATTR comandar_degrau(bool ligar)
     mu_fonte_adc_degrau(ligar);
 }
 
-/* 20 ms de filtro e até 1 ms de amostragem: 21 ms até GPIO23, dentro dos 30 ms de RF-15. */
+/* 20 ms de filtro e até 1 ms de amostragem: 21 ms até GPIO3, dentro dos 30 ms de RF-15. */
 static void IRAM_ATTR ao_tick(void)
 {
     if (mu_botao_amostrar(&s_botao, gpio_ll_get_level(&GPIO, PINO_BOTAO) == 0)) {

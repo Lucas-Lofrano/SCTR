@@ -350,7 +350,7 @@ uint32_t mu_fonte_adc_idade_do_quadro_us(void)
 
 void IRAM_ATTR mu_fonte_adc_degrau(bool ligado)
 {
-    (void)ligado; /* com o ADC real, a chave de GPIO23 muda o sinal de verdade */
+    (void)ligado; /* com o ADC real, o relé do GPIO3 muda o sinal de verdade */
 }
 
 void mu_fonte_adc_ler_estatistica(mu_fonte_adc_estatistica_t *estatistica)

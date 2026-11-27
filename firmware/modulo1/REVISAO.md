@@ -506,7 +506,7 @@ achado diz isso. *Plausível* significa que o caminho existe, mas o efeito depen
 - Fila de registros de `mu_servico`: um escritor e um leitor, com a contagem de perdas certa.
 - Falhas na iniciação: sem ADC, temporizador, LED ou Wi-Fi, a MU não aborta. Por isso não relato os retornos ignorados de `xTaskCreate` (`mu_tarefas.c:418-422`): sem cenário concreto, com 240 kB de heap livres.
 - Configurações de RR-08: tick de 1 kHz, sem gerenciamento de energia, ISR em IRAM, prioridades 24/20/19/17/5 e watchdog de 1 s, nas 4 variantes.
-- Pinos no firmware (GPIO0, 1, 2, 7, 8, 21, 22 e 23) conferem com o TR-01 e `docs/CONTEXTO_PROJETO.md`.
+- Pinos no firmware (GPIO0, 1, 2, 7, 8, 21, 22 e 23) conferem com o TR-01 e `docs/CONTEXTO_PROJETO.md`. Atualização de 26/11/2026: o degrau passou do GPIO23 para o GPIO3 (placa só THT, DEC-50).
 
 **`mu_nucleo` e `mu_protocolo`**
 - FIR: coeficientes simétricos com soma 32.768, pares da simetria, deslocamento Q15→Q4, histórico.

@@ -193,7 +193,7 @@ A faixa não é fixada pelos requisitos do professor. Correntes acima de 10 A RM
 ```text
 GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) ──► barramento de teste ──► jumpers das fases
                    │              │
-                   └─ SW ─────────┤   SW = SN74LVC1G66 em paralelo com R_s
+                   └─ SW ─────────┤   SW = contato NA do relé reed K1 (Metaltex SH1NAC-5V) em paralelo com R_s
                                   │
                               R_b 10 kΩ
                                   │
@@ -202,9 +202,10 @@ GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) 
 
 - Acoplamento CA: o terra do gerador vai no GND da placa e o sinal é recentrado em Vmid. Isso evita curto-circuito da polarização quando o gerador e o PC são aterrados.
 - Corte do acoplamento: cerca de 0,8 Hz (SW aberta) e 1,6 Hz (SW fechada).
-- **Degrau controlado:** com SW aberta, o barramento recebe 50 % do sinal do gerador; com SW fechada, 100 %. O degrau é de +100 % e não causa salto de nível CC, porque os dois terminais da chave estão em Vmid.
-- A chave é comandada pelo GPIO23 (pull-down de 100 kΩ, chave aberta durante o boot). O botão é lido pelo GPIO7, e o firmware aplica o degrau ao detectar o botão ou ao receber um comando remoto. O GPIO23 fica disponível num ponto de teste como referência temporal para o osciloscópio (VT-05).
+- **Degrau controlado:** com SW aberta, o barramento recebe 50 % do sinal do gerador; com SW fechada, 100 %. O degrau é de +100 % e não causa salto de nível CC, porque os dois terminais do contato do relé estão em Vmid.
+- O relé é acionado pelo GPIO3 por um 2N3904 (resistor de base de 1,2 kΩ), com a bobina no +5V da USB (pino 5V da WeAct) e um 1N4148 de roda-livre. O pull-down de 4,7 kΩ mantém o relé aberto durante o boot (no reset, o GPIO3 não tem pull interno). O botão é lido pelo GPIO7, e o firmware aplica o degrau ao detectar o botão ou ao receber um comando remoto. O GPIO3 é medido no pino da WeAct como referência temporal para o osciloscópio (VT-05); o contato fecha até 1 ms depois.
 - Um transistor 2N7002 chaveando para GND foi avaliado e descartado: o sinal no ponto de chaveamento é bipolar ou centrado em Vmid, o que causaria condução do diodo de corpo ou um salto de nível CC a cada acionamento.
+- Placa só com THT (26/11/2026): o SN74LVC1G66 não existe em THT. Também foram avaliadas e descartadas as chaves SN74AHC4066N e CD74HCT4066E (NRND e sem venda no Brasil), CD4066B (reprova a 3,3 V: V_IH de 3,5 V e R_on até 1,2 kΩ) e o PhotoMOS AQY212EH (sem venda no Brasil). Detalhes em `hardware/tht_etapa1_pecas.md`.
 - Diodos BAT85 no nó B protegem a entrada do buffer. A entrada de teste tolera até cerca de ±10 V sem dano; a escala nominal continua sendo 2,5 V pico a pico no barramento.
 
 ### 6.3.3 Condicionamento por fase (A, B e C)
@@ -218,7 +219,7 @@ GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) 
 
 - Divisor 2 × 10 kΩ a partir do 3V3A, com 100 nF, seguido de buffer MCP6002-A. Saída com resistor de isolação de 100 Ω e 10 µF.
 - A corrente do TC circula apenas na malha TC–burden; o buffer não fornece a corrente de medição.
-- **3V3A:** derivado do 3V3 da WeAct por ferrite 0805 + 10 µF + 100 nF, para isolar o ruído do Wi-Fi.
+- **3V3A:** derivado do 3V3 da WeAct por ferrite THT Fair-Rite 2743009112 (≥ 176 Ω a 100 MHz) + 10 µF + 100 nF, para isolar o ruído do Wi-Fi. Os 10 µF (C4 e C10) são MLCC radiais X7R.
 
 ### 6.3.5 Mapa de pinos do ESP32-C6
 
@@ -227,11 +228,11 @@ GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) 
 | 0 | ADC – fase A |
 | 1 | ADC – fase B |
 | 2 | ADC – fase C |
-| 3 | Não usado (a leitura de Vmid foi retirada em 01/11/2026) |
+| 3 | Comando do relé de degrau (DEGRAU) e ponto de teste |
 | 7 | Botão do degrau (pull-up interno) |
 | 8 | LED RGB da WeAct: estado NORMAL / EVENTO / ERRO |
 | 21, 22 | Pontos de teste de tempo |
-| 23 | Comando da chave de degrau e ponto de teste |
+| 23 | Não usado |
 | 12, 13 | USB (não usar) |
 | 16, 17 | UART de log |
 | 4, 5, 9, 15 | Pinos de strapping: sem carga externa |
@@ -248,46 +249,42 @@ GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) 
 - A queda do 1N5819 na saída do Mini560 coloca o caminho externo (≈ 4,6 a 4,7 V) abaixo da tensão normal da USB, de modo que a USB assume a carga quando estiver ligada.
 - O jumper EXT permite desligar a entrada externa quando a USB estiver conectada a um PC, até que o comportamento do U4 seja confirmado (Seção 12).
 - Os 3,3 V vêm do regulador da WeAct. A carga analógica adicional é desprezível.
+- O +5V (pino 5V da WeAct) alimenta só a bobina do relé de degrau: no máximo 11,7 mA.
 
 ### 6.3.7 Lista de componentes
 
+Placa só com THT (26/11/2026). Códigos de compra e datasheets em `hardware/tht_etapa1_pecas.md`.
+
 | Ref. | Componente | Qtd. |
 | --- | --- | ---: |
-| J1–J3 | Jack P2 3,5 mm de PCB, THT | 3 |
-| R1–R3 | Burden 180 Ω 1 %, 0805 | 3 |
+| J1–J3 | Jack P2 3,5 mm Same Sky SJ1-3523N, THT | 3 |
+| R1–R3 | 150 Ω 1 % 1/4 W, Yageo MFR-25FBF52-150R (burden) | 3 |
 | JP1–JP3 | Barra 1 × 3 + shunt (SCT / gerador) | 3 |
-| R4–R6 | 1 kΩ 0805 (série ADC) | 3 |
-| C1–C3 | 22 nF C0G 0805 (ADC) | 3 |
-| D1–D6 | BAT85 THT (grampeamento das fases) | 6 |
-| U1 | MCP6002, SOIC-8 (buffers Vmid e barramento de teste) | 1 |
-| R7, R8 | 10 kΩ 0805 (divisor Vmid) | 2 |
-| R9 | 100 Ω 0805 (isolação do buffer Vmid) | 1 |
-| C4 | 10 µF X7R 0805 (saída Vmid) | 1 |
-| C5, C6 | 100 nF 0805 (divisor e desacoplamento de U1) | 2 |
-| TP1, TP2 | Laços THT para garra: GEN e GND | 2 |
-| C8 | 10 µF X7R 0805 (acoplamento do gerador) | 1 |
-| R12, R13 | 10 kΩ 0805 (R_s e R_b) | 2 |
-| D7, D8 | BAT85 THT (proteção do buffer de teste) | 2 |
-| U2 | SN74LVC1G66, SOT-23-5 (chave do degrau) | 1 |
-| C9 | 100 nF 0805 (desacoplamento de U2) | 1 |
-| R14 | 100 kΩ 0805 (pull-down do GPIO23) | 1 |
+| R4–R6, R14 | 4,7 kΩ 1 % 1/4 W, MFR-25FBF52-4K7 (série do ADC; pull-down do GPIO3) | 4 |
+| C1–C3 | 4,7 nF C0G 5 % 50 V, KEMET C320C472J5G5TA | 3 |
+| D1–D8, D12, D13 | BAT85S, DO-35 | 10 |
+| U1 | MCP6002-I/P, PDIP-8 (buffers Vmid e barramento de teste) | 1 |
+| R7, R8, R12, R13, R17 | 10 kΩ 1 % 1/4 W, MFR-25FBF52-10K | 5 |
+| R9 | 100 Ω 1 % 1/4 W, MFR-25FBF52-100R (isolação do buffer Vmid) | 1 |
+| R15, R16 | 1 kΩ 1 % 1/4 W, MFR-25FBF52-1K | 2 |
+| R21 | 1,2 kΩ 1 % 1/4 W, MFR-25FBF52-1K2 (base do Q1) | 1 |
+| C4, C10 | 10 µF X7R 25 V radial, TDK FG16X7R1E106KRT06 | 2 |
+| C5, C6, C11 | 100 nF X7R 50 V radial, TDK FG18X7R1H104KNT06 | 3 |
+| C8 | 22 µF/50 V eletrolítico bipolar (NP), radial | 1 |
+| K1 | Relé reed Metaltex SH1NAC-5V (SIP, 1 NA) | 1 |
+| Q1 | 2N3904, TO-92 | 1 |
+| D14 | 1N4148, DO-35 | 1 |
+| FB1 | Ferrite Fair-Rite 2743009112 (axial) | 1 |
 | SW1 | Botão tátil 6 × 6 mm THT | 1 |
-| FB1, C10, C11 | Ferrite 0805, 10 µF e 100 nF (3V3A) | 1 cada |
-| J4 | Borne 2 vias THT (entrada 9 a 18 V) | 1 |
-| F1 | PTC rearmável 500 mA THT | 1 |
-| D9, D10 | 1N5819 (polaridade e "OU" com a USB) | 2 |
-| D11 | TVS P6KE22A THT | 1 |
-| C12 | Eletrolítico 100 µF/25 V | 1 |
-| M1 | Módulo Mini560 5 V | 1 |
-| JP4 | Barra 1 × 2 + shunt (EXT) | 1 |
-| J5, J6 | Barra fêmea 1 × 16, 2,54 mm (WeAct) | 2 |
-| J7 | Barra 1 × 4: GPIO21, GPIO22, GPIO23, GND | 1 |
+| TP1, TP3 | Laço de fio (GEN) e pino 1 × 1 (BUS_TESTE) | 1 cada |
+| U3 | WeAct ESP32-C6-Mini + 2 barras fêmea 1 × 15 | 1 |
+| H1–H4 | Furos M2.5 (fora da lista de compra) | 4 |
 
 ### 6.3.8 Fabricação e layout
 
-- PCB caseira em CNC a laser, 2 faces; componentes SMD em 0805, SOIC-8 e SOT-23-5; diodos THT.
+- PCB caseira em CNC a laser, face única (cobre só na face inferior), só com componentes THT: furo de 0,8 mm para terminais finos, 1,0 mm para barras, 1,1 mm para o botão e 1,3 mm para o jack; anel de pelo menos 0,6 mm; resistores com passo de 10,16 mm e ferrite com 20,32 mm.
 - Usar a face inferior como plano de GND e minimizar vias, que serão feitas manualmente.
-- Manter a antena da WeAct para fora da borda da placa ou sem cobre embaixo dela nas duas faces.
+- Manter a antena da WeAct para fora da borda da placa ou sem cobre embaixo dela.
 - Manter as trilhas analógicas (burden, RC, Vmid) curtas e afastadas da antena e do Mini560.
 
 ## 7. Detector de mudança abrupta

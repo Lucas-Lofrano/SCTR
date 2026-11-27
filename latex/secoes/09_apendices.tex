@@ -26,6 +26,7 @@ PR-08 & Roteador dedicado, sem tráfego concorrente relevante durante os ensaios
 PR-09 & Uma única MU no sistema. & \pr{idMU}, carga da rede.\\
 PR-10 & A rede Wi-Fi é protegida pelo WPA2 do roteador dedicado; não há autenticação na camada de aplicação. & \rref{RI-06}, \rref{RI-08}.\\
 PR-11 & A curva de calibração do ADC do ESP-IDF é aproximadamente linear, de modo que aplicá-la após a decimação (eq.~\eqref{eq:c2}) não altera o resultado dentro de \rref{RA-04}. & VT-09.\\
+PR-12 & A tensão VBUS da USB fica entre 4,75 e \SI{5,25}{\volt}: a bobina do relé de degrau opera com no máximo \SI{3,8}{\volt} e aceita até \SI{6,0}{\volt} contínuos (Metaltex SH). & \rref{RF-15}.\\
 \bottomrule
 \end{longtable}
 
@@ -56,6 +57,7 @@ PA-10 & Coeficientes do FIR de 17 taps. & Resolvida: projetados por janela de Ka
 PA-11 & Valores e critérios propostos neste documento (DEC-35 a DEC-38). & Aprovação do autor.\\
 PA-12 & Medição de tensão (opcional). & Somente com requisitos próprios de segurança, isolamento e calibração.\\
 PA-13 & Capacidade do analisador lógico WeAct Studio (taxa e duração de captura contínua). & Confirmar $\geq \SI{1}{\mega\hertz}$ e $\geq \SI{600}{\second}$ em 2 canais no PulseView; se não atender, a estatística do firmware (\rref{RI-05}) passa a ser a evidência principal de VT-04.\\
+PA-14 & Repique do contato do relé reed do degrau (não informado pela Metaltex) e tempo de desoperação com o diodo de roda-livre. & Medir no osciloscópio, no barramento de teste, durante VT-05.\\
 \bottomrule
 \end{longtable}
 
@@ -127,6 +129,7 @@ DEC-46 & Tráfego de controle acima de PR-07: \texttt{T\_CFG} espera \SI{10}{\mi
 DEC-47 & \rref{RD-07}(a) é verificado pelo tempo de resposta medido em VT-08, porque os tempos medidos já contêm as preempções; a fórmula da Seção~\ref{sec:rta} fica como limite pessimista. \texttt{T\_PROC}: \SI{0,178}{\milli\second} medidos contra \SI{0,200}{\milli\second}. & Aprovada\\
 DEC-48 & Prazo de \texttt{T\_PER}: $D_{\mathrm{PER}} = 100 - T_{\mathrm{normal}}$\,ms, em vez de $\min(T_{\mathrm{normal}}, 100 - T_{\mathrm{normal}})$; uma ativação que passe de $T_{\mathrm{normal}}$ só faz a seguinte não publicar (\rref{RD-05}, \rref{RI-09}). & Aprovada\\
 DEC-49 & Log das respostas em linha curta, mantendo a UART em \SI{115200}{baud}: com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} em \st{EVENTO}, a utilização medida cai de 71,6\,\% para 65,1\,\% (\rref{RD-07}, \rref{RI-05}). & Aprovada\\
+DEC-50 & Placa de face única só com componentes THT (\rref{RR-06}); degrau por relé reed Metaltex SH1NAC-5V acionado por um 2N3904 a partir do +5V da USB, no lugar da chave SN74LVC1G66 (sem versão THT); comando do degrau no GPIO3 (\rref{RF-15}). Decisão do autor em 26/11/2026. & Aprovada\\
 \bottomrule
 \end{longtable}}
 

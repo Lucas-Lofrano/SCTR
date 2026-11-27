@@ -1,6 +1,10 @@
 # Placa só com THT – Etapa 3: o que muda no TR-01, no CONTEXTO, nos CLAUDE.md e no firmware
 
-**26/11/2026.** Nenhum desses arquivos foi editado: a lista é para a sua decisão.
+**26/11/2026.** Lista aprovada e **aplicada** pelo usuário no mesmo dia:
+- TR-01 editado e `main.pdf` recompilado (54 páginas, sem erros);
+- CONTEXTO, `hardware/CLAUDE.md` e firmware atualizados (`PINO_DEGRAU` = GPIO3; `idf.py build` OK).
+
+As mudanças antigas da Seção 7 do levantamento continuam pendentes.
 
 Origem das mudanças:
 - placa só com THT e de face única;

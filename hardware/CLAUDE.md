@@ -42,8 +42,9 @@ requisito → elemento do esquemático/layout → como verificar.
 - 3 canais: jack P2 → burden 180 Ω 1 % sempre ligado ao jack → jumper SCT/barramento de teste
   → 1 kΩ + 22 nF C0G → GPIO0/1/2, com BAT85 para 3V3A e GND.
 - Vmid: divisor 2 × 10 kΩ + buffer MCP6002-A, 100 Ω + 10 µF (a opção de medir Vmid no GPIO3 foi retirada).
-- Entrada do gerador: laços para garra (GEN, GND) → 10 µF → R_s 10 kΩ (com SN74LVC1G66 em paralelo, comando
-  GPIO23 com pull-down 100 kΩ) → nó B (R_b 10 kΩ para Vmid, BAT85) → buffer MCP6002-B → barramento de teste.
+- Entrada do gerador: laços para garra (GEN, GND) → 10 µF → R_s 10 kΩ (com o contato do relé reed K1 em
+  paralelo; bobina no +5V via Q1 2N3904, R21 1K2 e D14 1N4148; comando GPIO3 com pull-down de 4,7 kΩ)
+  → nó B (R_b 10 kΩ para Vmid, BAT85) → buffer MCP6002-B → barramento de teste.
   Botão no GPIO7.
 - 3V3A: 3V3 da WeAct → ferrite → 10 µF + 100 nF.
 - Alimentação: **só pela USB-C da WeAct** (o regulador externo foi retirado em 26/11/2026; RS-03 e RS-04 deixam
@@ -57,22 +58,26 @@ requisito → elemento do esquemático/layout → como verificar.
 2. Tensão máxima no pino do ADC nos piores casos (RS-05: entre −0,3 V e 3,6 V): gerador a ±10 V e sobrecorrente
    no SCT acima do fundo de escala, usando a curva Vf × If do BAT85 e a corrente limitada pelos resistores.
    Confirmar que o 3V3A absorve a corrente de grampeamento sem subir.
-3. Limites de entrada do MCP6002 e do SN74LVC1G66 durante sobretensão no nó B.
+3. Limites de entrada do MCP6002 e do contato do K1 durante sobretensão no nó B.
 4. Frequências de corte: RC do ADC (≈ 7,2 kHz; atenuação em 600 Hz) e acoplamento CA da entrada do gerador
    (≤ 1,6 Hz, RI-03).
 5. Estabilidade do buffer Vmid com 100 Ω + 10 µF e capacidade de corrente do MCP6002.
 6. Degrau de +100 % (RF-15) e ausência de salto de nível CC ao chavear.
 7. Orçamento de corrente em 5 V (USB) e 3V3 (com picos do Wi-Fi). Os pontos da entrada externa (Mini560,
    P6KE22A, PTC, retorno para a USB) saíram com o regulador em 26/11/2026.
+8. Acionamento do relé de degrau: tensão da bobina com o VBUS mínimo, saturação do Q1, diodo de roda-livre e
+   estado no reset (`hardware/calc/verifica_tht.py`).
 
 ## Restrições de fabricação (RR-06)
 
-- CNC a laser caseira, 2 faces, sem furo metalizado. Trilha/isolação mínimas, diâmetros de furo e método de via:
+- CNC a laser caseira, face única (só B.Cu), sem furo metalizado. Trilha/isolação mínimas, diâmetros de furo e método de via:
   **perguntar ao usuário**. Minimizar vias.
-- Sem metalização, pinos THT só são soldados com facilidade na face oposta ao corpo do componente: rotear as
-  ligações de THT (barras fêmea, jack P2, borne, botão) pela face inferior sempre que possível e apontar cada exceção.
-- SMD em 0805, SOIC-8 e SOT-23-5; diodos THT.
-- Face inferior como plano de GND; antena da WeAct para fora da borda ou sem cobre nas duas faces; trilhas
+- Sem metalização e com face única, todo componente fica com o corpo na face superior e a solda e as trilhas na
+  face inferior.
+- Só THT: footprints `sctr:*_CNC` gerados por `hardware/lib/gera_footprints_tht.py`. Furo de 0,8 mm (terminais
+  finos), 1,0 mm (barras), 1,1 mm (botão) e 1,3 mm (jack); anel ≥ 0,6 mm; resistores a 10,16 mm e ferrite a
+  20,32 mm (decisões do usuário em 26/11/2026).
+- Face inferior como plano de GND onde couber; antena da WeAct para fora da borda ou sem cobre embaixo dela; trilhas
   analógicas curtas e afastadas da antena.
 - Serigrafia: fases A/B/C, posição dos jumpers, GEN e o aviso
   "não desconectar SCT com carga".
@@ -138,5 +143,12 @@ requisito → elemento do esquemático/layout → como verificar.
   **Face única**: cobre só em B.Cu. F.Cu fica no setup (o KiCad exige 2 camadas), proibida pela área de regra
   `Face_unica_F.Cu` e pelo `sctr_mod1.kicad_dru` (sem trilha/via/zona em F.Cu; sem vias). Cada mecanismo
   foi testado sozinho com trilha em F.Cu e via injetadas. Placa gerada por `hardware/layout/gera_placa_base.py`
-  (registro; recusa sobrescrever a placa, que passa a ser mantida no KiCad). Conflita com o RR-06 (2 faces) e
-  com "Restrições de fabricação" acima: apontado ao usuário, TR-01 não editado.
+  (registro; recusa sobrescrever a placa, que passa a ser mantida no KiCad). O RR-06 passou a face única e só
+  THT em 26/11/2026 (DEC-50).
+- Placa só com THT (26/11/2026, decisões do usuário): saem o U2 (SN74LVC1G66, sem versão THT) e o C9; entram o
+  relé reed K1 (Metaltex SH1NAC-5V), Q1 (2N3904), D14 (1N4148) e R21 (1K2); o pino 28 (5V) da WeAct alimenta a
+  bobina; DEGRAU no pino 4 (GPIO3), como o usuário deixou no commit `e6323a8`. U1 passa a MCP6002-I/P (PDIP-8) e
+  todos os footprints passam a `sctr:*_CNC`. Folha editada por `hardware/esquematico/aplica_tht.py` com o KiCad
+  fechado: ERC 0 violações; `compara_netlist.py` 0 divergências (54 componentes, 27 redes). Cálculos em
+  `hardware/calc/verifica_tht.py`. Peças e datasheets em `hardware/tht_etapa1_pecas.md`; resultado em
+  `hardware/tht_etapa2_esquematico.md`. A placa ainda precisa de "Update PCB from Schematic" (pelo usuário).
