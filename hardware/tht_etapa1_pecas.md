@@ -166,6 +166,100 @@ DEGRAU), não pelo GPIO3. O GPIO3 está sem uso desde 01/11/2026.
 - **Fora de THT puro:** manter o SN74LVC1G66 soldado num adaptador SOT-23 → DIP. Todas as contas atuais ficam
   como estão, mas ainda exige soldar um SOT-23, que é o que se quer evitar.
 
+### 3.3 Alternativas com peças compradas no Brasil (pedido de 26/11/2026)
+
+Datasheets adicionais, baixados com autorização: `Metaltex_SH_rele_reed.pdf` (metaltex.com.br, 1 página),
+`2N3903_2N3904_onsemi.pdf` e `1N4148_Vishay_81857.pdf`.
+
+**E. Relé reed Metaltex SH1NAC-5V acionado por transistor.** A Metaltex é fabricante brasileira (São Paulo).
+
+Circuito:
+- Contato NA (pinos 1–7) no lugar da chave, em paralelo com R_s.
+- Bobina (pinos 3–5) entre o +5 V da USB (pino 28 da WeAct) e o coletor de um 2N3904.
+- 1N4148 em antiparalelo com a bobina.
+- Base do 2N3904 no GPIO23 por R_B = 1,5 kΩ. O R14 (pull-down de 4,7 kΩ) continua.
+
+Limites e contas:
+- **Contato.** R ≤ 0,15 Ω (inicial); 0,5 A, 200 V, 10 W; isolação contato–bobina de 1500 V; opera em ≤ 1 ms e
+  desopera em ≤ 0,5 ms (`Metaltex_SH_rele_reed.pdf`, "Características gerais").
+  - Degrau: 22,05/(11,05 + 0,00015) = **1,995 (+99,5 %)**, igual ao atual.
+  - O contato é metálico e isolado. **Não há limite ligado ao 3V3A nem ao 5 V**: a sobretensão em X e B
+    (−0,39 a 3,69 V) é irrelevante para ele (item 3 trivial).
+  - Com os dois lados em Vmid não há salto CC, e a bobina é isolada do sinal.
+- **Bobina.** 5 V nominal, máximo contínuo de 6,0 V, opera com ≤ 3,8 V, desopera com ≥ 0,5 V, 500 Ω ± 10 %
+  (tabela "Especificações de bobina").
+  - VBUS de 4,75 a 5,25 V: faixa da norma USB, **premissa sem datasheet no repositório**; o PA-01 mediu ≈ 5,1 V.
+  - V_bobina ≥ 4,75 − 0,2 = 4,55 V ≥ 3,8 V ✓, e ≤ 5,25 V ≤ 6,0 V ✓.
+  - Corrente da bobina: de 4,75/550 = 8,6 mA a 5,25/450 = **11,7 mA**.
+- **Transistor.** 2N3904: V_CE(sat) ≤ 0,2 V e V_BE(sat) ≤ 0,85 V com I_C = 10 mA e I_B = 1 mA (p.2); I_C ≤ 200 mA
+  e V_CEO = 40 V (p.1).
+  - Para garantir a saturação (β forçado ≈ 10): R_B ≤ (2,64 − 0,85)/1 mA = 1,79 kΩ. Escolhido **1,5 kΩ**.
+  - I_B mín. = (2,64 − 0,85)/1,5 k = 1,19 mA. Corrente no GPIO ≤ 3,3/1,5 k = 2,2 mA.
+- **Reset.** O GPIO23 fica em 0,31 V (K10), abaixo da condução da base: o relé fica aberto ✓.
+- **Diodo.** 1N4148: V_RRM = 100 V, V_R = 75 V, I_F(AV) = 150 mA (p.1). Recebe ≤ 11,7 mA na abertura ✓.
+
+Custos:
+- Rede nova de +5 V (o pino 28 da WeAct hoje está com X) e 3 peças a mais: transistor, diodo e R_B.
+- O C9 sai, porque não há CI para desacoplar.
+- O contato fecha até 1 ms depois do GPIO23. **O datasheet não informa o tempo de repique.**
+  - O VT-05 mede a partir do barramento; o RF-15 só exige o tempo do GPIO23. O critério do RF-15 não muda.
+  - Com o diodo de roda-livre, a desoperação fica mais lenta que os 0,5 ms do datasheet (que não diz se foi
+    medida com diodo). Conferir na bancada.
+- Footprint: `Relay_THT:Relay_SPST_StandexMeder_SIL_Form1A`, com pads 1/3/5/7 a 5,08 mm, igual à pinagem do SH.
+  Conferir a função dos pinos no símbolo. Furo de 0,7 mm, para terminais de 0,5 × 0,25 mm.
+
+Disponibilidade:
+- Eletropeças: SH1NAC-5V a R$ 18,97.
+- Mercado Livre: SH1NAC-5V e equivalentes, de R$ 17 a R$ 18 a unidade.
+- 2N3904 e 1N4148: comuns (Usinainfo, Baú da Eletrônica, Eletrogate, Mamute). O fabricante dessas lojas
+  normalmente não é informado; os limites acima são da onsemi e da Vishay e devem ser conferidos com a peça
+  comprada.
+
+**F. CD4066BE a 5 V com as 4 chaves em paralelo e transistor inversor.**
+
+Circuito:
+- O CD4066B é alimentado pelo +5 V.
+- As 4 chaves ficam em paralelo, entre X e B.
+- Os 4 controles vão juntos ao coletor de um 2N3904, com pull-up de 10 kΩ para o +5 V.
+- Base no GPIO23 por 10 kΩ.
+- O R14 deixa de ser pull-down e vira **pull-up de 10 kΩ para o 3V3**.
+
+Contas:
+- **R_on.** A 5 V, cada chave tem R_on ≤ 1050 Ω a 25 °C e ≤ 1200 Ω a 85 °C, com V_is de V_SS a V_DD
+  (`CD4066B_TI.pdf` p.7). Quatro em paralelo: ≤ 300 Ω.
+  - Degrau: 22,05/(11,05 + 0,292) = **1,944 (+94,4 %)** ✓.
+  - Com uma chave só daria +81,8 % e reprovaria.
+- **Controle.** V_IHC ≥ 3,5 V (p.5) e V_ILC ≤ 1 V (p.8) a V_DD = 5 V.
+  - Transistor saturado: coletor ≤ 0,2 V ≤ 1 V ✓.
+  - Transistor cortado: coletor ≈ 5 V ≥ 3,5 V ✓.
+  - **Lógica invertida:** GPIO23 alto = chave aberta.
+- **Reset.** O pull-up externo dá I_B = (3,3 − 0,85)/(10 k + 10 k) = 0,12 mA para I_C = 5/10 k = 0,5 mA.
+  - β forçado ≈ 4, contra h_FE ≥ 40 a 0,1 mA (p.2): saturado → chave aberta ✓.
+  - Em operação com o GPIO alto: I_B ≥ (2,64 − 0,85)/10 k = 0,18 mA.
+- **Sinal.** Faixa de V_SS − 0,5 a V_DD + 0,5 = 5,5 V (p.4): de −0,39 a 3,69 V, ok. Corrente
+  recomendada ≤ 10 mA (p.4); só passa sinal (< 0,2 mA).
+
+Custos:
+- Rede de +5 V.
+- Muda a lógica do firmware e o R14 (de pull-down para pull-up). Isso altera a §6.3.2 do CONTEXTO, que
+  pede pull-down.
+- Transistor e 2 resistores a mais; o C9 vai para o +5 V.
+
+Disponibilidade:
+- No Brasil o CD4066 é fácil, mas a Soldafria vende o **HCF4066BEY (ST)**, não o da TI. Se for esse, os
+  limites acima precisam vir do datasheet da ST (não baixado).
+
+**Descartadas (sem datasheet baixado; posso confirmar se quiser):**
+- **MOSFET discreto (2N7000/BS170):**
+  - Com a fonte no sinal (Vmid ± 1,06 V), o V_GS disponível com o gate em 3,3 V cai a 3,3 − 2,71 = 0,59 V no
+    pior caso, abaixo do limiar de MOSFETs de sinal comuns.
+  - Com o gate em 5 V sobra ≈ 2,3 V, ainda sem garantia.
+  - Um MOSFET só também conduz pelo diodo de corpo quando o sinal inverte. Seriam 2 MOSFETs costas com costas
+    e um driver flutuante, que é o que o PhotoMOS já faz por dentro.
+- **JFET (J111/J113):** para cortar, precisa de V_GS negativo em relação ao canal em 1,65 V, ou seja, de uma
+  fonte negativa.
+- **LED + LDR (vactrol caseiro):** R_on, tempo e temperatura mal especificados.
+
 ## 4. Verificações da etapa 2 que dependem desta escolha
 
 - Item 3: limites da chave escolhida durante sobretensão em X e B (feito acima em forma resumida; a etapa 2
