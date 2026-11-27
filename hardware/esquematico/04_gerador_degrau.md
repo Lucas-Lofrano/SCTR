@@ -1,6 +1,6 @@
 # Entrada do gerador e degrau
 
-Entrada do gerador com acoplamento CA e proteção a ±10 V, degrau de +100 % pelo relé reed K1 (GPIO23, via Q1 e +5V) e buffer MCP6002-B que gera o barramento de teste. Requisitos: RI-03, RS-05, RF-15.
+Entrada do gerador com acoplamento CA e proteção a ±10 V, degrau de +100 % pelo relé reed K1 (GPIO3, via Q1 e +5V) e buffer MCP6002-B que gera o barramento de teste. Requisitos: RI-03, RS-05, RF-15.
 
 ## Diagrama de ligação
 
@@ -43,7 +43,7 @@ Garra de terra do gerador: em um GND exposto da placa (sem ponto dedicado)
 | D7 | `Diode:BAT85` | BAT85S | `sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC` |  |
 | D8 | `Diode:BAT85` | BAT85S | `sctr:D_DO-35_SOD27_P7.62mm_Horizontal_CNC` |  |
 | R17 | `Device:R` | 10K | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-10K. R_p: limita a corrente na entrada do MCP6002. |
-| R14 | `Device:R` | 4K7 | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-4K7. Pull-down: relé aberto no reset (K10). |
+| R14 | `Device:R` | 4K7 | `sctr:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal_CNC` | MFR-25FBF52-4K7. Pull-down: relé aberto no reset (GPIO3 sem pull no reset). |
 | SW1 | `Switch:SW_Push` | PB | `sctr:SW_PUSH_6mm_CNC` | Pull-up interno do GPIO7 no firmware. |
 | TP3 | `Connector:TestPoint` | BUS_TESTE | `sctr:PinHeader_1x01_P2.54mm_Vertical_CNC` | Canal 1 do osciloscópio em VT-05. |
 

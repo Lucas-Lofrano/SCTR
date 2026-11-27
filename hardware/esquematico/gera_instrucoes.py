@@ -69,10 +69,11 @@ Garra de terra do gerador: em um GND exposto da placa (sem ponto dedicado)
 """,
     "05_controlador_conectores": r"""
 U3 (WeAct) lado esquerdo                         U3 (WeAct) lado direito
- 1 IO0      ── ADC_A                              16 IO23     ── DEGRAU
+ 1 IO0      ── ADC_A                              16 IO23: X
  2 IO1      ── ADC_B                              17-21 IO22..IO18: X
  3 IO2      ── ADC_C                              22 RX/IO17, 23 TX/IO16: X
- 4-7 IO3..IO6: X                                  24-27 IO15, IO14, IO13, IO12: X
+ 4 IO3      ── DEGRAU                             24-27 IO15, IO14, IO13, IO12: X
+ 5-7 IO4..IO6: X
  8 IO7      ── BOTAO                              28 5V       ── +5V (bobina do K1)
  9 IO8, 10 IO9, 11 CHIP_PU: X                     29, 30 GND  ── GND
 12, 13 3V3  ── +3V3
@@ -90,7 +91,7 @@ OBJETIVOS = {
                  "jumper SCT/barramento → RC 4,7 kΩ + 4,7 nF → pino do ADC, com grampeamento "
                  "BAT85S. Requisitos: RI-01, RI-02, RR-04, RS-02, RS-05, RA-05.",
     "04_gerador_degrau": "Entrada do gerador com acoplamento CA e proteção a ±10 V, degrau de +100 % "
-                         "pelo relé reed K1 (GPIO23, via Q1 e +5V) e buffer MCP6002-B que gera o barramento de "
+                         "pelo relé reed K1 (GPIO3, via Q1 e +5V) e buffer MCP6002-B que gera o barramento de "
                          "teste. Requisitos: RI-03, RS-05, RF-15.",
     "05_controlador_conectores": "WeAct ESP32-C6-Mini (barras fêmea 1×15), alimentada e ligada ao "
                                  "computador só pela USB-C. Requisitos: RR-01, RR-05, "

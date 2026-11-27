@@ -148,7 +148,7 @@ COMPONENTES += [
     c("R17", "Device:R", "10K", FP_R, {"1": "GEN_B", "2": "GEN_BUF_IN"}, "04_gerador_degrau", DS_R,
       "MFR-25FBF52-10K. R_p: limita a corrente na entrada do MCP6002."),
     c("R14", "Device:R", "4K7", FP_R, {"1": "DEGRAU", "2": "GND"}, "04_gerador_degrau", DS_R,
-      "MFR-25FBF52-4K7. Pull-down: relé aberto no reset (K10)."),
+      "MFR-25FBF52-4K7. Pull-down: relé aberto no reset (GPIO3 sem pull no reset)."),
     c("SW1", "Switch:SW_Push", "PB", "sctr:SW_PUSH_6mm_CNC",
       {"1": "BOTAO", "2": "GND"}, "04_gerador_degrau", DS + "B3F_Omron.pdf",
       "Pull-up interno do GPIO7 no firmware."),
@@ -159,7 +159,7 @@ COMPONENTES += [
     c("U3", "sctr:WeAct_ESP32-C6-Mini", "WeAct_ESP32-C6-Mini", "sctr:WeAct_ESP32-C6-Mini",
       {"1": "ADC_A", "2": "ADC_B", "3": "ADC_C", "8": "BOTAO",
        "12": "+3V3", "13": "+3V3", "14": "GND", "15": "GND",
-       "16": "DEGRAU", "28": "+5V", "29": "GND", "30": "GND"},
+       "4": "DEGRAU", "28": "+5V", "29": "GND", "30": "GND"},
       "05_controlador_conectores",
       "${KIPRJMOD}/../../docs/referencias/WeActStudio_ESP32-C6-MINI/ESP32_C6_MINI_Sch.pdf",
       "Montada sobre 2 barras fêmea 1x15; alimentada e programada só pela USB-C. Pinos sem uso "
@@ -175,7 +175,7 @@ for _n in range(1, 5):
           nota="Furo de 2,7 mm com pad Ø 5,4 mm em B.Cu; pad em GND."))
 
 # Pinos da WeAct sem uso (marcador de não conexão)
-NAO_CONECTADOS = {"U3": ["4", "5", "6", "7", "9", "10", "11", "17", "18", "19", "20", "21", "22", "23",
+NAO_CONECTADOS = {"U3": ["5", "6", "7", "9", "10", "11", "16", "17", "18", "19", "20", "21", "22", "23",
                          "24", "25", "26", "27"],
                   "J1": ["R"], "J2": ["R"], "J3": ["R"]}
 

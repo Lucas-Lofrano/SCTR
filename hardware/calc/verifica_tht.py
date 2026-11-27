@@ -132,8 +132,9 @@ def acionamento():
     # 1N4148: I_F(AV) 150 mA, V_R 75 V (1N4148_Vishay_81857.pdf p.1)
     confere("diodo de roda-livre", i_bob <= 0.150 and vb_max <= 75,
             f"recebe {i_bob * 1e3:.1f} mA na abertura (150 mA) e {vb_max} V reversos (75 V)")
-    print("  Reset: GPIO3 só com IE (sem pull) e GPIO23 com WPU (Tab. 2-2, p.17–18). Com o R14 de 4,7 kΩ:")
-    print(f"  GPIO3 -> 0 V; GPIO23 -> 3,3·4,7/(45+4,7) = {3.3 * 4.7 / 49.7:.2f} V. Nos dois casos o Q1 fica cortado.")
+    # DEGRAU no GPIO3 (pino 4 da WeAct; decisão do usuário em 26/11/2026)
+    print("  Reset: o GPIO3 só tem IE, sem pull (esp32-c6_datasheet_en_v1.5.pdf Tab. 2-2, p.17): o R14")
+    print("  de 4,7 kΩ segura a base em 0 V e o Q1 fica cortado (relé aberto).")
     print(f"\nItem 7 – parcela nova no 5 V: bobina <= {i_bob * 1e3:.1f} mA; no 3V3: base <= {V3A / 1.2e3 * 1e3:.1f} mA.")
 
 
