@@ -14,40 +14,12 @@ Depois: kicad-cli pcb drc --schematic-parity.
 import os
 import sys
 
+from placa import PCB, blocos_nivel1, inicio_da_linha, referencia
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "esquematico"))
-from sexpr import filho, filhos, parse  # noqa: E402
+from sexpr import filho, parse  # noqa: E402
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
-PCB = os.path.join(AQUI, "..", "modulo1", "sctr_mod1.kicad_pcb")
 ORFAOS = {"C9", "U2"}
-
-
-def blocos_nivel1(texto):
-    """(início, fim) de cada lista filha direta da raiz; fim exclusivo."""
-    spans, prof, ini, i, n = [], 0, None, 0, len(texto)
-    while i < n:
-        c = texto[i]
-        if c == '"':
-            i += 1
-            while texto[i] != '"':
-                i += 2 if texto[i] == "\\" else 1
-        elif c == "(":
-            prof += 1
-            if prof == 2:
-                ini = i
-        elif c == ")":
-            if prof == 2:
-                spans.append((ini, i + 1))
-            prof -= 1
-        i += 1
-    return spans
-
-
-def referencia(no):
-    for p in filhos(no, "property"):
-        if p[1] == "Reference":
-            return str(p[2])
-    return None
 
 
 def main():
@@ -59,12 +31,7 @@ def main():
         no = parse(texto[ini:fim])
         ref = referencia(no)
         if ref in ORFAOS:
-            # leva junto a quebra de linha e a indentação antes do bloco
-            k = ini
-            while k > 0 and texto[k - 1] in " \t":
-                k -= 1
-            if k > 0 and texto[k - 1] == "\n":
-                k -= 1
+            k = inicio_da_linha(texto, ini)
             cortes.append((k, fim, ref, str(no[1]), filho(no, "at")))
     achados = {c[2] for c in cortes}
     if achados != ORFAOS or len(cortes) != len(ORFAOS):

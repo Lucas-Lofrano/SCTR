@@ -42,8 +42,15 @@ DERIVADOS = [
     ("Button_Switch_THT", "SW_PUSH_6mm", 1.1, "SW1 (botão 6 x 6 mm)."),
     ("Connector_Audio", "Jack_3.5mm_CUI_SJ1-3523N_Horizontal", 1.3,
      "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm "
-     "(diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos."),
+     "(diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. "
+     "A borda com entalhe do footprint padrão (Edge.Cuts) passa para Dwgs.User: o contorno fica só na "
+     "placa (entalhe desenhado por hardware/layout/entalhe_jacks.py)."),
 ]
+
+# Desenhos do footprint padrão que ficariam no contorno da placa. A posição da borda depende de onde o
+# jack fica, então o contorno é desenhado na placa; no footprint eles viram documentação.
+BORDA_PARA = "Dwgs.User"
+GRAFICOS = ("fp_line", "fp_arc", "fp_rect", "fp_circle", "fp_poly")
 
 
 def deriva(lib, nome, furo, obs):
@@ -69,6 +76,11 @@ def deriva(lib, nome, furo, obs):
         filho(pad, "size")[1:] = [f"{pad_d:g}", f"{pad_d:g}"]
         dr = filho(pad, "drill")
         dr[1:] = [f"{furo:g}"]
+    for g in arv:
+        if isinstance(g, list) and g and g[0] in GRAFICOS:
+            camada = filho(g, "layer")
+            if camada is not None and camada[1] == "Edge.Cuts":
+                camada[1] = Q(BORDA_PARA)
     return novo, dump(arv) + "\n"
 
 

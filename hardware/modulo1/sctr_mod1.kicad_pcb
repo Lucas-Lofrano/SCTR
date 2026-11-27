@@ -329,7 +329,7 @@
 		(layer "F.Cu")
 		(uuid "030eeccd-e10f-4823-9c5f-f1ee98398b2c")
 		(at 159.65 124.5)
-		(descr "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm (diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. Derivado de Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal: furo 1.3 mm, pad 2.5 mm (anel 0.6 mm, CNC sem metalização).")
+		(descr "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm (diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. A borda com entalhe do footprint padrão (Edge.Cuts) passa para Dwgs.User: o contorno fica só na placa (entalhe desenhado por hardware/layout/entalhe_jacks.py). Derivado de Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal: furo 1.3 mm, pad 2.5 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "TRS audio jack stereo horizontal")
 		(property "Reference" "J3"
 			(at 0 -8.8 0)
@@ -548,7 +548,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "0681c496-2cda-42f5-9312-2b9803ddc924")
 		)
 		(fp_line
@@ -558,7 +558,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "3a824819-971d-4904-9771-9fb61b37d71e")
 		)
 		(fp_line
@@ -568,7 +568,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "79c994bf-3ec3-4174-9186-1cbc01196507")
 		)
 		(fp_line
@@ -578,7 +578,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "f6deabea-3d65-41e7-9abd-dcec3452aa69")
 		)
 		(fp_line
@@ -588,7 +588,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "c3c07426-6fa2-4be5-ac1b-8846b3f0dd55")
 		)
 		(fp_arc
@@ -599,7 +599,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "320ebe5a-3cbb-476e-a102-42d7cd0f757d")
 		)
 		(fp_arc
@@ -610,7 +610,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "7dad11fd-70f3-4288-aaab-8dea7a7b0c5e")
 		)
 		(fp_line
@@ -2426,7 +2426,7 @@
 		(layer "F.Cu")
 		(uuid "1faf2439-e827-4dd8-b61c-be898a922130")
 		(at 140 124.5)
-		(descr "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm (diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. Derivado de Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal: furo 1.3 mm, pad 2.5 mm (anel 0.6 mm, CNC sem metalização).")
+		(descr "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm (diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. A borda com entalhe do footprint padrão (Edge.Cuts) passa para Dwgs.User: o contorno fica só na placa (entalhe desenhado por hardware/layout/entalhe_jacks.py). Derivado de Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal: furo 1.3 mm, pad 2.5 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "TRS audio jack stereo horizontal")
 		(property "Reference" "J2"
 			(at 0 -8.8 0)
@@ -2645,7 +2645,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "e3b6f4e6-c3f1-4820-8646-5e42f7969097")
 		)
 		(fp_line
@@ -2655,7 +2655,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "83d7ae88-bd5f-4e84-abe6-80ea1207dba8")
 		)
 		(fp_line
@@ -2665,7 +2665,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "5411cd2d-0565-4cf9-bd29-c398ff9b5016")
 		)
 		(fp_line
@@ -2675,7 +2675,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "01179f75-6d35-4969-819c-6e55e8af493a")
 		)
 		(fp_line
@@ -2685,7 +2685,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "fb5e144b-45f7-4b1b-9a94-1f8cc83b3f6b")
 		)
 		(fp_arc
@@ -2696,7 +2696,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "6183431a-862f-4096-ae86-3ad850c32af1")
 		)
 		(fp_arc
@@ -2707,7 +2707,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "0f3cebc1-3b06-4dd8-8076-ac5732eff0cc")
 		)
 		(fp_line
@@ -3193,7 +3193,7 @@
 		(layer "F.Cu")
 		(uuid "247ca118-c3c3-401a-872d-31b39914c40b")
 		(at 120.35 124.5)
-		(descr "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm (diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. Derivado de Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal: furo 1.3 mm, pad 2.5 mm (anel 0.6 mm, CNC sem metalização).")
+		(descr "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm (diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. A borda com entalhe do footprint padrão (Edge.Cuts) passa para Dwgs.User: o contorno fica só na placa (entalhe desenhado por hardware/layout/entalhe_jacks.py). Derivado de Connector_Audio:Jack_3.5mm_CUI_SJ1-3523N_Horizontal: furo 1.3 mm, pad 2.5 mm (anel 0.6 mm, CNC sem metalização).")
 		(tags "TRS audio jack stereo horizontal")
 		(property "Reference" "J1"
 			(at 0 -8.8 0)
@@ -3412,7 +3412,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "7df41403-30ca-4b94-b9e9-724a81852c67")
 		)
 		(fp_line
@@ -3422,7 +3422,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "07344997-a460-4a50-9bb8-664ff6288d8f")
 		)
 		(fp_line
@@ -3432,7 +3432,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "af01e3e0-72a3-431e-b973-cf16aca9eab1")
 		)
 		(fp_line
@@ -3442,7 +3442,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "8586d56a-523b-4db1-933e-dafd4db013d9")
 		)
 		(fp_line
@@ -3452,7 +3452,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "8c8b7c33-4578-4810-9221-8c47794557af")
 		)
 		(fp_arc
@@ -3463,7 +3463,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "36658c9f-d959-4ce4-83e1-520ac5002f71")
 		)
 		(fp_arc
@@ -3474,7 +3474,7 @@
 				(width 0.12)
 				(type solid)
 			)
-			(layer "Edge.Cuts")
+			(layer "Dwgs.User")
 			(uuid "65748c72-dffb-4392-a79f-70464ebf464b")
 		)
 		(fp_line
@@ -13101,16 +13101,231 @@
 		)
 		(embedded_fonts no)
 	)
-	(gr_rect
+	(gr_line
 		(start 100 50)
+		(end 180 50)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "f605a44b-a124-5585-8280-dcf76240ff06")
+	)
+	(gr_line
+		(start 180 50)
 		(end 180 130)
 		(stroke
 			(width 0.05)
 			(type default)
 		)
-		(fill no)
 		(layer "Edge.Cuts")
-		(uuid "eee6f74d-dcd4-430e-8059-45755eb8eb23")
+		(uuid "49dc9d78-9d54-5bf3-aa94-0769fd0cb286")
+	)
+	(gr_line
+		(start 180 130)
+		(end 161.85 130)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "e0190f09-2ac8-5298-8335-11e4661643b0")
+	)
+	(gr_line
+		(start 161.85 130)
+		(end 161.85 128)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "3d0bf9d3-a2fb-56d7-b5d3-fd5c27c46485")
+	)
+	(gr_arc
+		(start 161.85 128)
+		(mid 161.732843 127.717157)
+		(end 161.45 127.6)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "81759f23-16d2-58ed-88ed-d3c9b8b085eb")
+	)
+	(gr_line
+		(start 161.45 127.6)
+		(end 157.85 127.6)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "9da55f29-e4e5-5be8-bd18-9975c5da2e3f")
+	)
+	(gr_arc
+		(start 157.85 127.6)
+		(mid 157.567157 127.717157)
+		(end 157.45 128)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "6f3d47e3-8727-5778-8e5f-e52113e15685")
+	)
+	(gr_line
+		(start 157.45 128)
+		(end 157.45 130)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "1f796491-44cf-5193-96f6-25bfa0d049da")
+	)
+	(gr_line
+		(start 157.45 130)
+		(end 142.2 130)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "48db8394-b395-55ae-aabc-63f4c4d112e8")
+	)
+	(gr_line
+		(start 142.2 130)
+		(end 142.2 128)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "d8130894-7acc-59f2-821a-0719580201fd")
+	)
+	(gr_arc
+		(start 142.2 128)
+		(mid 142.082843 127.717157)
+		(end 141.8 127.6)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "2c8a7cdb-7de3-50c9-a75b-58529d0b8389")
+	)
+	(gr_line
+		(start 141.8 127.6)
+		(end 138.2 127.6)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "cd06e713-7dac-5396-be38-cd16943bf6be")
+	)
+	(gr_arc
+		(start 138.2 127.6)
+		(mid 137.917157 127.717157)
+		(end 137.8 128)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "afc0be84-5a79-53a7-8ba9-50d593f394a5")
+	)
+	(gr_line
+		(start 137.8 128)
+		(end 137.8 130)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "b5899633-49cc-5cd7-aca0-5b6bb1783539")
+	)
+	(gr_line
+		(start 137.8 130)
+		(end 122.55 130)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "bcb77868-939b-5629-9395-8b5f9fd7c74b")
+	)
+	(gr_line
+		(start 122.55 130)
+		(end 122.55 128)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "e2269e5a-0c98-587c-9c45-55a4e2dc2b8e")
+	)
+	(gr_arc
+		(start 122.55 128)
+		(mid 122.432843 127.717157)
+		(end 122.15 127.6)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "7af8d2d7-489e-54ec-9de5-54bf04abfaca")
+	)
+	(gr_line
+		(start 122.15 127.6)
+		(end 118.55 127.6)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "c94f6092-7184-5ac0-8963-db9b9bb9c52b")
+	)
+	(gr_arc
+		(start 118.55 127.6)
+		(mid 118.267157 127.717157)
+		(end 118.15 128)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "f8176dd2-346e-5328-b872-0239a5c2d0aa")
+	)
+	(gr_line
+		(start 118.15 128)
+		(end 118.15 130)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "b38b8d43-895b-561f-b043-abbc34f66651")
+	)
+	(gr_line
+		(start 118.15 130)
+		(end 100 130)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "e0643f65-fc6c-5476-a90e-7f4f78857f84")
+	)
+	(gr_line
+		(start 100 130)
+		(end 100 50)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "3c48e723-561b-5d3a-8fdf-ffa7a63b90ca")
 	)
 	(zone
 		(layer "F.Cu")
