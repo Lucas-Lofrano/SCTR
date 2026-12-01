@@ -70,13 +70,14 @@ requisito → elemento do esquemático/layout → como verificar.
 
 ## Restrições de fabricação (RR-06)
 
-- CNC a laser caseira, face única (só B.Cu), sem furo metalizado. Trilha/isolação mínimas, diâmetros de furo e método de via:
-  **perguntar ao usuário**. Minimizar vias.
+- CNC a laser caseira, face única (só B.Cu), sem furo metalizado. **Trilha mínima 0,5 mm e isolação mínima 0,4 mm**
+  (usuário, 27/11/2026); plano de GND a 0,5 mm das outras redes. A placa final não tem vias.
 - Sem metalização e com face única, todo componente fica com o corpo na face superior e a solda e as trilhas na
   face inferior.
 - Só THT: footprints `sctr:*_CNC` gerados por `hardware/lib/gera_footprints_tht.py`. Furo de 0,8 mm (terminais
   finos), 1,0 mm (barras), 1,1 mm (botão) e 1,3 mm (jack); anel ≥ 0,6 mm; resistores a 10,16 mm e ferrite a
-  20,32 mm (decisões do usuário em 26/11/2026).
+  20,32 mm (decisões do usuário em 26/11/2026). Exceção: barras a 2,54 mm (WeAct, JP1–JP3, TP3) com pad de 2,1 mm,
+  anel de 0,55 mm, para sobrar 0,44 mm entre pads (usuário, 27/11/2026).
 - Face inferior como plano de GND onde couber; antena da WeAct para fora da borda ou sem cobre embaixo dela; trilhas
   analógicas curtas e afastadas da antena.
 - Serigrafia: fases A/B/C, posição dos jumpers, GEN e o aviso
@@ -152,3 +153,14 @@ requisito → elemento do esquemático/layout → como verificar.
   fechado: ERC 0 violações; `compara_netlist.py` 0 divergências (54 componentes, 27 redes). Cálculos em
   `hardware/calc/verifica_tht.py`. Peças e datasheets em `hardware/tht_etapa1_pecas.md`; resultado em
   `hardware/tht_etapa2_esquematico.md`. A placa ainda precisa de "Update PCB from Schematic" (pelo usuário).
+- Layout concluído (27/11/2026, aprovado pelo usuário etapa a etapa), na branch `claude/sctr-mod1-layout-placement-732e08`:
+  - Placa atualizada do esquemático; C9 e U2 que sobraram foram apagados (`hardware/layout/apaga_orfaos.py`).
+  - Entalhes na borda para o bico de J1–J3 (`hardware/layout/entalhe_jacks.py`); posições em
+    `hardware/layout/posiciona.py` (U3 e J1–J3 fixos e travados); relatório `hardware/layout/posicionamento.md`.
+  - Roteamento só em B.Cu, sem vias, todas as trilhas de 0,5 mm, plano de GND (ligação sólida) e área sem cobre
+    ao lado da antena: Freerouting 2.5.0 + pré-roteamento travado (`hardware/layout/roteamento/`, relatório
+    `hardware/layout/roteamento.md`). O jar do Freerouting fica fora do repositório.
+  - Serigrafia (`hardware/layout/serigrafia.py`) e pads de 2,1 mm nas barras (`hardware/layout/pads_barras.py`).
+  - Checklist em `hardware/layout/checklist.md`: ERC 0, DRC 0 (só avisos de serigrafia), paridade 0; footprints
+    conferidos com os datasheets; mudanças a apontar no TR-01 (RR-06) e no CONTEXTO (§6.3.8), não editados.
+  - Pacote de fabricação em `hardware/fab/` (`gera_fab.sh`, `README.md`).

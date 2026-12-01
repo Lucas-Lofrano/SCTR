@@ -267,14 +267,17 @@ Y_TOP = -(20.597 - FILAS) / 2      # contorno centrado entre as filas
 Y_BOT = Y_TOP + 20.597
 X_ANT_LIVRE = X_ANT - 3.94         # início da faixa sem cobre da antena na própria WeAct
 FURO_BARRA = 1.0                   # barra fêmea 2,54 mm (pino quadrado de 0,64 mm)
-PAD_BARRA = FURO_BARRA + 2 * 0.6   # anel de 0,6 mm (CNC, sem metalização)
+# Pad de 2,1 mm (anel de 0,55 mm): com 2,2 mm sobravam 0,34 mm entre pads a 2,54 mm, abaixo da isolação
+# de 0,4 mm da CNC. Decisão do usuário em 27/11/2026: 2,54 - 2,1 = 0,44 mm.
+PAD_BARRA = 2.1
+BARRA_MEIA = 1.27                  # meia largura do corpo da barra fêmea (passo 2,54 mm)
 
 
 def footprint_weact():
     s = cabecalho_fp(
         "WeAct_ESP32-C6-Mini",
         "WeAct Studio ESP32-C6-Mini sobre 2 barras fêmea 1x15 (passo 2,54 mm, filas a 17,73 mm "
-        "pelo 3D.step). Pads com anel de 0,6 mm para placa sem metalização. Área sem cobre sob a "
+        "pelo 3D.step). Pads de 2,1 mm (anel de 0,55 mm; 0,44 mm entre pads) para placa sem metalização. Área sem cobre sob a "
         "antena (3,94 mm + 0,5 mm de margem).",
         "WeAct ESP32-C6 module socket",
         (X_USB + 4, Y_TOP - 1.6), (X_USB + 22, Y_BOT + 1.6))
@@ -282,7 +285,13 @@ def footprint_weact():
     # contorno do módulo (F.Fab) e na serigrafia, afastado 0,2 mm
     s += ret(X_USB, Y_TOP, X_ANT, Y_BOT, "F.Fab", 0.1)
     s += ret(X_USB - 0.2, Y_TOP - 0.2, X_ANT + 0.2, Y_BOT + 0.2, "F.SilkS", 0.12)
-    s += ret(X_USB - 0.45, Y_TOP - 0.45, X_ANT + 0.45, Y_BOT + 0.45, "F.CrtYd", 0.05)
+    # Courtyard só nas faixas das barras fêmea: o módulo fica elevado sobre elas e a face de baixo da
+    # WeAct não tem componentes; o usuário liberou peças baixas embaixo dela (26/11/2026). O contorno
+    # do módulo continua em F.Fab e F.SilkS; a área da antena é protegida pela zona de exclusão.
+    x_fim, x_ini = -14 * PASSO - BARRA_MEIA, BARRA_MEIA
+    for y_fila in (0.0, FILAS):
+        s += ret(x_fim - 0.25, y_fila - BARRA_MEIA - 0.25, x_ini + 0.25, y_fila + BARRA_MEIA + 0.25,
+                 "F.CrtYd", 0.05)
     # limite da faixa da antena
     s += linha(X_ANT_LIVRE, Y_TOP, X_ANT_LIVRE, Y_BOT, "F.Fab", 0.1)
     s += linha(X_ANT_LIVRE, Y_TOP - 0.2, X_ANT_LIVRE, Y_BOT + 0.2, "F.SilkS", 0.12)

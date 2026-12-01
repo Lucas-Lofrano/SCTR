@@ -2,7 +2,7 @@
 	(version 20260206)
 	(generator "kicad-footprint-generator")
 	(layer "F.Cu")
-	(descr "Jumpers JP1-JP3. Derivado de Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical: furo 1.0 mm, pad 2.2 mm (anel 0.6 mm, CNC sem metalização).")
+	(descr "Jumpers JP1-JP3. Derivado de Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical: furo 1.0 mm, pad 2.1 mm (anel 0.55 mm, CNC sem metalização).")
 	(tags "Through hole pin header THT 1x03 2.54mm single row")
 	(property "Reference" "REF**"
 		(at 0 -2.38 0)
@@ -158,21 +158,21 @@
 	)
 	(pad "1" thru_hole rect
 		(at 0 0)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 	)
 	(pad "2" thru_hole circle
 		(at 0 2.54)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 	)
 	(pad "3" thru_hole circle
 		(at 0 5.08)
-		(size 2.2 2.2)
+		(size 2.1 2.1)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)

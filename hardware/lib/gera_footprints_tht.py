@@ -42,17 +42,28 @@ DERIVADOS = [
     ("Button_Switch_THT", "SW_PUSH_6mm", 1.1, "SW1 (botão 6 x 6 mm)."),
     ("Connector_Audio", "Jack_3.5mm_CUI_SJ1-3523N_Horizontal", 1.3,
      "J1-J3: furo redondo de 1,3 mm no lugar das fendas 0,4 x 1,4 mm. Terminais de 1,0 x 0,2 mm "
-     "(diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos."),
+     "(diagonal 1,02 mm; SJ1-352XN_SameSky.pdf p.2). Furos de fixação sem cobre (1,2 mm) mantidos. "
+     "A borda com entalhe do footprint padrão (Edge.Cuts) passa para Dwgs.User: o contorno fica só na "
+     "placa (entalhe desenhado por hardware/layout/entalhe_jacks.py)."),
 ]
+
+# Barras a 2,54 mm: pad de 2,1 mm (anel 0,55 mm) para sobrar 0,44 mm entre pads; com 2,2 mm eram 0,34 mm,
+# abaixo da isolação de 0,4 mm da CNC (decisão do usuário em 27/11/2026).
+PAD_ESPECIAL = {"PinHeader_1x03_P2.54mm_Vertical": 2.1, "PinHeader_1x01_P2.54mm_Vertical": 2.1}
+
+# Desenhos do footprint padrão que ficariam no contorno da placa. A posição da borda depende de onde o
+# jack fica, então o contorno é desenhado na placa; no footprint eles viram documentação.
+BORDA_PARA = "Dwgs.User"
+GRAFICOS = ("fp_line", "fp_arc", "fp_rect", "fp_circle", "fp_poly")
 
 
 def deriva(lib, nome, furo, obs):
     arv = parse(open(os.path.join(KICAD, lib + ".pretty", nome + ".kicad_mod"), encoding="utf-8").read())
     novo = nome + "_CNC"
-    pad_d = round(furo + 2 * ANEL, 3)
+    pad_d = PAD_ESPECIAL.get(nome, round(furo + 2 * ANEL, 3))
     arv[1] = Q(novo)
     d = filho(arv, "descr")
-    texto = (f"{obs} Derivado de {lib}:{nome}: furo {furo} mm, pad {pad_d} mm (anel {ANEL} mm, CNC "
+    texto = (f"{obs} Derivado de {lib}:{nome}: furo {furo} mm, pad {pad_d} mm (anel {(pad_d - furo) / 2:g} mm, CNC "
              f"sem metalização).")
     if d is None:
         arv.insert(2, ["descr", Q(texto)])
@@ -69,6 +80,11 @@ def deriva(lib, nome, furo, obs):
         filho(pad, "size")[1:] = [f"{pad_d:g}", f"{pad_d:g}"]
         dr = filho(pad, "drill")
         dr[1:] = [f"{furo:g}"]
+    for g in arv:
+        if isinstance(g, list) and g and g[0] in GRAFICOS:
+            camada = filho(g, "layer")
+            if camada is not None and camada[1] == "Edge.Cuts":
+                camada[1] = Q(BORDA_PARA)
     return novo, dump(arv) + "\n"
 
 
