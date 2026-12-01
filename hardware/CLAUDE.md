@@ -164,3 +164,8 @@ requisito → elemento do esquemático/layout → como verificar.
   - Checklist em `hardware/layout/checklist.md`: ERC 0, DRC 0 (só avisos de serigrafia), paridade 0; footprints
     conferidos com os datasheets; mudanças a apontar no TR-01 (RR-06) e no CONTEXTO (§6.3.8), não editados.
   - Pacote de fabricação em `hardware/fab/` (`gera_fab.sh`, `README.md`).
+- Revisão de 01/12/2026 (checklist, Seção 8): o usuário refez parte do roteamento no KiCad (commit `9597fb0`,
+  sem trilhas de GND). A ilha de GND do Q1.1/R14.2 foi religada afastando duas trilhas (`hardware/layout/liga_gnd.py`).
+  A serigrafia ficou sem avisos: traços recortados em volta dos pads no gerador da biblioteca, copiados para a placa
+  por `atualiza_desenhos.py`, e referências reposicionadas por `posiciona_refs.py`. ERC 0, DRC 0 (sem avisos),
+  paridade 0; `hardware/fab/` regerado.
