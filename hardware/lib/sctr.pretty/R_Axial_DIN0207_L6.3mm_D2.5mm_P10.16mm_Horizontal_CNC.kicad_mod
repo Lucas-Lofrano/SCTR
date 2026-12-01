@@ -38,7 +38,7 @@
 	(attr through_hole)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
-		(start 1.04 0)
+		(start 1.16 0)
 		(end 1.81 0)
 		(stroke
 			(width 0.12)
@@ -47,7 +47,7 @@
 		(layer "F.SilkS")
 	)
 	(fp_line
-		(start 9.12 0)
+		(start 9 0)
 		(end 8.35 0)
 		(stroke
 			(width 0.12)

@@ -56,6 +56,85 @@ PAD_ESPECIAL = {"PinHeader_1x03_P2.54mm_Vertical": 2.1, "PinHeader_1x01_P2.54mm_
 BORDA_PARA = "Dwgs.User"
 GRAFICOS = ("fp_line", "fp_arc", "fp_rect", "fp_circle", "fp_poly")
 
+# Serigrafia (01/12/2026): com os pads aumentados para a CNC, os traços do footprint padrão passavam por cima
+# dos pads (aviso silk_over_copper do DRC). Cada fp_line da F.SilkS é recortado para ficar a SILK_PAD mm da
+# borda de qualquer pad; sobras menores que SILK_MIN somem.
+SILK_PAD = 0.1
+SILK_MIN = 0.3
+# Partes do desenho que ficam fora da placa ou repetem outra marca: saem da F.SilkS.
+#   jack: o bico (y > 4,5 mm no footprint) entra no entalhe e passa da borda (aviso silk_edge_clearance);
+#   DO-35: o "K" da serigrafia cai em cima do pad do diodo vizinho; o catodo continua marcado pela faixa.
+BICO_JACK_Y = 4.5
+
+
+def _dist_pad(px, py, pad):
+    """Distância de (px, py) até a borda do cobre do pad (0 dentro dele)."""
+    at = filho(pad, "at")
+    cx, cy = float(at[1]), float(at[2])
+    rot = float(at[3]) if len(at) > 3 else 0.0
+    w, h = (float(v) for v in filho(pad, "size")[1:3])
+    dx, dy = px - cx, py - cy
+    if rot % 180:
+        dx, dy = dy, dx
+    if pad[3] == "circle":
+        return max((dx * dx + dy * dy) ** 0.5 - w / 2, 0.0)
+    ex, ey = max(abs(dx) - w / 2, 0.0), max(abs(dy) - h / 2, 0.0)
+    return (ex * ex + ey * ey) ** 0.5
+
+
+def _recorta(linha_s, pads):
+    """Pedaços de uma fp_line que ficam a SILK_PAD mm (mais meia largura do traço) de todos os pads.
+    None quando a linha inteira já está livre (fica como está)."""
+    (x0, y0), (x1, y1) = ((float(v) for v in filho(linha_s, k)[1:3]) for k in ("start", "end"))
+    largura = float(filho(filho(linha_s, "stroke"), "width")[1])
+    folga = SILK_PAD + largura / 2
+    comp = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+    n = max(int(comp / 0.002), 1)
+    livre = [all(_dist_pad(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, p) >= folga - 1e-6 for p in pads)
+             for i in range(n + 1)]
+    if all(livre):
+        return None
+    pedacos, ini = [], None
+    for i, ok in enumerate(livre + [False]):
+        if ok and ini is None:
+            ini = i
+        elif not ok and ini is not None:
+            if (i - 1 - ini) / n * comp >= SILK_MIN:
+                pedacos.append((ini / n, (i - 1) / n))
+            ini = None
+    r = lambda v: round(v, 3) + 0.0  # noqa: E731  (+0.0 evita "-0")
+    return [((r(x0 + (x1 - x0) * a), r(y0 + (y1 - y0) * a)), (r(x0 + (x1 - x0) * b), r(y0 + (y1 - y0) * b)))
+            for a, b in pedacos]
+
+
+def ajusta_silk(arv, nome):
+    pads = [p for p in filhos(arv, "pad") if filho(p, "size") is not None]
+    novo = [arv[0]]
+    for g in arv[1:]:
+        if not (isinstance(g, list) and g and filho(g, "layer") is not None
+                and filho(g, "layer")[1] == Q("F.SilkS")):
+            novo.append(g)
+            continue
+        if g[0] == "fp_text" and nome.startswith("D_DO-35") and g[2] == Q("K"):
+            continue
+        if g[0] != "fp_line":
+            novo.append(g)
+            continue
+        if nome.startswith("Jack_3.5mm") and max(float(filho(g, k)[2]) for k in ("start", "end")) > BICO_JACK_Y:
+            filho(g, "layer")[1] = Q(BORDA_PARA)
+            novo.append(g)
+            continue
+        pedacos = _recorta(g, pads)
+        if pedacos is None:
+            novo.append(g)
+            continue
+        for (a, b) in pedacos:
+            c = [list(x) if isinstance(x, list) else x for x in g]
+            filho(c, "start")[1:3] = [f"{a[0]:g}", f"{a[1]:g}"]
+            filho(c, "end")[1:3] = [f"{b[0]:g}", f"{b[1]:g}"]
+            novo.append(c)
+    arv[:] = novo
+
 
 def deriva(lib, nome, furo, obs):
     arv = parse(open(os.path.join(KICAD, lib + ".pretty", nome + ".kicad_mod"), encoding="utf-8").read())
@@ -85,6 +164,7 @@ def deriva(lib, nome, furo, obs):
             camada = filho(g, "layer")
             if camada is not None and camada[1] == "Edge.Cuts":
                 camada[1] = Q(BORDA_PARA)
+    ajusta_silk(arv, nome)
     return novo, dump(arv) + "\n"
 
 

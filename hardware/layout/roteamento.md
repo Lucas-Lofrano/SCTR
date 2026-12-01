@@ -3,6 +3,11 @@
 **27/11/2026.** Placa `hardware/modulo1/sctr_mod1.kicad_pcb`. Imagem: `roteamento.png` (B.Cu em azul).
 Ferramentas e passo a passo em `roteamento/README.md`.
 
+> **01/12/2026:** o usuário destravou e refez parte das trilhas no KiCad (commit `9597fb0`). As trilhas de GND
+> descritas abaixo não existem mais: o plano faz todas as ligações de terra. A ilha que sobrou foi religada por
+> `liga_gnd.py`. Veja `checklist.md`, Seção 8. `roteamento.png` mostra a placa atual; o texto abaixo é o registro
+> do roteamento de 27/11/2026.
+
 ## Método
 
 - **Freerouting 2.5.0**, sem interface, com estas opções:

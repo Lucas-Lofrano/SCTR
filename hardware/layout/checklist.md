@@ -1,7 +1,7 @@
 # Layout – Etapa 3: checklist final
 
-**27/11/2026.** Placa `hardware/modulo1/sctr_mod1.kicad_pcb`. Imagens: `roteamento.png` (cobre) e `serigrafia.png`
-(documentação). Etapas anteriores: `posicionamento.md` e `roteamento.md`.
+**27/11/2026**, revisado em **01/12/2026** (Seção 8). Placa `hardware/modulo1/sctr_mod1.kicad_pcb`. Imagens:
+`roteamento.png` (cobre) e `serigrafia.png` (documentação). Etapas anteriores: `posicionamento.md` e `roteamento.md`.
 
 ## 1. ERC, DRC e paridade
 
@@ -12,7 +12,7 @@
 | Paridade com o esquemático | **0** |
 | Trilhas e vias | só B.Cu, todas de 0,5 mm, **nenhuma via** |
 | Isolação | **0 violações**. Os pads a 2,54 mm (U3, JP1–JP3, TP3) passaram a 2,1 mm (decisão do usuário, 27/11/2026): 2,54 − 2,1 = 0,44 mm entre pads, com anel de 0,55 mm (`hardware/layout/pads_barras.py`) |
-| Serigrafia | 133 avisos, todos de desenhos dos footprints (contorno sobre os pads aumentados, textos sobrepostos, o bico do jack para fora da borda). A serigrafia é só documentação: a CNC não grava. Os 13 textos novos não geram aviso nenhum |
+| Serigrafia | **0 avisos** (01/12/2026, Seção 8). Eram 133, de desenhos dos footprints e de referências. A serigrafia é só documentação: a CNC não grava |
 
 ## 2. Footprints × datasheets
 
@@ -54,7 +54,7 @@ Regra dos furos: furo ≥ maior dimensão do terminal + 0,2 mm, anel ≥ 0,6 mm 
 | Face única, cobre só em B.Cu | Nenhuma trilha nem zona em F.Cu; área de regra `Face_unica_F.Cu` + `sctr_mod1.kicad_dru` | DRC (regras de face única) |
 | Só THT, corpo em cima | 54 footprints THT em F | Inspeção |
 | Furos de 0,8–1,3 mm e anel ≥ 0,6 mm | 0,8 / 1,0 / 1,1 / 1,3 com anel de 0,6, **exceto as barras a 2,54 mm (anel de 0,55)**. **Fora da faixa**: 1,2 (guias do jack, sem cobre), 2,0 (TP1) e 2,7 (furos M2.5) | Seção 2 |
-| Plano de GND em B.Cu | Zona GND_B, um pedaço só com os 27 pads de GND; ligação sólida | DRC: 0 abertos |
+| Plano de GND em B.Cu | Zona GND_B, um pedaço só com os 27 pads de GND; ligação sólida. Desde o roteamento de 01/12/2026 não há trilha de GND: o plano faz todas as ligações | DRC: 0 abertos; `roteamento/ilhas_gnd.py` |
 | Sem cobre sob a antena | Zona da antena do footprint (B.Cu e F.Cu) + área sem cobre ao lado dela (x 106,5–121,9; y 50–77,5) | DRC e inspeção |
 
 ## 5. Pendências (decisão do usuário)
@@ -80,3 +80,36 @@ Regra dos furos: furo ≥ maior dimensão do terminal + 0,2 mm, anel ≥ 0,6 mm 
 `hardware/fab/` (gerado por `hardware/fab/gera_fab.sh`; detalhes em `hardware/fab/README.md`): Gerber de B.Cu, contorno
 e serigrafia; furação Excellon com mapa; cobre 1:1 em PDF/SVG (vista de cima e espelhado); desenho de montagem; BOM
 em CSV e interativa.
+
+## 8. Revisão de 01/12/2026 (roteamento do usuário, commit `9597fb0`)
+
+O usuário destravou e refez parte das trilhas no KiCad. Depois disso o DRC mostrava 1 ligação aberta e os mesmos
+133 avisos de serigrafia de antes (já existiam no master anterior; não vieram do novo roteamento).
+
+**Ligação aberta: ilha do plano de GND.** O novo roteamento não tem trilhas de GND. A região entre U1, JP1–JP3 e K1,
+com o emissor do Q1 (Q1.1) e o R14.2, ficou cercada por trilhas de outras redes e separada do resto do plano. O
+plano só passa num vão de 0,5 + 0,5 + 0,5 = 1,5 mm (isolação, largura mínima, isolação). Dois vãos estavam quase lá;
+as trilhas que os fechavam foram afastadas (`hardware/layout/liga_gnd.py`):
+
+| Trilha | Mudança | Vão antes → depois |
+|---|---|---|
+| SEL_C (R6.2 → JP3.2) | trecho horizontal de y = 107,2 para 107,6 (mesma diagonal de 45° no fim) | R15.2 (borda em 105,6) até a trilha: 107,2 − 0,25 − 105,6 = 1,35 mm → 107,6 − 0,25 − 105,6 = **1,75 mm** |
+| Coletor do Q1 (Q1.3 → D14.2/K1.5) | trecho horizontal de y = 89,6 para 88,6, saindo do Q1.3 em 45° | trilha até o K1.7 (borda em 91,0): 91,0 − (89,6 + 0,25) = 1,15 mm → 91,0 − (88,6 + 0,25) = **2,15 mm** |
+
+Resultado: um pedaço só com os 27 pads de GND (`roteamento/ilhas_gnd.py`), DRC com 0 ligações abertas.
+
+**Serigrafia.**
+- `hardware/lib/gera_footprints_tht.py` passou a recortar cada traço da F.SilkS a 0,1 mm da borda dos pads
+  aumentados (resistores, DO-35, C_Rect 4 × 2,5 e jack). Também manda o bico do jack (fora da placa, no entalhe)
+  para Dwgs.User e tira o "K" da serigrafia do DO-35; o catodo continua marcado pela faixa, e o "K" continua na
+  F.Fab.
+- `hardware/layout/atualiza_desenhos.py` copia esses desenhos da biblioteca para os footprints da placa. Pads,
+  posições e campos não mudam, e o DRC não acusa diferença entre a placa e a biblioteca.
+- `hardware/layout/posiciona_refs.py` reposicionou as 32 referências que encostavam em pads ou em outros desenhos.
+  Cada uma vai primeiro para dentro do contorno da própria peça, ao longo do corpo, com 1,0 mm de altura; D13, D14 e
+  FB1 ficaram com 0,8 mm, o mínimo das regras. Onde não cabe (C1–C3, C6, C11, JP1–JP3, Q1, TP3), a referência fica
+  ao lado, fora do pátio das outras peças.
+
+**Conferência final:** ERC 0; DRC `--severity-all` com **0 violações (nem avisos)**, 0 ligações abertas e paridade 0;
+`compara_netlist.py` 0 divergências. Furação igual à anterior (162 furos). Pacote `hardware/fab/` regerado.
+

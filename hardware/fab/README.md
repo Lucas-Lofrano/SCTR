@@ -1,7 +1,7 @@
 # Fabricação – Módulo 1
 
-Gerado por `gera_fab.sh` a partir de `hardware/modulo1/sctr_mod1.kicad_pcb` (27/11/2026). A placa está conferida em
-`hardware/layout/checklist.md`: ERC 0, DRC 0 (só avisos de serigrafia) e paridade 0.
+Gerado por `gera_fab.sh` a partir de `hardware/modulo1/sctr_mod1.kicad_pcb` (27/11/2026; regerado em 01/12/2026 com o
+roteamento novo). A placa está conferida em `hardware/layout/checklist.md`: ERC 0, DRC 0 (sem avisos) e paridade 0.
 
 ## Placa
 

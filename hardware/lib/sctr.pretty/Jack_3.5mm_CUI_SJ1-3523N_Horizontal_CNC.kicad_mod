@@ -67,6 +67,16 @@
 	)
 	(fp_line
 		(start -6 3.3)
+		(end -6 -4.004)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "89c534cd-7161-41d4-b49e-c894e5fb7308")
+	)
+	(fp_line
+		(start -6 -5.996)
 		(end -6 -7.7)
 		(stroke
 			(width 0.12)
@@ -112,7 +122,7 @@
 			(width 0.12)
 			(type solid)
 		)
-		(layer "F.SilkS")
+		(layer "Dwgs.User")
 		(uuid "77ab60e2-ff39-4615-8565-ab498db45556")
 	)
 	(fp_line
@@ -122,7 +132,7 @@
 			(width 0.12)
 			(type solid)
 		)
-		(layer "F.SilkS")
+		(layer "Dwgs.User")
 		(uuid "1d12a715-e8ed-455f-8a87-25547310ab3c")
 	)
 	(fp_line
@@ -142,7 +152,7 @@
 			(width 0.12)
 			(type solid)
 		)
-		(layer "F.SilkS")
+		(layer "Dwgs.User")
 		(uuid "43b72583-0a6d-422a-b63c-7bebd351cfe3")
 	)
 	(fp_line
@@ -152,7 +162,7 @@
 			(width 0.12)
 			(type solid)
 		)
-		(layer "F.SilkS")
+		(layer "Dwgs.User")
 		(uuid "2c6af72d-6e21-4cbb-be8f-67536d215089")
 	)
 	(fp_line
@@ -162,7 +172,7 @@
 			(width 0.12)
 			(type solid)
 		)
-		(layer "F.SilkS")
+		(layer "Dwgs.User")
 		(uuid "001bc1c2-aa1d-49fb-aa1d-4a4f0c92b8a9")
 	)
 	(fp_line
@@ -187,6 +197,16 @@
 	)
 	(fp_line
 		(start 6 -7.7)
+		(end 6 -5.996)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "35c4a727-2803-46a1-afaa-a1cfa79142eb")
+	)
+	(fp_line
+		(start 6 -4.004)
 		(end 6 3.3)
 		(stroke
 			(width 0.12)
