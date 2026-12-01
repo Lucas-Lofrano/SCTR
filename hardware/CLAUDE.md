@@ -169,3 +169,5 @@ requisito → elemento do esquemático/layout → como verificar.
   A serigrafia ficou sem avisos: traços recortados em volta dos pads no gerador da biblioteca, copiados para a placa
   por `atualiza_desenhos.py`, e referências reposicionadas por `posiciona_refs.py`. ERC 0, DRC 0 (sem avisos),
   paridade 0; `hardware/fab/` regerado.
+- Serigrafia com autor e matrícula ("Lucas Lofrano" / "12221ECP007", pedido do usuário em 01/12/2026), pelo
+  `serigrafia.py`, ao lado da antena. DRC 0 (sem avisos).

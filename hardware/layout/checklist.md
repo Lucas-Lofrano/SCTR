@@ -46,6 +46,8 @@ Regra dos furos: furo ≥ maior dimensão do terminal + 0,2 mm, anel ≥ 0,6 mm 
 - **GND (garra)** na borda esquerda, onde o plano de GND chega à borda. A garra morde a borda e encosta no cobre de
   baixo. Alternativa: o parafuso do H3, que tem pad de GND.
 - **NÃO DESCONECTAR / SCT COM CARGA** na área livre à esquerda da WeAct.
+- **Lucas Lofrano / 12221ECP007** (autor e matrícula, pedido do usuário em 01/12/2026), em duas linhas de 1,2 mm na
+  área sem cobre ao lado da antena, entre o H1 e o aviso acima.
 
 ## 4. RR-06 → layout → como verificar
 
