@@ -2,11 +2,6 @@
 
 Gerado por `ferramentas/rastreabilidade.py` a partir do TR-01 (`latex/secoes/04_requisitos.tex`). Não editar à mão.
 
-**Exceção, 03/12/2026 (sessão 2B, troca do Wi-Fi pela USB):** as linhas abaixo foram editadas à mão, segundo a lista
-aprovada `docs/mudancas_tr01_serial.md`, porque o `.tex` está sendo reescrito em paralelo (RD-09 novo, RS-03 e RS-04
-retirados) e porque o script lia `mu_teste_rede.c`, que saiu. Antes de gerar de novo, a tabela `SITUACAO` do script
-precisa receber estas mudanças. O que foi medido com a pilha de rede está marcado como "perdeu validade".
-
 Citar um requisito num teste não é verificá-lo: a coluna **Situação** é uma avaliação, e **Falta** diz o que ainda
 precisa acontecer para o critério do TR-01 ser cumprido.
 
@@ -18,9 +13,9 @@ precisa acontecer para o critério do TR-01 ser cumprido.
 | Inspeção | O método do TR-01 é inspeção, e cabe ao autor fazê-la | 7 | 7 |
 | Só código | O código existe, mas nenhum teste nem ensaio o exercita | 6 | 4 |
 | Hardware | Depende da PCB; não há o que testar no firmware | 11 | 7 |
-| Retirado | Retirado do TR-01 pela lista aprovada; ID mantido | 2 | 2 |
+| Retirado | Retirado do TR-01 pela lista aprovada; ID mantido | 2 | 0 |
 
-Total: 79 requisitos (78 do TR-01 de 05/11/2026 e o RD-09 novo).
+Total: 79 requisitos.
 
 | ID | P | Método (TR-01) | Situação | Testes no PC | Ensaios na placa | Falta |
 |---|---|---|---|---|---|---|
@@ -52,23 +47,23 @@ Total: 79 requisitos (78 do TR-01 de 05/11/2026 e o RD-09 novo).
 | RE-10 | M | T – VT-11 | Verificado | `decodificar_invalido`, `falha_estouro`, `falha_sem_quadro`, `t11`, `t11_de_ponta_a_ponta` | `falhas` | – |
 | RE-11 | M | T – VT-11 | Verificado | `periodica_em_erro`, `t11` | `falhas` | – |
 | RE-12 | M | T – VT-11 | Lógica ok | `comando_recuperar`, `reparo_da_configuracao_em_erro`, `t12` | `falhas`, `recuperar`, `reparo_nvs` | NP-01 resolvido (DEC-43, ensaio reparo_nvs); falta RECUPERAR pelo TCP da ponte, com o ACK no cliente (VT-11) |
-| RE-13 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | `registro_weact_usb_20261203` | VT-12: parar a ponte por 30 s, com o receptor. Na WeAct, 12 s sem leitor em EVENTO: sem reinício nem bloqueio, e o salto de sequência igual ao aumento de pacotesDescartados (15.379) |
+| RE-13 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | `ponte_parada`, `registro_weact_usb_20261203` | VT-12: parar a ponte por 30 s, com o receptor. Na WeAct, 12 s sem leitor em EVENTO: sem reinício nem bloqueio, e o salto de sequência igual ao aumento de pacotesDescartados (15.379) |
 | RD-01 | M | T – VT-03 | Lógica ok | – | `adc_taxa` | VT-03(e): medir com instrumento. O TR-01 não define o pino de teste |
 | RD-02 | M | A; T – VT-03 | Lógica ok | `fir_resposta_calculada` | – | VT-03: 600 Hz e 3500 Hz, medidos |
 | RD-03 | M | A; T – VT-05 | Lógica ok | `degrau_no_rms_rapido`, `latencia_no_pior_caso` | – | VT-05 com sinal, degraus em cerca de 1,015 L, e (a) refeita com os tempos de VT-08 |
 | RD-04 | M | A; T – VT-05 | Lógica ok | `evento_completo`, `intervalos` | `carga_cfg`, `eventos` | VT-05 com o analisador lógico. Na WeAct, com a USB a 1280 linhas/s (mock): 732 a 819 us, com e sem leitor. Os 840 a 857 us anteriores tinham a pilha de rede: perdeu validade em 03/12/2026 (Wi-Fi retirado) |
 | RD-05 | M | A; T – VT-04 | Lógica ok | – | `periodica_lenta` | VT-04 com a USB transmitindo e o analisador lógico |
 | RD-06 | S | T – VT-08 | Só código | – | – | VT-08 pela ponte; o receptor calcula as 4 estatísticas, sem relatório ainda |
+| RD-09 | M | T – VT-05, VT-08 | Só código | – | `latencia` | Novo (lista T10; DEC-53): até 6 ms do enfileiramento à saída no notebook. Na MU, T_TX escreve sem esperar (C máx 59 us); a medição é da etapa 3 |
 | RD-07 | M | A; T – VT-08 | Lógica ok | – | `eventos`, `rta` | VT-08 com a USB (T_TX, ISR_USB, T_CFG). A RTA do ensaio rta (U máx 65,1 %, R_PROC 0,178 ms) tinha a pilha de rede no loopback: perdeu validade em 03/12/2026 (Wi-Fi retirado). Na WeAct, EVENTO com a USB a 1280 linhas/s: T_PROC C/R 154/165 us, CPU 20,2 % |
 | RD-08 | C | A | Verificado | `desvio_entre_fases` | – | Análise: padrão A, B, C em mu_fonte_adc_real.c; o teste do PC cobre o mock |
-| RD-09 | M | T – VT-05, VT-08 | Só código | – | – | Novo (lista T10; DEC-53): até 6 ms do enfileiramento à saída no notebook. Na MU, T_TX escreve sem esperar (C máx 59 us); a medição é da etapa 3 |
 | RI-01 | M | I; T – VT-09 | Hardware | `fundo_de_escala_nao_satura` | – | Esquemático e VT-09 |
 | RI-02 | M | I; D – VT-01 | Hardware | – | – | Jumpers da PCB |
 | RI-03 | M | T – VT-03 | Hardware | – | – | Entrada de teste da PCB, VT-03 |
 | RI-04 | M | I; D – VT-04, VT-05 | Só código | – | – | Medir a largura dos pulsos em GPIO21 e GPIO22, nos pinos da WeAct (J7 retirado), no osciloscópio |
 | RI-05 | M | D – VT-11; T – VT-04, VT-05 | Lógica ok | `fila_de_transicoes`, `intervalos`, `registros_para_o_log` | `eventos`, `ordem`, `recuperar` | Log pela USB (J8 retirado; DEC-55): na WeAct, boot e log entre a telemetria, 0 linha estragada. Falta cruzar com o analisador lógico (VT-04, VT-05) |
-| RI-06 | M | I; D – VT-12 | Lógica ok | – | `registro_weact_usb_20261203` | Agora é a ligação pela USB (lista T20). VT-04 e VT-05 com a ponte. Na WeAct, cerca de 13 mil linhas classificadas pelo contrato sem erro |
-| RI-07 | M | T – VT-04, VT-07 | Só código | – | – | O UDP e os destinos são da ponte (DEC-52); a MU escreve cada pacote uma vez. VT-04 pela ponte. `!teste_rede` e `rede_loopback`: perdeu validade em 03/12/2026 (Wi-Fi retirado) |
+| RI-06 | M | I; T – VT-04, VT-05 | Lógica ok | – | `registro_weact_usb_20261203` | Agora é a ligação pela USB (lista T20). VT-04 e VT-05 com a ponte. Na WeAct, cerca de 13 mil linhas classificadas pelo contrato sem erro |
+| RI-07 | M | T – VT-04 | Só código | – | – | O UDP e os destinos são da ponte (DEC-52); a MU escreve cada pacote uma vez. VT-04 pela ponte. `!teste_rede` e `rede_loopback`: perdeu validade em 03/12/2026 (Wi-Fi retirado) |
 | RI-08 | M | T – VT-07 | Lógica ok | `formato_invalido`, `linhas` | `formato` | VT-07 pela ponte: a porta 5000, as 2 conexões e o keepalive (DEC-45) passam a ela. `!teste_rede` e `rede_loopback`: perdeu validade em 03/12/2026 (Wi-Fi retirado) |
 | RI-09 | M | I; T – VT-04, VT-05 | Lógica ok | `descarte_consome_sequencia`, `evento_campos_e_continuidade`, `formato_do_timestamp`, `periodica_campos`, `periodica_depois_de_t08`, `periodica_sem_quadro_novo` | – | VT-04 e VT-05 pelo receptor |
 | RI-10 | M | I; T – VT-04 | Lógica ok | `periodica_campos` | – | VT-04 pelo receptor |
@@ -93,13 +88,13 @@ Total: 79 requisitos (78 do TR-01 de 05/11/2026 e o RD-09 novo).
 | RR-08 | M | I | Inspeção | – | – | Inspecionar sdkconfig e mapa de ligação; PL-07: ulTaskNotifyTake na flash (mu_rede_conectada saiu) |
 | RS-01 | M | I | Hardware | – | – | Esquemático |
 | RS-02 | M | I | Hardware | – | – | Esquemático e procedimento |
-| RS-03 | M | I; T – VT-10 | Retirado | – | – | Retirado em 26/11/2026: sem entrada externa (DEC-54, lista T30) |
-| RS-04 | M | T – VT-10 | Retirado | – | – | Retirado em 26/11/2026: sem entrada externa (DEC-54, lista T30) |
+| RS-03 | – | – | Retirado | – | – | Retirado em 26/11/2026: sem entrada externa (DEC-54, lista T30) |
+| RS-04 | – | – | Retirado | – | – | Retirado em 26/11/2026: sem entrada externa (DEC-54, lista T30) |
 | RS-05 | M | A; T – VT-03 | Hardware | – | – | VT-03 |
 | RS-06 | S | I | Hardware | – | – | Procedimento |
 | RA-01 | M | T – VT-12 | Verificado | `causa_de_reinicio` | `falhas`, `rajada` | – |
-| RA-02 | M | T – VT-12 | Só código | – | – | VT-12: ponte reiniciada 5 vezes, 1º MED_* em até 1 s (lista T31). Na WeAct, a transmissão voltou sozinha ao reabrir a porta. Abrir com DTR e RTS em falso antes do open reinicia a MU |
-| RA-03 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | `registro_weact_usb_20261203` | VT-12 pelo receptor. Na WeAct, a recusa da USB é descartada e contada em pacotesDescartados (15.379 em 12 s) |
+| RA-02 | M | T – VT-12 | Só código | – | `ponte_parada` | VT-12: ponte reiniciada 5 vezes, 1º MED_* em até 1 s (lista T31). Na WeAct, a transmissão voltou sozinha ao reabrir a porta. Abrir com DTR e RTS em falso antes do open reinicia a MU |
+| RA-03 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | `ponte_parada`, `registro_weact_usb_20261203` | VT-12 pelo receptor. Na WeAct, a recusa da USB é descartada e contada em pacotesDescartados (15.379 em 12 s) |
 | RA-04 | S | T – VT-02, VT-09 | Hardware | `rms_periodico` | – | VT-02 e VT-09: exatidão só com sinal e calibração |
 | RA-05 | S | I | Hardware | – | – | Burden na PCB; os parâmetros remotos já atendem |
 | RA-06 | C | T – VT-02 | Ressalva | `acima_do_fundo_de_escala_satura`, `saturacao_nao_estoura`, `saturado`, `saturado_respeita_a_janela` | – | Limite de código 0 ou 4095: pela curva, 3300 mV é o código 3319, e o lado de cima pode não indicar |

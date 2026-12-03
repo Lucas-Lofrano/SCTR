@@ -20,6 +20,7 @@ import argparse
 import contextlib
 import datetime
 import io
+import json
 import os
 import re
 import select
@@ -486,6 +487,193 @@ def adc_taxa(porta, segundos=40):
     resumir(linhas)
 
 
+def escutar_udp(numero, guardar):
+    """Recebe a telemetria numa thread e chama guardar(hora no PC, datagrama) na chegada; devolve a função que para."""
+    udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    udp.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
+    udp.bind(("0.0.0.0", numero))
+    udp.settimeout(0.2)
+    parar = threading.Event()
+
+    def receber():
+        while not parar.is_set():
+            try:
+                dados = udp.recv(2048)
+            except socket.timeout:
+                continue
+            guardar(time.monotonic(), dados)
+        udp.close()
+
+    thread = threading.Thread(target=receber)
+    thread.start()
+    return lambda: (parar.set(), thread.join())
+
+
+def latencia(porta, degraus=20, sondas=10):
+    """RD-09, VT-05 (D3): do degrau ao primeiro MED_EVENTO no receptor, com o relógio da MU situado pelo RTT dos comandos.
+
+    t_pc = t_mu + θ. Um comando enviado em t0 e respondido em t3 com o timestamp tr da MU dá t0 - tr ≤ θ ≤ t3 - tr; as
+    sondas (FIM_EVENTO em NORMAL: NACK, sem efeito) estreitam o intervalo. O primeiro MED_EVENTO traz o timestamp te do
+    quadro que confirmou o disparo e chega ao receptor em t5: do quadro ao receptor vão de t5 - te - θmax a t5 - te - θmin.
+    O mock aplica o degrau no início do primeiro quadro lido depois do comando, até 0,781 ms antes do quadro seguinte a tr.
+    """
+    rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")], 4)
+    chegadas = []  # (hora no PC, timestamp da MU em s) de cada MED_EVENTO
+
+    def guardar(agora, dados):
+        m = re.search(rb'"tipo":"MED_EVENTO".*?"timestampMonotonicUs":(\d+)', dados)
+        if m:
+            chegadas.append((agora, int(m[1]) / 1e6))
+
+    parar = escutar_udp(porta[2], guardar)
+    tcp, bancada = conectar(porta[0]), conectar(porta[1])
+    tcp.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    respostas = tcp.makefile("rb")
+
+    def pedir(req, comando, parametros=""):
+        t0 = time.monotonic()
+        tcp.sendall((cmd(req, comando, parametros) + "\n").encode())
+        resposta = respostas.readline()
+        return t0, time.monotonic(), json.loads(resposta)["timestampMonotonicUs"] / 1e6
+
+    medidas = []
+    rtts = []
+    req = 1000
+    for _ in range(degraus):
+        amostras = []
+        for _ in range(sondas):
+            amostras.append(pedir(req, "FIM_EVENTO"))
+            req += 1
+            time.sleep(0.02)
+        amostras.append(pedir(req, "DEGRAU", LIGAR))
+        time.sleep(1.2)
+        pedir(req + 1, "DEGRAU", DESLIGAR)
+        req += 2
+        time.sleep(0.8)
+        rtts += [a[1] - a[0] for a in amostras]
+        medidas.append((amostras[-1][2], max(a[0] - a[2] for a in amostras), min(a[1] - a[2] for a in amostras)))
+
+    bancada.sendall(b"!estat\n")
+    time.sleep(0.5)
+    log = b""
+    while select.select([bancada], [], [], 0)[0]:
+        dados = bancada.recv(65536)
+        if not dados:
+            break
+        log += dados
+    tcp.close()
+    bancada.close()
+    parar()
+    LINHAS_RECEBIDAS.extend(log.decode("utf8", "replace").splitlines())
+
+    print("  ms:  te-tr = do comando ao quadro que confirmou; quadro->receptor entre o mínimo e o máximo de θ;")
+    print("       total = degrau (mock) -> receptor, teto; regime = maior quadro->receptor (teto) no resto do evento")
+    print("   n   te-tr   quadro->receptor   incerteza   total<=   regime<=")
+    piores = [0.0] * 4
+    for i, (tr, teta_min, teta_max) in enumerate(medidas, 1):
+        evento = [c for c in chegadas if tr < c[1] < tr + 1.3]
+        if not evento:
+            print(f"  {i:2d}  sem MED_EVENTO depois do degrau")
+            continue
+        t5, te = evento[0]
+        fila = te - tr
+        minimo, maximo = t5 - te - teta_max, t5 - te - teta_min
+        total = 0.00078125 + fila + maximo
+        regime = max(t - t_mu - teta_min for t, t_mu in evento)
+        piores = [max(a, b) for a, b in zip(piores, (fila, maximo, total, regime))]
+        print(f"  {i:2d}  {fila * 1e3:6.3f}   {minimo * 1e3:6.3f} a {maximo * 1e3:6.3f}   {(teta_max - teta_min) * 1e3:6.3f}"
+              f"    {total * 1e3:6.3f}    {regime * 1e3:6.3f}")
+    print(f"  máximos (ms): te-tr {piores[0] * 1e3:.3f}; quadro->receptor {piores[1] * 1e3:.3f}; total {piores[2] * 1e3:.3f}; "
+          f"regime {piores[3] * 1e3:.3f}")
+    deriva = (medidas[-1][1] - medidas[0][1]) / (medidas[-1][0] - medidas[0][0])
+    rtts.sort()
+    print(f"  RTT dos comandos (ms): min {rtts[0] * 1e3:.3f} mediana {rtts[len(rtts) // 2] * 1e3:.3f} "
+          f"max {rtts[-1] * 1e3:.3f}; deriva entre os relógios {deriva * 1e6:+.1f} ppm "
+          f"({abs(deriva) * 1.3e6:.0f} us em 1,3 s de evento)")
+    linhas = log.decode("utf8", "replace").splitlines()
+    resumir(linhas)
+    tx = [int(m[1]) for m in (re.search(r"C max \(despertar ao fim\): T_PER \d+ us, T_TX (\d+) us", l) for l in linhas) if m]
+    if tx:
+        print(f"  T_TX C max {max(tx)} us (escrita de uma linha no anel do driver)")
+
+
+def ponte_parada(porta, vezes=5, segundos=30):
+    """RE-13, RA-02, RA-03 (VT-12): a ponte parada por 30 s e reaberta, 5 vezes em NORMAL e 1 vez (10 s) em EVENTO.
+
+    Este ensaio sobe e para a própria ponte (ponte.py com o ponte.json; parada = processo encerrado, porta fechada): rode-o
+    sozinho, com a sua ponte parada. Os pacotes que estavam no anel do driver chegam primeiro, com o pacotesDescartados
+    antigo; o primeiro pacote "novo" é o primeiro com o contador maior.
+    """
+    try:
+        socket.create_connection(("127.0.0.1", porta[1]), timeout=1).close()
+        raise SystemExit("há uma ponte rodando: pare-a, porque este ensaio sobe e para a sua")
+    except OSError:
+        pass
+    pacotes = []  # (hora no PC, sequencia, pacotesDescartados, estado)
+
+    def guardar(agora, dados):
+        m = re.search(rb'"sequencia":(\d+).*"estado":"(\w+)".*"pacotesDescartados":(\d+)', dados)
+        if m:
+            pacotes.append((agora, int(m[1]), int(m[3]), m[2].decode()))
+
+    def subir():
+        caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ponte.py")
+        processo = subprocess.Popen([sys.executable, caminho, "--log", os.devnull], stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.STDOUT)
+        inicio = time.monotonic()
+        time.sleep(1.5)
+        return processo, inicio
+
+    def parar_ponte(processo):
+        processo.terminate()
+        processo.wait(timeout=5)
+        return time.monotonic()
+
+    parar = escutar_udp(porta[2], guardar)
+    ponte, _ = subir()
+    rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")], 4)
+    faltas = []
+    for i in range(vezes + 1):
+        evento = i == vezes
+        if evento:
+            rodar(porta, [(0.1, cmd(1, "DEGRAU", LIGAR))], 1)
+        time.sleep(3)
+        parou = parar_ponte(ponte)
+        time.sleep(10 if evento else segundos)
+        ponte, subiu = subir()
+        time.sleep(3)
+        faltas.append((parou, subiu, evento))
+        if evento:
+            rodar(porta, [(0.1, cmd(2, "DEGRAU", DESLIGAR))], 1)
+    parar_ponte(ponte)
+    parar()
+
+    print("  falta   duração  1o pacote  velhos  Δsequencia  ΔpacotesDescartados  na fronteira  esperado  estados")
+    fronteira = 0
+    for parou, subiu, evento in faltas:
+        antes = [p for p in pacotes if p[0] < parou][-1]
+        depois = [p for p in pacotes if p[0] > subiu]
+        novo = next(p for p in depois if p[2] > antes[2])
+        velhos = depois.index(novo)
+        dseq, ddesc = novo[1] - antes[1], novo[2] - antes[2]
+        perdidas = dseq - 1 - velhos - ddesc
+        fronteira += perdidas
+        esperado = (novo[0] - antes[0]) / (0.00078125 if evento else 0.05)
+        estados = sorted({p[3] for p in pacotes if antes[0] <= p[0] <= novo[0]})
+        print(f"  {'EVENTO' if evento else 'NORMAL'}  {subiu - parou:6.1f} s  {(depois[0][0] - subiu) * 1e3:6.0f} ms  {velhos:6d}"
+              f"  {dseq:10d}  {ddesc:19d}  {perdidas:12d}  {esperado:8.1f}  {','.join(estados)}")
+    # Do reinício do começo do ensaio em diante (a sequência recomeça nele).
+    inicio = max([i for i in range(1, len(pacotes)) if pacotes[i][1] < pacotes[i - 1][1]], default=0)
+    pacotes = pacotes[inicio:]
+    dseq_total = pacotes[-1][1] - pacotes[0][1]
+    ddesc_total = pacotes[-1][2] - pacotes[0][2]
+    sem_explicacao = dseq_total + 1 - len(pacotes) - ddesc_total
+    print(f"  1o pacote = da subida da ponte (início do processo) ao 1o datagrama; esperado = (hora do pacote novo - hora "
+          f"do último antes) / período")
+    print(f"  RA-03, do reinício ao fim: Δsequencia {dseq_total} = recebidos {len(pacotes) - 1} + ΔpacotesDescartados "
+          f"{ddesc_total} + {sem_explicacao} perdidos sem contar (na fronteira das reaberturas: {fronteira})")
+
+
 ENSAIOS = {
     "falhas": falhas,
     "recuperar": recuperar,
@@ -506,6 +694,8 @@ ENSAIOS = {
     "rta": rta,
     "memoria": memoria,
     "adc_taxa": adc_taxa,
+    "latencia": latencia,
+    "ponte_parada": ponte_parada,
 }
 
 
@@ -552,7 +742,7 @@ def main():
                             help="pasta do registro de cada execução; vazio para não gravar")
     argumentos.add_argument("ensaios", nargs="*", choices=[[], *ENSAIOS], default=[])
     opcoes = argumentos.parse_args()
-    nomes = opcoes.ensaios or list(ENSAIOS)
+    nomes = opcoes.ensaios or [nome for nome in ENSAIOS if nome != "ponte_parada"]  # ele para a ponte: só pelo nome
     porta = (opcoes.porta_tcp, opcoes.porta_bancada, opcoes.porta_udp)
     inicio = datetime.datetime.now()
     versao = versao_do_repositorio()
