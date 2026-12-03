@@ -20,6 +20,7 @@ import argparse
 import contextlib
 import datetime
 import io
+import json
 import os
 import re
 import select
@@ -486,6 +487,195 @@ def adc_taxa(porta, segundos=40):
     resumir(linhas)
 
 
+@contextlib.contextmanager
+def escutar_udp(numero):
+    """Guarda (hora no PC, datagrama) de cada pacote numa thread; a interpretação fica para depois, fora da recepção."""
+    udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    udp.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
+    udp.bind(("0.0.0.0", numero))
+    udp.settimeout(0.2)
+    chegadas = []
+    parar = threading.Event()
+
+    def receber():
+        while not parar.is_set():
+            try:
+                dados = udp.recv(2048)
+            except socket.timeout:
+                continue
+            chegadas.append((time.monotonic(), dados))
+
+    thread = threading.Thread(target=receber)
+    thread.start()
+    try:
+        yield chegadas
+    finally:  # um erro no ensaio não pode prender o processo
+        parar.set()
+        thread.join()
+        udp.close()
+
+
+def latencia(porta, degraus=20, sondas=10):
+    """RD-09, VT-05 (D3): do degrau ao primeiro MED_EVENTO no receptor, com o relógio da MU situado pelo RTT dos comandos.
+
+    t_pc = t_mu + θ. Um comando enviado em t0 e respondido em t3 com o timestamp tr da MU dá t0 - tr ≤ θ ≤ t3 - tr; as
+    sondas (FIM_EVENTO em NORMAL: NACK, sem efeito) estreitam o intervalo. O primeiro MED_EVENTO traz o timestamp te do
+    quadro que confirmou o disparo e chega ao receptor em t5: do quadro ao receptor vão de t5 - te - θmax a t5 - te - θmin.
+    O mock aplica o degrau no início do primeiro quadro lido depois do comando, até 0,781 ms antes do quadro seguinte a tr.
+    """
+    rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")], 4)
+    log = []  # o log da MU vem pela bancada; lido a cada pedido, para a ponte não derrubar a conexão com o buffer cheio
+    medidas = []
+    rtts = []
+    with escutar_udp(porta[2]) as datagramas, conectar(porta[0]) as tcp, conectar(porta[1]) as bancada:
+        tcp.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        respostas = tcp.makefile("rb")
+
+        def ler_bancada():
+            while select.select([bancada], [], [], 0)[0]:
+                dados = bancada.recv(65536)
+                if not dados:
+                    raise SystemExit("a ponte fechou a conexão de bancada")
+                log.append(dados)
+
+        def pedir(req, comando, parametros=""):
+            t0 = time.monotonic()
+            tcp.sendall((cmd(req, comando, parametros) + "\n").encode())
+            resposta = respostas.readline()
+            t3 = time.monotonic()
+            ler_bancada()
+            return t0, t3, json.loads(resposta)["timestampMonotonicUs"] / 1e6
+
+        req = 1000
+        for _ in range(degraus):
+            amostras = []
+            for _ in range(sondas):
+                amostras.append(pedir(req, "FIM_EVENTO"))
+                req += 1
+                time.sleep(0.02)
+            amostras.append(pedir(req, "DEGRAU", LIGAR))
+            time.sleep(1.2)
+            pedir(req + 1, "DEGRAU", DESLIGAR)
+            req += 2
+            time.sleep(0.8)
+            rtts += [a[1] - a[0] for a in amostras]
+            medidas.append((amostras[-1][2], max(a[0] - a[2] for a in amostras), min(a[1] - a[2] for a in amostras)))
+        bancada.sendall(b"!estat\n")
+        time.sleep(0.5)
+        ler_bancada()
+    linhas = b"".join(log).decode("utf8", "replace").splitlines()
+    LINHAS_RECEBIDAS.extend(linhas)
+    # (hora no PC, timestamp da MU em s) de cada MED_EVENTO
+    chegadas = [(t, p["timestampMonotonicUs"] / 1e6) for t, p in ((t, json.loads(d)) for t, d in datagramas)
+                if p["tipo"] == "MED_EVENTO"]
+
+    print("  ms:  te-tr = do comando ao quadro que confirmou; quadro->receptor entre o mínimo e o máximo de θ;")
+    print("       total = degrau (mock) -> receptor, teto; regime = maior quadro->receptor (teto) no resto do evento")
+    print("   n   te-tr   quadro->receptor   total<=   regime<=")
+    tabela = []
+    for i, (tr, teta_min, teta_max) in enumerate(medidas, 1):
+        evento = [c for c in chegadas if tr < c[1] < tr + 1.3]
+        if not evento:
+            print(f"  {i:2d}  sem MED_EVENTO depois do degrau")
+            continue
+        t5, te = evento[0]
+        fila = te - tr
+        minimo, maximo = t5 - te - teta_max, t5 - te - teta_min
+        total = 0.00078125 + fila + maximo
+        regime = max(t - t_mu - teta_min for t, t_mu in evento)
+        tabela.append((fila, maximo, total, regime))
+        print(f"  {i:2d}  {fila * 1e3:6.3f}   {minimo * 1e3:6.3f} a {maximo * 1e3:6.3f}    {total * 1e3:6.3f}    {regime * 1e3:6.3f}")
+    if tabela:
+        print("  máximos (ms): te-tr {:.3f}; quadro->receptor {:.3f}; total {:.3f}; regime {:.3f}".format(
+            *(max(coluna) * 1e3 for coluna in zip(*tabela))))
+    rtts.sort()
+    print(f"  RTT dos comandos (ms): min {rtts[0] * 1e3:.3f} mediana {rtts[len(rtts) // 2] * 1e3:.3f} "
+          f"max {rtts[-1] * 1e3:.3f}")
+    if len(medidas) > 1:
+        deriva = (medidas[-1][1] - medidas[0][1]) / (medidas[-1][0] - medidas[0][0])
+        print(f"  deriva entre os relógios {deriva * 1e6:+.1f} ppm ({abs(deriva) * 1.3e6:.0f} us em 1,3 s de evento)")
+    resumir(linhas)
+    tx = [int(m[1]) for m in (re.search(r"C max \(despertar ao fim\): T_PER \d+ us, T_TX (\d+) us", l) for l in linhas) if m]
+    if tx:
+        print(f"  T_TX C max {max(tx)} us (escrita de uma linha no anel do driver)")
+
+
+def ponte_parada(porta, vezes=5, segundos=30):
+    """RE-13, RA-02, RA-03 (VT-12): a ponte parada por 30 s e reaberta, 5 vezes em NORMAL e 1 vez (10 s) em EVENTO.
+
+    Este ensaio sobe e para a própria ponte (ponte.py com o ponte.json; parada = processo encerrado, porta fechada): rode-o
+    sozinho, com a sua ponte parada. Os pacotes que estavam no anel do driver chegam primeiro, com o pacotesDescartados
+    antigo; o primeiro pacote "novo" é o primeiro com o contador maior.
+    """
+    with contextlib.suppress(OSError):
+        socket.create_connection(("127.0.0.1", porta[1]), timeout=1).close()
+        raise SystemExit("há uma ponte rodando: pare-a, porque este ensaio sobe e para a sua")
+    caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ponte.py")
+
+    def subir():
+        processo = subprocess.Popen([sys.executable, caminho, "--log", os.devnull], stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.STDOUT)
+        time.sleep(1.5)
+        return processo
+
+    faltas = []  # (hora da parada, hora da subida, em evento)
+    with escutar_udp(porta[2]) as datagramas:
+        ponte = subir()
+        try:
+            rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")], 4)
+            for i in range(vezes + 1):
+                evento = i == vezes
+                if evento:
+                    rodar(porta, [(0.1, cmd(1, "DEGRAU", LIGAR))], 1)
+                time.sleep(3)
+                ponte.terminate()
+                ponte.wait(5)
+                parou = time.monotonic()
+                time.sleep(10 if evento else segundos)
+                subiu = time.monotonic()
+                ponte = subir()
+                time.sleep(3)
+                faltas.append((parou, subiu, evento))
+                if evento:
+                    rodar(porta, [(0.1, cmd(2, "DEGRAU", DESLIGAR))], 1)
+        finally:  # a porta serial não pode ficar presa numa ponte esquecida
+            ponte.terminate()
+            ponte.wait(5)
+    # (hora no PC, sequencia, pacotesDescartados, estado, timestamp da MU em s)
+    pacotes = [(t, p["sequencia"], p["pacotesDescartados"], p["estado"], p["timestampMonotonicUs"] / 1e6)
+               for t, p in ((t, json.loads(d)) for t, d in datagramas)]
+
+    print("  falta   duração  1o pacote  velhos  Δsequencia  ΔpacotesDescartados  na fronteira  esperado  estados")
+    fronteira = 0
+    for parou, subiu, evento in faltas:
+        antes = [p for p in pacotes if p[0] < parou]
+        depois = [p for p in pacotes if p[0] > subiu]
+        if not antes or not depois:
+            raise SystemExit(f"  sem telemetria antes ou depois da falta: o ponte.json manda para 127.0.0.1:{porta[2]}?")
+        antes = antes[-1]
+        novo = next((p for p in depois if p[2] > antes[2]), None)
+        if novo is None:
+            raise SystemExit("  nenhum pacote descartado na falta: ela foi curta demais para encher o anel do driver")
+        velhos = depois.index(novo)
+        dseq, ddesc = novo[1] - antes[1], novo[2] - antes[2]
+        perdidas = dseq - 1 - velhos - ddesc
+        fronteira += perdidas
+        esperado = (novo[4] - antes[4]) / (0.00078125 if evento else 0.05)  # RE-13: pelos timestamps da MU
+        estados = sorted({p[3] for p in pacotes if antes[0] <= p[0] <= novo[0]})
+        print(f"  {'EVENTO' if evento else 'NORMAL'}  {subiu - parou:6.1f} s  {(depois[0][0] - subiu) * 1e3:6.0f} ms  {velhos:6d}"
+              f"  {dseq:10d}  {ddesc:19d}  {perdidas:12d}  {esperado:8.1f}  {','.join(estados)}")
+    # Do reinício do começo do ensaio em diante (a sequência recomeça nele).
+    inicio = max([i for i in range(1, len(pacotes)) if pacotes[i][1] < pacotes[i - 1][1]], default=0)
+    pacotes = pacotes[inicio:]
+    dseq_total = pacotes[-1][1] - pacotes[0][1]
+    ddesc_total = pacotes[-1][2] - pacotes[0][2]
+    sem_explicacao = dseq_total + 1 - len(pacotes) - ddesc_total
+    print(f"  1o pacote = da subida da ponte (início do processo) ao 1o datagrama; esperado = (timestamp do pacote novo - "
+          f"timestamp do último antes) / período, ±1 pacote (RE-13)")
+    print(f"  RA-03, do reinício ao fim: Δsequencia {dseq_total} = recebidos {len(pacotes) - 1} + ΔpacotesDescartados "
+          f"{ddesc_total} + {sem_explicacao} perdidos sem contar (na fronteira das reaberturas: {fronteira})")
+
+
 ENSAIOS = {
     "falhas": falhas,
     "recuperar": recuperar,
@@ -506,7 +696,9 @@ ENSAIOS = {
     "rta": rta,
     "memoria": memoria,
     "adc_taxa": adc_taxa,
+    "latencia": latencia,
 }
+SOZINHOS = {"ponte_parada": ponte_parada}  # sobe e para a própria ponte: só pelo nome, fora do "todos"
 
 
 class Duplicar(io.TextIOBase):
@@ -550,24 +742,27 @@ def main():
     argumentos.add_argument("--longo", action="store_true", help="periodica_lenta com os 10 min do critério de RD-05")
     argumentos.add_argument("--registro", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "registros"),
                             help="pasta do registro de cada execução; vazio para não gravar")
-    argumentos.add_argument("ensaios", nargs="*", choices=[[], *ENSAIOS], default=[])
+    argumentos.add_argument("ensaios", nargs="*", choices=[[], *ENSAIOS, *SOZINHOS], default=[])
     opcoes = argumentos.parse_args()
     nomes = opcoes.ensaios or list(ENSAIOS)
+    todos = ENSAIOS | SOZINHOS
     porta = (opcoes.porta_tcp, opcoes.porta_bancada, opcoes.porta_udp)
     inicio = datetime.datetime.now()
     versao = versao_do_repositorio()
 
     saida = Duplicar(sys.stdout)
-    with contextlib.redirect_stdout(saida):
-        print(f"# repositório no PC: {versao}")
-        for nome in nomes:
-            print(f"=== {nome}: {ENSAIOS[nome].__doc__.splitlines()[0]}")
-            if nome == "periodica_lenta" and opcoes.longo:
-                periodica_lenta(porta, 600)
-            else:
-                ENSAIOS[nome](porta)
-    if opcoes.registro:
-        print("registro: " + gravar_registro(opcoes.registro, nomes, inicio, versao, saida.copia.getvalue()))
+    try:
+        with contextlib.redirect_stdout(saida):
+            print(f"# repositório no PC: {versao}")
+            for nome in nomes:
+                print(f"=== {nome}: {todos[nome].__doc__.splitlines()[0]}")
+                if nome == "periodica_lenta" and opcoes.longo:
+                    periodica_lenta(porta, 600)
+                else:
+                    todos[nome](porta)
+    finally:  # um ensaio que falha não leva junto o registro dos que já rodaram
+        if opcoes.registro:
+            print("registro: " + gravar_registro(opcoes.registro, nomes, inicio, versao, saida.copia.getvalue()))
 
 
 if __name__ == "__main__":

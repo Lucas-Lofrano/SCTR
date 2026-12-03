@@ -234,4 +234,60 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   - Não medido (etapa 3): ISR da USB isolada, latência até o notebook (RD-09), RTA completa, ensaios longos, carga de CFG
     e rajada pela USB, e o caminho de reinício (PL-02) com a USB.
   - `ferramentas/rastreabilidade.py` lê `mu_teste_rede.c`, que saiu, e quebra; `RASTREABILIDADE.md` foi editado à mão
-    (ver a nota no topo dele). As duas coisas ficam com quem cuida de `ferramentas/`.
+    (ver a nota no topo dele). As duas coisas ficam com quem cuida de `ferramentas/`. Resolvido na etapa 3: o script
+    roda com o TR-01 mesclado, e a matriz voltou a ser gerada por ele.
+- Etapa 3 (integração, 03/12/2026; master com 2A, 2B e 2C; firmware de `c897afe`, mock, gravado na WeAct; ponte e
+  receptor em localhost, sem o switch). Testes do host 130/130, `test_ponte.py` 6/6, mock e ADC real compilam sem aviso.
+  Registros: `ferramentas/registros/20261203_115443_*` (bateria e relatórios da ponte) e `20261203_121444_ponte_parada_*`.
+  - RD-04: MED_EVENTO máx 851 us (`eventos`), 847 us (`carga_cfg`, 1001 ACK), 836 us (`latencia`); 0 falha de fila.
+    RD-05 (10 min, T_normal 90 ms): máx 90,057 ms. RE-05: 35,9 a 55,5 ms em 60 rodadas (limite 60 ms). Tudo pela
+    estatística do firmware; o analisador lógico ainda não foi usado.
+  - RTA sem a pilha de rede (`rta`, U = 100 % - IDLE): NORMAL 50 ms 6,2 %; NORMAL 1 ms 15,3 %; EVENTO 20,2 %; EVENTO com
+    CFG_ESCRITA a cada 10 ms 26,6 % (antes 65,1 % com a rede no loopback). R_PROC 0,176 ms (prazo 0,200), T_PER 0,164 ms,
+    T_TX 0,198 ms (com preempções), T_CFG 0,78 ms, T_LED 2,19 ms. A ISR da USB não aparece separada: o FreeRTOS soma o
+    tempo dela à tarefa interrompida, e ela já está no U total.
+  - Watchdog (`falhas`, `!travar` em T_CFG): reinício 0,945 s depois do comando (antes 1,33 s, com o pânico escrito na
+    UART). Como T_LED alimenta a cada 100 ms, o reinício vem 0,9 a 1,0 s depois do travamento: fora do "1 a 2 s" de
+    RA-01. **Decisão do usuário (03/12/2026): critério de 0,9 a 2 s**, com o prazo do watchdog mantido em 1 s; o
+    firmware não muda. A mudança no TR-01 (RA-01, critério de aceitação; nova DEC) foi apontada e ainda não aplicada.
+  - RD-09 e D3 (`latencia`, 20 degraus). Relógio da MU situado pelo RTT dos comandos: t0 - tr ≤ θ ≤ t3 - tr, com 10
+    sondas FIM_EVENTO (NACK) antes de cada degrau; incerteza 0,79 a 1,09 ms; RTT 0,82 a 1,80 ms; deriva +47 ppm.
+    Do quadro que confirmou o disparo ao receptor: ≤ 2,206 ms (o RD-09 conta da fila, que vem depois, então o número
+    está a favor da segurança). Partes: MU ≤ R_PROC 0,169 + T_TX 0,202 = 0,371 ms; ponte (serial → sendto) ≤ 0,393 ms,
+    0 acima de 1 ms em 116 janelas de 10 s; USB e Linux, o resto: de 1,153 - 0,371 - 0,393 = 0,389 ms a 2,206 ms.
+    Do comando ao quadro que confirmou (mock, degrau de 100 %): 2,4 a 6,9 ms, mais até 0,781 ms do quadro em que o mock
+    aplica o degrau; degrau → receptor ≤ 6,904 + 0,781 + 2,206 ≈ 9,66 ms no pior degrau (medido 9,663; orçamento 18 ms).
+    No resto do evento, quadro → receptor chegou a 5,4 ms (teto; a ponte não passou de 0,393 ms, então o atraso é na
+    USB ou no escalonamento do Linux). Falta: o switch com o receptor noutro PC.
+  - RE-13, RA-02, RA-03 (`ponte_parada`, que sobe e para a própria ponte): 5 faltas de 30 s em NORMAL, Δsequencia 602 =
+    esperado pela duração, estado mantido; 1 falta de 10 s em EVENTO, Δsequencia 12.862 contra 12.874 pela hora do PC
+    (os 12 pacotes velhos do anel do driver atrasam o 1º novo). 1º pacote 41 a 47 ms depois de a ponte subir. Pacotes
+    velhos antes do 1º novo: 21 a 25 em NORMAL, 12 em EVENTO. Linhas perdidas na reabertura: 1 a 3 em NORMAL e 7 em
+    EVENTO (o aceito eram 1 a 5). Do reinício ao fim: Δsequencia 27.915 = 12.181 recebidos + 15.717 descartados + 17
+    perdidos na fronteira.
+  - Decisões do usuário sobre as mudanças no TR-01 (03/12/2026): RD-09 fica em 6 ms; aplicados o critério de RE-13
+    (primeiro pacote novo, timestamps da MU) e a Tabela de tarefas e a RTA com a USB (sem `esp_timer` e `sys_evt`,
+    que não existem mais; PA-07 encerrada; DEC-47 com 0,176 ms). Ainda não aplicado: o critério de 0,9 a 2 s do RA-01.
+  - PA-05, linha de 664 B (`firmware/spike_usb/RESULTADO.md`, etapa 3): sem recusa sozinha ou com log; com 100 linhas/s
+    de 1024 B no sentido contrário (PR-07), 0,15 % a 0,91 % recusadas e contadas. Aceito pelo usuário e registrado no
+    PR-13 (opção a, 03/12/2026): só acima de 100 A, coincidindo com esse tráfego.
+  - Switch (registro `20261203_152717_switch_*`): notebook 192.168.10.1 pelo adaptador USB-C/Ethernet (100 Mbit/s,
+    conexão `sctr-switch` do NetworkManager) e PC Windows 192.168.10.2 (`pc_pet_tv\pet-adm`, Python 3.11) no papel do
+    Módulo 2, acessado por SSH com a chave `~/.ssh/sctr_windows` (OpenSSH Server do Windows, início manual; firewall do
+    Windows só para 192.168.10.0/24: TCP 22, UDP 5001 e ping). Ping de 560 B: RTT 0,723 / 1,021 / 2,517 ms (mín., média,
+    máx.). `latencia` com os dois destinos: quadro → sendto ≤ 1,755 ms; em regime ≤ 3,386 ms; ponte ≤ 0,357 ms.
+    RD-09 (da fila à saída do switch) ≤ 1,755 + 2,517 = 4,27 ms, com o RTT inteiro na ida (o único teto que a medição
+    garante); com RTT/2, estimativa de ≈ 1,755 + 1,259 = 3,01 ms, que supõe ida e volta iguais. Degrau → saída do
+    switch ≤ 8,971 + 2,517 = 11,5 ms (≈ 10,2 ms com RTT/2; orçamento 18 ms). Receptor no
+    Windows (`eventos`): 33.343 MED_EVENTO, 0 lacuna, 0 inválido, chegadas a 0,135 a 1,137 ms uma da outra.
+  - RE-13 refeito pelo critério aplicado no TR-01 (`ponte_parada` conta pelos timestamps da MU; registro
+    `20261203_153622_ponte_parada_*`): NORMAL 602 = 602,0 nas 5 faltas; EVENTO 12.870 contra 12.871,0 (±1). Verificado.
+    Perdas na reabertura da porta: 1 a 3 em NORMAL e de novo 7 em EVENTO (o aceito era até 5).
+  - Correções da `/code-review high`: os ensaios `latencia` e `ponte_parada` não prendem mais o processo nem deixam a
+    ponte com a porta (thread do UDP como daemon, `finally`), `ponte_parada` avisa quando falta telemetria ou descarte,
+    `latencia` lê a bancada a cada pedido e só calcula a deriva com mais de um degrau.
+  - `receptor_telemetria.py`: tempo de chegada por `perf_counter` (no Windows, `monotonic` anda de 15,6 em 15,6 ms) e
+    reinício da MU reconhecido pelo relógio dela voltando mais de 100 ms (antes, cada pacote depois de um `!reiniciar`
+    contava como retrocesso).
+  - Não medido: o analisador lógico (RD-04, RD-05,
+    RI-04) e os ensaios `memoria`, `rajada`, `nvs_rajada` e `recuperar` pela ponte depois do merge.

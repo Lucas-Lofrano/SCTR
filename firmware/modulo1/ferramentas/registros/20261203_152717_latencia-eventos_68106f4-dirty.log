@@ -1,0 +1,667 @@
+# Ensaios latencia eventos
+# início 2026-12-03 15:27:17; repositório no PC: 68106f4-dirty
+# firmware, pelo log de boot: I (145) app_init: App version:      8329d0f-dirty; I (146) app_init: ELF file SHA256:  7f808bc11...
+
+## Relatório
+
+# repositório no PC: 68106f4-dirty
+=== latencia: RD-09, VT-05 (D3): do degrau ao primeiro MED_EVENTO no receptor, com o relógio da MU situado pelo RTT dos comandos.
+  ms:  te-tr = do comando ao quadro que confirmou; quadro->receptor entre o mínimo e o máximo de θ;
+       total = degrau (mock) -> receptor, teto; regime = maior quadro->receptor (teto) no resto do evento
+   n   te-tr   quadro->receptor   incerteza   total<=   regime<=
+   1   6.407    0.491 a  1.489    0.998     8.677     1.524
+   2   2.560    0.626 a  1.460    0.834     4.801     1.510
+   3   3.633    0.421 a  1.299    0.878     5.713     1.482
+   4   4.460    0.836 a  1.755    0.919     6.996     3.386
+   5   6.284    0.711 a  1.556    0.845     8.621     1.556
+   6   6.453    0.394 a  1.232    0.837     8.466     1.543
+   7   3.387    0.652 a  1.608    0.956     5.777     1.608
+   8   6.800    0.489 a  1.390    0.901     8.971     1.632
+   9   6.530    0.377 a  1.235    0.858     8.546     1.471
+  10   2.475    0.384 a  1.284    0.899     4.540     1.653
+  11   2.536    0.471 a  1.351    0.881     4.669     1.488
+  12   2.757    0.414 a  1.284    0.869     4.822     1.501
+  13   2.429    0.443 a  1.424    0.981     4.634     1.539
+  14   2.967    0.544 a  1.387    0.843     5.135     1.486
+  15   3.524    0.369 a  1.254    0.885     5.560     1.435
+  16   4.029    0.473 a  1.326    0.853     6.136     1.455
+  17   5.603    0.496 a  1.443    0.947     7.827     1.733
+  18   5.066    0.385 a  1.302    0.918     7.149     1.487
+  19   5.336    0.511 a  1.399    0.888     7.516     1.457
+  20   5.857    0.426 a  1.338    0.912     7.976     1.466
+  máximos (ms): te-tr 6.800; quadro->receptor 1.755; total 8.971; regime 3.386
+  RTT dos comandos (ms): min 0.837 mediana 1.134 max 1.880; deriva entre os relógios +41.6 ppm (54 us em 1,3 s de evento)
+  MED_EVENTO: n=33367 min=731 max=842 us
+  MED_PERIODICA: n=409 min=49298 max=50022 us
+  falhas de fila=0 descartados=0
+  transicoes: {'07': 20, '08': 20}; respostas ACK/NACK: [0, 0]
+  T_PROC em NORMAL: C max 110 us, R max 116 us
+  T_PROC em EVENTO: C max 160 us, R max 166 us
+  T_CFG 687 us; NVS 0 us
+  CPU em uso por janela (%): 12.7 14.9 14.4 14.9 14.2
+  T_TX C max 163 us (escrita de uma linha no anel do driver)
+=== eventos: RD-04, RF-09, RF-13, RE-07, RE-08, RI-05, RD-07: eventos de 1,2 s, com retorno por T_clear.
+  MED_EVENTO: n=33330 min=733 max=829 us
+  MED_PERIODICA: n=241 min=49298 max=50006 us
+  falhas de fila=0 descartados=0
+  transicoes: {'01': 1, '04': 1, '07': 20, '08': 20}; respostas ACK/NACK: [40, 0]
+  T_PROC em NORMAL: C max 111 us, R max 116 us
+  T_PROC em EVENTO: C max 158 us, R max 163 us
+  T_CFG 773 us; NVS 0 us
+  CPU em uso por janela (%): 14.3 16.1 16.4 16.0
+
+## Linhas recebidas
+
+--- rodar: 2 passos em 4 s
+[  0.302] >>> !apagar_nvs
+[  0.601] >>> !reiniciar
+[  0.602] ESP-ROM:esp32c6-20220919
+[  0.603] Build:Sep 19 2022
+[  0.603] rst:0xc (SW_CPU),boot:0x7f (SPI_FAST_FLASH_BOOT)
+[  0.604] Saved PC:0x4001975a
+[  0.604] SPIWP:0xee
+[  0.605] mode:DIO, clock div:2
+[  0.606] load:0x40875730,len:0x16a4
+[  0.609] load:0x4086b910,len:0xd68
+[  0.611] load:0x4086e610,len:0x3204
+[  0.618] entry 0x4086b91a
+[  0.624] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[  0.625] I (22) boot: compile time Dec  3 2026 11:50:23
+[  0.625] I (23) boot: chip revision: v0.2
+[  0.626] I (23) boot: efuse block revision: v0.3
+[  0.626] I (24) boot.esp32c6: SPI Speed      : 80MHz
+[  0.627] I (24) boot.esp32c6: SPI Mode       : DIO
+[  0.627] I (24) boot.esp32c6: SPI Flash Size : 4MB
+[  0.627] I (25) boot: Enabling RNG early entropy source...
+[  0.628] I (25) boot: Partition Table:
+[  0.629] I (26) boot: ## Label            Usage          Type ST Offset   Length
+[  0.629] I (26) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[  0.630] I (27) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[  0.631] I (28) boot:  2 factory          factory app      00 00 00010000 00100000
+[  0.631] I (29) boot: End of partition table
+[  0.633] I (30) esp_image: segment 0: paddr=00010020 vaddr=42020020 size=0a128h ( 41256) map
+[  0.650] I (47) esp_image: segment 1: paddr=0001a150 vaddr=40800000 size=05ec8h ( 24264) load
+[  0.661] I (58) esp_image: segment 2: paddr=00020020 vaddr=42000020 size=1eca4h (126116) map
+[  0.711] I (107) esp_image: segment 3: paddr=0003eccc vaddr=40805ec8 size=0a768h ( 42856) load
+[  0.737] I (134) boot: Loaded app from partition at offset 0x10000
+[  0.737] I (134) boot: Disabling RNG early entropy source...
+[  0.738] I (136) cpu_start: Unicore app
+[  0.747] I (144) cpu_start: Pro cpu start user code
+[  0.747] I (144) cpu_start: cpu freq: 160000000 Hz
+[  0.747] I (145) app_init: Application information:
+[  0.747] I (145) app_init: Project name:     modulo1
+[  0.748] I (145) app_init: App version:      8329d0f-dirty
+[  0.748] I (145) app_init: Compile time:     Dec  3 2026 14:45:30
+[  0.748] I (146) app_init: ELF file SHA256:  7f808bc11...
+[  0.748] I (146) app_init: ESP-IDF:          v6.1
+[  0.748] I (146) efuse_init: Min chip rev:     v0.0
+[  0.749] I (146) efuse_init: Max chip rev:     v0.99
+[  0.749] I (147) efuse_init: Chip rev:         v0.2
+[  0.749] I (147) heap_init: Initializing. RAM available for dynamic allocation:
+[  0.749] I (147) heap_init: At 40816370 len 000662A0 (408 KiB): RAM
+[  0.750] I (147) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[  0.750] I (148) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[  0.751] I (148) spi_flash: detected chip: generic
+[  0.751] I (149) spi_flash: flash io: dio
+[  0.751] I (149) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[  0.752] I (149) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[  0.752] I (150) main_task: Started on CPU0
+[  0.753] I (150) main_task: Calling app_main()
+[  0.837] I (154) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[  0.837] I (234) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[  0.837] I (234) main_task: Returned from app_main()
+[  1.036] I (433) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (3633) mu: CMD 1000 NACK ESTADO_INVALIDO v0
+I (3633) mu: CMD 1001 NACK ESTADO_INVALIDO v0
+I (3733) mu: CMD 1002 NACK ESTADO_INVALIDO v0
+I (3733) mu: CMD 1003 NACK ESTADO_INVALIDO v0
+I (3733) mu: CMD 1004 NACK ESTADO_INVALIDO v0
+I (3733) mu: CMD 1005 NACK ESTADO_INVALIDO v0
+I (3733) mu: CMD 1006 NACK ESTADO_INVALIDO v0
+I (3833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (3833) mu: CMD 1007 NACK ESTADO_INVALIDO v0
+I (3833) mu: CMD 1008 NACK ESTADO_INVALIDO v0
+I (3833) mu: CMD 1009 NACK ESTADO_INVALIDO v0
+I (3833) mu: CMD 1010 ACK v0
+I (5033) mu: CMD 1011 ACK v0
+I (5133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (5833) mu: CMD 1012 NACK ESTADO_INVALIDO v0
+I (5933) mu: CMD 1013 NACK ESTADO_INVALIDO v0
+I (5933) mu: CMD 1014 NACK ESTADO_INVALIDO v0
+I (5933) mu: CMD 1015 NACK ESTADO_INVALIDO v0
+I (5933) mu: CMD 1016 NACK ESTADO_INVALIDO v0
+I (5933) mu: CMD 1017 NACK ESTADO_INVALIDO v0
+I (6033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (6033) mu: CMD 1018 NACK ESTADO_INVALIDO v0
+I (6033) mu: CMD 1019 NACK ESTADO_INVALIDO v0
+I (6033) mu: CMD 1020 NACK ESTADO_INVALIDO v0
+I (6034) mu: CMD 1021 NACK ESTADO_INVALIDO v0
+I (6034) mu: CMD 1022 ACK v0
+I (7233) mu: CMD 1023 ACK v0
+I (7433) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (8133) mu: CMD 1024 NACK ESTADO_INVALIDO v0
+I (8133) mu: CMD 1025 NACK ESTADO_INVALIDO v0
+I (8133) mu: CMD 1026 NACK ESTADO_INVALIDO v0
+I (8133) mu: CMD 1027 NACK ESTADO_INVALIDO v0
+I (8133) mu: CMD 1028 NACK ESTADO_INVALIDO v0
+I (8233) mu: CMD 1029 NACK ESTADO_INVALIDO v0
+I (8233) mu: CMD 1030 NACK ESTADO_INVALIDO v0
+I (8233) mu: CMD 1031 NACK ESTADO_INVALIDO v0
+I (8233) mu: CMD 1032 NACK ESTADO_INVALIDO v0
+I (8233) mu: CMD 1033 NACK ESTADO_INVALIDO v0
+I (8333) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (8333) mu: CMD 1034 ACK v0
+I (9533) mu: CMD 1035 ACK v0
+I (9633) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (10133) mu: MED_EVENTO: n=5007 min=732 max=832 us; MED_PERIODICA: n=113 min=49298 max=50006 us; falhas de fila=0, descartados=0
+I (10133) mu: T_PROC C/R max (com o mock): NORMAL 103/116 us, EVENTO 154/160 us, DESABILITADO 0/0 us; T_CFG 687 us; NVS 0 us
+I (10133) mu: ADC: 12669 quadros em 9985642 us, desvio -8812 ppm; invalidos 0; ISR max 0 us
+I (10133) mu: ultima resposta ao 1o periodico: 137537 us
+I (10133) mu: C max (despertar ao fim): T_PER 97 us, T_TX 108 us, T_LED 1066 us
+I (10133) mu: CPU em uso: 12.7%; USB: escritos 5127, recusados 0, linhas de texto perdidas 0; estado NORMAL; heap livre 383488, minimo 378744
+I (10333) mu: CMD 1036 NACK ESTADO_INVALIDO v0
+I (10333) mu: CMD 1037 NACK ESTADO_INVALIDO v0
+I (10333) mu: CMD 1038 NACK ESTADO_INVALIDO v0
+I (10333) mu: CMD 1039 NACK ESTADO_INVALIDO v0
+I (10433) mu: CMD 1040 NACK ESTADO_INVALIDO v0
+I (10433) mu: CMD 1041 NACK ESTADO_INVALIDO v0
+I (10433) mu: CMD 1042 NACK ESTADO_INVALIDO v0
+I (10433) mu: CMD 1043 NACK ESTADO_INVALIDO v0
+I (10433) mu: CMD 1044 NACK ESTADO_INVALIDO v0
+I (10533) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (10533) mu: CMD 1045 NACK ESTADO_INVALIDO v0
+I (10533) mu: CMD 1046 ACK v0
+I (11733) mu: CMD 1047 ACK v0
+I (11833) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (12533) mu: CMD 1048 NACK ESTADO_INVALIDO v0
+I (12533) mu: CMD 1049 NACK ESTADO_INVALIDO v0
+I (12533) mu: CMD 1050 NACK ESTADO_INVALIDO v0
+I (12533) mu: CMD 1051 NACK ESTADO_INVALIDO v0
+I (12633) mu: CMD 1052 NACK ESTADO_INVALIDO v0
+I (12633) mu: CMD 1053 NACK ESTADO_INVALIDO v0
+I (12633) mu: CMD 1054 NACK ESTADO_INVALIDO v0
+I (12633) mu: CMD 1055 NACK ESTADO_INVALIDO v0
+I (12733) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (12733) mu: CMD 1056 NACK ESTADO_INVALIDO v0
+I (12733) mu: CMD 1057 NACK ESTADO_INVALIDO v0
+I (12733) mu: CMD 1058 ACK v0
+I (13933) mu: CMD 1059 ACK v0
+I (14033) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (14733) mu: CMD 1060 NACK ESTADO_INVALIDO v0
+I (14733) mu: CMD 1061 NACK ESTADO_INVALIDO v0
+I (14733) mu: CMD 1062 NACK ESTADO_INVALIDO v0
+I (14833) mu: CMD 1063 NACK ESTADO_INVALIDO v0
+I (14833) mu: CMD 1064 NACK ESTADO_INVALIDO v0
+I (14833) mu: CMD 1065 NACK ESTADO_INVALIDO v0
+I (14833) mu: CMD 1066 NACK ESTADO_INVALIDO v0
+I (14833) mu: CMD 1067 NACK ESTADO_INVALIDO v0
+I (14933) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (14933) mu: CMD 1068 NACK ESTADO_INVALIDO v0
+I (14933) mu: CMD 1069 NACK ESTADO_INVALIDO v0
+I (14933) mu: CMD 1070 ACK v0
+I (16133) mu: CMD 1071 ACK v0
+I (16233) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (16933) mu: CMD 1072 NACK ESTADO_INVALIDO v0
+I (16933) mu: CMD 1073 NACK ESTADO_INVALIDO v0
+I (17033) mu: CMD 1074 NACK ESTADO_INVALIDO v0
+I (17033) mu: CMD 1075 NACK ESTADO_INVALIDO v0
+I (17033) mu: CMD 1076 NACK ESTADO_INVALIDO v0
+I (17033) mu: CMD 1077 NACK ESTADO_INVALIDO v0
+I (17033) mu: CMD 1078 NACK ESTADO_INVALIDO v0
+I (17133) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (17133) mu: CMD 1079 NACK ESTADO_INVALIDO v0
+I (17133) mu: CMD 1080 NACK ESTADO_INVALIDO v0
+I (17133) mu: CMD 1081 NACK ESTADO_INVALIDO v0
+I (17133) mu: CMD 1082 ACK v0
+I (18333) mu: CMD 1083 ACK v0
+I (18433) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (19133) mu: CMD 1084 NACK ESTADO_INVALIDO v0
+I (19133) mu: CMD 1085 NACK ESTADO_INVALIDO v0
+I (19233) mu: CMD 1086 NACK ESTADO_INVALIDO v0
+I (19233) mu: CMD 1087 NACK ESTADO_INVALIDO v0
+I (19233) mu: CMD 1088 NACK ESTADO_INVALIDO v0
+I (19233) mu: CMD 1089 NACK ESTADO_INVALIDO v0
+I (19333) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (19333) mu: CMD 1090 NACK ESTADO_INVALIDO v0
+I (19333) mu: CMD 1091 NACK ESTADO_INVALIDO v0
+I (19333) mu: CMD 1092 NACK ESTADO_INVALIDO v0
+I (19333) mu: CMD 1093 NACK ESTADO_INVALIDO v0
+I (19333) mu: CMD 1094 ACK v0
+I (20133) mu: MED_EVENTO: n=7694 min=731 max=842 us; MED_PERIODICA: n=75 min=49948 max=50005 us; falhas de fila=0, descartados=0
+I (20133) mu: T_PROC C/R max (com o mock): NORMAL 110/116 us, EVENTO 160/166 us, DESABILITADO 0/0 us; T_CFG 687 us; NVS 0 us
+I (20133) mu: ADC: 12799 quadros em 10000097 us, desvio -88 ppm; invalidos 0; ISR max 0 us
+I (20133) mu: ultima resposta ao 1o periodico: 125479 us
+I (20133) mu: C max (despertar ao fim): T_PER 96 us, T_TX 163 us, T_LED 933 us
+I (20133) mu: CPU em uso: 14.9%; USB: escritos 12906, recusados 0, linhas de texto perdidas 0; estado EVENTO; heap livre 383488, minimo 378744
+I (20533) mu: CMD 1095 ACK v0
+I (20733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (21333) mu: CMD 1096 NACK ESTADO_INVALIDO v0
+I (21433) mu: CMD 1097 NACK ESTADO_INVALIDO v0
+I (21433) mu: CMD 1098 NACK ESTADO_INVALIDO v0
+I (21433) mu: CMD 1099 NACK ESTADO_INVALIDO v0
+I (21433) mu: CMD 1100 NACK ESTADO_INVALIDO v0
+I (21533) mu: CMD 1101 NACK ESTADO_INVALIDO v0
+I (21533) mu: CMD 1102 NACK ESTADO_INVALIDO v0
+I (21533) mu: CMD 1103 NACK ESTADO_INVALIDO v0
+I (21533) mu: CMD 1104 NACK ESTADO_INVALIDO v0
+I (21533) mu: CMD 1105 NACK ESTADO_INVALIDO v0
+I (21633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (21633) mu: CMD 1106 ACK v0
+I (22833) mu: CMD 1107 ACK v0
+I (22933) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (23633) mu: CMD 1108 NACK ESTADO_INVALIDO v0
+I (23633) mu: CMD 1109 NACK ESTADO_INVALIDO v0
+I (23633) mu: CMD 1110 NACK ESTADO_INVALIDO v0
+I (23633) mu: CMD 1111 NACK ESTADO_INVALIDO v0
+I (23633) mu: CMD 1112 NACK ESTADO_INVALIDO v0
+I (23733) mu: CMD 1113 NACK ESTADO_INVALIDO v0
+I (23733) mu: CMD 1114 NACK ESTADO_INVALIDO v0
+I (23733) mu: CMD 1115 NACK ESTADO_INVALIDO v0
+I (23733) mu: CMD 1116 NACK ESTADO_INVALIDO v0
+I (23833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (23833) mu: CMD 1117 NACK ESTADO_INVALIDO v0
+I (23833) mu: CMD 1118 ACK v0
+I (25033) mu: CMD 1119 ACK v0
+I (25133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (25833) mu: CMD 1120 NACK ESTADO_INVALIDO v0
+I (25833) mu: CMD 1121 NACK ESTADO_INVALIDO v0
+I (25833) mu: CMD 1122 NACK ESTADO_INVALIDO v0
+I (25833) mu: CMD 1123 NACK ESTADO_INVALIDO v0
+I (25933) mu: CMD 1124 NACK ESTADO_INVALIDO v0
+I (25933) mu: CMD 1125 NACK ESTADO_INVALIDO v0
+I (25933) mu: CMD 1126 NACK ESTADO_INVALIDO v0
+I (25933) mu: CMD 1127 NACK ESTADO_INVALIDO v0
+I (25933) mu: CMD 1128 NACK ESTADO_INVALIDO v0
+I (26033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (26033) mu: CMD 1129 NACK ESTADO_INVALIDO v0
+I (26033) mu: CMD 1130 ACK v0
+I (27233) mu: CMD 1131 ACK v0
+I (27333) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (28033) mu: CMD 1132 NACK ESTADO_INVALIDO v0
+I (28033) mu: CMD 1133 NACK ESTADO_INVALIDO v0
+I (28033) mu: CMD 1134 NACK ESTADO_INVALIDO v0
+I (28133) mu: CMD 1135 NACK ESTADO_INVALIDO v0
+I (28133) mu: CMD 1136 NACK ESTADO_INVALIDO v0
+I (28133) mu: CMD 1137 NACK ESTADO_INVALIDO v0
+I (28133) mu: CMD 1138 NACK ESTADO_INVALIDO v0
+I (28133) mu: CMD 1139 NACK ESTADO_INVALIDO v0
+I (28233) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (28233) mu: CMD 1140 NACK ESTADO_INVALIDO v0
+I (28233) mu: CMD 1141 NACK ESTADO_INVALIDO v0
+I (28233) mu: CMD 1142 ACK v0
+I (29433) mu: CMD 1143 ACK v0
+I (29533) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (30133) mu: MED_EVENTO: n=7327 min=734 max=821 us; MED_PERIODICA: n=81 min=49986 max=50022 us; falhas de fila=0, descartados=0
+I (30133) mu: T_PROC C/R max (com o mock): NORMAL 103/109 us, EVENTO 150/160 us, DESABILITADO 0/0 us; T_CFG 687 us; NVS 0 us
+I (30133) mu: ADC: 12798 quadros em 9999794 us, desvio -136 ppm; invalidos 0; ISR max 0 us
+I (30133) mu: ultima resposta ao 1o periodico: 142983 us
+I (30133) mu: C max (despertar ao fim): T_PER 131 us, T_TX 96 us, T_LED 927 us
+I (30133) mu: CPU em uso: 14.4%; USB: escritos 20322, recusados 0, linhas de texto perdidas 0; estado NORMAL; heap livre 383488, minimo 378744
+I (30233) mu: CMD 1144 NACK ESTADO_INVALIDO v0
+I (30233) mu: CMD 1145 NACK ESTADO_INVALIDO v0
+I (30333) mu: CMD 1146 NACK ESTADO_INVALIDO v0
+I (30333) mu: CMD 1147 NACK ESTADO_INVALIDO v0
+I (30333) mu: CMD 1148 NACK ESTADO_INVALIDO v0
+I (30333) mu: CMD 1149 NACK ESTADO_INVALIDO v0
+I (30333) mu: CMD 1150 NACK ESTADO_INVALIDO v0
+I (30433) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (30433) mu: CMD 1151 NACK ESTADO_INVALIDO v0
+I (30433) mu: CMD 1152 NACK ESTADO_INVALIDO v0
+I (30433) mu: CMD 1153 NACK ESTADO_INVALIDO v0
+I (30433) mu: CMD 1154 ACK v0
+I (31633) mu: CMD 1155 ACK v0
+I (31733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (32433) mu: CMD 1156 NACK ESTADO_INVALIDO v0
+I (32433) mu: CMD 1157 NACK ESTADO_INVALIDO v0
+I (32533) mu: CMD 1158 NACK ESTADO_INVALIDO v0
+I (32533) mu: CMD 1159 NACK ESTADO_INVALIDO v0
+I (32533) mu: CMD 1160 NACK ESTADO_INVALIDO v0
+I (32533) mu: CMD 1161 NACK ESTADO_INVALIDO v0
+I (32633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (32633) mu: CMD 1162 NACK ESTADO_INVALIDO v0
+I (32633) mu: CMD 1163 NACK ESTADO_INVALIDO v0
+I (32633) mu: CMD 1164 NACK ESTADO_INVALIDO v0
+I (32633) mu: CMD 1165 NACK ESTADO_INVALIDO v0
+I (32634) mu: CMD 1166 ACK v0
+I (33833) mu: CMD 1167 ACK v0
+I (34033) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (34633) mu: CMD 1168 NACK ESTADO_INVALIDO v0
+I (34733) mu: CMD 1169 NACK ESTADO_INVALIDO v0
+I (34733) mu: CMD 1170 NACK ESTADO_INVALIDO v0
+I (34733) mu: CMD 1171 NACK ESTADO_INVALIDO v0
+I (34733) mu: CMD 1172 NACK ESTADO_INVALIDO v0
+I (34733) mu: CMD 1173 NACK ESTADO_INVALIDO v0
+I (34833) mu: CMD 1174 NACK ESTADO_INVALIDO v0
+I (34833) mu: CMD 1175 NACK ESTADO_INVALIDO v0
+I (34833) mu: CMD 1176 NACK ESTADO_INVALIDO v0
+I (34833) mu: CMD 1177 NACK ESTADO_INVALIDO v0
+I (34933) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (34933) mu: CMD 1178 ACK v0
+I (36133) mu: CMD 1179 ACK v0
+I (36233) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (36933) mu: CMD 1180 NACK ESTADO_INVALIDO v0
+I (36933) mu: CMD 1181 NACK ESTADO_INVALIDO v0
+I (36933) mu: CMD 1182 NACK ESTADO_INVALIDO v0
+I (36933) mu: CMD 1183 NACK ESTADO_INVALIDO v0
+I (36933) mu: CMD 1184 NACK ESTADO_INVALIDO v0
+I (37033) mu: CMD 1185 NACK ESTADO_INVALIDO v0
+I (37033) mu: CMD 1186 NACK ESTADO_INVALIDO v0
+I (37033) mu: CMD 1187 NACK ESTADO_INVALIDO v0
+I (37033) mu: CMD 1188 NACK ESTADO_INVALIDO v0
+I (37133) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (37133) mu: CMD 1189 NACK ESTADO_INVALIDO v0
+I (37133) mu: CMD 1190 ACK v0
+I (38333) mu: CMD 1191 ACK v0
+I (38433) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (39133) mu: CMD 1192 NACK ESTADO_INVALIDO v0
+I (39133) mu: CMD 1193 NACK ESTADO_INVALIDO v0
+I (39133) mu: CMD 1194 NACK ESTADO_INVALIDO v0
+I (39133) mu: CMD 1195 NACK ESTADO_INVALIDO v0
+I (39233) mu: CMD 1196 NACK ESTADO_INVALIDO v0
+I (39233) mu: CMD 1197 NACK ESTADO_INVALIDO v0
+I (39233) mu: CMD 1198 NACK ESTADO_INVALIDO v0
+I (39233) mu: CMD 1199 NACK ESTADO_INVALIDO v0
+I (39233) mu: CMD 1200 NACK ESTADO_INVALIDO v0
+I (39333) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (39333) mu: CMD 1201 NACK ESTADO_INVALIDO v0
+I (39333) mu: CMD 1202 ACK v0
+I (40133) mu: MED_EVENTO: n=7772 min=739 max=819 us; MED_PERIODICA: n=75 min=49949 max=50001 us; falhas de fila=0, descartados=0
+I (40133) mu: T_PROC C/R max (com o mock): NORMAL 103/109 us, EVENTO 148/153 us, DESABILITADO 0/0 us; T_CFG 687 us; NVS 0 us
+I (40133) mu: ADC: 12799 quadros em 10000013 us, desvio -80 ppm; invalidos 0; ISR max 0 us
+I (40133) mu: ultima resposta ao 1o periodico: 127737 us
+I (40133) mu: C max (despertar ao fim): T_PER 128 us, T_TX 97 us, T_LED 1114 us
+I (40133) mu: CPU em uso: 14.9%; USB: escritos 28179, recusados 0, linhas de texto perdidas 0; estado EVENTO; heap livre 383488, minimo 378744
+I (40533) mu: CMD 1203 ACK v0
+I (40633) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (41333) mu: CMD 1204 NACK ESTADO_INVALIDO v0
+I (41333) mu: CMD 1205 NACK ESTADO_INVALIDO v0
+I (41333) mu: CMD 1206 NACK ESTADO_INVALIDO v0
+I (41433) mu: CMD 1207 NACK ESTADO_INVALIDO v0
+I (41433) mu: CMD 1208 NACK ESTADO_INVALIDO v0
+I (41433) mu: CMD 1209 NACK ESTADO_INVALIDO v0
+I (41433) mu: CMD 1210 NACK ESTADO_INVALIDO v0
+I (41433) mu: CMD 1211 NACK ESTADO_INVALIDO v0
+I (41533) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (41533) mu: CMD 1212 NACK ESTADO_INVALIDO v0
+I (41533) mu: CMD 1213 NACK ESTADO_INVALIDO v0
+I (41533) mu: CMD 1214 ACK v0
+I (42733) mu: CMD 1215 ACK v0
+I (42833) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (43533) mu: CMD 1216 NACK ESTADO_INVALIDO v0
+I (43533) mu: CMD 1217 NACK ESTADO_INVALIDO v0
+I (43633) mu: CMD 1218 NACK ESTADO_INVALIDO v0
+I (43633) mu: CMD 1219 NACK ESTADO_INVALIDO v0
+I (43633) mu: CMD 1220 NACK ESTADO_INVALIDO v0
+I (43633) mu: CMD 1221 NACK ESTADO_INVALIDO v0
+I (43633) mu: CMD 1222 NACK ESTADO_INVALIDO v0
+I (43733) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (43733) mu: CMD 1223 NACK ESTADO_INVALIDO v0
+I (43733) mu: CMD 1224 NACK ESTADO_INVALIDO v0
+I (43733) mu: CMD 1225 NACK ESTADO_INVALIDO v0
+I (43733) mu: CMD 1226 ACK v0
+I (44933) mu: CMD 1227 ACK v0
+I (45033) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (45733) mu: CMD 1228 NACK ESTADO_INVALIDO v0
+I (45733) mu: CMD 1229 NACK ESTADO_INVALIDO v0
+I (45833) mu: CMD 1230 NACK ESTADO_INVALIDO v0
+I (45833) mu: CMD 1231 NACK ESTADO_INVALIDO v0
+I (45833) mu: CMD 1232 NACK ESTADO_INVALIDO v0
+I (45833) mu: CMD 1233 NACK ESTADO_INVALIDO v0
+I (45933) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+I (45933) mu: CMD 1234 NACK ESTADO_INVALIDO v0
+I (45933) mu: CMD 1235 NACK ESTADO_INVALIDO v0
+I (45934) mu: CMD 1236 NACK ESTADO_INVALIDO v0
+I (45934) mu: CMD 1237 NACK ESTADO_INVALIDO v0
+I (45934) mu: CMD 1238 ACK v0
+I (47133) mu: CMD 1239 ACK v0
+I (47233) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+I (47933) mu: MED_EVENTO: n=5567 min=736 max=821 us; MED_PERIODICA: n=65 min=49995 max=50005 us; falhas de fila=0, descartados=0
+I (47933) mu: T_PROC C/R max (com o mock): NORMAL 109/115 us, EVENTO 153/163 us, DESABILITADO 0/0 us; T_CFG 687 us; NVS 0 us
+I (47933) mu: ADC: 9984 quadros em 7800063 us, desvio -9 ppm; invalidos 0; ISR max 0 us
+I (47933) mu: ultima resposta ao 1o periodico: 112653 us
+I (47933) mu: C max (despertar ao fim): T_PER 96 us, T_TX 162 us, T_LED 1266 us
+I (47933) mu: CPU em uso: 14.2%; USB: escritos 33817, recusados 0, linhas de texto perdidas 0; estado NORMAL; heap livre 383488, minimo 378744
+--- rodar: 43 passos em 40.49999999999999 s
+[  0.302] >>> !apagar_nvs
+[  0.602] >>> !reiniciar
+[  0.603] ESP-ROM:esp32c6-20220919
+[  0.603] Build:Sep 19 2022
+[  0.604] rst:0xc (SW_CPU),boot:0x7f (SPI_FAST_FLASH_BOOT)
+[  0.604] Saved PC:0x4001975a
+[  0.605] SPIWP:0xee
+[  0.605] mode:DIO, clock div:2
+[  0.607] load:0x40875730,len:0x16a4
+[  0.610] load:0x4086b910,len:0xd68
+[  0.612] load:0x4086e610,len:0x3204
+[  0.619] entry 0x4086b91a
+[  0.625] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[  0.625] I (22) boot: compile time Dec  3 2026 11:50:23
+[  0.626] I (23) boot: chip revision: v0.2
+[  0.627] I (23) boot: efuse block revision: v0.3
+[  0.627] I (24) boot.esp32c6: SPI Speed      : 80MHz
+[  0.627] I (24) boot.esp32c6: SPI Mode       : DIO
+[  0.628] I (24) boot.esp32c6: SPI Flash Size : 4MB
+[  0.628] I (25) boot: Enabling RNG early entropy source...
+[  0.629] I (25) boot: Partition Table:
+[  0.629] I (26) boot: ## Label            Usage          Type ST Offset   Length
+[  0.630] I (26) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[  0.631] I (27) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[  0.632] I (28) boot:  2 factory          factory app      00 00 00010000 00100000
+[  0.632] I (29) boot: End of partition table
+[  0.634] I (30) esp_image: segment 0: paddr=00010020 vaddr=42020020 size=0a128h ( 41256) map
+[  0.651] I (47) esp_image: segment 1: paddr=0001a150 vaddr=40800000 size=05ec8h ( 24264) load
+[  0.662] I (58) esp_image: segment 2: paddr=00020020 vaddr=42000020 size=1eca4h (126116) map
+[  0.712] I (107) esp_image: segment 3: paddr=0003eccc vaddr=40805ec8 size=0a768h ( 42856) load
+[  0.738] I (134) boot: Loaded app from partition at offset 0x10000
+[  0.738] I (134) boot: Disabling RNG early entropy source...
+[  0.739] I (136) cpu_start: Unicore app
+[  0.748] I (144) cpu_start: Pro cpu start user code
+[  0.748] I (145) cpu_start: cpu freq: 160000000 Hz
+[  0.748] I (145) app_init: Application information:
+[  0.748] I (145) app_init: Project name:     modulo1
+[  0.748] I (145) app_init: App version:      8329d0f-dirty
+[  0.749] I (145) app_init: Compile time:     Dec  3 2026 14:45:30
+[  0.749] I (146) app_init: ELF file SHA256:  7f808bc11...
+[  0.749] I (146) app_init: ESP-IDF:          v6.1
+[  0.749] I (146) efuse_init: Min chip rev:     v0.0
+[  0.750] I (146) efuse_init: Max chip rev:     v0.99
+[  0.750] I (147) efuse_init: Chip rev:         v0.2
+[  0.750] I (147) heap_init: Initializing. RAM available for dynamic allocation:
+[  0.750] I (147) heap_init: At 40816370 len 000662A0 (408 KiB): RAM
+[  0.751] I (147) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[  0.751] I (148) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[  0.751] I (148) spi_flash: detected chip: generic
+[  0.752] I (149) spi_flash: flash io: dio
+[  0.752] I (149) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[  0.753] I (149) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[  0.753] I (150) main_task: Started on CPU0
+[  0.754] I (150) main_task: Calling app_main()
+[  0.838] I (154) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[  0.838] I (234) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[  0.838] I (234) main_task: Returned from app_main()
+[  1.037] I (433) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  4.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":0,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[  4.003] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":0,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":3251479}
+[  4.037] I (3433) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[  4.037] I (3433) mu: CMD 0 ACK v0
+[  5.202] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":100,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[  5.203] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":100,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":4451905}
+[  5.237] I (4633) mu: CMD 100 ACK v0
+[  5.337] I (4733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  5.801] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":1,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[  5.802] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":1,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":5050707}
+[  5.837] I (5233) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[  5.837] I (5233) mu: CMD 1 ACK v0
+[  7.002] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":101,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[  7.004] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":101,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":6251590}
+[  7.037] I (6433) mu: CMD 101 ACK v0
+[  7.137] I (6533) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  7.602] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":2,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[  7.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":2,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":6851509}
+[  7.637] I (7033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[  7.637] I (7033) mu: CMD 2 ACK v0
+[  8.801] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":102,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[  8.802] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":102,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":8050712}
+[  8.837] I (8233) mu: CMD 102 ACK v0
+[  8.937] I (8333) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  9.402] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":3,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[  9.403] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":3,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":8651306}
+[  9.438] I (8833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[  9.438] I (8833) mu: CMD 3 ACK v0
+[ 10.602] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":103,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 10.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":103,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":9851562}
+[ 10.637] I (10033) mu: CMD 103 ACK v0
+[ 10.737] I (10133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 10.737] I (10133) mu: MED_EVENTO: n=6667 min=749 max=824 us; MED_PERIODICA: n=88 min=49298 max=50006 us; falhas de fila=0, descartados=0
+[ 10.737] I (10133) mu: T_PROC C/R max (com o mock): NORMAL 102/108 us, EVENTO 148/161 us, DESABILITADO 0/0 us; T_CFG 773 us; NVS 0 us
+[ 10.737] I (10133) mu: ADC: 12669 quadros em 9986027 us, desvio -8850 ppm; invalidos 0; ISR max 0 us
+[ 10.738] I (10133) mu: ultima resposta ao 1o periodico: 136372 us
+[ 10.738] I (10134) mu: C max (despertar ao fim): T_PER 97 us, T_TX 98 us, T_LED 746 us
+[ 10.738] I (10134) mu: CPU em uso: 14.3%; USB: escritos 6763, recusados 0, linhas de texto perdidas 0; estado NORMAL; heap livre 383488, minimo 378744
+[ 11.202] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":4,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 11.203] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":4,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":10451526}
+[ 11.238] I (10633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 11.238] I (10633) mu: CMD 4 ACK v0
+[ 12.401] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":104,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 12.402] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":104,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":11650344}
+[ 12.437] I (11833) mu: CMD 104 ACK v0
+[ 12.538] I (11933) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 13.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":5,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 13.002] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":5,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":12250540}
+[ 13.037] I (12433) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 13.038] I (12433) mu: CMD 5 ACK v0
+[ 14.200] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":105,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 14.202] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":105,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":13449864}
+[ 14.237] I (13633) mu: CMD 105 ACK v0
+[ 14.337] I (13733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 14.802] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":6,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 14.803] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":6,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":14050991}
+[ 14.837] I (14233) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 14.837] I (14233) mu: CMD 6 ACK v0
+[ 16.002] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":106,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 16.003] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":106,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":15251234}
+[ 16.037] I (15433) mu: CMD 106 ACK v0
+[ 16.138] I (15533) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 16.602] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":7,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 16.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":7,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":15851103}
+[ 16.638] I (16033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 16.638] I (16033) mu: CMD 7 ACK v0
+[ 17.802] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":107,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 17.803] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":107,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":17051385}
+[ 17.837] I (17233) mu: CMD 107 ACK v0
+[ 17.938] I (17333) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 18.402] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":8,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 18.403] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":8,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":17651073}
+[ 18.438] I (17833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 18.438] I (17833) mu: CMD 8 ACK v0
+[ 19.602] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":108,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 19.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":108,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":18850827}
+[ 19.637] I (19033) mu: CMD 108 ACK v0
+[ 19.738] I (19133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 20.200] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":9,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 20.201] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":9,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":19449125}
+[ 20.238] I (19633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 20.238] I (19633) mu: CMD 9 ACK v0
+[ 20.738] I (20133) mu: MED_EVENTO: n=9018 min=738 max=829 us; MED_PERIODICA: n=54 min=49996 max=50004 us; falhas de fila=0, descartados=0
+[ 20.738] I (20133) mu: T_PROC C/R max (com o mock): NORMAL 103/109 us, EVENTO 153/158 us, DESABILITADO 0/0 us; T_CFG 773 us; NVS 0 us
+[ 20.738] I (20133) mu: ADC: 12799 quadros em 9999728 us, desvio -51 ppm; invalidos 0; ISR max 0 us
+[ 20.738] I (20133) mu: ultima resposta ao 1o periodico: 136253 us
+[ 20.738] I (20133) mu: C max (despertar ao fim): T_PER 96 us, T_TX 158 us, T_LED 1342 us
+[ 20.738] I (20133) mu: CPU em uso: 16.1%; USB: escritos 15848, recusados 0, linhas de texto perdidas 0; estado EVENTO; heap livre 383488, minimo 378744
+[ 21.402] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":109,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 21.403] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":109,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":20651053}
+[ 21.437] I (20833) mu: CMD 109 ACK v0
+[ 21.538] I (20933) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 22.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":10,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 22.002] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":10,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":21250144}
+[ 22.038] I (21433) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 22.038] I (21433) mu: CMD 10 ACK v0
+[ 23.200] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":110,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 23.202] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":110,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":22449457}
+[ 23.237] I (22633) mu: CMD 110 ACK v0
+[ 23.338] I (22733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 23.802] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":11,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 23.803] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":11,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":23050795}
+[ 23.838] I (23233) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 23.838] I (23233) mu: CMD 11 ACK v0
+[ 25.002] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":111,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 25.004] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":111,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":24251028}
+[ 25.038] I (24433) mu: CMD 111 ACK v0
+[ 25.138] I (24533) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 25.602] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":12,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 25.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":12,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":24850707}
+[ 25.638] I (25033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 25.638] I (25033) mu: CMD 12 ACK v0
+[ 26.800] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":112,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 26.802] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":112,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":26049199}
+[ 26.838] I (26233) mu: CMD 112 ACK v0
+[ 26.938] I (26333) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 27.401] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":13,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 27.402] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":13,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":26649799}
+[ 27.438] I (26833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 27.438] I (26833) mu: CMD 13 ACK v0
+[ 28.601] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":113,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 28.602] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":113,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":27849794}
+[ 28.637] I (28033) mu: CMD 113 ACK v0
+[ 28.738] I (28133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 29.202] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":14,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 29.203] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":14,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":28450235}
+[ 29.238] I (28633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 29.238] I (28633) mu: CMD 14 ACK v0
+[ 30.401] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":114,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 30.402] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":114,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":29649972}
+[ 30.438] I (29833) mu: CMD 114 ACK v0
+[ 30.538] I (29933) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 30.738] I (30133) mu: MED_EVENTO: n=9320 min=734 max=819 us; MED_PERIODICA: n=48 min=50000 max=50004 us; falhas de fila=0, descartados=0
+[ 30.738] I (30133) mu: T_PROC C/R max (com o mock): NORMAL 111/116 us, EVENTO 158/163 us, DESABILITADO 0/0 us; T_CFG 773 us; NVS 0 us
+[ 30.738] I (30133) mu: ADC: 12798 quadros em 9999778 us, desvio -135 ppm; invalidos 0; ISR max 0 us
+[ 30.738] I (30133) mu: ultima resposta ao 1o periodico: 137092 us
+[ 30.738] I (30133) mu: C max (despertar ao fim): T_PER 136 us, T_TX 96 us, T_LED 908 us
+[ 30.738] I (30133) mu: CPU em uso: 16.4%; USB: escritos 25226, recusados 0, linhas de texto perdidas 0; estado NORMAL; heap livre 383488, minimo 378744
+[ 31.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":15,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 31.002] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":15,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":30249928}
+[ 31.039] I (30433) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 31.039] I (30433) mu: CMD 15 ACK v0
+[ 32.201] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":115,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 32.202] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":115,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":31449430}
+[ 32.238] I (31633) mu: CMD 115 ACK v0
+[ 32.338] I (31733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 32.802] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":16,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 32.803] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":16,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":32050131}
+[ 32.838] I (32233) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 32.839] I (32233) mu: CMD 16 ACK v0
+[ 34.002] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":116,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 34.003] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":116,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":33250497}
+[ 34.038] I (33433) mu: CMD 116 ACK v0
+[ 34.138] I (33533) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 34.601] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":17,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 34.602] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":17,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":33849380}
+[ 34.638] I (34033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 34.638] I (34033) mu: CMD 17 ACK v0
+[ 35.801] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":117,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 35.803] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":117,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":35049931}
+[ 35.838] I (35233) mu: CMD 117 ACK v0
+[ 35.938] I (35333) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 36.402] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":18,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 36.403] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":18,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":35650341}
+[ 36.438] I (35833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 36.438] I (35833) mu: CMD 18 ACK v0
+[ 37.601] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":118,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 37.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":118,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":36849859}
+[ 37.638] I (37033) mu: CMD 118 ACK v0
+[ 37.738] I (37133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 38.201] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":19,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 38.202] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":19,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":37449585}
+[ 38.239] I (37633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 38.239] I (37633) mu: CMD 19 ACK v0
+[ 39.402] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":119,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 39.404] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":119,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":38650151}
+[ 39.438] I (38833) mu: CMD 119 ACK v0
+[ 39.538] I (38933) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 40.002] >>> !estat
+[ 40.038] I (39433) mu: MED_EVENTO: n=8325 min=733 max=810 us; MED_PERIODICA: n=51 min=49950 max=50001 us; falhas de fila=0, descartados=0
+[ 40.038] I (39433) mu: T_PROC C/R max (com o mock): NORMAL 108/113 us, EVENTO 154/159 us, DESABILITADO 0/0 us; T_CFG 773 us; NVS 0 us
+[ 40.038] I (39433) mu: ADC: 11903 quadros em 9299984 us, desvio -83 ppm; invalidos 0; ISR max 0 us
+[ 40.038] I (39433) mu: ultima resposta ao 1o periodico: 136753 us
+[ 40.038] I (39433) mu: C max (despertar ao fim): T_PER 128 us, T_TX 36 us, T_LED 769 us
+[ 40.039] I (39433) mu: CPU em uso: 16.0%; USB: escritos 33612, recusados 0, linhas de texto perdidas 0; estado NORMAL; heap livre 383488, minimo 378744

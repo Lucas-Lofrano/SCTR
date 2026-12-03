@@ -1,0 +1,95 @@
+# Ensaios ponte_parada
+# início 2026-12-03 15:36:22; repositório no PC: f6192bd-dirty
+# firmware, pelo log de boot: I (145) app_init: App version:      8329d0f-dirty; I (146) app_init: ELF file SHA256:  7f808bc11...
+
+## Relatório
+
+# repositório no PC: f6192bd-dirty
+=== ponte_parada: RE-13, RA-02, RA-03 (VT-12): a ponte parada por 30 s e reaberta, 5 vezes em NORMAL e 1 vez (10 s) em EVENTO.
+  falta   duração  1o pacote  velhos  Δsequencia  ΔpacotesDescartados  na fronteira  esperado  estados
+  NORMAL    30.0 s      51 ms      24         602                  574             3     602.0  NORMAL
+  NORMAL    30.0 s      50 ms      26         602                  574             1     602.0  NORMAL
+  NORMAL    30.0 s      51 ms      23         602                  575             3     602.0  NORMAL
+  NORMAL    30.0 s      52 ms      22         602                  577             2     602.0  NORMAL
+  NORMAL    30.0 s      52 ms      25         602                  575             1     602.0  NORMAL
+  EVENTO    10.0 s      51 ms      12       12870                12850             7   12871.0  EVENTO
+  1o pacote = da subida da ponte (início do processo) ao 1o datagrama; esperado = (timestamp do pacote novo - timestamp do último antes) / período, ±1 pacote (RE-13)
+  RA-03, do reinício ao fim: Δsequencia 27915 = recebidos 12173 + ΔpacotesDescartados 15725 + 17 perdidos sem contar (na fronteira das reaberturas: 17)
+
+## Linhas recebidas
+
+--- rodar: 2 passos em 4 s
+[  0.302] >>> !apagar_nvs
+[  0.601] >>> !reiniciar
+[  0.603] ESP-ROM:esp32c6-20220919
+[  0.603] Build:Sep 19 2022
+[  0.603] rst:0xc (SW_CPU),boot:0x7f (SPI_FAST_FLASH_BOOT)
+[  0.604] Saved PC:0x4001975a
+[  0.604] SPIWP:0xee
+[  0.605] mode:DIO, clock div:2
+[  0.606] load:0x40875730,len:0x16a4
+[  0.609] load:0x4086b910,len:0xd68
+[  0.611] load:0x4086e610,len:0x3204
+[  0.618] entry 0x4086b91a
+[  0.624] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[  0.625] I (22) boot: compile time Dec  3 2026 11:50:23
+[  0.626] I (23) boot: chip revision: v0.2
+[  0.626] I (23) boot: efuse block revision: v0.3
+[  0.626] I (24) boot.esp32c6: SPI Speed      : 80MHz
+[  0.627] I (24) boot.esp32c6: SPI Mode       : DIO
+[  0.627] I (24) boot.esp32c6: SPI Flash Size : 4MB
+[  0.628] I (25) boot: Enabling RNG early entropy source...
+[  0.628] I (25) boot: Partition Table:
+[  0.629] I (26) boot: ## Label            Usage          Type ST Offset   Length
+[  0.629] I (26) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[  0.630] I (27) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[  0.631] I (28) boot:  2 factory          factory app      00 00 00010000 00100000
+[  0.632] I (29) boot: End of partition table
+[  0.633] I (30) esp_image: segment 0: paddr=00010020 vaddr=42020020 size=0a128h ( 41256) map
+[  0.650] I (47) esp_image: segment 1: paddr=0001a150 vaddr=40800000 size=05ec8h ( 24264) load
+[  0.661] I (58) esp_image: segment 2: paddr=00020020 vaddr=42000020 size=1eca4h (126116) map
+[  0.711] I (107) esp_image: segment 3: paddr=0003eccc vaddr=40805ec8 size=0a768h ( 42856) load
+[  0.737] I (134) boot: Loaded app from partition at offset 0x10000
+[  0.737] I (134) boot: Disabling RNG early entropy source...
+[  0.738] I (136) cpu_start: Unicore app
+[  0.747] I (144) cpu_start: Pro cpu start user code
+[  0.747] I (144) cpu_start: cpu freq: 160000000 Hz
+[  0.747] I (145) app_init: Application information:
+[  0.747] I (145) app_init: Project name:     modulo1
+[  0.748] I (145) app_init: App version:      8329d0f-dirty
+[  0.748] I (145) app_init: Compile time:     Dec  3 2026 14:45:30
+[  0.748] I (146) app_init: ELF file SHA256:  7f808bc11...
+[  0.748] I (146) app_init: ESP-IDF:          v6.1
+[  0.748] I (146) efuse_init: Min chip rev:     v0.0
+[  0.749] I (146) efuse_init: Max chip rev:     v0.99
+[  0.749] I (146) efuse_init: Chip rev:         v0.2
+[  0.749] I (147) heap_init: Initializing. RAM available for dynamic allocation:
+[  0.749] I (147) heap_init: At 40816370 len 000662A0 (408 KiB): RAM
+[  0.750] I (147) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[  0.750] I (147) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[  0.751] I (148) spi_flash: detected chip: generic
+[  0.751] I (148) spi_flash: flash io: dio
+[  0.751] I (149) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[  0.752] I (149) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[  0.753] I (150) main_task: Started on CPU0
+[  0.753] I (150) main_task: Calling app_main()
+[  0.837] I (154) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[  0.837] I (234) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[  0.837] I (234) main_task: Returned from app_main()
+[  1.036] I (433) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+--- rodar: 1 passos em 1 s
+[  0.100] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":1,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[  0.102] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":1,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":191085436}
+[  0.102] I (191233) mu: CMD 1 ACK v0
+[  0.202] I (191333) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+--- rodar: 1 passos em 1 s
+[  0.101] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":2,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[  0.103] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":2,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":209796488}
+[  0.192] I (210033) mu: CMD 2 ACK v0
+[  0.292] I (210133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  0.292] I (210133) mu: MED_EVENTO: n=12693 min=738 max=837 us; MED_PERIODICA: n=0 min=0 max=0 us; falhas de fila=0, descartados=15725
+[  0.292] I (210133) mu: T_PROC C/R max (com o mock): NORMAL 104/110 us, EVENTO 159/172 us, DESABILITADO 0/0 us; T_CFG 785 us; NVS 0 us
+[  0.292] I (210133) mu: ADC: 12800 quadros em 10000535 us, desvio -54 ppm; invalidos 0; ISR max 0 us
+[  0.292] I (210133) mu: ultima resposta ao 1o periodico: 140597 us
+[  0.292] I (210133) mu: C max (despertar ao fim): T_PER 132 us, T_TX 53 us, T_LED 574 us
+[  0.292] I (210134) mu: CPU em uso: 18.6%; USB: escritos 12172, recusados 15725, linhas de texto perdidas 78; estado NORMAL; heap livre 383488, minimo 378744

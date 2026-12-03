@@ -114,3 +114,20 @@ Atenção: o driver **descarta sem avisar** o que chega com o buffer de recepç�
 - Latência de uma linha até o PC (D3); o intervalo entre linhas não mede isso.
 - Porta aberta por um programa travado, cabo desconectado e reconectado, reinício da MU com a porta aberta.
 - Outro notebook, hub USB ou ensaio de mais de 5 min.
+
+## Etapa 3: linhas de 664 B (03/12/2026)
+
+O máximo do serializador passou a 663 B + `\n` com K = 2000/150 (Etapa 2B), depois da Etapa 0. Mesmo app e mesmo
+script, com `--periodo 781 --bytes 664`:
+
+| Caso | Duração | linhas/s | kB/s | Recusadas | Escrita máx |
+|---|---|---|---|---|---|
+| sem log | 60 s | 1280,3 | 850,1 | 0 | 41 µs |
+| log modo 3 | 60 s | 1280,3 | 850,1 | 0 | 41 µs |
+| PC→ESP 100 linhas/s de 1024 B | 60 s | 1278,3 | 848,8 | 112 (0,15 %) | 36 µs |
+| log modo 3 + PC→ESP 100/s | 300 s | 1268,7 | 842,4 | 3489 (0,91 %) | 49 µs |
+
+Sozinha, a linha de 664 B passa sem recusa (850 kB/s, abaixo do teto de 908 kB/s). Com o tráfego máximo no sentido
+contrário (PR-07: 100 linhas/s de 1024 B = 102 kB/s), o barramento full-speed não dá conta dos dois sentidos, e a USB
+recusa de 0,15 % a 0,91 % das linhas, descartadas e contadas (RA-03). Com 643 B, no mesmo caso de 300 s, foram 4.
+Nenhuma linha estragada.

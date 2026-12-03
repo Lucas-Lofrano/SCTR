@@ -1,0 +1,62 @@
+# Ensaio pelo switch (03/12/2026): notebook-ponte 192.168.10.1 (adaptador USB-C/Ethernet, 100 Mbit/s) e PC Windows 192.168.10.2
+# (Python 3.11, no papel do Módulo 2), switch de 6 portas sem DHCP. ponte.json: destinos 192.168.10.2:5001 e 127.0.0.1:5001.
+# Ensaios na MU: 20261203_152717_latencia-eventos_68106f4-dirty.log e 20261203_153050_eventos_68106f4-dirty.log
+
+## ping do notebook ao Windows, 1000 pacotes a cada 10 ms
+ping -s 560 (o maior MED_EVENTO do mock tem 560 B): rtt min/avg/max/mdev = 0.723/1.021/2.517/0.214 ms, 0 % de perda
+ping -s 64:                                          rtt min/avg/max/mdev = 0.550/0.955/2.209/0.301 ms, 0 % de perda
+
+## Receptor no Windows durante latencia + eventos (140 s)
+# versão sem o tratamento de reinício: os 2 !reiniciar dos ensaios aparecem como retrocessos e intervalos negativos;
+# o que vale desta rodada são os intervalos de MED_EVENTO, o tamanho e os inválidos
+pacotes: {'MED_PERIODICA': 1746, 'MED_EVENTO': 66737}; maior 560 bytes (RI-11: 1472)
+MED_EVENTO por chegada: n=66697 min=174 max=1567 desvio=46 us (limite do enfileiramento: 1000 us)
+MED_EVENTO por timestamp: n=66697 min=758 max=805 desvio=1 us (limite do enfileiramento: 1000 us)
+MED_PERIODICA por chegada: n=1705 min=48741 max=365645 desvio=10465 us (limite do enfileiramento: 100000 us)
+MED_PERIODICA por timestamp: n=1705 min=-2504198694 max=50014 desvio=60640836 us (limite do enfileiramento: 100000 us)
+sequ�ncia: 0 lacunas, -68389 pacotes faltando, 68389 retrocessos; pacotesDescartados na origem: 0
+timestamps n�o crescentes: 2; lacunas de amostra: 0; pacotes inv�lidos: 0
+
+## Receptor no Windows durante eventos (50 s), com o reinício tratado
+pacotes: {'MED_PERIODICA': 474, 'MED_EVENTO': 33343}; maior 560 bytes (RI-11: 1472)
+MED_EVENTO por chegada: n=33323 min=135 max=1137 desvio=45 us (limite do enfileiramento: 1000 us)
+MED_EVENTO por timestamp: n=33323 min=768 max=794 desvio=1 us (limite do enfileiramento: 1000 us)
+MED_PERIODICA por chegada: n=452 min=49003 max=50955 desvio=277 us (limite do enfileiramento: 100000 us)
+MED_PERIODICA por timestamp: n=452 min=49222 max=50012 desvio=82 us (limite do enfileiramento: 100000 us)
+sequ�ncia: 0 lacunas, 0 pacotes faltando, 0 retrocessos; pacotesDescartados na origem: 0; rein�cios da MU: 1
+timestamps n�o crescentes: 0; lacunas de amostra: 0; pacotes inv�lidos: 0
+
+## Relatórios da ponte (serial -> sendto, com os dois destinos)
+2026-12-03 15:26:37.833 ponte: UDP para 192.168.10.2:5001, 127.0.0.1:5001; TCP 5000; bancada 127.0.0.1:5002; log em /tmp/claude-1000/-home-lofrano-Documents-UFU-SCTR--claude-worktrees-modulo1-testes-medicoes-e1b303/18b57347-912b-47a0-b247-51ebe423996e/scratchpad/ponte_switch.log
+2026-12-03 15:26:37.841 ponte: serial /dev/ttyACM0 aberta
+2026-12-03 15:26:47.853 ponte: 10.0 s: 21.4 telemetria/s, 0.8 log/s; perdidos pela sequência 49254 (total 49254), pacotesDescartados na MU 49254; serial->sendto média 162 us, máx 357 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:26:57.854 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 49254; serial->sendto média 160 us, máx 221 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:27:07.854 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 49254; serial->sendto média 161 us, máx 258 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:27:17.855 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 49254; serial->sendto média 161 us, máx 314 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1
+2026-12-03 15:27:27.899 ponte: 10.0 s: 510.3 telemetria/s, 9.8 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 17 us, máx 258 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 36
+2026-12-03 15:27:37.899 ponte: 10.0 s: 740.2 telemetria/s, 7.4 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 15 us, máx 187 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 59
+2026-12-03 15:27:47.900 ponte: 10.0 s: 779.3 telemetria/s, 6.4 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 15 us, máx 277 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 49
+2026-12-03 15:27:57.900 ponte: 10.0 s: 748.0 telemetria/s, 7.4 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 16 us, máx 221 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 59
+2026-12-03 15:28:07.915 ponte: 10.0 s: 604.4 telemetria/s, 11.2 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 17 us, máx 200 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 37
+2026-12-03 15:28:17.916 ponte: 10.0 s: 699.3 telemetria/s, 2.4 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 19 us, máx 208 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 9
+2026-12-03 15:28:27.916 ponte: 10.0 s: 967.8 telemetria/s, 2.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 17 us, máx 219 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 10
+2026-12-03 15:28:37.916 ponte: 10.0 s: 904.2 telemetria/s, 3.0 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 17 us, máx 214 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 12
+2026-12-03 15:28:47.917 ponte: 10.0 s: 791.6 telemetria/s, 2.4 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 18 us, máx 232 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0, respostas 9
+2026-12-03 15:28:57.918 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 168 us, máx 279 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:29:07.918 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 177 us, máx 253 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:29:17.919 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 166 us, máx 294 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:29:27.919 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 172 us, máx 228 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:29:37.919 ponte: 10.0 s: 20.1 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 173 us, máx 294 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:29:47.920 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 161 us, máx 283 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:29:57.920 ponte: 10.0 s: 19.9 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 166 us, máx 329 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:30:07.920 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 146 us, máx 211 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:30:17.921 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 92 us, máx 176 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:30:27.921 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 154 us, máx 248 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:30:37.921 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 92 us, máx 195 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:30:47.922 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 157 us, máx 314 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 15:30:57.922 ponte: 10.0 s: 384.2 telemetria/s, 6.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 20 us, máx 272 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 5
+2026-12-03 15:31:07.922 ponte: 10.0 s: 966.0 telemetria/s, 2.7 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 17 us, máx 231 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 11
+2026-12-03 15:31:17.922 ponte: 10.0 s: 904.4 telemetria/s, 2.9 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 17 us, máx 256 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 11
+2026-12-03 15:31:27.958 ponte: 10.0 s: 939.5 telemetria/s, 2.8 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 17 us, máx 206 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 1, respostas 11
+2026-12-03 15:31:37.959 ponte: 10.0 s: 184.2 telemetria/s, 1.0 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 30 us, máx 203 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0, respostas 2
+2026-12-03 15:31:47.959 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 49254), pacotesDescartados na MU 0; serial->sendto média 162 us, máx 285 us (desde o início 357 us), acima de 1 ms 0; clientes TCP 0

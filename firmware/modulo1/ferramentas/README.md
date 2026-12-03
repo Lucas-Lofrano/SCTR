@@ -107,6 +107,13 @@ Os `!` vão pela porta de bancada (5002, só em 127.0.0.1), que devolve o log; C
 `falhas`, `reparo_nvs` e `nvs` também leem a telemetria: `destinos` precisa incluir `127.0.0.1:5001` (ou a porta de
 `--porta-udp`), sem outro receptor nela. O firmware precisa ser o de bancada (`CONFIG_MU_BANCADA_SERIAL`).
 
+`latencia` mede o RD-09 (do degrau ao primeiro MED_EVENTO no receptor) e também lê a telemetria. `ponte_parada`
+(RE-13, RA-02, RA-03) sobe e para a própria ponte. Por isso só roda pelo nome, sozinho e com a sua ponte parada:
+
+```bash
+python3 ensaios_bancada.py ponte_parada
+```
+
 ## 5. Sem a placa
 
 Testes da ponte com uma MU falsa num pty (UDP, TCP, destino das respostas, reabertura da serial e a taxa de

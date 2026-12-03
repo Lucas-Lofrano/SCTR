@@ -1,0 +1,263 @@
+# Ensaios eventos
+# início 2026-12-03 15:30:50; repositório no PC: 68106f4-dirty
+# firmware, pelo log de boot: I (145) app_init: App version:      8329d0f-dirty; I (146) app_init: ELF file SHA256:  7f808bc11...
+
+## Relatório
+
+# repositório no PC: 68106f4-dirty
+=== eventos: RD-04, RF-09, RF-13, RE-07, RE-08, RI-05, RD-07: eventos de 1,2 s, com retorno por T_clear.
+  MED_EVENTO: n=33323 min=730 max=843 us
+  MED_PERIODICA: n=241 min=49298 max=50006 us
+  falhas de fila=0 descartados=0
+  transicoes: {'01': 1, '04': 1, '07': 20, '08': 20}; respostas ACK/NACK: [40, 0]
+  T_PROC em NORMAL: C max 106 us, R max 111 us
+  T_PROC em EVENTO: C max 165 us, R max 170 us
+  T_CFG 772 us; NVS 0 us
+  CPU em uso por janela (%): 14.3 16.1 16.4 16.0
+
+## Linhas recebidas
+
+--- rodar: 43 passos em 40.49999999999999 s
+[  0.300] >>> !apagar_nvs
+[  0.600] >>> !reiniciar
+[  0.602] ESP-ROM:esp32c6-20220919
+[  0.602] Build:Sep 19 2022
+[  0.603] rst:0xc (SW_CPU),boot:0x7f (SPI_FAST_FLASH_BOOT)
+[  0.603] Saved PC:0x4001975a
+[  0.604] SPIWP:0xee
+[  0.604] mode:DIO, clock div:2
+[  0.606] load:0x40875730,len:0x16a4
+[  0.609] load:0x4086b910,len:0xd68
+[  0.611] load:0x4086e610,len:0x3204
+[  0.617] entry 0x4086b91a
+[  0.624] I (22) boot: ESP-IDF v6.1 2nd stage bootloader
+[  0.624] I (22) boot: compile time Dec  3 2026 11:50:23
+[  0.625] I (23) boot: chip revision: v0.2
+[  0.625] I (23) boot: efuse block revision: v0.3
+[  0.626] I (24) boot.esp32c6: SPI Speed      : 80MHz
+[  0.626] I (24) boot.esp32c6: SPI Mode       : DIO
+[  0.627] I (24) boot.esp32c6: SPI Flash Size : 4MB
+[  0.627] I (25) boot: Enabling RNG early entropy source...
+[  0.627] I (25) boot: Partition Table:
+[  0.628] I (26) boot: ## Label            Usage          Type ST Offset   Length
+[  0.629] I (26) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+[  0.630] I (27) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+[  0.631] I (28) boot:  2 factory          factory app      00 00 00010000 00100000
+[  0.631] I (29) boot: End of partition table
+[  0.632] I (30) esp_image: segment 0: paddr=00010020 vaddr=42020020 size=0a128h ( 41256) map
+[  0.649] I (47) esp_image: segment 1: paddr=0001a150 vaddr=40800000 size=05ec8h ( 24264) load
+[  0.661] I (58) esp_image: segment 2: paddr=00020020 vaddr=42000020 size=1eca4h (126116) map
+[  0.710] I (107) esp_image: segment 3: paddr=0003eccc vaddr=40805ec8 size=0a768h ( 42856) load
+[  0.736] I (134) boot: Loaded app from partition at offset 0x10000
+[  0.736] I (134) boot: Disabling RNG early entropy source...
+[  0.738] I (136) cpu_start: Unicore app
+[  0.746] I (144) cpu_start: Pro cpu start user code
+[  0.746] I (144) cpu_start: cpu freq: 160000000 Hz
+[  0.747] I (145) app_init: Application information:
+[  0.747] I (145) app_init: Project name:     modulo1
+[  0.747] I (145) app_init: App version:      8329d0f-dirty
+[  0.747] I (145) app_init: Compile time:     Dec  3 2026 14:45:30
+[  0.747] I (146) app_init: ELF file SHA256:  7f808bc11...
+[  0.748] I (146) app_init: ESP-IDF:          v6.1
+[  0.748] I (146) efuse_init: Min chip rev:     v0.0
+[  0.748] I (146) efuse_init: Max chip rev:     v0.99
+[  0.748] I (146) efuse_init: Chip rev:         v0.2
+[  0.749] I (147) heap_init: Initializing. RAM available for dynamic allocation:
+[  0.749] I (147) heap_init: At 40816370 len 000662A0 (408 KiB): RAM
+[  0.749] I (147) heap_init: At 4087C610 len 00002F54 (11 KiB): RAM
+[  0.749] I (148) heap_init: At 50000000 len 00003FE8 (15 KiB): RTCRAM
+[  0.750] I (148) spi_flash: detected chip: generic
+[  0.750] I (149) spi_flash: flash io: dio
+[  0.751] I (149) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+[  0.751] I (149) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+[  0.752] I (150) main_task: Started on CPU0
+[  0.752] I (150) main_task: Calling app_main()
+[  0.836] I (154) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+[  0.837] I (234) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+[  0.837] I (234) main_task: Returned from app_main()
+[  1.036] I (433) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  4.000] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":0,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[  4.002] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":0,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":3251673}
+[  4.035] I (3433) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[  4.036] I (3433) mu: CMD 0 ACK v0
+[  5.201] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":100,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[  5.202] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":100,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":4451910}
+[  5.236] I (4633) mu: CMD 100 ACK v0
+[  5.336] I (4733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  5.802] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":1,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[  5.803] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":1,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":5053270}
+[  5.836] I (5233) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[  5.836] I (5233) mu: CMD 1 ACK v0
+[  7.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":101,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[  7.002] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":101,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":6252076}
+[  7.036] I (6433) mu: CMD 101 ACK v0
+[  7.136] I (6533) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  7.602] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":2,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[  7.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":2,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":6852866}
+[  7.636] I (7033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[  7.636] I (7033) mu: CMD 2 ACK v0
+[  8.802] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":102,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[  8.803] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":102,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":8052870}
+[  8.835] I (8233) mu: CMD 102 ACK v0
+[  8.936] I (8333) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[  9.401] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":3,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[  9.402] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":3,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":8651954}
+[  9.436] I (8833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[  9.436] I (8833) mu: CMD 3 ACK v0
+[ 10.602] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":103,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 10.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":103,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":9852890}
+[ 10.635] I (10033) mu: CMD 103 ACK v0
+[ 10.736] I (10133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 10.736] I (10133) mu: MED_EVENTO: n=6660 min=730 max=826 us; MED_PERIODICA: n=88 min=49298 max=50006 us; falhas de fila=0, descartados=0
+[ 10.736] I (10133) mu: T_PROC C/R max (com o mock): NORMAL 102/107 us, EVENTO 156/161 us, DESABILITADO 0/0 us; T_CFG 772 us; NVS 0 us
+[ 10.736] I (10133) mu: ADC: 12669 quadros em 9986012 us, desvio -8848 ppm; invalidos 0; ISR max 0 us
+[ 10.736] I (10133) mu: ultima resposta ao 1o periodico: 134215 us
+[ 10.736] I (10133) mu: C max (despertar ao fim): T_PER 97 us, T_TX 99 us, T_LED 746 us
+[ 10.736] I (10134) mu: CPU em uso: 14.3%; USB: escritos 6756, recusados 0, linhas de texto perdidas 0; estado NORMAL; heap livre 383488, minimo 378744
+[ 11.201] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":4,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 11.202] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":4,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":10452273}
+[ 11.236] I (10633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 11.236] I (10633) mu: CMD 4 ACK v0
+[ 12.400] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":104,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 12.401] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":104,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":11651093}
+[ 12.436] I (11833) mu: CMD 104 ACK v0
+[ 12.536] I (11933) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 13.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":5,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 13.003] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":5,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":12252262}
+[ 13.036] I (12433) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 13.036] I (12433) mu: CMD 5 ACK v0
+[ 14.202] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":105,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 14.203] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":105,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":13452668}
+[ 14.236] I (13633) mu: CMD 105 ACK v0
+[ 14.336] I (13733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 14.801] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":6,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 14.803] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":6,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":14052139}
+[ 14.836] I (14233) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 14.836] I (14233) mu: CMD 6 ACK v0
+[ 16.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":106,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 16.003] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":106,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":15251528}
+[ 16.036] I (15433) mu: CMD 106 ACK v0
+[ 16.136] I (15533) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 16.601] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":7,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 16.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":7,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":15852075}
+[ 16.636] I (16033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 16.636] I (16033) mu: CMD 7 ACK v0
+[ 17.802] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":107,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 17.804] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":107,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":17052873}
+[ 17.836] I (17233) mu: CMD 107 ACK v0
+[ 17.936] I (17333) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 18.402] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":8,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 18.403] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":8,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":17652456}
+[ 18.436] I (17833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 18.436] I (17833) mu: CMD 8 ACK v0
+[ 19.601] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":108,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 19.602] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":108,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":18851506}
+[ 19.636] I (19033) mu: CMD 108 ACK v0
+[ 19.736] I (19133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 20.202] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":9,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 20.203] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":9,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":19452162}
+[ 20.237] I (19633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 20.237] I (19633) mu: CMD 9 ACK v0
+[ 20.736] I (20133) mu: MED_EVENTO: n=8998 min=738 max=843 us; MED_PERIODICA: n=54 min=49995 max=50005 us; falhas de fila=0, descartados=0
+[ 20.736] I (20133) mu: T_PROC C/R max (com o mock): NORMAL 102/108 us, EVENTO 165/170 us, DESABILITADO 0/0 us; T_CFG 772 us; NVS 0 us
+[ 20.737] I (20133) mu: ADC: 12798 quadros em 9999723 us, desvio -129 ppm; invalidos 0; ISR max 0 us
+[ 20.737] I (20133) mu: ultima resposta ao 1o periodico: 135576 us
+[ 20.737] I (20133) mu: C max (despertar ao fim): T_PER 96 us, T_TX 193 us, T_LED 1315 us
+[ 20.737] I (20133) mu: CPU em uso: 16.1%; USB: escritos 15821, recusados 0, linhas de texto perdidas 0; estado EVENTO; heap livre 383488, minimo 378744
+[ 21.401] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":109,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 21.402] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":109,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":20651181}
+[ 21.436] I (20833) mu: CMD 109 ACK v0
+[ 21.536] I (20933) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 22.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":10,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 22.002] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":10,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":21251658}
+[ 22.036] I (21433) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 22.037] I (21433) mu: CMD 10 ACK v0
+[ 23.201] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":110,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 23.203] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":110,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":22451790}
+[ 23.236] I (22633) mu: CMD 110 ACK v0
+[ 23.336] I (22733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 23.801] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":11,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 23.802] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":11,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":23051341}
+[ 23.836] I (23233) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 23.836] I (23233) mu: CMD 11 ACK v0
+[ 25.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":111,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 25.003] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":111,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":24251400}
+[ 25.036] I (24433) mu: CMD 111 ACK v0
+[ 25.136] I (24533) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 25.601] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":12,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 25.602] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":12,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":24851647}
+[ 25.637] I (25033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 25.637] I (25033) mu: CMD 12 ACK v0
+[ 26.800] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":112,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 26.802] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":112,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":26050501}
+[ 26.837] I (26233) mu: CMD 112 ACK v0
+[ 26.936] I (26333) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 27.402] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":13,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 27.403] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":13,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":26651979}
+[ 27.437] I (26833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 27.437] I (26833) mu: CMD 13 ACK v0
+[ 28.600] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":113,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 28.602] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":113,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":27850567}
+[ 28.636] I (28033) mu: CMD 113 ACK v0
+[ 28.736] I (28133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 29.202] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":14,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 29.203] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":14,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":28451704}
+[ 29.237] I (28633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 29.237] I (28633) mu: CMD 14 ACK v0
+[ 30.401] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":114,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 30.402] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":114,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":29650845}
+[ 30.436] I (29833) mu: CMD 114 ACK v0
+[ 30.537] I (29933) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 30.737] I (30133) mu: MED_EVENTO: n=9324 min=739 max=819 us; MED_PERIODICA: n=48 min=50000 max=50004 us; falhas de fila=0, descartados=0
+[ 30.737] I (30133) mu: T_PROC C/R max (com o mock): NORMAL 106/111 us, EVENTO 156/162 us, DESABILITADO 0/0 us; T_CFG 772 us; NVS 0 us
+[ 30.737] I (30133) mu: ADC: 12799 quadros em 9999806 us, desvio -59 ppm; invalidos 0; ISR max 0 us
+[ 30.737] I (30133) mu: ultima resposta ao 1o periodico: 136235 us
+[ 30.737] I (30133) mu: C max (despertar ao fim): T_PER 132 us, T_TX 153 us, T_LED 924 us
+[ 30.737] I (30133) mu: CPU em uso: 16.4%; USB: escritos 25203, recusados 0, linhas de texto perdidas 0; estado NORMAL; heap livre 383488, minimo 378744
+[ 31.001] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":15,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 31.003] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":15,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":30251571}
+[ 31.037] I (30433) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 31.037] I (30433) mu: CMD 15 ACK v0
+[ 32.201] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":115,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 32.202] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":115,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":31450985}
+[ 32.236] I (31633) mu: CMD 115 ACK v0
+[ 32.337] I (31733) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 32.800] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":16,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 32.801] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":16,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":32050155}
+[ 32.837] I (32233) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 32.837] I (32233) mu: CMD 16 ACK v0
+[ 34.002] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":116,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 34.003] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":116,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":33251959}
+[ 34.037] I (33433) mu: CMD 116 ACK v0
+[ 34.137] I (33533) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 34.602] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":17,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 34.603] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":17,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":33852082}
+[ 34.637] I (34033) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 34.637] I (34033) mu: CMD 17 ACK v0
+[ 35.802] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":117,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 35.803] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":117,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":35051792}
+[ 35.837] I (35233) mu: CMD 117 ACK v0
+[ 35.937] I (35333) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 36.401] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":18,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 36.402] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":18,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":35650616}
+[ 36.437] I (35833) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 36.437] I (35833) mu: CMD 18 ACK v0
+[ 37.602] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":118,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 37.604] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":118,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":36851632}
+[ 37.636] I (37033) mu: CMD 118 ACK v0
+[ 37.737] I (37133) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 38.202] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":19,"comando":"DEGRAU","parametros":{"acao":"LIGAR"}}
+[ 38.203] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":19,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":37451395}
+[ 38.237] I (37633) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+[ 38.237] I (37633) mu: CMD 19 ACK v0
+[ 39.402] >>> {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":119,"comando":"DEGRAU","parametros":{"acao":"DESLIGAR"}}
+[ 39.403] {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":119,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":38651568}
+[ 39.437] I (38833) mu: CMD 119 ACK v0
+[ 39.537] I (38933) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+[ 40.001] >>> !estat
+[ 40.037] I (39433) mu: MED_EVENTO: n=8341 min=736 max=827 us; MED_PERIODICA: n=51 min=49950 max=50000 us; falhas de fila=0, descartados=0
+[ 40.037] I (39433) mu: T_PROC C/R max (com o mock): NORMAL 103/109 us, EVENTO 149/161 us, DESABILITADO 0/0 us; T_CFG 772 us; NVS 0 us
+[ 40.037] I (39433) mu: ADC: 11904 quadros em 9300075 us, desvio -9 ppm; invalidos 0; ISR max 0 us
+[ 40.037] I (39433) mu: ultima resposta ao 1o periodico: 135512 us
+[ 40.037] I (39433) mu: C max (despertar ao fim): T_PER 128 us, T_TX 41 us, T_LED 778 us
+[ 40.037] I (39433) mu: CPU em uso: 16.0%; USB: escritos 33605, recusados 0, linhas de texto perdidas 0; estado NORMAL; heap livre 383488, minimo 378744

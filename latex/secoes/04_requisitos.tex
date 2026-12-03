@@ -445,9 +445,10 @@ leitura voltar.}
 receptor quantificar a perda.}
 {§9; DEC-20}
 {\prioM}
-{Parando a ponte por \SI{30}{\second}: o estado não muda; após reiniciá-la, o primeiro
-pacote recebido tem \pr{sequencia} e \pr{pacotesDescartados} coerentes com a duração da
-falta ($\pm 1$ pacote).}
+{Parando a ponte por \SI{30}{\second}: o estado não muda; após reiniciá-la, chegam primeiro
+os pacotes que estavam no buffer de transmissão da USB, e o primeiro pacote novo (o primeiro
+com \pr{pacotesDescartados} maior) tem \pr{sequencia} e \pr{pacotesDescartados} coerentes
+com a duração da falta medida pelos \textit{timestamps} da MU ($\pm 1$ pacote).}
 {T -- VT-12.}
 
 % ---------------------------------------------------------------------
