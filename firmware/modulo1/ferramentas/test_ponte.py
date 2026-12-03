@@ -279,8 +279,28 @@ class TestePonte(unittest.TestCase):
         self.mu.escrever(resposta(2) + b"\n")
         self.assertEqual(ler_linha(c1), resposta(2) + b"\n")
 
+    def test_reinicio_sem_queda_da_porta(self):
+        """No !reiniciar a porta continua aberta: o boot chega no meio do fluxo e a sequência recomeça."""
+        self.descartar_primeira()
+        c1 = self.cliente()
+        bancada = self.conectar(self.porta_bancada)
+        self.esperar("conectado", 2)
+        cortada = pacote(5001, "MED_EVENTO", 642)[:200]
+        self.mu.escrever(pacote(5000) + b"\n" + cortada + b"ESP-ROM:esp32c6-20220919\r\nrst:0xc (SW_CPU)\r\n" +
+                         pacote(1) + b"\n" + pacote(2) + b"\n")
+        self.assertEqual([self.udp[0].recv(2048) for _ in range(3)], [pacote(5000), pacote(1), pacote(2)])
+        self.assertEqual(ler_linha(bancada), b"rst:0xc (SW_CPU)\n")  # a linha do ESP-ROM se perde junto com a cortada
+        self.esperar("linha inválida")
+        c1.sendall(pedido(1) + b"\n")
+        self.assertEqual(self.mu.receber(), pedido(1))
+        self.mu.escrever(resposta(1) + b"\n")
+        self.assertEqual(ler_linha(c1), resposta(1) + b"\n")
+        self.assertEqual(sum("aberta" in l for l in self.saida), 1)
+        self.processo.send_signal(signal.SIGINT)
+        self.esperar("perdidos pela sequência 0 (total 0)")
+
     def test_taxa_de_evento_com_carga_de_cfg(self):
-        """1280 MED_EVENTO/s de 643 B por 11 s (um relatório), com 100 CFG/s de 1024 B no sentido contrário."""
+        """1280 MED_EVENTO/s de 664 B por 11 s (um relatório), com 100 CFG/s de 1024 B no sentido contrário."""
         self.descartar_primeira()
         c1 = self.cliente()
         duracao, total, escritas = 11.0, 14080, 1100
@@ -320,7 +340,7 @@ class TestePonte(unittest.TestCase):
         while enviados < total:
             devidos = min(total, int((time.monotonic() - inicio) * 1280) + 1)
             while enviados < devidos:
-                self.mu.escrever(pacote(enviados, "MED_EVENTO", 642) + b"\n")
+                self.mu.escrever(pacote(enviados, "MED_EVENTO", 663) + b"\n")
                 enviados += 1
             time.sleep(0.0003)
         gasto = time.monotonic() - inicio

@@ -9,6 +9,7 @@ conexão que pediu; as linhas de log vão para a tela, para o arquivo e para a p
 import argparse
 import collections
 import datetime
+import errno
 import ipaddress
 import json
 import os
@@ -67,6 +68,29 @@ def linhas_do_cliente(conexao):
             yield buffer[:LINHA_TCP_MAX], True
             buffer = b""
             cortando = True
+
+
+def abrir_porta(caminho):
+    """Abre a USB da MU sem reiniciá-la (contrato §1).
+
+    O kernel levanta DTR e RTS no open; depois é preciso baixar RTS e só então DTR, porque DTR=0 com RTS=1 é o pedido de
+    reinício da USB Serial/JTAG. Pôr os dois em falso antes do open passa por esse estado e reinicia a MU.
+    """
+    porta = serial.Serial()
+    porta.port = caminho
+    porta.baudrate = 115200  # sem efeito na USB Serial/JTAG
+    porta.timeout = 0.1
+    porta.write_timeout = 1
+    porta.exclusive = True
+    porta.open()
+    try:
+        porta.rts = False
+        porta.dtr = False
+    except OSError as erro:
+        if erro.errno not in (errno.EINVAL, errno.ENOTTY):  # o pty de test_ponte.py não tem essas linhas
+            porta.close()
+            raise
+    return porta
 
 
 def enviar_sem_bloquear(conexao, dados):
@@ -148,7 +172,8 @@ class Ponte:
             self.contagem["log"] += 1
             self.fila_log.put((datetime.datetime.now(), linha, True))
             return
-        if b'"tipo":"MED_' in linha[:40]:
+        # Sem o '}' no fim, a linha foi cortada por um pânico ou reinício: não vai para o switch (contrato §2).
+        if b'"tipo":"MED_' in linha[:40] and linha.endswith(b"}"):
             for conexao, destino in self.udp:
                 try:
                     conexao.sendto(linha, destino)
@@ -233,15 +258,7 @@ class Ponte:
     # Serial
 
     def abrir_serial(self):
-        porta = serial.Serial()
-        porta.port = self.caminho_serial
-        porta.baudrate = 115200  # sem efeito na USB Serial/JTAG
-        porta.timeout = 0.1
-        porta.write_timeout = 1
-        porta.dtr = False  # DTR e RTS reiniciam a placa
-        porta.rts = False
-        porta.exclusive = True
-        porta.open()
+        porta = abrir_porta(self.caminho_serial)
         with self.trava_serial:
             self.porta = porta
 

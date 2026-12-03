@@ -7,6 +7,9 @@ bancada nem as duas conexões do TCP 5000 ao mesmo tempo que os ensaios.
     python3 firmware/modulo1/ferramentas/ponte.py                      # num terminal
     python3 firmware/modulo1/ferramentas/ensaios_bancada.py [ensaio ...]   # em outro
 
+Os ensaios falhas, reparo_nvs e nvs também olham a telemetria: o ponte.json precisa de um destino 127.0.0.1 na porta de
+--porta-udp (5001, já no arquivo do repositório), livre de outro receptor.
+
 Sem nome de ensaio, roda todos. Os limites não são conferidos aqui: o relatório traz os números para comparar com o
 TR-01. Os ensaios falhas, nvs e nvs_longo alteram a configuração gravada, e cada ensaio parte de um reinício.
 
@@ -35,15 +38,21 @@ def conectar(numero):
 
 
 LINHAS_RECEBIDAS = []  # todas as linhas de todas as chamadas de rodar, para o registro
+PACOTE = "(proximo pacote por UDP)"  # passo que não vai para a MU: guarda o próximo pacote de telemetria
 
 
 def rodar(porta, passos, duracao):
     """Envia cada (t_segundos, linha) no seu instante e devolve as linhas recebidas, com o instante de chegada.
 
-    porta é (TCP, bancada), na ponte: os comandos '!' vão pela bancada, que traz o log; o resto vai pelo TCP, que traz as
-    respostas.
+    porta é (TCP, bancada, UDP): os comandos '!' vão pela bancada da ponte, que traz o log; o resto vai pelo TCP, que traz
+    as respostas; o passo PACOTE guarda o próximo datagrama que a ponte mandar para a porta UDP.
     """
     tcp, bancada = conectar(porta[0]), conectar(porta[1])
+    udp = None
+    if any(linha == PACOTE for _, linha in passos):
+        udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        udp.bind(("0.0.0.0", porta[2]))
+    pacote_pedido = False
     inicio = time.time()
     saida = []
     resto = {tcp: b"", bancada: b""}
@@ -53,10 +62,18 @@ def rodar(porta, passos, duracao):
         agora = time.time() - inicio
         if i < len(passos) and agora >= passos[i][0]:
             saida.append(f"[{agora:7.3f}] >>> {passos[i][1]}")
-            (bancada if passos[i][1].startswith("!") else tcp).sendall((passos[i][1] + "\n").encode())
+            if passos[i][1] == PACOTE:
+                pacote_pedido = True
+            else:
+                (bancada if passos[i][1].startswith("!") else tcp).sendall((passos[i][1] + "\n").encode())
             i += 1
-        for conexao in select.select([tcp, bancada], [], [], 0.002)[0]:
+        for conexao in select.select([tcp, bancada] + ([udp] if udp else []), [], [], 0.002)[0]:
             dados = conexao.recv(65536)
+            if conexao is udp:  # os pacotes não pedidos são lidos e jogados fora
+                if pacote_pedido:
+                    saida.append(f"[{time.time() - inicio:7.3f}] {dados.decode('utf8', 'replace')}")
+                    pacote_pedido = False
+                continue
             if not dados:
                 raise SystemExit("a ponte fechou a conexão: há outro cliente na bancada, ou dois no TCP, ou ela parou")
             *linhas, resto[conexao] = (resto[conexao] + dados).split(b"\n")
@@ -65,6 +82,10 @@ def rodar(porta, passos, duracao):
                 saida.append(f"[{time.time() - inicio:7.3f}] {texto}")
     tcp.close()
     bancada.close()
+    if udp:
+        udp.close()
+    if pacote_pedido:
+        print(f"  !! nenhum pacote em UDP {porta[2]}: o ponte.json tem o destino 127.0.0.1:{porta[2]}?")
     time.sleep(0.2)  # a ponte libera as vagas antes da próxima chamada
     LINHAS_RECEBIDAS.append(f"--- rodar: {len(passos)} passos em {duracao} s")
     LINHAS_RECEBIDAS.extend(saida)
@@ -141,13 +162,13 @@ def mostrar_log(linhas):
 def falhas(porta):
     """VT-11, VT-12: RE-02, RE-10, RE-11, RE-12, RA-01, com T11, ERRO, RECUPERAR, NVS corrompida e watchdog."""
     print("-- sem quadro e RECUPERAR")
-    mostrar_log(rodar(porta, [(0.3, "!reiniciar"), (3, "!sem_adc"), (3.5, "!pacote"), (4, cmd(1, "RECUPERAR"))], 7))
+    mostrar_log(rodar(porta, [(0.3, "!reiniciar"), (3, "!sem_adc"), (3.5, PACOTE), (4, cmd(1, "RECUPERAR"))], 7))
     print("-- estouro e comandos fora de estado")
     mostrar_log(rodar(porta, [(0.3, "!reiniciar"), (3, cmd(2, "FIM_EVENTO")), (3.3, cmd(3, "RECUPERAR")),
-                              (3.6, "!estouro"), (4, "!pacote"), (4.3, cmd(4, "DEGRAU", LIGAR)),
+                              (3.6, "!estouro"), (4, PACOTE), (4.3, cmd(4, "DEGRAU", LIGAR)),
                               (4.6, cmd(5, "RECUPERAR"))], 8))
     print("-- NVS corrompida e volta aos valores iniciais")
-    mostrar_log(rodar(porta, [(0.3, "!corromper_nvs"), (0.6, "!reiniciar"), (4, "!pacote"), (4.5, "!apagar_nvs"),
+    mostrar_log(rodar(porta, [(0.3, "!corromper_nvs"), (0.6, "!reiniciar"), (4, PACOTE), (4.5, "!apagar_nvs"),
                               (4.8, "!reiniciar")], 8))
     print("-- laço infinito em T_CFG (watchdog)")
     mostrar_log(rodar(porta, [(1, "!travar")], 5))
@@ -173,25 +194,24 @@ def recuperar(porta, vezes=20):
 def reparo_nvs(porta):
     """RE-02, RE-12 (NP-01): configuração corrompida, CFG_ESCRITA em ERRO, RECUPERAR; a MU tem de voltar com ela."""
     linhas = rodar(porta, [(0.3, "!corromper_nvs"), (0.6, "!reiniciar"), (3, cfg(5, '"tNormalMs":40')),
-                           (3.5, cfg(5, '"tNormalMs":40')), (4, cmd(1, "RECUPERAR")), (7, "!pacote")], 8)
+                           (3.5, cfg(5, '"tNormalMs":40')), (4, cmd(1, "RECUPERAR")), (7, PACOTE)], 8)
     mostrar_log(linhas)
     carregada = [l for l in linhas if "configuracao carregada, versao 5" in l]
     print(f"  depois do RECUPERAR: {'carregou a versao 5' if carregada else 'NAO carregou a versao 5'}")
 
 
 def rajada(porta):
-    """PL-03, RA-01: cerca de 10 mil linhas "{" por segundo no TCP por 30 s; a medição não pode reiniciar."""
+    """PL-03, RA-01: linhas "{}" sem parar pelo TCP por 30 s; a medição não pode reiniciar."""
     def inundar():
         time.sleep(4)
         with conectar(porta[0]) as tcp:
             fim = time.time() + 30
             while time.time() < fim:
-                tcp.sendall(b"{\n" * 100)
+                tcp.sendall(b"{}\n" * 100)
                 while select.select([tcp], [], [], 0)[0]:  # lê as respostas, senão a ponte derruba o cliente
                     if not tcp.recv(65536):
                         print("  !! a ponte derrubou o cliente da rajada")
                         return
-                time.sleep(0.01)
 
     cliente = threading.Thread(target=inundar)
     cliente.start()
@@ -257,7 +277,7 @@ def nvs(porta):
     """RP-06, RP-05, RP-07, RE-03, RE-06: grava ao desabilitar, confirma pela retransmissão, volta em DESABILITADO e habilita."""
     mostrar_log(rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (3, cfg(1, '"habilitado":false')),
                               (3.5, cfg(2, '"nPeriodico":128')), (3.8, cfg(2, '"nPeriodico":128')), (4, "!reiniciar"),
-                              (7, cfg(3, '"habilitado":true')), (7.5, "!pacote")], 9))
+                              (7, cfg(3, '"habilitado":true')), (7.5, PACOTE)], 9))
 
 
 def habilitacao(porta, vezes=60):
@@ -346,7 +366,7 @@ def preempcao(porta):
     """mu_proc_instantaneo com T_PROC preemptando a leitura. Só com o mock."""
     linhas = rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar"), (4, "!teste_instantaneo")], 10.5)
     for linha in linhas:
-        if "teste_rede:" in linha or "assert failed" in linha or "Guru" in linha:
+        if "teste: " in linha or "assert failed" in linha or "Guru" in linha:
             print("  " + linha[10:150])
 
 
@@ -526,13 +546,14 @@ def main():
     argumentos = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     argumentos.add_argument("--porta-tcp", type=int, default=5000, help="porta_tcp do ponte.json")
     argumentos.add_argument("--porta-bancada", type=int, default=5002, help="porta_bancada do ponte.json")
+    argumentos.add_argument("--porta-udp", type=int, default=5001, help="porta do destino 127.0.0.1 do ponte.json")
     argumentos.add_argument("--longo", action="store_true", help="periodica_lenta com os 10 min do critério de RD-05")
     argumentos.add_argument("--registro", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "registros"),
                             help="pasta do registro de cada execução; vazio para não gravar")
     argumentos.add_argument("ensaios", nargs="*", choices=[[], *ENSAIOS], default=[])
     opcoes = argumentos.parse_args()
     nomes = opcoes.ensaios or list(ENSAIOS)
-    porta = (opcoes.porta_tcp, opcoes.porta_bancada)
+    porta = (opcoes.porta_tcp, opcoes.porta_bancada, opcoes.porta_udp)
     inicio = datetime.datetime.now()
     versao = versao_do_repositorio()
 

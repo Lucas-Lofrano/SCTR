@@ -60,8 +60,9 @@ python3 ponte.py
 ```
 
 Para com Ctrl-C. A tela mostra o log da MU e as mensagens da ponte (`ponte: …`), que vão também para
-`ponte_<data>_<hora>.log` (`--log` muda o nome; `--config`, o arquivo). Se a MU reiniciar ou o cabo sair, a ponte
-reabre a porta sozinha. **Para gravar com o `idf.py`, pare a ponte**: a porta tem um dono só.
+`ponte_<data>_<hora>.log` (`--log` muda o nome; `--config`, o arquivo). Abrir a ponte não reinicia a MU. Num reinício
+por software (`!reiniciar`) a porta continua aberta e o boot aparece no log; se o cabo sair ou a porta cair, a ponte a
+reabre sozinha. **Para gravar com o `idf.py`, pare a ponte**: a porta tem um dono só.
 
 A cada 10 s sai uma linha com telemetria/s, log/s, perdas pela sequência, `pacotesDescartados` da MU e o tempo
 **serial→sendto** (média, máximo e quantos passaram de 1 ms).
@@ -99,6 +100,8 @@ python3 ensaios_bancada.py formato eventos
 ```
 
 Os `!` vão pela porta de bancada (5002, só em 127.0.0.1), que devolve o log; CMD e CFG_ESCRITA vão pelo TCP 5000.
+`falhas`, `reparo_nvs` e `nvs` também leem a telemetria: `destinos` precisa incluir `127.0.0.1:5001` (ou a porta de
+`--porta-udp`), sem outro receptor nela. O firmware precisa ser o de bancada (`CONFIG_MU_BANCADA_SERIAL`).
 
 ## 5. Sem a placa
 
