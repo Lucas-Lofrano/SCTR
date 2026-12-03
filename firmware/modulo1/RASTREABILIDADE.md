@@ -9,9 +9,9 @@ precisa acontecer para o critério do TR-01 ser cumprido.
 |---|---|---:|---:|
 | Verificado | O critério do TR-01 foi cumprido no firmware, no PC ou na placa | 10 | 9 |
 | Lógica ok | A lógica passa, mas o critério pede sinal real, rede ou instrumento | 42 | 41 |
-| Ressalva | Há um problema conhecido no critério, no texto ou na configuração | 1 | 0 |
+| Ressalva | Há um problema conhecido no critério, no texto ou na configuração | 3 | 2 |
 | Inspeção | O método do TR-01 é inspeção, e cabe ao autor fazê-la | 7 | 7 |
-| Só código | O código existe, mas nenhum teste nem ensaio o exercita | 6 | 4 |
+| Só código | O código existe, mas nenhum teste nem ensaio o exercita | 4 | 2 |
 | Hardware | Depende da PCB; não há o que testar no firmware | 11 | 7 |
 | Retirado | Retirado do TR-01 pela lista aprovada; ID mantido | 2 | 0 |
 
@@ -38,8 +38,8 @@ Total: 79 requisitos.
 | RE-01 | M | T – VT-11 | Verificado | `128_quadros_em_100_ms`, `buffers_completam_em_66_quadros`, `inicializacao_de_ponta_a_ponta`, `inicializacao_espera_buffers`, `t04_inicializacao_para_normal` | `inicializacao` | – |
 | RE-02 | M | T – VT-11 | Lógica ok | `carregar_configuracao`, `reparo_da_configuracao_em_erro`, `t02_configuracao_invalida`, `t02_de_ponta_a_ponta`, `t02_falha_de_adc` | `falhas`, `reparo_nvs` | VT-11: as 5 repetições de cada caso |
 | RE-03 | M | T – VT-11 | Verificado | `carregar_configuracao`, `t03_inicializacao_para_desabilitado` | `nvs` | – |
-| RE-04 | M | T – VT-11, VT-12 | Lógica ok | `t04_inicializacao_para_normal` | – | VT-11 e VT-12 com a ponte parada. Na WeAct, boot sem leitor na USB: T04 aos 434 ms, como com leitor |
-| RE-05 | M | T – VT-07 | Lógica ok | `habilitar_depois_de_gravar`, `pausa_de_gravacao`, `t05_t06` | `habilitacao` | VT-07 pela ponte. Os 36,1 a 54,6 ms (limite 60 ms) foram medidos com a pilha de rede ativa: perdeu validade em 03/12/2026 (Wi-Fi retirado) |
+| RE-04 | M | T – VT-11, VT-12 | Lógica ok | `t04_inicializacao_para_normal` | – | VT-11 e VT-12 com a ponte parada. Na WeAct, boot sem leitor na USB: T04 aos 434 ms, como com leitor; ponte_parada: estado mantido nas 6 faltas |
+| RE-05 | M | T – VT-07 | Lógica ok | `habilitar_depois_de_gravar`, `pausa_de_gravacao`, `t05_t06` | `habilitacao` | VT-07 pela ponte: 35,9 a 55,5 ms em 60 rodadas (limite 60 ms; bateria de 03/12/2026 pela ponte, mock). Falta o receptor confirmar o 1º MED_PERIODICA |
 | RE-06 | M | T – VT-07 | Lógica ok | `desabilitar_antes_de_t05`, `t05_t06` | `nvs` | VT-07: conferir pacotes no receptor |
 | RE-07 | M | T – VT-05 | Lógica ok | `disparo_e_primeiro_pacote`, `evento_completo` | `eventos` | VT-05 com sinal |
 | RE-08 | M | T – VT-06 | Lógica ok | `desabilitar_corrida_com_evento`, `evento_so_acaba_por_t08_ou_t09`, `fim_evento` | `eventos` | VT-06 com sinal |
@@ -47,15 +47,15 @@ Total: 79 requisitos.
 | RE-10 | M | T – VT-11 | Verificado | `decodificar_invalido`, `falha_estouro`, `falha_sem_quadro`, `t11`, `t11_de_ponta_a_ponta` | `falhas` | – |
 | RE-11 | M | T – VT-11 | Verificado | `periodica_em_erro`, `t11` | `falhas` | – |
 | RE-12 | M | T – VT-11 | Lógica ok | `comando_recuperar`, `reparo_da_configuracao_em_erro`, `t12` | `falhas`, `recuperar`, `reparo_nvs` | NP-01 resolvido (DEC-43, ensaio reparo_nvs); falta RECUPERAR pelo TCP da ponte, com o ACK no cliente (VT-11) |
-| RE-13 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | `ponte_parada`, `registro_weact_usb_20261203` | VT-12: parar a ponte por 30 s, com o receptor. Na WeAct, 12 s sem leitor em EVENTO: sem reinício nem bloqueio, e o salto de sequência igual ao aumento de pacotesDescartados (15.379) |
+| RE-13 | M | T – VT-12 | Ressalva | `descarte_consome_sequencia` | `ponte_parada`, `registro_weact_usb_20261203` | ponte_parada (VT-12): 5 faltas de 30 s em NORMAL, Δsequencia 602 = esperado, estado mantido. Mas o 1º pacote depois da reabertura é velho (21 a 25 do anel do driver), 1 a 7 linhas se perdem na reabertura, e em EVENTO a conta pela hora do PC erra 12 pacotes: o critério de ±1 pacote precisa contar do 1º pacote novo, com os timestamps da MU |
 | RD-01 | M | T – VT-03 | Lógica ok | – | `adc_taxa` | VT-03(e): medir com instrumento. O TR-01 não define o pino de teste |
 | RD-02 | M | A; T – VT-03 | Lógica ok | `fir_resposta_calculada` | – | VT-03: 600 Hz e 3500 Hz, medidos |
 | RD-03 | M | A; T – VT-05 | Lógica ok | `degrau_no_rms_rapido`, `latencia_no_pior_caso` | – | VT-05 com sinal, degraus em cerca de 1,015 L, e (a) refeita com os tempos de VT-08 |
-| RD-04 | M | A; T – VT-05 | Lógica ok | `evento_completo`, `intervalos` | `carga_cfg`, `eventos` | VT-05 com o analisador lógico. Na WeAct, com a USB a 1280 linhas/s (mock): 732 a 819 us, com e sem leitor. Os 840 a 857 us anteriores tinham a pilha de rede: perdeu validade em 03/12/2026 (Wi-Fi retirado) |
-| RD-05 | M | A; T – VT-04 | Lógica ok | – | `periodica_lenta` | VT-04 com a USB transmitindo e o analisador lógico |
+| RD-04 | M | A; T – VT-05 | Lógica ok | `evento_completo`, `intervalos` | `carga_cfg`, `eventos` | VT-05 com o analisador lógico. Pela estatística do firmware (bateria de 03/12/2026 pela ponte, mock): máx 851 us em eventos, 847 us em carga_cfg, 836 us em latencia, 0 falha de fila |
+| RD-05 | M | A; T – VT-04 | Lógica ok | – | `periodica_lenta` | VT-04 com o analisador lógico. Pela estatística do firmware, 10 min com T_normal = 90 ms e a USB transmitindo: máx 90,057 ms (bateria de 03/12/2026 pela ponte, mock) |
 | RD-06 | S | T – VT-08 | Só código | – | – | VT-08 pela ponte; o receptor calcula as 4 estatísticas, sem relatório ainda |
-| RD-09 | M | T – VT-05, VT-08 | Só código | – | `latencia` | Novo (lista T10; DEC-53): até 6 ms do enfileiramento à saída no notebook. Na MU, T_TX escreve sem esperar (C máx 59 us); a medição é da etapa 3 |
-| RD-07 | M | A; T – VT-08 | Lógica ok | – | `eventos`, `rta` | VT-08 com a USB (T_TX, ISR_USB, T_CFG). A RTA do ensaio rta (U máx 65,1 %, R_PROC 0,178 ms) tinha a pilha de rede no loopback: perdeu validade em 03/12/2026 (Wi-Fi retirado). Na WeAct, EVENTO com a USB a 1280 linhas/s: T_PROC C/R 154/165 us, CPU 20,2 % |
+| RD-09 | M | T – VT-05, VT-08 | Lógica ok | – | `latencia` | latencia (20 degraus, localhost): do quadro que confirmou ao receptor ≤ 2,206 ms (limite 6 ms, contado da fila); MU ≤ 0,371 ms, ponte ≤ 0,393 ms, o resto é USB e Linux. Em regime, até 5,4 ms (teto). Falta o switch, com o receptor noutro PC |
+| RD-07 | M | A; T – VT-08 | Lógica ok | – | `eventos`, `rta` | rta (bateria de 03/12/2026 pela ponte, mock): U 6,2 % em NORMAL (50 ms), 15,3 % com T_normal 1 ms, 20,2 % em EVENTO, 26,6 % em EVENTO com CFG a cada 10 ms; R_PROC 0,176 ms, T_TX 0,198 ms, T_CFG 0,78 ms, T_LED 2,19 ms. ISR_USB não sai separada (entra na tarefa interrompida). Falta refazer a Tabela de tarefas e a RTA do TR-01 |
 | RD-08 | C | A | Verificado | `desvio_entre_fases` | – | Análise: padrão A, B, C em mu_fonte_adc_real.c; o teste do PC cobre o mock |
 | RI-01 | M | I; T – VT-09 | Hardware | `fundo_de_escala_nao_satura` | – | Esquemático e VT-09 |
 | RI-02 | M | I; D – VT-01 | Hardware | – | – | Jumpers da PCB |
@@ -92,9 +92,9 @@ Total: 79 requisitos.
 | RS-04 | – | – | Retirado | – | – | Retirado em 26/11/2026: sem entrada externa (DEC-54, lista T30) |
 | RS-05 | M | A; T – VT-03 | Hardware | – | – | VT-03 |
 | RS-06 | S | I | Hardware | – | – | Procedimento |
-| RA-01 | M | T – VT-12 | Verificado | `causa_de_reinicio` | `falhas`, `rajada` | – |
-| RA-02 | M | T – VT-12 | Só código | – | `ponte_parada` | VT-12: ponte reiniciada 5 vezes, 1º MED_* em até 1 s (lista T31). Na WeAct, a transmissão voltou sozinha ao reabrir a porta. Abrir com DTR e RTS em falso antes do open reinicia a MU |
-| RA-03 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | `ponte_parada`, `registro_weact_usb_20261203` | VT-12 pelo receptor. Na WeAct, a recusa da USB é descartada e contada em pacotesDescartados (15.379 em 12 s) |
+| RA-01 | M | T – VT-12 | Ressalva | `causa_de_reinicio` | `falhas`, `rajada` | falhas: do !travar ao reinício 0,945 s, abaixo de 1 s: T_LED alimenta a cada 100 ms, então o reinício vem 0,9 a 1,0 s depois do travamento. Os 1,33 s de antes incluíam o pânico pela UART. Critério ou prazo a decidir |
+| RA-02 | M | T – VT-12 | Verificado | – | `ponte_parada` | ponte_parada: 5 reaberturas em NORMAL e 1 em EVENTO, 1º pacote 41 a 47 ms depois de a ponte subir (limite 1 s) |
+| RA-03 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | `ponte_parada`, `registro_weact_usb_20261203` | ponte_parada: Δsequencia 27.915 = recebidos 12.181 + ΔpacotesDescartados 15.717 + 17 perdidos na fronteira das reaberturas (1 a 7 por reabertura, aceitas pelo usuário até 5), que o receptor não distingue de perda na rede |
 | RA-04 | S | T – VT-02, VT-09 | Hardware | `rms_periodico` | – | VT-02 e VT-09: exatidão só com sinal e calibração |
 | RA-05 | S | I | Hardware | – | – | Burden na PCB; os parâmetros remotos já atendem |
 | RA-06 | C | T – VT-02 | Ressalva | `acima_do_fundo_de_escala_satura`, `saturacao_nao_estoura`, `saturado`, `saturado_respeita_a_janela` | – | Limite de código 0 ou 4095: pela curva, 3300 mV é o código 3319, e o lado de cima pode não indicar |
