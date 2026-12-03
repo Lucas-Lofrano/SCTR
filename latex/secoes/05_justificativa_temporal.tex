@@ -164,7 +164,7 @@ P2 & Acomodação do FIR & $(M-1)/f_{os} = 16/\num{15360}$ & 1,0417 & Resposta a
 P3 & Janela RMS rápida & $32 \cdot T_s$ & 8,3333 & Meio-ciclo de \fzero; pior caso com a janela inteira após a mudança. Cálculo exato (conservador: P1 e P3 se sobrepõem em $T_s$).\\
 P4 & Fechamento do quadro & $2 \cdot T_s$ & 0,5208 & A última amostra necessária pode ser a primeira do quadro. Cálculo exato.\\
 P5 & Confirmação & $P_q = 3 \cdot T_s$ & 0,7813 & Segunda avaliação consecutiva com $D_p \geq L_p$ (\rref{RF-08}). Cálculo exato.\\
-P6 & Resposta de \texttt{T\_PROC} & $R_{\mathrm{PROC}} \leq \Rmax$ & 0,2000 & Processamento, montagem e enfileiramento, com interferências (medido: \SI{0,178}{\milli\second}, Seção~\ref{sec:rta}). Orçamento verificado pela resposta medida (DEC-47); \rref{RD-04} impõe o teto de \SI{0,2174}{\milli\second}.\\
+P6 & Resposta de \texttt{T\_PROC} & $R_{\mathrm{PROC}} \leq \Rmax$ & 0,2000 & Processamento, montagem e enfileiramento, com interferências (medido: \SI{0,176}{\milli\second}, Seção~\ref{sec:rta}). Orçamento verificado pela resposta medida (DEC-47); \rref{RD-04} impõe o teto de \SI{0,2174}{\milli\second}.\\
 \midrule
  & \multicolumn{2}{l}{Subtotal P1--P5 (relógio nominal)} & 10,9375 & \\
  & \multicolumn{2}{l}{Subtotal P1--P5 com desvio de $+0{,}17\,\%$ (\rref{RD-01})} & 10,9561 & Período de amostra mais longo no pior caso.\\
@@ -235,9 +235,9 @@ e tarefas do ESP-IDF, inclusive as da USB, que interferem nelas (DEC-37).
 \begin{table}[H]
 \centering
 \caption{Tarefas e interrupções: período ($T$), prazo relativo ($D$), prioridade e tempo
-de execução de pior caso ($C$). Valores medidos na WeAct em 05/11/2026 (VT-08 parcial, com a
-telemetria no \textit{loopback} da pilha de rede, retirada); \texttt{T\_TX}, ISR\_USB,
-\texttt{T\_CFG} e \texttt{T\_LED} serão medidos de novo com a USB; valores \est{} são estimativas ainda não medidas.}
+de execução de pior caso ($C$). Valores medidos na WeAct em 03/12/2026 (VT-08, ADC simulado, telemetria
+pela USB e pela ponte; ensaios \texttt{rta}, \texttt{eventos}, \texttt{carga\_cfg} e \texttt{latencia}); valores \est{}
+são estimativas ainda não medidas.}
 \label{tab:tarefas}
 \footnotesize
 \begin{tabularx}{\linewidth}{@{}L{1.55cm} X L{1.3cm} L{1.25cm} L{1.0cm} c L{1.75cm}@{}}
@@ -246,14 +246,12 @@ telemetria no \textit{loopback} da pilha de rede, retirada); \texttt{T\_TX}, ISR
 \midrule
 ISR\_ADC & Fim de quadro do DMA; notifica \texttt{T\_PROC}; registra instante do quadro (monitor de \rref{RE-10}) & hardware (ADC) & 0,78125 & -- & ISR & 0,002\textsuperscript{h}\\
 ISR\_TICK & \textit{Tick} do FreeRTOS; verifica ausência de quadro $> \SI{5}{\milli\second}$ & periódica & 1 & -- & ISR & 0,005\est\\
-ISR\_USB & Driver USB Serial/JTAG: copia até 64\,B entre o anel e a FIFO & pacote USB & $\geq 0{,}0427$ & -- & ISR & a medir\est\\
-\texttt{T\_PROC} & Lê quadro, FIR e decimação, offset, calibração, buffers, RMS rápido, detector, máquina de estados; em \st{EVENTO} monta e enfileira \pk{MED\_EVENTO} e pulsa GPIO21 & quadro & 0,78125 & 0,200 & 24 & 0,158\textsuperscript{d} (\st{EVENTO}) 0,101\textsuperscript{d} (\st{NORMAL})\\
-esp\_timer (ESP-IDF) & Temporizadores do \texttt{esp\_timer} & por temporizador & -- & -- & 22 & desprezível\textsuperscript{f}\\
-\texttt{T\_PER} & RMS periódico; monta e enfileira \pk{MED\_PERIODICA}; pulsa GPIO22 & periódica & $T_{\mathrm{normal}}$ (1 a 90) & $D_{\mathrm{PER}}$\textsuperscript{b} & 20 & 1,027\textsuperscript{d}\\
-sys\_evt (ESP-IDF) & Laço de eventos do sistema & por evento & -- & -- & 20 & desprezível\textsuperscript{f}\\
-\texttt{T\_TX} & Retira da fila e escreve a linha inteira na USB, sem bloquear (\rref{RA-03}) & por pacote & $P_q$ & -- (\rref{RD-09}) & 19 & a medir\est\\
-\texttt{T\_CFG} & Lê linhas da USB; valida, aplica e responde \pk{CFG}/\pk{CMD}; grava NVS só em \st{DESABILITADO} e, a configuração aceita nele, em \st{ERRO} & esporádica & $\geq 10$\textsuperscript{c} & 10 & 17 & 6,638\textsuperscript{g}\\
-\texttt{T\_LED} & LED, log (na USB, sem bloquear) e estatísticas & periódica & 100 & 100 & 5 & 77,6\textsuperscript{d}\\
+ISR\_USB & Driver USB Serial/JTAG: copia até 64\,B entre o anel e a FIFO & pacote USB & $\geq 0{,}0427$ & -- & ISR & incluída\textsuperscript{i}\\
+\texttt{T\_PROC} & Lê quadro, FIR e decimação, offset, calibração, buffers, RMS rápido, detector, máquina de estados; em \st{EVENTO} monta e enfileira \pk{MED\_EVENTO} e pulsa GPIO21 & quadro & 0,78125 & 0,200 & 24 & 0,166\textsuperscript{d} (\st{EVENTO}) 0,111\textsuperscript{d} (\st{NORMAL})\\
+\texttt{T\_PER} & RMS periódico; monta e enfileira \pk{MED\_PERIODICA}; pulsa GPIO22 & periódica & $T_{\mathrm{normal}}$ (1 a 90) & $D_{\mathrm{PER}}$\textsuperscript{b} & 20 & 0,164\textsuperscript{d}\\
+\texttt{T\_TX} & Retira da fila e escreve a linha inteira na USB, sem bloquear (\rref{RA-03}) & por pacote & $P_q$ & -- (\rref{RD-09}) & 19 & 0,202\textsuperscript{d}\\
+\texttt{T\_CFG} & Lê linhas da USB; valida, aplica e responde \pk{CFG}/\pk{CMD}; grava NVS só em \st{DESABILITADO} e, a configuração aceita nele, em \st{ERRO} & esporádica & $\geq 10$\textsuperscript{c} & 10 & 17 & 0,882\textsuperscript{g}\\
+\texttt{T\_LED} & LED, log (na USB, sem bloquear) e estatísticas & periódica & 100 & 100 & 5 & 2,190\textsuperscript{d}\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -267,15 +265,19 @@ $T_{\mathrm{normal}}$ só faz a seguinte não publicar, sem pacote repetido (\rr
 $B = \SI{0,020}{\milli\second}$\est. Em \st{EVENTO}, \texttt{T\_PER} não publica
 (\rref{RF-12}).
 \textsuperscript{d}~Máximo do despertar ao fim da ativação, com as preempções por tarefas de prioridade
-maior (ensaio \texttt{rta} de 05/11/2026, com a pilha de rede no \textit{loopback}, que saiu; a refazer
-com a USB em VT-08). Em
+maior (estatística do firmware, 03/12/2026). Em
 \st{NORMAL}, \texttt{T\_PROC} inclui o quadro de T08, que ainda publica; \texttt{T\_PER} chega a
-\SI{1,027}{\milli\second} com $T_{\mathrm{normal}} = \SI{1}{\milli\second}$ e
-\SI{0,096}{\milli\second} com \SI{50}{\milli\second}.
+\SI{0,164}{\milli\second} em \st{EVENTO} com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} (sem publicar),
+\SI{0,098}{\milli\second} com $T_{\mathrm{normal}} = \SI{1}{\milli\second}$ e \SI{0,095}{\milli\second} com
+\SI{50}{\milli\second}. Com a pilha de rede (05/11/2026, retirada), eram \SI{1,027}{\milli\second} em \texttt{T\_PER},
+\SI{6,638}{\milli\second} em \texttt{T\_CFG} e \SI{77,6}{\milli\second} em \texttt{T\_LED}.
 \textsuperscript{h}~Medido com o ADC real.
-\textsuperscript{f}~Utilização medida de 0,00\,\% em todos os cenários.
-\textsuperscript{g}~Tempo de resposta medido com uma mensagem a cada \SI{10}{\milli\second} em \st{EVENTO},
-sem a gravação na NVS (\rref{RP-04}, DEC-44).
+\textsuperscript{g}~Maior tempo de resposta medido, da linha completa à resposta na fila de \texttt{T\_TX}, sem a
+gravação na NVS (\rref{RP-04}, DEC-44); com uma mensagem a cada \SI{10}{\milli\second} em \st{EVENTO},
+\SI{0,779}{\milli\second}.
+\textsuperscript{i}~A estatística do FreeRTOS soma o tempo de uma ISR ao da tarefa interrompida: a ISR\_USB não sai
+separada, mas está nos tempos de resposta e na utilização medidos (Tabela~\ref{tab:rta}). As tarefas
+\texttt{esp\_timer} e \texttt{sys\_evt} do ESP-IDF não existem mais no firmware (lista de tarefas do FreeRTOS, 03/12/2026).
 
 % ---------------------------------------------------------------------
 \subsection{Utilização e tempo de resposta (escalonabilidade)}
@@ -296,15 +298,16 @@ fórmula conta as interrupções duas vezes. Por isso a verificação usa o temp
 medido (DEC-47), e a fórmula fica como limite pessimista. Para \texttt{T\_PROC} em
 \st{EVENTO}, com o $C$ medido:
 \begin{equation}
-R_{\mathrm{PROC}} \leq 0{,}158 + 0{,}020 + \underbrace{0{,}002}_{\mathrm{ADC}}
+R_{\mathrm{PROC}} \leq 0{,}166 + 0{,}020 + \underbrace{0{,}002}_{\mathrm{ADC}}
  + \underbrace{0{,}005}_{\mathrm{tick}}
  + \underbrace{\left\lceil \frac{R_{\mathrm{PROC}}}{0{,}0427} \right\rceil C_{\mathrm{USB}}}_{\mathrm{USB}},
 \end{equation}
-que sem a USB vale \SI{0,185}{\milli\second} e cabe em \SI{0,200}{\milli\second} se
-$C_{\mathrm{USB}} \leq \SI{3}{\micro\second}$ ($\lceil 0{,}200/0{,}0427 \rceil = 5$ e
-$0{,}185 + 5\,C_{\mathrm{USB}} \leq 0{,}200$); a verificação é pelo tempo de resposta medido
-(DEC-47). O maior tempo medido, da interrupção do quadro ao fim do processamento, foi
-\SI{0,178}{\milli\second}, com margem de $0{,}200 - 0{,}178 = \SI{0,022}{\milli\second}$. O teto
+que sem a USB vale \SI{0,193}{\milli\second} e cabe em \SI{0,200}{\milli\second} se
+$C_{\mathrm{USB}} \leq \SI{1,4}{\micro\second}$ ($\lceil 0{,}200/0{,}0427 \rceil = 5$ e
+$0{,}193 + 5\,C_{\mathrm{USB}} \leq 0{,}200$); a verificação é pelo tempo de resposta medido
+(DEC-47). O maior tempo medido, da interrupção do quadro ao fim do processamento, com a USB
+transmitindo \num{1280} linhas/s, foi \SI{0,176}{\milli\second}, com margem de
+$0{,}200 - 0{,}176 = \SI{0,024}{\milli\second}$. O teto
 vem de \rref{RD-04}: $P_{\max} + R_{\mathrm{PROC}} \leq \SI{1}{\milli\second}$ dá
 $R_{\mathrm{PROC}} \leq 1 - 0{,}7826 = \SI{0,2174}{\milli\second}$. Como \texttt{T\_PROC} é a
 tarefa de maior prioridade, seu tempo de resposta não depende das tarefas de menor prioridade, apenas
@@ -314,42 +317,39 @@ das interrupções. A Tabela~\ref{tab:rta} resume os cenários medidos.
 \centering
 \caption{Resultado medido na WeAct (ms): utilização pela estatística de tempo de execução do
 FreeRTOS em janelas de \SI{20}{\second} e maiores tempos de resposta (ensaio \texttt{rta},
-05/11/2026).}
+03/12/2026, telemetria pela USB e pela ponte).}
 \label{tab:rta}
 \small\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}l r r r r r r c@{}}
+\begin{tabular}{@{}l r r r r r c@{}}
 \toprule
-\textbf{Cenário} & $U$ & $U$ sem rede & $R_{\mathrm{PROC}}$ & $R_{\mathrm{PER}}$ & $R_{\mathrm{CFG}}$ & $R_{\mathrm{LED}}$ & $U \leq 70\,\%$\\
+\textbf{Cenário} & $U$ & $R_{\mathrm{PROC}}$ & $R_{\mathrm{PER}}$ & $R_{\mathrm{CFG}}$ & $R_{\mathrm{LED}}$ & $U \leq 70\,\%$\\
 \midrule
-\st{NORMAL}, $T_{\mathrm{normal}} = 50$ & 12,6\,\% & 11,56\,\% & 0,077 & 0,096 & 0,046 & 42,0 & sim\\
-\st{NORMAL}, $T_{\mathrm{normal}} = 1$ & 37,1\,\% & 16,35\,\% & 0,081 & 1,027 & 1,048 & 44,2 & sim\\
-\st{EVENTO} & 46,9\,\% & 20,02\,\% & 0,148 & -- & 1,009 & 45,5 & sim\\
-\st{EVENTO}, \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} & 65,1\,\% & 35,25\,\% & 0,178 & -- & 6,638 & 77,6 & sim\\
+\st{NORMAL}, $T_{\mathrm{normal}} = 50$ & 6,2\,\% & 0,060 & 0,095 & 0,091 & 0,830 & sim\\
+\st{NORMAL}, $T_{\mathrm{normal}} = 1$ & 15,3\,\% & 0,073 & 0,098 & 0,882 & 0,888 & sim\\
+\st{EVENTO} & 20,2\,\% & 0,169 & -- & 0,775 & 1,022 & sim\\
+\st{EVENTO}, \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} & 26,6\,\% & 0,176 & -- & 0,779 & 2,190 & sim\\
 \midrule
-Prazo $D$ & & & 0,200 & $100 - T_{\mathrm{normal}}$ & 10 & 100 & \\
+Prazo $D$ & & 0,200 & $100 - T_{\mathrm{normal}}$ & 10 & 100 & \\
 \bottomrule
 \end{tabular}
 
 \vspace{2pt}
-{\footnotesize $U = 100\,\% -$ tempo da tarefa ociosa. ``Sem rede'': sem wifi, tcpip e
-\texttt{T\_TX} pela rede; falta somar \texttt{T\_TX} e ISR\_USB na USB (VT-08).}
+{\footnotesize $U = 100\,\% -$ tempo da tarefa ociosa, já com \texttt{T\_TX} e a ISR\_USB. Com a pilha de rede
+(05/11/2026, retirada), os mesmos cenários davam 12,6, 37,1, 46,9 e 65,1\,\%.}
 \end{table}
 
 \paragraph{Conclusões.}
 \begin{enumerate}
   \item Todas as tarefas cumprem os prazos nos cenários medidos:
-        $R_{\mathrm{PROC}} = 0{,}178 \leq 0{,}200$ (DEC-47), dentro do orçamento de \Rmax{}
+        $R_{\mathrm{PROC}} = 0{,}176 \leq 0{,}200$ (DEC-47), dentro do orçamento de \Rmax{}
         usado nas Seções~\ref{sec:piorcaso} e~\ref{sec:cadencias};
-        $R_{\mathrm{PER}} = 1{,}027 \leq 100 - T_{\mathrm{normal}}$ (DEC-48);
-        $R_{\mathrm{CFG}} = 6{,}638 \leq 10$, sem a gravação na NVS (DEC-44); e
-        $R_{\mathrm{LED}} = 77{,}6 \leq 100$.
+        $R_{\mathrm{PER}} = 0{,}164 \leq 100 - T_{\mathrm{normal}}$ (DEC-48);
+        $R_{\mathrm{CFG}} = 0{,}882 \leq 10$, sem a gravação na NVS (DEC-44); e
+        $R_{\mathrm{LED}} = 2{,}19 \leq 100$.
   \item O limite de utilização de 70\,\% (\rref{RD-07}) é respeitado: o pior caso medido é
         \st{EVENTO} com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second}, o máximo de PR-07, com
-        65,1\,\%. Era 71,6\,\% antes de encurtar o log das respostas, porque \texttt{T\_LED} espera
-        a UART de \SI{115200}{baud} (DEC-49). Sem a pilha de rede, o pior
-        cenário vai a 35,25\,\% mais o custo da USB, que cabe em 70\,\% enquanto
-        $1280\,C_{\mathrm{TX}} + \num{10820}\,C_{\mathrm{ISR}} \leq \num{0,3475}$\,s/s (VT-08,
-        PA-07). O ponto crítico é a ISR da USB em $R_{\mathrm{PROC}}$.
+        26,6\,\%, já com \texttt{T\_TX} e a ISR da USB transmitindo \num{1280} linhas/s (VT-08, PA-07).
+        Com a pilha de rede e o log na UART, eram 65,1\,\% (DEC-49).
   \item A gravação em flash suspende o escalonador; por isso só ocorre em
         \st{DESABILITADO} e \st{ERRO}, com a aquisição pausada (\rref{RP-06}), e não entra nesta
         análise. O atraso que ela causa nas respostas está em \rref{RP-04} (DEC-44).

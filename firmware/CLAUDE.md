@@ -265,5 +265,8 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
     velhos antes do 1º novo: 21 a 25 em NORMAL, 12 em EVENTO. Linhas perdidas na reabertura: 1 a 3 em NORMAL e 7 em
     EVENTO (o aceito eram 1 a 5). Do reinício ao fim: Δsequencia 27.915 = 12.181 recebidos + 15.717 descartados + 17
     perdidos na fronteira.
+  - Decisões do usuário sobre as mudanças no TR-01 (03/12/2026): RD-09 fica em 6 ms; aplicados o critério de RE-13
+    (primeiro pacote novo, timestamps da MU) e a Tabela de tarefas e a RTA com a USB (sem `esp_timer` e `sys_evt`,
+    que não existem mais; PA-07 encerrada; DEC-47 com 0,176 ms). Ainda não aplicado: o critério de 0,9 a 2 s do RA-01.
   - Não medido: a linha de 664 B na USB (PR-13; o mock gera até 559 B), o switch, o analisador lógico (RD-04, RD-05,
     RI-04) e os ensaios `memoria`, `rajada`, `nvs_rajada` e `recuperar` pela ponte depois do merge.
