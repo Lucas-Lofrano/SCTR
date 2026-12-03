@@ -1,7 +1,7 @@
 /*
  * Interfaces entre a lógica do Módulo 1 e o que depende do hardware.
  *
- * Este componente não inclui nenhum cabeçalho do ESP-IDF: o alvo linux não tem esp_adc nem esp_wifi, e a mesma
+ * Este componente não inclui nenhum cabeçalho do ESP-IDF: o alvo linux não tem esp_adc, e a mesma
  * lógica precisa compilar nos dois alvos. Os mocks ficam em mu_mock.
  */
 #pragma once
@@ -16,7 +16,7 @@ typedef enum {
     MU_OK = 0,
     MU_ERRO_SEM_QUADRO, /* RE-10: causaErro ADC_SEM_QUADRO */
     MU_ERRO_ESTOURO,    /* RE-10: causaErro ADC_ESTOURO */
-    MU_ERRO_REDE,       /* RA-03: pacote descartado */
+    MU_ERRO_DESCARTADO, /* RA-03: pacote descartado */
     MU_ERRO_PARADO,     /* aquisição parada: estado ERRO ou pausa de gravação */
     MU_ERRO_VAZIO,      /* RP-07: nenhuma configuração gravada */
     MU_ERRO_CORROMPIDO, /* RE-02: configuração gravada com integridade inválida */
@@ -48,7 +48,7 @@ typedef struct {
 
 typedef struct {
     void *ctx;
-    /* RA-03: nunca bloqueia. Com a fila cheia ou sem rede, devolve MU_ERRO_REDE e o pacote é descartado. */
+    /* RA-03: nunca bloqueia. Com a fila cheia, devolve MU_ERRO_DESCARTADO e o pacote é descartado. */
     mu_status_t (*enfileirar)(void *ctx, const void *dados, size_t tamanho);
 } mu_porta_fila_t;
 

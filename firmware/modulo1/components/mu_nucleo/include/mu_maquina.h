@@ -1,6 +1,6 @@
 /*
  * Máquina de estados do Módulo 1 (Seção 6 do TR-01; RE-01 a RE-13). Não faz E/S: recebe o resultado de cada quadro e
- * diz o que publicar. Rede, NVS, GPIO e LED ficam nas tarefas.
+ * diz o que publicar. USB, NVS, GPIO e LED ficam nas tarefas.
  *
  * Os comandos chegam de T_CFG, de prioridade menor que T_PROC. Cada um responde na hora e só registra um pedido, que
  * T_PROC aplica na fronteira do quadro seguinte (RF-10, RP-03). Por isso os pedidos são atômicos.

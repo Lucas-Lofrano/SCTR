@@ -4,7 +4,7 @@
 
 #include "mu_rms.h"
 
-void mu_config_padrao(mu_config_t *cfg, const mu_destino_t *modulo2)
+void mu_config_padrao(mu_config_t *cfg)
 {
     memset(cfg, 0, sizeof(*cfg));
     cfg->versao = 0;
@@ -12,8 +12,6 @@ void mu_config_padrao(mu_config_t *cfg, const mu_destino_t *modulo2)
     strcpy(cfg->id_mu, "MU-01");
     cfg->t_normal_ms = 50;
     cfg->t_evento_ms = 1;
-    cfg->num_destinos = 1;
-    cfg->destinos[0] = *modulo2;
     cfg->n_periodico = 64;
     cfg->tau_ref_ms = 1000;
     mu_detector_config_padrao(&cfg->detector);
@@ -54,14 +52,6 @@ const char *mu_config_validar(const mu_config_t *cfg)
     if (cfg->t_evento_ms != 1) {
         return "tEventoMs";
     }
-    if (cfg->num_destinos < 1 || cfg->num_destinos > MU_CONFIG_DESTINOS_MAX) {
-        return "destinos";
-    }
-    for (uint32_t i = 0; i < cfg->num_destinos; i++) {
-        if (cfg->destinos[i].ipv4 == 0 || cfg->destinos[i].porta == 0) {
-            return "destinos";
-        }
-    }
     if (cfg->n_periodico != 32 && cfg->n_periodico != 64 && cfg->n_periodico != 128) {
         return "nPeriodico";
     }
@@ -97,8 +87,7 @@ const char *mu_config_validar(const mu_config_t *cfg)
     return NULL;
 }
 
-mu_config_origem_t mu_config_carregar(const mu_porta_armazenamento_t *armazenamento, mu_config_t *cfg,
-                                      const mu_destino_t *modulo2)
+mu_config_origem_t mu_config_carregar(const mu_porta_armazenamento_t *armazenamento, mu_config_t *cfg)
 {
     mu_status_t status = armazenamento->carregar(armazenamento->ctx, cfg, sizeof(*cfg));
 
@@ -106,7 +95,7 @@ mu_config_origem_t mu_config_carregar(const mu_porta_armazenamento_t *armazename
         cfg->detector.alpha_q32 = mu_detector_alpha_q32(cfg->tau_ref_ms);
         return MU_CONFIG_CARREGADA;
     }
-    mu_config_padrao(cfg, modulo2);
+    mu_config_padrao(cfg);
     return status == MU_ERRO_VAZIO ? MU_CONFIG_PADRAO : MU_CONFIG_INVALIDA;
 }
 

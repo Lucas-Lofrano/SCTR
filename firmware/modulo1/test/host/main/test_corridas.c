@@ -26,7 +26,6 @@ static void gancho_atomic_load(void);
 #include "testes.h"
 #include "unity.h"
 
-static const mu_destino_t MODULO2 = {.ipv4 = (192u << 24) | (168u << 16) | 1u, .porta = 5001};
 
 static struct {
     bool armado;
@@ -53,7 +52,7 @@ static void test_publicar_com_aquisicao_no_meio(void)
     mu_config_t cfg;
 
     for (int leitura = 1; leitura <= 2; leitura++) {
-        corrida_config_padrao(&cfg, &MODULO2);
+        corrida_config_padrao(&cfg);
         corrida_config_gerente_iniciar(&g, &cfg);
         cfg.versao = 1;
         corrida_config_publicar(&g, &cfg);

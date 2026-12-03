@@ -12,7 +12,6 @@
 #include "mu_portas.h"
 
 #define MU_CONFIG_ID_MAX 16
-#define MU_CONFIG_DESTINOS_MAX 2 /* RI-07 */
 #define MU_CONFIG_SLOTS 3
 
 typedef struct {
@@ -21,26 +20,19 @@ typedef struct {
 } mu_calibracao_fase_t;
 
 typedef struct {
-    uint32_t ipv4; /* a.b.c.d com a no byte mais significativo */
-    uint16_t porta;
-} mu_destino_t;
-
-typedef struct {
     uint32_t versao;
     bool habilitado;
     char id_mu[MU_CONFIG_ID_MAX + 1];
     uint32_t t_normal_ms;
     uint32_t t_evento_ms;
-    uint32_t num_destinos;
-    mu_destino_t destinos[MU_CONFIG_DESTINOS_MAX]; /* o 1º é o Módulo 2 */
     uint32_t n_periodico;
     uint32_t tau_ref_ms;
     mu_detector_config_t detector; /* detector.alpha_q32 é derivado de tau_ref_ms */
     mu_calibracao_fase_t cal[MU_NUM_FASES];
 } mu_config_t;
 
-/* RP-07: valores iniciais. O destino do Módulo 2 vem de quem chama: o IP ainda não está definido (PA-06). */
-void mu_config_padrao(mu_config_t *cfg, const mu_destino_t *modulo2);
+/* RP-07: valores iniciais. Os destinos da telemetria são da ponte no notebook, não da MU (DEC-52). */
+void mu_config_padrao(mu_config_t *cfg);
 
 /*
  * RP-02: valida a configuração inteira, inclusive as relações entre parâmetros. Devolve NULL se válida, ou o nome do
@@ -55,8 +47,7 @@ typedef enum {
 } mu_config_origem_t;
 
 /* Lê a configuração persistida na energização. */
-mu_config_origem_t mu_config_carregar(const mu_porta_armazenamento_t *armazenamento, mu_config_t *cfg,
-                                      const mu_destino_t *modulo2);
+mu_config_origem_t mu_config_carregar(const mu_porta_armazenamento_t *armazenamento, mu_config_t *cfg);
 
 /*
  * RP-03: troca atômica entre T_CFG, que escreve, e T_PROC, que lê na fronteira do quadro. T_CFG tem prioridade menor,

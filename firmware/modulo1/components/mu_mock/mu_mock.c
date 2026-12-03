@@ -142,7 +142,7 @@ static mu_status_t fila_enfileirar(void *ctx, const void *dados, size_t tamanho)
 
     if (fila->falhar) {
         fila->rejeitados++;
-        return MU_ERRO_REDE;
+        return MU_ERRO_DESCARTADO;
     }
     fila->enfileirados++;
     fila->ultimo_tamanho = tamanho;

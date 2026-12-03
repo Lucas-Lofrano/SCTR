@@ -1,9 +1,6 @@
 /*
- * Camada da placa: tarefas da Tabela de tarefas do TR-01 e portas sobre os periféricos do ESP32-C6.
- *
- * Provisório nesta etapa, até haver ADC real e Wi-Fi: o ADC é o mock, cadenciado por temporizador; T_TX não envia, só
- * conta; e T_CFG lê as mensagens da serial USB, junto com comandos de injeção de falhas iniciados por '!'. Essa entrada
- * é só de bancada e sai quando o TCP entrar (RR-02).
+ * Camada da placa: tarefas da Tabela de tarefas do TR-01 e portas sobre os periféricos do ESP32-C6. A comunicação é só a
+ * USB Serial/JTAG da WeAct, ligada à ponte no notebook (RR-02, DEC-51; contrato em docs/interface_serial.md).
  */
 #pragma once
 

@@ -1,10 +1,12 @@
 #include "mu_tarefas.h"
 
 #include <inttypes.h>
+#include <stdarg.h>
 #include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
 
+#include "driver/usb_serial_jtag.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_task_wdt.h"
@@ -18,7 +20,6 @@
 #include "mu_nvs.h"
 #include "mu_pacote.h"
 #include "mu_placa_interno.h"
-#include "mu_rede.h"
 #include "mu_saidas.h"
 
 static const char *TAG = "mu";
@@ -30,8 +31,22 @@ static const char *TAG = "mu";
 #define PRIORIDADE_T_CFG 17
 #define PRIORIDADE_T_LED 5
 
-/* 16 KB comportam cerca de 30 MED_EVENTO de 540 bytes: 23 ms sem T_TX antes de haver descarte (RA-03). */
+/*
+ * Fila de T_TX, com telemetria e texto. O maior MED_EVENTO (663 B) ocupa 663 + 2 (tipo e \n) = 665 B, 668 B alinhado, mais
+ * 8 B de cabeçalho do anel: 16384 / 676 = 24 pacotes, ou 24 * 0,781 = 18,7 ms sem T_TX antes do descarte (RA-03).
+ */
 #define FILA_BYTES (16u * 1024u)
+
+/* docs/interface_serial.md §2. TX: 8192 / 823.040 B/s = 10,0 ms de pausa do PC; RX: 4 linhas de 1024 B. */
+#define USB_TX_BYTES 8192u
+#define USB_RX_BYTES 4096u
+
+/* Linha de log: as mais longas, as estatísticas, têm cerca de 230 B. Uma maior sai cortada, ainda com o \n. */
+#define LINHA_LOG_MAX 256
+
+/* Primeiro byte de cada item da fila: o que T_TX conta quando a USB recusa a linha. */
+#define ITEM_TELEMETRIA 'T'
+#define ITEM_TEXTO 'L'
 
 #define QUADROS_ENTRE_WDT 128u
 #define ESPERA_PAUSA_MS 2
@@ -59,8 +74,9 @@ static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 static mu_intervalos_t s_intervalos_evento;
 static mu_intervalos_t s_intervalos_periodica;
 static estatistica_proc_t s_estatistica_proc;
-static uint32_t s_enviados;
-static uint32_t s_falhas_envio;
+static uint32_t s_escritos;           /* telemetria aceita pela USB */
+static uint32_t s_recusados;          /* telemetria recusada pela USB: também em pacotesDescartados */
+static atomic_uint s_linhas_perdidas; /* texto (log e respostas) que não coube na fila ou que a USB recusou */
 
 /* 32 bits, para T_LED ler sem proteção: 71 minutos de alcance, e só interessam diferenças curtas. */
 static volatile uint32_t s_idade_quadro_no_erro_us;
@@ -69,18 +85,70 @@ static uint32_t s_resposta_ao_periodico_us;
 static atomic_uint s_ciclos_t_led; /* ciclos de T_LED com o log de transições e respostas já escrito */
 static atomic_bool s_mostrar_estatisticas;
 static atomic_bool s_mostrar_tarefas;
-static atomic_bool s_mostrar_pacote;
-static atomic_bool s_pacote_pronto;
-static char s_pacote[MU_PACOTE_MAX + 1];
 
+/*
+ * T_PROC e T_PER. RA-03: com a fila cheia o pacote é descartado, e a sequência já foi consumida. A reserva evita uma cópia,
+ * e o \n entra aqui, para a linha ir à USB numa escrita só. O anel entrega os itens na ordem da reserva, mas T_TX, de
+ * prioridade menor que as duas, nunca roda com uma reserva delas aberta.
+ */
 static mu_status_t IRAM_ATTR fila_enfileirar(void *ctx, const void *dados, size_t tamanho)
 {
+    void *item;
+
     (void)ctx;
-    /* RA-03, RE-13: sem rede, o pacote é descartado e a sequência continua; a medição não muda de estado. */
-    if (!mu_rede_conectada()) {
-        return MU_ERRO_REDE;
+    if (xRingbufferSendAcquire(s_fila, &item, tamanho + 2, 0) != pdTRUE) {
+        return MU_ERRO_DESCARTADO;
     }
-    return xRingbufferSend(s_fila, dados, tamanho, 0) == pdTRUE ? MU_OK : MU_ERRO_REDE;
+    char *p = item;
+    p[0] = ITEM_TELEMETRIA;
+    memcpy(&p[1], dados, tamanho);
+    p[tamanho + 1] = '\n';
+    return xRingbufferSendComplete(s_fila, item) == pdTRUE ? MU_OK : MU_ERRO_DESCARTADO;
+}
+
+/*
+ * Texto, de qualquer tarefa: copiado de uma vez pelo anel. Uma reserva aberta por T_LED, preemptada, seguraria a
+ * telemetria reservada depois dela. item[0] é do tipo; o texto já termina em \n.
+ */
+static void enfileirar_texto(char *item, size_t tamanho)
+{
+    item[0] = ITEM_TEXTO;
+    if (xRingbufferSend(s_fila, item, tamanho, 0) != pdTRUE) {
+        atomic_fetch_add(&s_linhas_perdidas, 1);
+    }
+}
+
+void mu_tarefas_escrever_texto(const char *texto, size_t tamanho)
+{
+    char item[1 + MU_SERVICO_RESPOSTA_MAX];
+
+    if (tamanho > MU_SERVICO_RESPOSTA_MAX) {
+        atomic_fetch_add(&s_linhas_perdidas, 1);
+        return;
+    }
+    memcpy(&item[1], texto, tamanho);
+    enfileirar_texto(item, tamanho + 1);
+}
+
+/*
+ * RI-05: o ESP_LOG vira uma linha na fila de T_TX, em vez de ir ao console, que escreveria na USB por fora do driver e
+ * cortaria a telemetria no meio (Etapa 0, (b)). Com o log versão 1, cada mensagem é uma chamada, já com o \n. Ninguém
+ * espera pela USB aqui, nem T_LED: a espera ativa da UART (DEC-49) não existe mais.
+ */
+static int log_pela_fila(const char *formato, va_list args)
+{
+    char item[1 + LINHA_LOG_MAX];
+    int n = vsnprintf(&item[1], LINHA_LOG_MAX, formato, args);
+
+    if (n <= 0) {
+        return n;
+    }
+    if (n >= LINHA_LOG_MAX) {
+        n = LINHA_LOG_MAX - 1;
+        item[n] = '\n';
+    }
+    enfileirar_texto(item, (size_t)n + 1);
+    return n;
 }
 
 static inline void IRAM_ATTR guardar_maior(uint32_t *maior, uint32_t valor)
@@ -172,53 +240,43 @@ static void t_per(void *arg)
             }
             mu_intervalos_registrar(&s_intervalos_periodica, t_pulso);
         } else if (status != MU_ERRO_SEM_NOVIDADE) {
-            /* Fora de NORMAL e ERRO, ou sem rede: o tempo até voltar não é intervalo de RD-05. */
+            /* Fora de NORMAL e ERRO, ou com a fila cheia: o tempo até voltar não é intervalo de RD-05. */
             mu_intervalos_interromper(&s_intervalos_periodica);
         }
         guardar_maior(&s_estatistica_proc.c_per_us, (uint32_t)(esp_timer_get_time() - inicio));
     }
 }
 
+/*
+ * A única tarefa que escreve na USB (docs/interface_serial.md §2): telemetria, respostas de T_CFG e log, cada linha
+ * inteira ou nada, sem esperar. Sem a ponte lendo, o anel do driver enche e a escrita devolve 0 (Etapa 0, (a)).
+ */
 static void t_tx(void *arg)
 {
     (void)arg;
     ESP_ERROR_CHECK(esp_task_wdt_add(NULL));
     while (true) {
         size_t tamanho;
-        void *pacote = xRingbufferReceive(s_fila, &tamanho, pdMS_TO_TICKS(ESPERA_FILA_MS));
+        char *item = xRingbufferReceive(s_fila, &tamanho, pdMS_TO_TICKS(ESPERA_FILA_MS));
 
         esp_task_wdt_reset();
-        if (pacote == NULL) {
+        if (item == NULL) {
             continue;
         }
         int64_t inicio = esp_timer_get_time();
-        /*
-         * Só copia: imprimir aqui leva 47 ms a 115200 baud, e a fila de 23 ms transbordava. Quem imprime é T_LED.
-         */
-        if (atomic_load(&s_mostrar_pacote) && !atomic_load(&s_pacote_pronto) && tamanho < sizeof(s_pacote)) {
-            memcpy(s_pacote, pacote, tamanho);
-            s_pacote[tamanho] = '\0';
-            atomic_store(&s_mostrar_pacote, false);
-            atomic_store(&s_pacote_pronto, true);
-        }
+        bool escrita = usb_serial_jtag_write_bytes(&item[1], tamanho - 1, 0) == (int)(tamanho - 1);
 
-        /* Cópia antes de enviar: o envio espera a pilha de rede, e nessa espera T_CFG pode reutilizar o slot. */
-        const mu_config_t *cfg = mu_config_ativa(&mu_sistema.configuracoes);
-        uint32_t num_destinos = cfg->num_destinos;
-        mu_destino_t destinos[MU_CONFIG_DESTINOS_MAX];
-        memcpy(destinos, cfg->destinos, sizeof(destinos));
-
-        for (uint32_t d = 0; d < num_destinos; d++) {
-            if (mu_rede_enviar(&destinos[d], pacote, tamanho) == MU_OK) {
-                s_enviados++;
+        if (item[0] == ITEM_TELEMETRIA) {
+            if (escrita) {
+                s_escritos++;
             } else {
-                s_falhas_envio++;
-                if (d == 0) { /* RI-07: o 1º destino é o Módulo 2 */
-                    mu_telemetria_contar_descarte(&mu_sistema.telemetria);
-                }
+                s_recusados++;
+                mu_telemetria_contar_descarte(&mu_sistema.telemetria); /* RA-03, RE-13 */
             }
+        } else if (!escrita) {
+            atomic_fetch_add(&s_linhas_perdidas, 1); /* o cliente sem resposta reenvia (RP-05) */
         }
-        vRingbufferReturnItem(s_fila, pacote);
+        vRingbufferReturnItem(s_fila, item);
         guardar_maior(&s_estatistica_proc.c_tx_us, (uint32_t)(esp_timer_get_time() - inicio));
     }
 }
@@ -263,8 +321,9 @@ static void registrar_transicoes(void)
 
 /*
  * RI-05, RP-05, RP-06(c): respostas de configuração e comandos, e gravações na NVS. No máximo uma fila por ciclo
- * (PL-03): cada linha leva milissegundos na UART, e numa rajada T_CFG enche a fila mais rápido do que T_LED escreve. Sem
- * o limite, T_LED não saía do laço, e o watchdog reiniciava a MU em 0,9 s. O excesso é contado como perdido.
+ * (PL-03): com o log na UART, numa rajada T_CFG enchia a fila mais rápido do que T_LED escrevia, T_LED não saía do laço,
+ * e o watchdog reiniciava a MU em 0,9 s. Na USB a linha é barata, mas o limite fica: o trabalho por ciclo é limitado.
+ * O excesso é contado como perdido.
  */
 static void registrar_respostas(void)
 {
@@ -273,8 +332,8 @@ static void registrar_respostas(void)
 
     for (int i = 0; i < MU_SERVICO_REGISTROS && mu_servico_ler_registro(&mu_sistema.servico, &r); i++) {
         /*
-         * RD-07: linhas curtas, porque T_LED espera a UART de 115200 baud. Com CFG_ESCRITA a cada 10 ms, o log custava
-         * 15,7 % da CPU. Formato: "CFG <idRequisicao> ACK|NACK [causa] v<versao> [apl]", com apl = aplicada.
+         * RD-07: linhas curtas (DEC-49; na UART, com CFG_ESCRITA a cada 10 ms, o log custava 15,7 % da CPU), e elas
+         * dividem a USB com a telemetria. Formato: "CFG <idRequisicao> ACK|NACK [causa] v<versao> [apl]", apl = aplicada.
          */
         if (r.tipo == MU_REGISTRO_GRAVACAO) {
             ESP_LOGI(TAG, "NVS v%" PRIu32 " %s", r.versao, r.sucesso ? "gravada" : "NAO GRAVADA");
@@ -347,11 +406,10 @@ static void mostrar_estatisticas(void)
     ESP_LOGI(TAG, "ultima resposta ao 1o periodico: %" PRIu32 " us", s_resposta_ao_periodico_us);
     ESP_LOGI(TAG, "C max (despertar ao fim): T_PER %" PRIu32 " us, T_TX %" PRIu32 " us, T_LED %" PRIu32 " us",
              proc.c_per_us, proc.c_tx_us, proc.c_led_us);
-    ESP_LOGI(TAG, "CPU em uso: %" PRIu32 ".%" PRIu32 "%%; enviados %" PRIu32 ", falhas de envio %" PRIu32
-                  "; rede %s; estado %s; heap livre %" PRIu32 ", minimo %" PRIu32,
-             (1000u - decimos_ocioso) / 10u, (1000u - decimos_ocioso) % 10u, s_enviados, s_falhas_envio,
-             mu_rede_conectada() ? "sim" : "nao",
-             mu_pacote_nome_estado(mu_maquina_estado(mu_proc_maquina(&mu_sistema.proc))), esp_get_free_heap_size(),
+    ESP_LOGI(TAG, "CPU em uso: %" PRIu32 ".%" PRIu32 "%%; USB: escritos %" PRIu32 ", recusados %" PRIu32
+                  ", linhas de texto perdidas %u; estado %s; heap livre %" PRIu32 ", minimo %" PRIu32,
+             (1000u - decimos_ocioso) / 10u, (1000u - decimos_ocioso) % 10u, s_escritos, s_recusados,
+             atomic_load(&s_linhas_perdidas), mu_pacote_nome_estado(mu_maquina_estado(mu_proc_maquina(&mu_sistema.proc))), esp_get_free_heap_size(),
              esp_get_minimum_free_heap_size());
 }
 
@@ -393,10 +451,6 @@ static void t_led(void *arg)
         registrar_transicoes();
         registrar_respostas();
         atomic_fetch_add(&s_ciclos_t_led, 1);
-        if (atomic_load(&s_pacote_pronto)) {
-            printf("%s\n", s_pacote);
-            atomic_store(&s_pacote_pronto, false);
-        }
 
         if (++ciclos >= PERIODOS_ENTRE_ESTATISTICAS || atomic_exchange(&s_mostrar_estatisticas, false)) {
             ciclos = 0;
@@ -412,8 +466,8 @@ static void t_led(void *arg)
 
         esp_task_wdt_reset();
         /*
-         * PL-03: com o log atrasado (mais linhas do que a UART escreve em 100 ms), o prazo já passou e a espera não
-         * bloquearia. Então T_LED bloqueia ao menos 10 ms, para a tarefa ociosa rodar e alimentar o watchdog.
+         * PL-03: com o ciclo acima de 100 ms (na UART, mais linhas do que ela escrevia em 100 ms), o prazo já passou e a
+         * espera não bloquearia. Então T_LED bloqueia ao menos 10 ms, para a tarefa ociosa rodar e alimentar o watchdog.
          */
         if (xTaskDelayUntil(&ultimo, pdMS_TO_TICKS(PERIODO_T_LED_MS)) == pdFALSE) {
             vTaskDelay(pdMS_TO_TICKS(ESPERA_MINIMA_T_LED_MS));
@@ -443,20 +497,20 @@ void mu_tarefas_pedir_lista_de_tarefas(void)
     atomic_store(&s_mostrar_tarefas, true);
 }
 
-void mu_tarefas_pedir_pacote(void)
-{
-    atomic_store(&s_mostrar_pacote, true);
-}
-
 mu_porta_fila_t mu_tarefas_porta_da_fila(void)
 {
     return (mu_porta_fila_t){.enfileirar = fila_enfileirar};
 }
 
-void mu_tarefas_criar_fila(void)
+void mu_tarefas_iniciar_usb(void)
 {
+    usb_serial_jtag_driver_config_t usb = {.tx_buffer_size = USB_TX_BYTES, .rx_buffer_size = USB_RX_BYTES};
+
     s_fila = xRingbufferCreate(FILA_BYTES, RINGBUF_TYPE_NOSPLIT);
     configASSERT(s_fila != NULL);
+    /* Sem o driver não há comunicação nem log: não há como seguir. */
+    ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&usb));
+    esp_log_set_vprintf(log_pela_fila);
 }
 
 void mu_tarefas_iniciar(void)

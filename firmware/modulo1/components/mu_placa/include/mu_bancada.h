@@ -1,7 +1,8 @@
-/* Injeção de falhas e autoteste para VT-11 e VT-12 (CONFIG_MU_BANCADA_SERIAL). Fica fora do firmware final (RR-02). */
+/*
+ * Injeção de falhas e autoteste para VT-11 e VT-12 (CONFIG_MU_BANCADA_SERIAL). Os comandos começam por '!' e chegam pela
+ * USB, vindos só da porta local da ponte (docs/interface_serial.md §4). Sem a opção, um '!' recebe NACK como linha
+ * malformada.
+ */
 #pragma once
 
 void mu_bancada_comando(const char *linha);
-void mu_teste_rede_iniciar(void);
-void mu_teste_instantaneo_iniciar(void);
-void mu_teste_rajada_iniciar(void);

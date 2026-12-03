@@ -26,7 +26,7 @@ typedef struct {
 void mu_telemetria_iniciar(mu_telemetria_t *telemetria, const mu_porta_fila_t *fila,
                            const mu_porta_relogio_t *relogio, mu_causa_reinicio_t causa_reinicio);
 
-/* RA-03: pacote que T_TX não conseguiu enviar ao Módulo 2 também é perda na origem, para o receptor. */
+/* RA-03: pacote que a USB recusou em T_TX (ponte sem ler) também é perda na origem, para o receptor. */
 static inline void mu_telemetria_contar_descarte(mu_telemetria_t *telemetria)
 {
     atomic_fetch_add(&telemetria->descartados, 1);

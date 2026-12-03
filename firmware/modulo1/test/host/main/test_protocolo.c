@@ -19,7 +19,6 @@
 
 #define QUADROS_ATE_NORMAL 129
 
-static const mu_destino_t MODULO2 = {.ipv4 = (192u << 24) | (168u << 16) | 1u, .porta = 5001};
 
 static mu_mock_relogio_t s_relogio;
 static mu_mock_adc_t s_adc;
@@ -89,7 +88,7 @@ static void iniciar(float i_rms_a)
     mu_config_t cfg;
 
     memset(&s_armazenamento, 0, sizeof(s_armazenamento));
-    mu_config_padrao(&cfg, &MODULO2);
+    mu_config_padrao(&cfg);
     iniciar_com(i_rms_a, &cfg, false);
 }
 
@@ -307,7 +306,7 @@ static void test_config_aplicada_em_erro(void)
     TEST_ASSERT_EQUAL(MU_ERRO_SEM_QUADRO, mu_proc_passo(&s_proc, &quadro));
     TEST_ASSERT_EQUAL(MU_ESTADO_ERRO, s_proc.maquina.estado);
 
-    assert_ack(enviar_cfg(7, "\"tNormalMs\":20,\"destinos\":[\"10.0.0.2:6000\"]"));
+    assert_ack(enviar_cfg(7, "\"tNormalMs\":20"));
     TEST_ASSERT_EQUAL_INT(7, (int)numero(s_json, "versaoConfigAplicada"));
     for (int i = 0; i < 10; i++) { /* T_PROC em ERRO, a cada 2 ms */
         TEST_ASSERT_EQUAL(MU_ERRO_PARADO, mu_proc_passo(&s_proc, &quadro));
@@ -315,7 +314,6 @@ static void test_config_aplicada_em_erro(void)
 
     TEST_ASSERT_EQUAL_UINT32(7, cfg_ativa()->versao);
     TEST_ASSERT_EQUAL_UINT32(20, cfg_ativa()->t_normal_ms);
-    TEST_ASSERT_EQUAL_UINT16(6000, cfg_ativa()->destinos[0].porta);
     s_relogio.t_us += 50000;
     TEST_ASSERT_EQUAL(MU_OK, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     TEST_ASSERT_EQUAL_UINT32(7, (uint32_t)numero(ultimo_pacote(), "versaoConfig"));
@@ -348,7 +346,7 @@ static void test_causa_de_reinicio(void)
 {
     ate_normal(1.0f);
     s_fila.falhar = true;
-    TEST_ASSERT_EQUAL(MU_ERRO_REDE, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+    TEST_ASSERT_EQUAL(MU_ERRO_DESCARTADO, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     s_fila.falhar = false;
 
     avancar(1);
@@ -404,7 +402,7 @@ static void test_periodica_depois_de_t08(void)
     TEST_ASSERT_GREATER_THAN_INT64(t_evento, (int64_t)numero(ultimo_pacote(), "timestampMonotonicUs"));
 }
 
-/* RA-03, RE-13, RI-09: sem rede, o pacote descartado consome sequência e soma em pacotesDescartados, e o estado não muda. */
+/* RA-03, RE-13, RI-09: o pacote descartado (fila cheia) consome sequência e soma em pacotesDescartados, e o estado não muda. */
 static void test_descarte_consome_sequencia(void)
 {
     ate_normal(1.0f);
@@ -414,7 +412,7 @@ static void test_descarte_consome_sequencia(void)
     s_fila.falhar = true;
     for (int i = 0; i < 5; i++) {
         avancar(1);
-        TEST_ASSERT_EQUAL(MU_ERRO_REDE, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
+        TEST_ASSERT_EQUAL(MU_ERRO_DESCARTADO, mu_telemetria_periodica(&s_telemetria, &s_proc, cfg_ativa()));
     }
     s_fila.falhar = false;
 
@@ -645,30 +643,23 @@ static void test_configuracao_em_inicializacao(void)
     TEST_ASSERT_TRUE(atomic_load(&s_proc.maquina.habilitado));
 }
 
-/* RI-07: no máximo 2 destinos. Tipos errados que o fuzz não acertou por acaso, e o que só a validação da NVS enxerga. */
-static void test_tipos_e_destinos(void)
+/*
+ * Tipos errados que o fuzz não acertou por acaso. "destinos" saiu da MU (DEC-52): em qualquer forma, é ignorado como
+ * campo desconhecido, e a configuração só muda de versão.
+ */
+static void test_tipos_e_destinos_ignorados(void)
 {
-    mu_config_t cfg;
-
     ate_normal(1.0f);
-    assert_nack(enviar_cfg(1, "\"destinos\":[1]"), "FORMATO_INVALIDO");
     assert_nack(enviar_cfg(1, "\"idMU\":7"), "FORMATO_INVALIDO");
     assert_nack(enviar_cfg(1, "\"calibracao\":3"), "FORMATO_INVALIDO");
     TEST_ASSERT_EQUAL_UINT32(0, mu_config_ultima(&s_configuracoes)->versao);
 
-    /* Uma configuração lida da NVS não passa pelo analisador, e precisa cair na validação. */
-    mu_config_padrao(&cfg, &MODULO2);
-    cfg.destinos[0].porta = 0;
-    TEST_ASSERT_EQUAL_STRING("destinos", mu_config_validar(&cfg));
-    mu_config_padrao(&cfg, &MODULO2);
-    cfg.destinos[0].ipv4 = 0;
-    TEST_ASSERT_EQUAL_STRING("destinos", mu_config_validar(&cfg));
-    mu_config_padrao(&cfg, &MODULO2);
-    cfg.num_destinos = 3;
-    TEST_ASSERT_EQUAL_STRING("destinos", mu_config_validar(&cfg));
-    mu_config_padrao(&cfg, &MODULO2);
-    cfg.num_destinos = 0;
-    TEST_ASSERT_EQUAL_STRING("destinos", mu_config_validar(&cfg));
+    mu_config_t antes = *mu_config_ultima(&s_configuracoes);
+    assert_ack(enviar_cfg(1, "\"destinos\":[1]"));
+    assert_ack(enviar_cfg(2, "\"destinos\":\"10.0.0.1:1\""));
+    assert_ack(enviar_cfg(3, "\"destinos\":[\"10.0.0.1:1\",\"10.0.0.2:2\",\"10.0.0.3:3\"]"));
+    antes.versao = 3;
+    TEST_ASSERT_EQUAL_MEMORY(&antes, mu_config_ultima(&s_configuracoes), sizeof(antes));
 }
 
 /* RA-06: acima do fundo de escala a fase aparece em saturado em 100 % dos pacotes; abaixo, em nenhum. */
@@ -732,15 +723,13 @@ static void test_config_padrao(void)
 {
     mu_config_t cfg;
 
-    mu_config_padrao(&cfg, &MODULO2);
+    mu_config_padrao(&cfg);
     TEST_ASSERT_NULL(mu_config_validar(&cfg));
     TEST_ASSERT_TRUE(cfg.habilitado);
     TEST_ASSERT_EQUAL_STRING("MU-01", cfg.id_mu);
     TEST_ASSERT_EQUAL_UINT32(50, cfg.t_normal_ms);
     TEST_ASSERT_EQUAL_UINT32(1, cfg.t_evento_ms);
     TEST_ASSERT_EQUAL_UINT32(64, cfg.n_periodico);
-    TEST_ASSERT_EQUAL_UINT32(1, cfg.num_destinos);
-    TEST_ASSERT_EQUAL_UINT16(5001, cfg.destinos[0].porta);
     TEST_ASSERT_EQUAL_UINT32(500, cfg.detector.delta_abs_ma);
     TEST_ASSERT_EQUAL_UINT32(2048, cfg.detector.delta_rel_q12);
     TEST_ASSERT_EQUAL_UINT32(1000, cfg.detector.i_min_ma);
@@ -768,13 +757,6 @@ static void test_config_fora_de_faixa(void)
         {"\"tNormalMs\":-1", "tNormalMs"},
         {"\"tEventoMs\":0", "tEventoMs"},
         {"\"tEventoMs\":2", "tEventoMs"},
-        {"\"destinos\":[]", "destinos"},
-        {"\"destinos\":[\"10.0.0.1:1\",\"10.0.0.2:2\",\"10.0.0.3:3\"]", "destinos"},
-        {"\"destinos\":[\"10.0.0.1\"]", "destinos"},
-        {"\"destinos\":[\"10.0.0.256:5001\"]", "destinos"},
-        {"\"destinos\":[\"10.0.0.1:65536\"]", "destinos"},
-        {"\"destinos\":[\"10.0.0.1:0\"]", "destinos"},
-        {"\"destinos\":[\"0.0.0.0:5001\"]", "destinos"},
         {"\"nPeriodico\":16", "nPeriodico"},
         {"\"nPeriodico\":100", "nPeriodico"},
         {"\"nPeriodico\":256", "nPeriodico"},
@@ -847,9 +829,6 @@ static void test_config_aplicacao(void)
     TEST_ASSERT_EQUAL_UINT32(0, c->detector.h_rel_q12);
     TEST_ASSERT_EQUAL_UINT32(10000, c->detector.t_clear_ms);
     TEST_ASSERT_EQUAL_UINT32(mu_detector_alpha_q32(60000), c->detector.alpha_q32);
-    TEST_ASSERT_EQUAL_UINT32(2, c->num_destinos);
-    TEST_ASSERT_EQUAL_UINT32((10u << 24) | 3u, c->destinos[1].ipv4);
-    TEST_ASSERT_EQUAL_UINT16(6001, c->destinos[1].porta);
     TEST_ASSERT_EQUAL_UINT32(8192, c->cal[MU_FASE_A].ganho_q14);
     TEST_ASSERT_EQUAL_UINT32(500, c->cal[MU_FASE_A].offset_rms_ma);
     TEST_ASSERT_EQUAL_UINT32(32768, c->cal[MU_FASE_B].ganho_q14);
@@ -1068,7 +1047,7 @@ static void test_gerente_de_configuracoes(void)
     static mu_config_gerente_t g;
     mu_config_t cfg;
 
-    mu_config_padrao(&cfg, &MODULO2);
+    mu_config_padrao(&cfg);
     mu_config_gerente_iniciar(&g, &cfg);
     const mu_config_t *ativa = mu_config_ativa(&g);
     TEST_ASSERT_NULL(mu_config_adquirir(&g));
@@ -1152,7 +1131,6 @@ static void test_formato_invalido(void)
     /* Tipo errado em um parâmetro é formato, e não faixa. */
     assert_nack(enviar_cfg(1, "\"tNormalMs\":\"vinte\""), "FORMATO_INVALIDO");
     assert_nack(enviar_cfg(1, "\"habilitado\":1"), "FORMATO_INVALIDO");
-    assert_nack(enviar_cfg(1, "\"destinos\":\"10.0.0.1:1\""), "FORMATO_INVALIDO");
     assert_nack(enviar_cfg(1, "\"calibracao\":{\"A\":3}"), "FORMATO_INVALIDO");
 
     /* Campos desconhecidos são ignorados. */
@@ -1345,10 +1323,10 @@ static void test_reparo_da_configuracao_em_erro(void)
     mu_porta_armazenamento_t porta = mu_mock_armazenamento_porta(&s_armazenamento);
 
     memset(&s_armazenamento, 0, sizeof(s_armazenamento));
-    mu_config_padrao(&lida, &MODULO2);
+    mu_config_padrao(&lida);
     TEST_ASSERT_EQUAL(MU_OK, porta.salvar(porta.ctx, &lida, sizeof(lida)));
     s_armazenamento.corrompido = true;
-    TEST_ASSERT_EQUAL(MU_CONFIG_INVALIDA, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_EQUAL(MU_CONFIG_INVALIDA, mu_config_carregar(&porta, &lida));
 
     iniciar_com(5.0f, &lida, false);
     mu_maquina_iniciar(&s_proc.maquina, &cfg_ativa()->detector, lida.habilitado, false);
@@ -1372,7 +1350,7 @@ static void test_reparo_da_configuracao_em_erro(void)
 
     assert_ack(enviar_cmd("RECUPERAR", ""));
     TEST_ASSERT_TRUE(mu_maquina_reinicio_pedido(&s_proc.maquina));
-    TEST_ASSERT_EQUAL(MU_CONFIG_CARREGADA, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_EQUAL(MU_CONFIG_CARREGADA, mu_config_carregar(&porta, &lida));
     TEST_ASSERT_EQUAL_UINT32(6, lida.versao);
     TEST_ASSERT_EQUAL_UINT32(45, lida.t_normal_ms);
 }
@@ -1514,7 +1492,7 @@ static void test_carregar_configuracao(void)
     mu_porta_armazenamento_t porta = mu_mock_armazenamento_porta(&s_armazenamento);
 
     memset(&s_armazenamento, 0, sizeof(s_armazenamento));
-    TEST_ASSERT_EQUAL(MU_CONFIG_PADRAO, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_EQUAL(MU_CONFIG_PADRAO, mu_config_carregar(&porta, &lida));
     TEST_ASSERT_EQUAL_UINT32(64, lida.n_periodico);
 
     /* Grava pelo protocolo, reinicia e confere: volta em DESABILITADO, com a última versão. */
@@ -1524,7 +1502,7 @@ static void test_carregar_configuracao(void)
     avancar(1);
     TEST_ASSERT_TRUE(mu_servico_manutencao(&s_servico));
 
-    TEST_ASSERT_EQUAL(MU_CONFIG_CARREGADA, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_EQUAL(MU_CONFIG_CARREGADA, mu_config_carregar(&porta, &lida));
     TEST_ASSERT_EQUAL_UINT32(7, lida.versao);
     TEST_ASSERT_EQUAL_UINT32(128, lida.n_periodico);
     TEST_ASSERT_EQUAL_UINT32(mu_detector_alpha_q32(5000), lida.detector.alpha_q32);
@@ -1539,14 +1517,14 @@ static void test_carregar_configuracao(void)
 
     /* Integridade inválida. */
     s_armazenamento.corrompido = true;
-    TEST_ASSERT_EQUAL(MU_CONFIG_INVALIDA, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_EQUAL(MU_CONFIG_INVALIDA, mu_config_carregar(&porta, &lida));
     TEST_ASSERT_NULL(mu_config_validar(&lida)); /* cfg fica com os valores iniciais */
     s_armazenamento.corrompido = false;
 
     /* Integridade certa, conteúdo fora de faixa. */
     lida.n_periodico = 100;
     TEST_ASSERT_EQUAL(MU_OK, porta.salvar(porta.ctx, &lida, sizeof(lida)));
-    TEST_ASSERT_EQUAL(MU_CONFIG_INVALIDA, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_EQUAL(MU_CONFIG_INVALIDA, mu_config_carregar(&porta, &lida));
 }
 
 /*
@@ -1589,7 +1567,7 @@ static void test_habilitar_depois_de_gravar(void)
     /* A configuração gravada já tem habilitado = verdadeiro: é o que volta depois de reiniciar. */
     mu_config_t lida;
     mu_porta_armazenamento_t porta = mu_mock_armazenamento_porta(&s_armazenamento);
-    TEST_ASSERT_EQUAL(MU_CONFIG_CARREGADA, mu_config_carregar(&porta, &lida, &MODULO2));
+    TEST_ASSERT_EQUAL(MU_CONFIG_CARREGADA, mu_config_carregar(&porta, &lida));
     TEST_ASSERT_TRUE(lida.habilitado);
     TEST_ASSERT_EQUAL_UINT32(2, lida.versao);
 
@@ -1729,7 +1707,7 @@ void rodar_testes_protocolo(void)
     RUN_TEST(test_serializador_em_toda_capacidade);
     RUN_TEST(test_textos_dos_pacotes);
     RUN_TEST(test_configuracao_em_inicializacao);
-    RUN_TEST(test_tipos_e_destinos);
+    RUN_TEST(test_tipos_e_destinos_ignorados);
     RUN_TEST(test_saturado);
     RUN_TEST(test_saturado_respeita_a_janela);
     RUN_TEST(test_config_padrao);

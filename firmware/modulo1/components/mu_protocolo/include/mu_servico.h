@@ -22,7 +22,7 @@
 /* Com a NVS em falha, cada tentativa pausa a aquisição e zera os buffers: precisa haver tempo entre elas. */
 #define MU_SERVICO_ESPERA_REGRAVAR_US 1000000
 
-/* Monta as linhas a partir dos bytes do TCP, que podem chegar picados. */
+/* Monta as linhas a partir dos bytes da USB, que podem chegar picados. */
 typedef struct {
     char buffer[MU_SERVICO_LINHA_MAX];
     size_t tamanho;
@@ -43,7 +43,7 @@ typedef enum {
     MU_REGISTRO_GRAVACAO,
 } mu_registro_tipo_t;
 
-/* O que RI-05 pede no log. Só copia: T_CFG não pode escrever na UART, que a 115200 baud faz espera ativa. */
+/* O que RI-05 pede no log. Só copia: quem escreve o log é T_LED (ordem das linhas e custo fora de T_CFG). */
 typedef struct {
     mu_registro_tipo_t tipo;
     bool configuracao;   /* CFG_RESPOSTA; falso em CMD_RESPOSTA */
