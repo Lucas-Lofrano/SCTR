@@ -7,8 +7,8 @@ precisa acontecer para o critério do TR-01 ser cumprido.
 
 | Situação | Significado | Requisitos | Só *Must* |
 |---|---|---:|---:|
-| Verificado | O critério do TR-01 foi cumprido no firmware, no PC ou na placa | 11 | 10 |
-| Lógica ok | A lógica passa, mas o critério pede sinal real, rede ou instrumento | 42 | 41 |
+| Verificado | O critério do TR-01 foi cumprido no firmware, no PC ou na placa | 12 | 11 |
+| Lógica ok | A lógica passa, mas o critério pede sinal real, rede ou instrumento | 41 | 40 |
 | Ressalva | Há um problema conhecido no critério, no texto ou na configuração | 2 | 1 |
 | Inspeção | O método do TR-01 é inspeção, e cabe ao autor fazê-la | 7 | 7 |
 | Só código | O código existe, mas nenhum teste nem ensaio o exercita | 4 | 2 |
@@ -54,7 +54,7 @@ Total: 79 requisitos.
 | RD-04 | M | A; T – VT-05 | Lógica ok | `evento_completo`, `intervalos` | `carga_cfg`, `eventos` | VT-05 com o analisador lógico. Pela estatística do firmware (bateria de 03/12/2026 pela ponte, mock): máx 851 us em eventos, 847 us em carga_cfg, 836 us em latencia, 0 falha de fila |
 | RD-05 | M | A; T – VT-04 | Lógica ok | – | `periodica_lenta` | VT-04 com o analisador lógico. Pela estatística do firmware, 10 min com T_normal = 90 ms e a USB transmitindo: máx 90,057 ms (bateria de 03/12/2026 pela ponte, mock) |
 | RD-06 | S | T – VT-08 | Só código | – | – | VT-08 pela ponte; o receptor calcula as 4 estatísticas, sem relatório ainda |
-| RD-09 | M | T – VT-05, VT-08 | Lógica ok | – | `latencia` | latencia (20 degraus, localhost): do quadro que confirmou ao receptor ≤ 2,206 ms (limite 6 ms, contado da fila); MU ≤ 0,371 ms, ponte ≤ 0,393 ms, o resto é USB e Linux. Em regime, até 5,4 ms (teto). Falta o switch, com o receptor noutro PC |
+| RD-09 | M | T – VT-05, VT-08 | Verificado | – | `latencia` | latencia pelo switch (20 degraus; destinos no Windows e no notebook): do quadro que confirmou ao sendto ≤ 1,755 ms; do sendto à saída do switch ≤ RTT/2 do ping de 560 B = 2,517 / 2 = 1,259 ms; total ≤ 3,01 ms (limite 6 ms, contado da fila, mantido pelo usuário). Teto pessimista, com todo o RTT na ida: 1,755 + 2,517 = 4,27 ms. Em regime, até 3,386 ms antes do sendto. MU ≤ 0,371 ms, ponte ≤ 0,357 ms, o resto é USB e Linux |
 | RD-07 | M | A; T – VT-08 | Lógica ok | – | `eventos`, `rta` | rta (bateria de 03/12/2026 pela ponte, mock): U 6,2 % em NORMAL (50 ms), 15,3 % com T_normal 1 ms, 20,2 % em EVENTO, 26,6 % em EVENTO com CFG a cada 10 ms; R_PROC 0,176 ms, T_TX 0,198 ms, T_CFG 0,78 ms, T_LED 2,19 ms. ISR_USB não sai separada (entra na tarefa interrompida). Falta refazer a Tabela de tarefas e a RTA do TR-01 |
 | RD-08 | C | A | Verificado | `desvio_entre_fases` | – | Análise: padrão A, B, C em mu_fonte_adc_real.c; o teste do PC cobre o mock |
 | RI-01 | M | I; T – VT-09 | Hardware | `fundo_de_escala_nao_satura` | – | Esquemático e VT-09 |

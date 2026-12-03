@@ -47,6 +47,7 @@ class Estatistica:
         self.lacunas_sequencia = 0
         self.perdidos = 0
         self.retrocessos = 0
+        self.reinicios = 0
         self.timestamps_repetidos = 0
         self.lacunas_amostra = 0
         self.invalidos = 0
@@ -71,6 +72,11 @@ class Estatistica:
 
         self.pacotes[tipo] = self.pacotes.get(tipo, 0) + 1
         self.descartados = pacote["pacotesDescartados"]
+
+        # Relógio da MU mais de 1 s para trás: ela reiniciou, e a sequência e o relógio recomeçam (não é atraso na rede).
+        if self.timestamp is not None and pacote["timestampMonotonicUs"] < self.timestamp - 1000000:
+            self.reinicios += 1
+            self.ultimo_tipo = self.sequencia = self.timestamp = self.indice = None
 
         # RD-04 e RD-05 valem dentro de uma sequência do mesmo tipo: trocar de tipo recomeça o intervalo.
         if self.ultimo_tipo == tipo:
@@ -112,7 +118,7 @@ class Estatistica:
                       f"desvio={statistics.pstdev(valores_us):.0f} us (limite do enfileiramento: "
                       f"{LIMITE_INTERVALO_US[tipo]} us)")
         print(f"sequência: {self.lacunas_sequencia} lacunas, {self.perdidos} pacotes faltando, {self.retrocessos} "
-              f"retrocessos; pacotesDescartados na origem: {self.descartados}")
+              f"retrocessos; pacotesDescartados na origem: {self.descartados}; reinícios da MU: {self.reinicios}")
         print(f"timestamps não crescentes: {self.timestamps_repetidos}; lacunas de amostra: {self.lacunas_amostra}; "
               f"pacotes inválidos: {self.invalidos}")
         for problema, exemplo in self.problemas.items():
@@ -134,7 +140,7 @@ def escutar(porta, segundos, caminho_log):
                 dados = conexao.recv(2048)
             except socket.timeout:
                 continue
-            agora = time.monotonic()
+            agora = time.perf_counter()  # no Windows, monotonic() anda de 15,6 em 15,6 ms
             estatistica.registrar(dados, agora)
             if log:
                 log.write(dados + b"\n")
@@ -152,7 +158,7 @@ def enviar(ip, porta, linhas, pausa=0.0):
         conexao.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         arquivo = conexao.makefile("rb")
         for linha in linhas:
-            inicio = time.monotonic()
+            inicio = time.perf_counter()
             try:
                 conexao.sendall(linha.encode() + b"\n")
                 resposta = arquivo.readline().decode(errors="replace").rstrip()
@@ -164,7 +170,7 @@ def enviar(ip, porta, linhas, pausa=0.0):
             if not resposta:
                 print("a ponte fechou a conexão (já há 2 clientes no TCP?)")
                 return
-            print(f"{(time.monotonic() - inicio) * 1000:7.2f} ms  {resposta}")
+            print(f"{(time.perf_counter() - inicio) * 1000:7.2f} ms  {resposta}")
             time.sleep(pausa)
 
 

@@ -271,5 +271,16 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   - PA-05, linha de 664 B (`firmware/spike_usb/RESULTADO.md`, etapa 3): sem recusa sozinha ou com log; com 100 linhas/s
     de 1024 B no sentido contrário (PR-07), 0,15 % a 0,91 % recusadas e contadas. Aceito pelo usuário e registrado no
     PR-13 (opção a, 03/12/2026): só acima de 100 A, coincidindo com esse tráfego.
-  - Não medido: o switch, o analisador lógico (RD-04, RD-05,
+  - Switch (registro `20261203_152717_switch_*`): notebook 192.168.10.1 pelo adaptador USB-C/Ethernet (100 Mbit/s,
+    conexão `sctr-switch` do NetworkManager) e PC Windows 192.168.10.2 (`pc_pet_tv\pet-adm`, Python 3.11) no papel do
+    Módulo 2, acessado por SSH com a chave `~/.ssh/sctr_windows` (OpenSSH Server do Windows, início manual; firewall do
+    Windows só para 192.168.10.0/24: TCP 22, UDP 5001 e ping). Ping de 560 B: RTT 0,723 / 1,021 / 2,517 ms (mín., média,
+    máx.). `latencia` com os dois destinos: quadro → sendto ≤ 1,755 ms; em regime ≤ 3,386 ms; ponte ≤ 0,357 ms.
+    RD-09 (da fila à saída do switch) ≤ 1,755 + 2,517 / 2 = 3,01 ms (teto pessimista, com todo o RTT na ida:
+    1,755 + 2,517 = 4,27 ms); degrau → saída do switch ≤ 8,971 + 1,259 = 10,2 ms (orçamento 18 ms). Receptor no
+    Windows (`eventos`): 33.343 MED_EVENTO, 0 lacuna, 0 inválido, chegadas a 0,135 a 1,137 ms uma da outra.
+  - `receptor_telemetria.py`: tempo de chegada por `perf_counter` (no Windows, `monotonic` anda de 15,6 em 15,6 ms) e
+    reinício da MU reconhecido pelo relógio dela voltando mais de 1 s (antes, cada pacote depois de um `!reiniciar`
+    contava como retrocesso).
+  - Não medido: o analisador lógico (RD-04, RD-05,
     RI-04) e os ensaios `memoria`, `rajada`, `nvs_rajada` e `recuperar` pela ponte depois do merge.

@@ -62,7 +62,7 @@ SITUACAO = {
     "RD-06": (IMPLEMENTADO, "VT-08 pela ponte; o receptor calcula as 4 estatísticas, sem relatório ainda"),
     "RD-07": (LOGICA, "rta (bateria de 03/12/2026 pela ponte, mock): U 6,2 % em NORMAL (50 ms), 15,3 % com T_normal 1 ms, 20,2 % em EVENTO, 26,6 % em EVENTO com CFG a cada 10 ms; R_PROC 0,176 ms, T_TX 0,198 ms, T_CFG 0,78 ms, T_LED 2,19 ms. ISR_USB não sai separada (entra na tarefa interrompida). Falta refazer a Tabela de tarefas e a RTA do TR-01"),
     "RD-08": (VERIFICADO, "Análise: padrão A, B, C em mu_fonte_adc_real.c; o teste do PC cobre o mock"),
-    "RD-09": (LOGICA, "latencia (20 degraus, localhost): do quadro que confirmou ao receptor ≤ 2,206 ms (limite 6 ms, contado da fila); MU ≤ 0,371 ms, ponte ≤ 0,393 ms, o resto é USB e Linux. Em regime, até 5,4 ms (teto). Falta o switch, com o receptor noutro PC"),
+    "RD-09": (VERIFICADO, "latencia pelo switch (20 degraus; destinos no Windows e no notebook): do quadro que confirmou ao sendto ≤ 1,755 ms; do sendto à saída do switch ≤ RTT/2 do ping de 560 B = 2,517 / 2 = 1,259 ms; total ≤ 3,01 ms (limite 6 ms, contado da fila, mantido pelo usuário). Teto pessimista, com todo o RTT na ida: 1,755 + 2,517 = 4,27 ms. Em regime, até 3,386 ms antes do sendto. MU ≤ 0,371 ms, ponte ≤ 0,357 ms, o resto é USB e Linux"),
     "RI-01": (HARDWARE, "Esquemático e VT-09"),
     "RI-02": (HARDWARE, "Jumpers da PCB"),
     "RI-03": (HARDWARE, "Entrada de teste da PCB, VT-03"),
