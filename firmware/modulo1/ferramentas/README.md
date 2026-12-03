@@ -13,6 +13,7 @@ Os comandos abaixo partem desta pasta.
 | `receptor_telemetria.py` | Faz o papel dos outros módulos: receptor UDP e cliente TCP |
 | `ensaios_bancada.py` | Ensaios na WeAct, através da ponte (registros em `registros/`) |
 | `test_ponte.py` | Testes da ponte sem a MU |
+| `simulador_mu.py` | MU e ponte simuladas, para os outros módulos testarem sem a placa (ver o `README.md` da raiz, §7.1) |
 
 ## 1. Ligar no switch
 

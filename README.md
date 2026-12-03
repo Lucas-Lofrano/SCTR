@@ -403,6 +403,56 @@ Recomenda-se o mesmo nos receptores dos outros módulos, e ler o socket numa thr
 Todos os scripts estão em [firmware/modulo1/ferramentas](firmware/modulo1/ferramentas) e usam só Python 3 (a ponte
 precisa também do pyserial). Detalhes em [firmware/modulo1/ferramentas/README.md](firmware/modulo1/ferramentas/README.md).
 
+### 7.1 Simulador do Módulo 1, sem a placa nem o notebook-ponte
+
+[simulador_mu.py](firmware/modulo1/ferramentas/simulador_mu.py) faz, na rede, o papel do notebook-ponte com a MU
+ligada. Ele roda **no próprio PC dos Módulos 2 a 6** (Linux ou Windows, Python 3.8 ou mais novo, só a biblioteca
+padrão: basta copiar o arquivo):
+
+- envia `MED_PERIODICA` e `MED_EVENTO` por UDP, no formato byte a byte do firmware (conferido contra `mu_pacote.c`), com
+  1280 `MED_EVENTO`/s durante um evento;
+- aceita `CMD` e `CFG_ESCRITA` no TCP 5000 e responde com as regras da MU: faixas, `versaoConfig`, `persistida`, todas
+  as causas de NACK, estados e transições T01 a T12, limite de 1024 B e de 2 conexões.
+
+```bash
+python3 simulador_mu.py
+```
+
+Sem opções, a telemetria vai para `127.0.0.1:5001` e o TCP escuta na porta 5000 de todas as interfaces: o programa do
+módulo usa `127.0.0.1` (ou o IP deste PC) no lugar do IP do notebook-ponte. Para outros receptores, repita
+`--destino`:
+
+```bash
+python3 simulador_mu.py --destino 127.0.0.1:5001 --destino 192.168.10.6:6000
+```
+
+Os sinais são senoides de 60 Hz, com 2,3 A RMS por fase (`--corrente`) e ruído. Com ele rodando, digite no terminal:
+
+| Comando | O que simula |
+|---|---|
+| `degrau` | Liga ou desliga o degrau de +100 % (o mesmo do `CMD DEGRAU` e do botão): dispara um evento; ao desligar, o evento termina sozinho depois de `tClearMs` |
+| `corrente 5` ou `corrente 2 2 8` | Muda o RMS das fases, em A (uma mudança brusca também dispara evento) |
+| `erro` ou `erro estouro` | Leva a MU a `ERRO` (`ADC_SEM_QUADRO` ou `ADC_ESTOURO`); sai com `CMD RECUPERAR` |
+| `reiniciar [energia\|software\|watchdog\|brownout\|outro]` | Reinicia a MU: `sequencia` volta a 0 e o 1º pacote traz `causaReinicio` |
+| `ponte 5` | Ponte parada por 5 s: os pacotes são descartados e contados em `pacotesDescartados` |
+| `perda 0.01` | Perde 1 % dos datagramas, como perda na rede (sem contar em `pacotesDescartados`) |
+| `saturar A` / `saturar` | Marca fases em `saturado` / limpa |
+| `nvs_corrompida` | No próximo reinício, a MU vai a `ERRO` com `CFG_INVALIDA` |
+| `estado`, `sair` | Mostra o estado e a configuração / encerra |
+
+Diferenças em relação à MU real:
+- O tempo não é real. O PC manda os pacotes em pequenas rajadas para manter 1280 `MED_EVENTO`/s na média, e os
+  timestamps são os nominais. No notebook de desenvolvimento, o intervalo de chegada ficou entre 0,34 e 1,13 ms; no
+  Windows, use Python 3.11 ou mais novo, que tem `time.sleep` de alta resolução. Não use o simulador para medir RD-04
+  nem RD-09.
+- O RMS e o detector seguem as fórmulas do firmware, mas em ponto flutuante (diferenças de 1 mA).
+- A NVS fica na memória: uma configuração gravada vale nos reinícios simulados, não entre execuções.
+- A ponte parada só descarta e conta. Os pacotes antigos que a USB entrega quando a ponte volta (§6) não são
+  reproduzidos.
+- Custo: cerca de 9 % de um núcleo em `NORMAL` e 17 % em `EVENTO`, medido num notebook com Linux.
+
+### 7.2 Com a MU e a ponte de verdade
+
 No PC do receptor (Linux ou Windows), escutando a porta UDP do destino e conferindo formato, sequência e intervalos:
 
 ```bash
@@ -421,10 +471,14 @@ Ou uma linha qualquer:
 python3 receptor_telemetria.py enviar 192.168.10.1 '{"versao":1,"tipo":"CFG_ESCRITA","idMU":"MU-01","idRequisicao":1,"versaoConfig":0,"parametros":{}}'
 ```
 
-**Sem a placa:** no notebook, uma MU falsa num pseudo-terminal manda uma `MED_PERIODICA` a cada 50 ms (com os campos
-do Apêndice, mas valores zerados) e responde ACK a toda linha JSON, sem os campos `estado` e `versaoConfigAplicada`.
-Serve para testar a rede, a recepção e o caminho das respostas, não a interpretação dos valores. Copie o caminho que
-ela imprime para `"serial"` no `ponte.json` e suba a ponte:
+Os dois comandos também funcionam contra o simulador: troque o IP pelo do PC onde ele roda (`127.0.0.1` no mesmo PC).
+
+### 7.3 Só a ponte, sem a placa
+
+No notebook, uma MU falsa num pseudo-terminal manda uma `MED_PERIODICA` a cada 50 ms (com os campos do Apêndice, mas
+valores zerados) e responde ACK a toda linha JSON, sem os campos `estado` e `versaoConfigAplicada`. Serve para testar a
+própria ponte; para os outros módulos, o simulador da §7.1 é mais completo. Copie o caminho que ela imprime para
+`"serial"` no `ponte.json` e suba a ponte:
 
 ```bash
 python3 test_ponte.py --mu-falsa
