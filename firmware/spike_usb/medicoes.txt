@@ -108,3 +108,58 @@ ESP final: enviadas 0, recusadas 0, ticks atrasados 0, escrita média 0.0 us, m�
 PC->ESP: PC escreveu 29817 linhas em 60.0 s (496.9 linhas/s, 508.9 kB/s)
 PC->ESP: ESP recebeu 29817 inteiras, 0 erradas, 30532608 bytes
 
+periodo=781 us bytes=643 log=0 duracao=60 s sem_leitor=0 s rx=None
+PC: 76817 linhas, 1280.3 linhas/s, 823.3 kB/s
+PC: sequência perdida 1, linhas estragadas 0
+PC: intervalo entre linhas: p99.9 0.91 ms, máximo 7.92 ms
+ESP: CPU em uso 12.0 % (na janela de 59.0 s)
+ESP no 1º estado lido: t=17.0 s env=141 rec=0
+ESP final: enviadas 76820, recusadas 1, ticks atrasados 0, escrita média 27.4 us, máx 40 us
+
+periodo=781 us bytes=643 log=3 duracao=60 s sem_leitor=0 s rx=None
+PC: 76817 linhas, 1280.3 linhas/s, 823.3 kB/s
+PC: sequência perdida 1, linhas estragadas 0
+PC: intervalo entre linhas: p99.9 0.99 ms, máximo 5.73 ms
+PC: linhas de log 5999, inteiras 5999
+ESP: CPU em uso 12.8 % (na janela de 59.0 s)
+ESP no 1º estado lido: t=80.0 s env=308 rec=0
+ESP final: enviadas 76820, recusadas 1, ticks atrasados 0, escrita média 26.1 us, máx 40 us
+
+periodo=781 us bytes=643 log=3 duracao=60 s sem_leitor=0 s rx=100
+PC: 76817 linhas, 1280.3 linhas/s, 823.3 kB/s
+PC: sequência perdida 2, linhas estragadas 0
+PC: intervalo entre linhas: p99.9 1.48 ms, máximo 5.99 ms
+PC: linhas de log 5998, inteiras 5998
+ESP: CPU em uso 15.4 % (na janela de 59.0 s)
+ESP no 1º estado lido: t=143.0 s env=438 rec=0
+ESP final: enviadas 76822, recusadas 2, ticks atrasados 0, escrita média 15.8 us, máx 52 us
+PC->ESP: PC escreveu 6001 linhas em 60.0 s (100.0 linhas/s, 102.4 kB/s)
+PC->ESP: ESP recebeu 6001 inteiras, 0 erradas, 6145024 bytes
+
+periodo=781 us bytes=643 log=3 duracao=300.0 s sem_leitor=0 s rx=100
+PC: 384098 linhas, 1280.3 linhas/s, 823.3 kB/s
+PC: sequência perdida 4, linhas estragadas 0
+PC: intervalo entre linhas: p99.9 1.46 ms, máximo 8.95 ms
+PC: linhas de log 29994, inteiras 29994
+ESP: CPU em uso 15.7 % (na janela de 299.0 s)
+ESP no 1º estado lido: t=206.0 s env=572 rec=0
+ESP final: enviadas 384103, recusadas 4, ticks atrasados 0, escrita média 15.3 us, máx 53 us
+PC->ESP: PC escreveu 30001 linhas em 300.0 s (100.0 linhas/s, 102.4 kB/s)
+PC->ESP: ESP recebeu 30001 inteiras, 0 erradas, 30721024 bytes
+
+periodo=600 us bytes=643 log=0 duracao=60 s sem_leitor=0 s rx=None
+PC: 85044 linhas, 1417.4 linhas/s, 911.4 kB/s
+PC: sequência perdida 14935, linhas estragadas 0
+PC: intervalo entre linhas: p99.9 0.88 ms, máximo 7.21 ms
+ESP: CPU em uso 14.8 % (na janela de 59.0 s)
+ESP no 1º estado lido: t=509.0 s env=696 rec=118
+ESP final: enviadas 85057, recusadas 14938, ticks atrasados 0, escrita média 11.8 us, máx 28 us
+
+periodo=500 us bytes=643 log=0 duracao=60 s sem_leitor=0 s rx=None
+PC: 84708 linhas, 1411.8 linhas/s, 907.8 kB/s
+PC: sequência perdida 35267, linhas estragadas 0
+PC: intervalo entre linhas: p99.9 0.88 ms, máximo 6.96 ms
+ESP: CPU em uso 17.5 % (na janela de 59.0 s)
+ESP no 1º estado lido: t=572.0 s env=776 rec=309
+ESP final: enviadas 84722, recusadas 35272, ticks atrasados 0, escrita média 11.4 us, máx 28 us
+

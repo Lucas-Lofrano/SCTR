@@ -12,7 +12,7 @@ import time
 
 import serial
 
-LINHA_TX, LINHA_RX = 540, 1024
+LINHA_RX = 1024
 
 
 def abrir(porta):
@@ -44,6 +44,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--porta", default="/dev/ttyACM0")
     p.add_argument("--periodo", type=int, default=1000, help="us; 0 = ESP não transmite")
+    p.add_argument("--bytes", type=int, default=540, help="tamanho da linha ESP -> PC, com o \\n")
     p.add_argument("--log", type=int, default=0, choices=(0, 1, 2, 3))
     p.add_argument("--duracao", type=float, default=60)
     p.add_argument("--sem-leitor", type=float, default=0)
@@ -55,7 +56,7 @@ def main():
     s.write(b"\nP\n")
     time.sleep(0.3)
     s.reset_input_buffer()
-    s.write(f"G {a.periodo} {a.log}\n".encode())
+    s.write(f"G {a.periodo} {a.log} {a.bytes}\n".encode())
     if a.sem_leitor:
         s.flush()
         s.close()
@@ -87,7 +88,7 @@ def main():
         if primeira and completas:
             completas, primeira = completas[1:], False  # pode começar no meio de uma linha
         for linha in completas:
-            if linha.startswith(b"S,") and len(linha) == LINHA_TX - 1 and linha.endswith(b"x"):
+            if linha.startswith(b"S,") and len(linha) == a.bytes - 1 and linha.endswith(b"x"):
                 n = int(linha[2:12])
                 if anterior is not None:
                     perdidas += n - anterior - 1
@@ -98,7 +99,7 @@ def main():
                     t_ini = agora
                 anterior, t_ant = n, agora
                 linhas += 1
-                bytes_s += LINHA_TX
+                bytes_s += a.bytes
             elif linha.startswith(b"E,") and estado(linha):
                 estados.append((agora, estado(linha)))
             elif b"mensagem de log" in linha and b"S," not in linha:
@@ -124,11 +125,11 @@ def main():
                 final = estado(linha)
     s.close()
 
-    print(f"periodo={a.periodo} us log={a.log} duracao={a.duracao} s sem_leitor={a.sem_leitor} s rx={a.rx}")
+    print(f"periodo={a.periodo} us bytes={a.bytes} log={a.log} duracao={a.duracao} s sem_leitor={a.sem_leitor} s rx={a.rx}")
     if linhas > 1:
         t = t_ant - t_ini
         intervalos.sort()
-        print(f"PC: {linhas} linhas, {(linhas - 1) / t:.1f} linhas/s, {(bytes_s - LINHA_TX) / t / 1000:.1f} kB/s")
+        print(f"PC: {linhas} linhas, {(linhas - 1) / t:.1f} linhas/s, {(bytes_s - a.bytes) / t / 1000:.1f} kB/s")
         print(f"PC: sequência perdida {perdidas}, linhas estragadas {tortas}")
         print(f"PC: intervalo entre linhas: p99.9 {intervalos[int(len(intervalos) * .999)] * 1000:.2f} ms, "
               f"máximo {maior * 1000:.2f} ms")
