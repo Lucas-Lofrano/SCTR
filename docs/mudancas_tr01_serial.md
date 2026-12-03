@@ -11,7 +11,7 @@ premissas do plano; não foram reabertas. `firmware/spike_usb/RESULTADO.md` aind
 
 ---
 
-## 1. Conflitos: parar aqui e decidir
+## 1. Conflitos e decisões
 
 ### C1. D3 × meta de 12 ms do Módulo 1 (RQ-08, DEC-24, RD-03)
 
@@ -31,11 +31,14 @@ do RF-08. Com 0,844 ms de folga, a reprovação é provável.
 
 | Opção | O que muda | Efeito |
 |---|---|---|
-| **(a) recomendada** | RD-03 continua com 12 ms até o enfileiramento, garantido por cálculo. Entra um requisito novo, **RD-09**: do enfileiramento até o datagrama sair do notebook, ≤ **3 ms** (máximo medido, proposta a confirmar na Etapa 0/3). T_M1 = 12 + 3 = **15 ms**. | Os Módulos 2 e 6 passam de 20 para 32 − 15 = **17 ms** (DEC-24 muda). É preciso avisar os outros grupos. |
+| **(a) recomendada** | RD-03 continua com 12 ms até o enfileiramento, garantido por cálculo. Entra um requisito novo, **RD-09**: do enfileiramento até o datagrama sair do notebook, ≤ **6 ms** (máximo medido). T_M1 = 12 + 6 = **18 ms**. | Os Módulos 2 e 6 passam de 20 para 32 − 18 = **14 ms** (DEC-24 muda). É preciso avisar os outros grupos. |
 | (b) | T_M1 ≤ 12 ms já com USB e ponte | 0,844 ms para T_TX, USB, Linux e Python. Provável reprovação, sem outra alavanca. |
 | (c) | Você escolhe outra divisão (ex.: 14 + 18 ms) | Igual a (a), com outro número |
 
-As linhas marcadas **[C1]** nas tabelas estão escritas para a opção (a).
+**Decisão do usuário (03/12/2026): opção (a), com o Módulo 1 podendo ir até 18 ms e os Módulos 2 e 6 com o
+restante.** Usei o teto: T_ponte ≤ 18 − 12 = **6 ms**; Módulos 2 e 6 com 32 − 18 = **14 ms**. Sem medição da USB
+nem do Linux, não há base para um valor menor. Se a Etapa 0 ou a 3 medirem bem menos, dá para baixar o RD-09 e
+devolver a diferença aos Módulos 2 e 6. As linhas **[C1]** já estão com esses números.
 
 ### C2. D3 × "publicar = enfileirar" (DEC-42, RD-04, RD-05, RQ-04, RQ-05)
 
@@ -47,6 +50,8 @@ real.
 |---|---|
 | **(a) recomendada** | Mantém a DEC-42: a cadência é verificada na fila da MU, como hoje. Na saída da ponte, só é medida e registrada (RD-06), como era no Wi-Fi. |
 | (b) | RD-04 (intervalo ≤ 1 ms) também na saída do notebook. Não há como garantir isso por cálculo, e um atraso do Linux já reprova. |
+
+**Decisão do usuário (03/12/2026): opção (a).**
 
 ### C3. Etapa 0 (em execução) mede uma taxa abaixo da exigida
 
@@ -62,11 +67,15 @@ O prompt da Etapa 0 manda escrever a cada 1 ms (1000/s) e a cada 0,85 ms (1176/s
 você pede à sessão da Etapa 0 que meça também a 0,78125 ms com linhas de 643 B; (b) aceitar o resultado como está
 e medir 1280/s só na etapa 3, com risco de descobrir o problema depois da refatoração.
 
+**Situação (03/12/2026): o usuário levou o ponto à sessão da Etapa 0; aguardando o resultado.**
+
 ### C4. Plano §4 × arquivos que precisam mudar
 
 O plano dá à 2A "`hardware/CLAUDE.md` (só a linha 'Comunicação')". Essa linha não existe. O que precisa mudar
 lá é o "Escopo do circuito" (180 Ω, 1 kΩ + 22 nF, 10 µF/R_s 10 kΩ) e a verificação 7 ("picos do Wi-Fi"); ver
 linhas K. O `firmware/CLAUDE.md` é da 2B. **Proposta:** a 2A aplica todas as linhas K; a 2B aplica as linhas F.
+
+**Decisão do usuário (03/12/2026): aplicar essa proposta.**
 
 ### Observações (sem conflito com RQ, decididas por D4 ou só registradas)
 
@@ -190,7 +199,7 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | T07 | `:443` RE-13 justificativa | "A falta de rede não invalida…" | "A falta da ponte não invalida…" | D1 |
 | T08 | `:447-449` RE-13 critério | "Desligando o roteador por 30 s: …após religar, o primeiro pacote recebido…" | "Parando a ponte por 30 s: …após reiniciá-la, o primeiro pacote recebido…" (resto igual) | D1 |
 | T09 | `:484-499` RD-03 | 12 ms até o enfileiramento | **[C1]** Sem mudança de texto; acrescentar à justificativa: "A parcela da USB e da ponte até o switch é o RD-09 (DEC-53)." | C1, D3 |
-| T10 | após `:536` (novo) **RD-09** | — | **[C1]** "O Módulo 1 deve entregar ao switch o primeiro MED_EVENTO em no máximo 3 ms após o seu enfileiramento na MU (fila de T_TX, USB e ponte)." Justificativa: "Parcela do Módulo 1 que vai até o switch (DEC-53); não é calculável (Linux e Python), só medida." Origem: RQ-08; DEC-53. Prioridade: M. Critério: "Nos 20 degraus de VT-05: máximo ≤ 3 ms. Método na etapa 3: CMD DEGRAU enviado pela ponte; RTT da resposta e timestamps da MU separam a ida e a volta pela USB; a ponte registra a leitura e o sendto." Verificação: T – VT-05, VT-08. | C1, D3 |
+| T10 | após `:536` (novo) **RD-09** | — | **[C1]** "O Módulo 1 deve entregar ao switch o primeiro MED_EVENTO em no máximo 6 ms após o seu enfileiramento na MU (fila de T_TX, USB e ponte)." Justificativa: "Parcela do Módulo 1 que vai até o switch (DEC-53); não é calculável (Linux e Python), só medida." Origem: RQ-08; DEC-53. Prioridade: M. Critério: "Nos 20 degraus de VT-05: máximo ≤ 6 ms. Método na etapa 3: CMD DEGRAU enviado pela ponte; RTT da resposta e timestamps da MU separam a ida e a volta pela USB; a ponte registra a leitura e o sendto." Verificação: T – VT-05, VT-08. | C1, D3 |
 | T11 | `:530-531` RD-06 justificativa | "O desempenho do Wi-Fi não é garantido por cálculo…" | "O desempenho da USB, da ponte e do switch não é garantido por cálculo…" | D1 |
 | T12 | `:542-543` RD-07 justificativa | "…e reserva capacidade para a pilha Wi-Fi." | "…e reserva capacidade para a escrita na USB (driver e interrupções)." | D1 |
 | T13 | `:569-573` RI-01 | "…com burden de 180 Ω ± 1 %… a excursão no ADC fica em 1,65 V ± 1,27 V." | "…com burden de 150 Ω ± 1 % (secundário na ponta e no corpo do P2, anel vazio)… a excursão no ADC fica em 1,65 V ± 1,06 V com senoide de 10 A e ± 1,35 V com fator de crista 1,8." | D4, K4, §7 (pinagem) |
@@ -221,7 +230,7 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | # | Local | Texto atual | Texto proposto | Origem |
 |---|---|---|---|---|
 | T40 | `00_capa.tex:59-63` | histórico só até 1.1 | Nova linha "1.2 \| <data da aplicação> \| Comunicação pela USB e ponte no notebook (DEC-51 a DEC-55); hardware da placa produzida (DEC-54); …". Em `preambulo.tex:76-77`, `\versaodoc` = 1.2 e `\datadoc` | D1–D4 |
-| T41 | `preambulo.tex:94-95` | `\TMum` 12 ms; `\TMumcalc` 11,16 ms | **[C1]** Mantém. Novo `\Tponte` = 3 ms e `\TMumtotal` = 15 ms | C1 |
+| T41 | `preambulo.tex:94-95` | `\TMum` 12 ms; `\TMumcalc` 11,16 ms | **[C1]** Mantém. Novo `\Tponte` = 6 ms e `\TMumtotal` = 18 ms | C1 |
 | T42 | `01_introducao.tex:22` | "publica telemetria, por Wi-Fi, para os outros módulos" | "publica telemetria, pela USB e por uma ponte no notebook ligada a um switch, para os outros módulos" | D1 |
 | T43 | `01_introducao.tex:37-43` (fronteiras) | "O compromisso temporal do Módulo 1 termina na colocação do pacote na fila… A transmissão por Wi-Fi, o processamento do Módulo 2…" | **[C1]** "O compromisso temporal do Módulo 1 termina na saída do datagrama do notebook-ponte para o switch (DEC-53): o enfileiramento na MU é calculado (RD-03) e a USB e a ponte são medidas (RD-09). O switch e os Módulos 2 e 6 compõem o restante do orçamento…" | D3, C1 |
 | T44 | `01_introducao.tex:55` | "Interfaces cabeadas (Ethernet, CAN, RS-485)." | "Interfaces cabeadas na MU além da USB (Ethernet, CAN, RS-485)." | D1 |
@@ -233,7 +242,7 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | T50 | `03_descricao_geral.tex:134` | "Comunicação somente por Wi-Fi 2,4 GHz (RR-02)." | "Comunicação somente pela USB, com a ponte no notebook (RR-02)." | D1 |
 | T51 | `03_descricao_geral.tex:137-138` | "Alimentação por USB-C (5 V) e/ou entrada externa de 9 a 18 V CC…(RS-01, RS-03)." | "Alimentação só pela USB-C (5 V) da WeAct, que também leva a comunicação; sem fonte ligada à rede e sem bateria interna (RS-01)." | D4 |
 | T52 | `03_descricao_geral.tex:147-148` | "Roteador Wi-Fi dedicado, 2,4 GHz, sem outro tráfego…" | "Notebook-ponte (Fedora, Python 3 + pyserial) e switch não gerenciável de 6 portas, sem DHCP e sem outro tráfego relevante durante os ensaios de tempo." | D1, P1, P2 |
-| T53 | `05_justificativa_temporal.tex:18-21` | "Rede, Módulo 2 e Módulo 6 – dependem de medição. O Wi-Fi não é determinístico…" | **[C1]** "USB, ponte, Módulo 2 e Módulo 6 – dependem de medição. A USB e o notebook não são determinísticos; a parcela até o switch tem limite medido (RD-09), e o saldo de 17 ms é dos Módulos 2 e 6." | D3, C1 |
+| T53 | `05_justificativa_temporal.tex:18-21` | "Rede, Módulo 2 e Módulo 6 – dependem de medição. O Wi-Fi não é determinístico…" | **[C1]** "USB, ponte, Módulo 2 e Módulo 6 – dependem de medição. A USB e o notebook não são determinísticos; a parcela até o switch tem limite medido (RD-09), e o saldo de 14 ms é dos Módulos 2 e 6." | D3, C1 |
 | T54 | `05:49-51` RC | "f_c = 1/(2π·1 kΩ·22 nF) ≈ 7,23 kHz… 1 − 1/√(1+(600/7234)²) ≈ 0,34 %" | "f_c = 1/(2π·4,7 kΩ·4,7 nF) ≈ 7,20 kHz… 1 − 1/√(1+(600/7205)²) ≈ 0,34 %" | D4, 2.4 |
 | T55 | `05:238-239` legenda da Tab. de tarefas | "…(VT-08 parcial, sem o rádio transmitindo)…" | "…(VT-08 parcial, com a telemetria no loopback da pilha de rede, retirada); T_TX, ISR_USB, T_CFG e T_LED serão medidos de novo com a USB…" | D1, 2.3 |
 | T56 | `05:248` | linha ISR_WIFI | **Substituir** por "ISR_USB \| Driver USB Serial/JTAG: copia até 64 B entre o anel e a FIFO \| pacote USB \| ≥ 0,0427 \| – \| ISR \| a medir (e)" | 2.2 |
@@ -246,8 +255,8 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | T63 | `05:303-306` R_PROC | `0,158 + 0,020 + 0,002 + 0,005 + 0,010 (Wi-Fi) = 0,195 ms` | `R = 0,158 + 0,020 + 0,002 + 0,005 + ⌈R/0,0427⌉·C_USB`; sem a USB, 0,185 ms; cabe em 0,200 ms se C_USB ≤ 3 µs (Seção 2.2). Verificação pelo R medido (DEC-47). | 2.2 |
 | T64 | `05:314-339` Tab. RTA | coluna n_d; nota "1 destino… loopback… 2 e 3 destinos… 68,4 e 92,7 %… limite de RI-07" | Retirar a coluna n_d e a frase dos destinos. Acrescentar a coluna "U sem rede" (11,56 / 16,35 / 20,02 / 35,25 %) e a nota: "Sem wifi, tcpip e T_TX pela rede; falta somar T_TX e ISR_USB na USB (VT-08)." | 2.3 |
 | T65 | `05:349-354` conclusão 2 | "…(DEC-49). A margem de 4,9 pontos percentuais, o rádio transmitindo e os 2 destinos dependem de VT-08 com o roteador (PA-05, PA-08)…" | "Sem a pilha de rede, o pior cenário vai a 35,25 % + o custo da USB, que cabe em 70 % enquanto 1280·C_TX + 10.820·C_ISR ≤ 0,3475 s/s (VT-08, PA-07). O ponto crítico é a ISR da USB em R_PROC." | 2.2, 2.3 |
-| T66 | `05:366-367, 374-376` eq. e Fig. orçamento | `T_M1 ≤ 12`; "≤ 20 (Módulos 2 e 6)" | **[C1]** `T_M1 = T_fila + T_ponte ≤ 12 + 3 = 15`; bloco do restante "≤ 17". Na equação, `T_rede,1→2` passa a ser só a travessia do switch até o Módulo 2. | C1, D3 |
-| T67 | `05:393-395` Tab. orçamento | T_M1 = 12 por cálculo; "T_rede,1→2: Medição. Inclui T_TX, lwIP, Wi-Fi da MU, roteador e recepção no Módulo 2." | **[C1]** Linha T_fila (12 ms, cálculo); linha nova T_ponte (3 ms, medição, RD-09: T_TX, USB, notebook); T_rede,1→2 = "switch e recepção no Módulo 2"; saldo de 17 ms. | C1, D3 |
+| T66 | `05:366-367, 374-376` eq. e Fig. orçamento | `T_M1 ≤ 12`; "≤ 20 (Módulos 2 e 6)" | **[C1]** `T_M1 = T_fila + T_ponte ≤ 12 + 6 = 18`; bloco do restante "≤ 14". Na equação, `T_rede,1→2` passa a ser só a travessia do switch até o Módulo 2. | C1, D3 |
+| T67 | `05:393-395` Tab. orçamento | T_M1 = 12 por cálculo; "T_rede,1→2: Medição. Inclui T_TX, lwIP, Wi-Fi da MU, roteador e recepção no Módulo 2." | **[C1]** Linha T_fila (12 ms, cálculo); linha nova T_ponte (6 ms, medição, RD-09: T_TX, USB, notebook); T_rede,1→2 = "switch e recepção no Módulo 2"; saldo de 14 ms (Módulos 2 e 6). | C1, D3 |
 | T68 | `05:404-405` | "Se o Wi-Fi não sustentar limites máximos repetíveis… reaberta (PA-05)." | "Se a USB e a ponte não sustentarem limites máximos repetíveis (RD-09), a forma da ligação deverá ser reaberta (PA-05)." | D1 |
 | T69 | `05:442-444` | "A variação (jitter) e as perdas no Wi-Fi não têm critério…" | **[C2]** "…as perdas entre a MU e os receptores (USB, ponte e switch) não têm critério…" | C2 |
 | T70 | `05:479-480` | "…(fila cheia ou sem rede)…" | "…(fila cheia ou USB sem leitura)…" | D1 |
@@ -274,17 +283,17 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | T91 | `09:52` PA-06 | "Valores concretos de SSID, senha, IP da MU e do Módulo 2, máscara e gateway…" | "IPv4 estáticos do notebook-ponte e dos PCs dos outros módulos e máscara (switch sem DHCP; a MU não tem IP). Portas: DEC-40." Condição: "Definir na montagem do switch e registrar no arquivo da ponte e no contexto." | D2, P2 |
 | T92 | `09:53` PA-07 | "…prioridades reais da pilha do ESP-IDF… faltam wifi, ISR_WIFI e T_TX com o rádio…" | "WCET de T_TX escrevendo na USB, da ISR_USB, de T_CFG lendo a USB e de T_LED sem a UART (2.2, 2.3)." Condição: "VT-08." | D1 |
 | T93 | `09:54` PA-08 | utilização com 2 destinos | **Retirar** ("Encerrado: a MU envia uma vez; destinos na ponte, DEC-52"). | D2 |
-| T94 | após `09:60` (nova) | — | **[C1]** **PA-15**: "Valor de T_ponte (RD-09) e método de medição." Condição: "Etapa 0 e VT-05; acertar o saldo com os Módulos 2 e 6." | C1 |
+| T94 | após `09:60` (nova) | — | **[C1]** **PA-15**: "Valor de T_ponte (RD-09) e método de medição." Condição: "Etapa 0 e VT-05; avisar os Módulos 2 e 6 do saldo de 14 ms; se a medição ficar bem abaixo de 6 ms, baixar o RD-09 e devolver a diferença a eles." | C1 |
 | T95 | `09:85, 86, 92` DEC-03, 04, 10 | "Aprovada" | Situação → "Substituída por DEC-51" (03 e 10) e "Substituída por DEC-52" (04). Texto mantido como histórico. | D1, D2 |
 | T96 | `09:102` DEC-20 | "Perda de Wi-Fi não é estado: …reconexão automática." | "Parada da ponte (USB sem leitura) não é estado: medição e sequência continuam; a transmissão volta sozinha (revista em 03/12/2026)." | D1 |
-| T97 | `09:106` DEC-24 | "O documento garante apenas T_M1 ≤ 12 ms; os 20 ms restantes…" | **[C1]** "…garante T_fila ≤ 12 ms por cálculo e limita T_ponte ≤ 3 ms por medição (T_M1 ≤ 15 ms); os 17 ms restantes ficam para os Módulos 2 e 6 (revista em 03/12/2026, DEC-53)." | C1 |
+| T97 | `09:106` DEC-24 | "O documento garante apenas T_M1 ≤ 12 ms; os 20 ms restantes…" | **[C1]** "…garante T_fila ≤ 12 ms por cálculo e limita T_ponte ≤ 6 ms por medição (T_M1 ≤ 18 ms); os 14 ms restantes ficam para os Módulos 2 e 6 (revista em 03/12/2026, DEC-53)." | C1 |
 | T98 | `09:108` DEC-26 | "…perdas no Wi-Fi apenas registradas." | "…perdas entre a MU e os receptores apenas registradas." | D1 |
 | T99 | `09:120` DEC-38 | "…linha TCP de até 1024 bytes e 2 conexões; …corrente reversa na USB ≤ 1 mA; reconexão em até 30 s." | "…linha de até 1024 bytes e 2 conexões TCP na ponte; …retomada em até 1 s após a ponte reabrir a porta." Retirar a corrente reversa. | D1, D4 |
 | T100 | `09:122` DEC-40 | "IP fixo da MU…; servidor TCP na porta 5000; destino UDP padrão na porta 5001 do Módulo 2." | Situação → "Revista por DEC-52: sem IP na MU; portas 5000 e 5001 mantidas, no notebook". | D2 |
 | T101 | `09:123` DEC-41 | "…ganho G_p e K = 11,11 A/V…" | "…ganho G_p e K = 13,33 A/V (burden de 150 Ω, DEC-54)…" | D4 |
 | T102 | `09:127` DEC-45 | "Keepalive TCP nas conexões de controle…" | "…nas conexões de controle aceitas pela ponte…" (revista em 03/12/2026) | D1 |
 | T103 | `09:131` DEC-49 | "Log das respostas em linha curta, mantendo a UART em 115200 baud…" | Situação → "Substituída por DEC-55: a UART saiu e o log vai pela USB sem bloquear; a linha curta continua." | D4, IS |
-| T104 | após `09:132` (novas) | — | **DEC-51** (D1) "Comunicação MU ↔ USB Serial/JTAG (CDC-ACM) ↔ notebook-ponte ↔ switch de 6 portas (UDP/TCP), autorizada pelo professor em 03/12/2026. A ponte escuta TCP 5000 e repassa cada linha à MU; a resposta volta pelo mesmo caminho; os outros módulos não mudam. Substitui DEC-03 e DEC-10." Aprovada. **DEC-52** (D2) "A MU escreve cada pacote uma vez na USB; a ponte envia um datagrama UDP a cada destino do seu arquivo; `destinos` sai da configuração da MU; switch sem DHCP, PCs com IPv4 estático, MU sem IP. Substitui DEC-04 e revê DEC-40." Aprovada. **DEC-53** (D3) "A parcela do Módulo 1 no orçamento de 32 ms vai até o pacote sair no switch, com a USB e o notebook incluídos [C1: 12 ms calculados + 3 ms medidos]." Aprovada. **DEC-54** (D4) "Hardware da placa produzida: burden 150 Ω e K = 2000/150 fixo (sem parâmetro de burden); RC 4,7 kΩ/4,7 nF C0G; barramento 2,12 Vpp ↔ 10 A; sem J7/J8 (pontos de tempo nos pinos da WeAct, log pela USB); sem entrada externa (RS-03, RS-04 e VT-10 retirados; PA-01 encerrado); GPIO8 entre os pinos de strapping; regras de layout do RR-06." Aprovada. **DEC-55** "Contrato da USB (`docs/interface_serial.md`): uma mensagem por linha; '{' = JSON e o resto é log; linha inteira ou nada, sem bloquear; '!' só pela porta local da ponte; respostas devolvidas por idRequisicao." Proposta (PA-11). | D1–D4, IS |
+| T104 | após `09:132` (novas) | — | **DEC-51** (D1) "Comunicação MU ↔ USB Serial/JTAG (CDC-ACM) ↔ notebook-ponte ↔ switch de 6 portas (UDP/TCP), autorizada pelo professor em 03/12/2026. A ponte escuta TCP 5000 e repassa cada linha à MU; a resposta volta pelo mesmo caminho; os outros módulos não mudam. Substitui DEC-03 e DEC-10." Aprovada. **DEC-52** (D2) "A MU escreve cada pacote uma vez na USB; a ponte envia um datagrama UDP a cada destino do seu arquivo; `destinos` sai da configuração da MU; switch sem DHCP, PCs com IPv4 estático, MU sem IP. Substitui DEC-04 e revê DEC-40." Aprovada. **DEC-53** (D3) "A parcela do Módulo 1 no orçamento de 32 ms vai até o pacote sair no switch, com a USB e o notebook incluídos (12 ms calculados até a fila + 6 ms medidos até o switch = 18 ms; os Módulos 2 e 6 ficam com 14 ms)." Aprovada. **DEC-54** (D4) "Hardware da placa produzida: burden 150 Ω e K = 2000/150 fixo (sem parâmetro de burden); RC 4,7 kΩ/4,7 nF C0G; barramento 2,12 Vpp ↔ 10 A; sem J7/J8 (pontos de tempo nos pinos da WeAct, log pela USB); sem entrada externa (RS-03, RS-04 e VT-10 retirados; PA-01 encerrado); GPIO8 entre os pinos de strapping; regras de layout do RR-06." Aprovada. **DEC-55** "Contrato da USB (`docs/interface_serial.md`): uma mensagem por linha; '{' = JSON e o resto é log; linha inteira ou nada, sem bloquear; '!' só pela porta local da ponte; respostas devolvidas por idRequisicao." Proposta (PA-11). | D1–D4, IS |
 | T105 | `09:167-168` Apêndice de pacotes | "Telemetria: um objeto por datagrama UDP. Comandos e configuração: um objeto por linha TCP…" | "Na USB, todo objeto é uma linha terminada em `\n` (DEC-55). Da ponte em diante: telemetria, um objeto por datagrama UDP (a linha sem o `\n`); comandos e configuração, um objeto por linha TCP." Acrescentar uma subseção curta "Linhas na USB" com o resumo de `docs/interface_serial.md` §1–§4. | D1, IS |
 | T106 | `09:273-274` | "…`destinos` é uma lista de 1 ou 2 textos no formato a.b.c.d:porta…" | Retirar a frase. Acrescentar: "Um `destinos` recebido é ignorado, como qualquer campo desconhecido." | D2 |
 | T107 | `09:279` exemplo | `"destinos":["192.0.2.10:5001"],` | Retirar a linha. | D2 |
@@ -312,9 +321,9 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | X15 | `:286` §6.3.8 | "…minimizar vias, que serão feitas manualmente." | "…sem vias. Placa de 80 × 80 mm com 4 furos M2.5; trilha mínima de 0,5 mm e isolação de 0,4 mm; entalhes na borda para os jacks; área sem cobre ao lado da antena; plano de GND com ligação sólida." | CK6 |
 | X16 | `:288` §6.3.8 | "…afastadas da antena e do Mini560." | "…afastadas da antena." | D4 |
 | X17 | após `:356` (nova §8.4) | — | "### 8.4 Transporte (03/12/2026). MU → USB (CDC, uma mensagem por linha) → ponte no notebook → switch de 6 portas sem roteador nem DHCP. Telemetria por UDP a cada destino do arquivo da ponte (Módulo 2 obrigatório, porta 5001); CFG/CMD por TCP na porta 5000 do notebook; IPv4 estático em todos os PCs. Contrato em `docs/interface_serial.md`." | D1, D2 |
-| X18 | `:442` §10.1 | "…até a colocação do primeiro pacote de evento na fila da interface de comunicação…" | **[C1]** "…até o primeiro pacote de evento sair do notebook-ponte para o switch, em duas partes: até a fila da MU, 12 ms por cálculo; da fila ao switch (USB e ponte), 3 ms por medição." | D3, C1 |
-| X19 | `:451` §10.1 tabela | "Não inclui atraso imprevisível do meio de comunicação." | **[C1]** Acrescentar a linha "Fila de T_TX, USB e ponte \| 3 ms \| Medido (RD-09)". | C1 |
-| X20 | `:457-469` §10.2 | "32 ms − 12 ms = 20 ms"; "Se o Wi-Fi não sustentar limites máximos repetíveis…" | **[C1]** "32 ms − 15 ms = 17 ms"; "Se a USB e a ponte não sustentarem…, a forma da ligação da Seção 8.4 deverá ser reaberta." | C1, D1 |
+| X18 | `:442` §10.1 | "…até a colocação do primeiro pacote de evento na fila da interface de comunicação…" | **[C1]** "…até o primeiro pacote de evento sair do notebook-ponte para o switch, em duas partes: até a fila da MU, 12 ms por cálculo; da fila ao switch (USB e ponte), 6 ms por medição." | D3, C1 |
+| X19 | `:451` §10.1 tabela | "Não inclui atraso imprevisível do meio de comunicação." | **[C1]** Acrescentar a linha "Fila de T_TX, USB e ponte \| 6 ms \| Medido (RD-09)". | C1 |
+| X20 | `:457-469` §10.2 | "32 ms − 12 ms = 20 ms"; "Se o Wi-Fi não sustentar limites máximos repetíveis…" | **[C1]** "32 ms − 18 ms = 14 ms"; "Se a USB e a ponte não sustentarem…, a forma da ligação da Seção 8.4 deverá ser reaberta." | C1, D1 |
 | X21 | `:494` §11 VT-10 | "Alimentação: operação pela USB, pela entrada externa… sem retorno de corrente para a USB." | "Retirado (sem entrada externa, 26/11/2026)." | D4 |
 | X22 | `:500` §12 U4 | linha aberta | "Encerrado: sem entrada externa; queda VBUS → 5V medida ≈ 0 V." | D4 |
 | X23 | `:502` §12 | "…em repouso e com Wi-Fi ativo…" | "…em repouso e com a USB transmitindo em EVENTO…" | D1 |
