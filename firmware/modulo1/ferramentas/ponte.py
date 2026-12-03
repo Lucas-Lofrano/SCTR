@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""Ponte entre a MU (USB) e o switch dos outros módulos, conforme docs/interface_serial.md.
+
+    python3 ponte.py [--config ponte.json] [--log arquivo]
+
+Telemetria da MU vai por UDP a cada destino do arquivo; o TCP 5000 repassa CMD e CFG_ESCRITA e devolve cada resposta à
+conexão que pediu; as linhas de log vão para a tela, para o arquivo e para a porta de bancada (só em 127.0.0.1).
+"""
+import argparse
+import collections
+import datetime
+import ipaddress
+import json
+import os
+import queue
+import re
+import socket
+import sys
+import termios
+import threading
+import time
+
+import serial
+
+LINHA_TCP_MAX = 1024      # RI-08, contando o \n
+LINHA_MU_MAX = 4096       # sem \n: descartada (contrato §3)
+PRAZO_RESPOSTA_S = 1.0    # contrato §4
+RELATORIO_S = 10.0
+ERROS_SERIAL = (serial.SerialException, OSError, termios.error)
+SEQUENCIA = re.compile(rb'"sequencia":(\d+)')
+DESCARTADOS = re.compile(rb'"pacotesDescartados":(\d+)')
+
+
+def id_requisicao(linha):
+    """A mesma regra da MU: inteiro de 0 a 2**32-1; nos outros casos, None."""
+    try:
+        valor = json.loads(linha.decode("utf8", "replace"))["idRequisicao"]
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return None
+    if type(valor) not in (int, float) or not 0 <= valor <= 0xFFFFFFFF or valor != int(valor):
+        return None
+    return int(valor)
+
+
+def linhas_do_cliente(conexao):
+    """(linha sem \\n, truncada) de um socket. Acima de 1024 bytes: os primeiros 1024, e o resto até o \\n se perde."""
+    buffer = b""
+    cortando = False
+    while True:
+        try:
+            dados = conexao.recv(4096)
+        except OSError:
+            return
+        if not dados:
+            return
+        buffer += dados
+        while b"\n" in buffer:
+            linha, buffer = buffer.split(b"\n", 1)
+            if cortando:
+                cortando = False
+                continue
+            linha = linha.removesuffix(b"\r")
+            yield linha[:LINHA_TCP_MAX], len(linha) >= LINHA_TCP_MAX
+        if cortando:
+            buffer = b""
+        elif len(buffer.removesuffix(b"\r")) >= LINHA_TCP_MAX:
+            yield buffer[:LINHA_TCP_MAX], True
+            buffer = b""
+            cortando = True
+
+
+def enviar_sem_bloquear(conexao, dados):
+    """Um cliente que não lê não pode atrasar a telemetria: em vez de esperar por ele, a conexão é derrubada."""
+    try:
+        if conexao.send(dados, socket.MSG_DONTWAIT) == len(dados):
+            return True
+    except OSError:
+        pass
+    try:
+        conexao.shutdown(socket.SHUT_RDWR)
+    except OSError:
+        pass
+    return False
+
+
+class Ponte:
+    def __init__(self, config, caminho_log):
+        self.caminho_serial = config["serial"]
+        self.porta = None
+        self.trava_serial = threading.Lock()  # escrita, abertura e fechamento: linhas de dois clientes não se misturam
+        self.pendentes = collections.deque()  # (conexão, idRequisicao, hora), na ordem de envio à MU
+        self.trava_pendentes = threading.Lock()
+        self.bancada = None
+        self.clientes = 0
+
+        # Um socket por destino: um destino desligado enche só o próprio buffer e não segura os outros.
+        self.udp = []
+        for texto in config["destinos"]:
+            ip, porta = texto.rsplit(":", 1)
+            ipaddress.IPv4Address(ip)  # só IP literal: um nome faria consulta DNS a cada pacote
+            conexao = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            conexao.setblocking(False)
+            self.udp.append((conexao, (ip, int(porta))))
+        if not self.udp:
+            raise ValueError("ponte.json sem destinos: o Módulo 2 é obrigatório")
+
+        self.fila_log = queue.Queue()  # tela e arquivo ficam em outra thread, para não atrasar a telemetria
+        self.arquivo = open(caminho_log, "ab")
+        threading.Thread(target=self.escrever_log, daemon=True).start()
+
+        self.sequencia = None
+        self.descartados_mu = 0
+        self.perdidos = 0
+        self.maximo_total = 0.0
+        self.zerar_janela()
+
+    def zerar_janela(self):
+        self.inicio_janela = time.monotonic()
+        self.contagem = collections.Counter()
+        self.latencia_soma = 0.0
+        self.latencia_max = 0.0
+
+    # Log
+
+    def avisar(self, texto):
+        self.fila_log.put((datetime.datetime.now(), ("ponte: " + texto).encode(), False))
+
+    def escrever_log(self):
+        while True:
+            hora, linha, da_mu = self.fila_log.get()
+            carimbada = f"{hora:%Y-%m-%d %H:%M:%S}.{hora.microsecond // 1000:03d} ".encode() + linha + b"\n"
+            self.arquivo.write(carimbada)
+            self.arquivo.flush()
+            try:
+                sys.stdout.buffer.write(carimbada)
+                sys.stdout.buffer.flush()
+            except OSError:
+                pass
+            bancada = self.bancada
+            if da_mu and bancada is not None:
+                enviar_sem_bloquear(bancada, linha + b"\n")
+            self.fila_log.task_done()
+
+    # MU -> ponte
+
+    def linha_da_mu(self, linha, lida_em):
+        if not linha.startswith(b"{"):
+            self.contagem["log"] += 1
+            self.fila_log.put((datetime.datetime.now(), linha, True))
+            return
+        if b'"tipo":"MED_' in linha[:40]:
+            for conexao, destino in self.udp:
+                try:
+                    conexao.sendto(linha, destino)
+                except OSError:
+                    self.contagem["erro UDP " + destino[0]] += 1
+            latencia = time.monotonic() - lida_em  # até depois do último sendto
+            self.contagem["telemetria"] += 1
+            self.latencia_soma += latencia
+            self.latencia_max = max(self.latencia_max, latencia)
+            self.contagem["acima de 1 ms"] += latencia > 0.001
+            self.contar_sequencia(linha)
+            return
+        try:
+            pacote = json.loads(linha)
+            tipo = pacote["tipo"]
+            ident = pacote.get("idRequisicao")
+        except (ValueError, KeyError, TypeError, RecursionError):
+            tipo = None
+        if tipo not in ("CMD_RESPOSTA", "CFG_RESPOSTA"):
+            self.contagem["inválidas"] += 1
+            self.avisar("linha inválida da MU: " + linha[:200].decode("utf8", "replace"))
+            return
+        self.entregar_resposta(linha, ident)
+
+    def contar_sequencia(self, linha):
+        achado = SEQUENCIA.search(linha)
+        if achado:
+            sequencia = int(achado[1])
+            # Sequência menor que a anterior é reinício da MU, não perda.
+            if self.sequencia is not None and sequencia > self.sequencia + 1:
+                self.perdidos += sequencia - self.sequencia - 1
+                self.contagem["perdidos"] += sequencia - self.sequencia - 1
+            self.sequencia = sequencia
+        achado = DESCARTADOS.search(linha)
+        if achado:
+            self.descartados_mu = int(achado[1])
+
+    def entregar_resposta(self, linha, ident):
+        with self.trava_pendentes:
+            for i, (conexao, esperado, _) in enumerate(self.pendentes):
+                if esperado == ident:
+                    del self.pendentes[i]
+                    break
+            else:
+                conexao = None
+        if conexao is None:
+            self.contagem["órfãs"] += 1
+            self.avisar("resposta órfã: " + linha[:200].decode("utf8", "replace"))
+        elif enviar_sem_bloquear(conexao, linha + b"\n"):
+            self.contagem["respostas"] += 1
+        else:
+            self.avisar(f"resposta ao id {ident} descartada: a conexão fechou")
+
+    def expirar_pendentes(self):
+        vencidos = []
+        limite = time.monotonic() - PRAZO_RESPOSTA_S
+        with self.trava_pendentes:
+            while self.pendentes and self.pendentes[0][2] < limite:
+                vencidos.append(self.pendentes.popleft()[1])
+        if vencidos:
+            self.contagem["sem resposta"] += len(vencidos)
+            self.avisar(f"{len(vencidos)} linha(s) sem resposta em {PRAZO_RESPOSTA_S:g} s; ids: {vencidos[:10]}")
+
+    def relatar(self):
+        c = self.contagem
+        duracao = time.monotonic() - self.inicio_janela
+        n = c["telemetria"]
+        self.maximo_total = max(self.maximo_total, self.latencia_max)
+        extras = "".join(f", {nome} {valor}" for nome, valor in sorted(c.items())
+                         if valor and nome not in ("telemetria", "log", "perdidos", "acima de 1 ms"))
+        self.avisar(f"{duracao:.1f} s: {n / duracao:.1f} telemetria/s, {c['log'] / duracao:.1f} log/s; "
+                    f"perdidos pela sequência {c['perdidos']} (total {self.perdidos}), pacotesDescartados na MU "
+                    f"{self.descartados_mu}; serial->sendto média {self.latencia_soma / max(n, 1) * 1e6:.0f} us, "
+                    f"máx {self.latencia_max * 1e6:.0f} us (desde o início {self.maximo_total * 1e6:.0f} us), "
+                    f"acima de 1 ms {c['acima de 1 ms']}; clientes TCP {self.clientes}{extras}")
+        self.zerar_janela()
+
+    def linha_longa(self):
+        self.contagem["longas"] += 1
+        self.avisar(f"linha da MU com mais de {LINHA_MU_MAX} bytes descartada")
+
+    # Serial
+
+    def abrir_serial(self):
+        porta = serial.Serial()
+        porta.port = self.caminho_serial
+        porta.baudrate = 115200  # sem efeito na USB Serial/JTAG
+        porta.timeout = 0.1
+        porta.write_timeout = 1
+        porta.dtr = False  # DTR e RTS reiniciam a placa
+        porta.rts = False
+        porta.exclusive = True
+        porta.open()
+        with self.trava_serial:
+            self.porta = porta
+
+    def fechar_serial(self):
+        with self.trava_serial:
+            porta, self.porta = self.porta, None
+            try:
+                porta.close()
+            except ERROS_SERIAL:
+                pass
+
+    def rodar(self):
+        """Laço principal: lê a serial, reabre quando ela cai e imprime o relatório a cada 10 s."""
+        resto = b""
+        descartar = True
+        avisou = False
+        while True:
+            if self.porta is None:
+                try:
+                    self.abrir_serial()
+                    self.avisar(f"serial {self.caminho_serial} aberta")
+                    resto, descartar, avisou = b"", True, False  # a 1ª linha pode estar pela metade
+                except ERROS_SERIAL as erro:
+                    if not avisou:
+                        self.avisar(f"serial indisponível, tentando de novo: {erro}")
+                        avisou = True
+                    time.sleep(0.1)
+            else:
+                try:
+                    # in_waiting ou 1: devolve o que já chegou, sem esperar encher um bloco.
+                    dados = self.porta.read(self.porta.in_waiting or 1)
+                except ERROS_SERIAL as erro:
+                    self.avisar(f"serial caiu: {erro}")
+                    self.fechar_serial()
+                else:
+                    lida_em = time.monotonic()
+                    resto += dados
+                    if b"\n" in dados:
+                        *linhas, resto = resto.split(b"\n")
+                        for linha in linhas:
+                            if descartar:
+                                descartar = False
+                            elif len(linha) > LINHA_MU_MAX:
+                                self.linha_longa()
+                            else:
+                                self.linha_da_mu(linha.removesuffix(b"\r"), lida_em)
+                    if len(resto) > LINHA_MU_MAX:
+                        if not descartar:
+                            self.linha_longa()
+                        resto, descartar = b"", True  # o que falta dela, até o \n, também sai
+            self.expirar_pendentes()
+            if time.monotonic() - self.inicio_janela >= RELATORIO_S:
+                self.relatar()
+
+    # Ponte -> MU
+
+    def enviar_a_mu(self, linha, conexao=None, ident=None):
+        with self.trava_serial:
+            if self.porta is None:
+                self.avisar("linha descartada, sem a MU: " + linha[:100].decode("utf8", "replace"))
+                return
+            if conexao is not None:  # antes de escrever: a resposta pode chegar logo
+                with self.trava_pendentes:
+                    self.pendentes.append((conexao, ident, time.monotonic()))
+            try:
+                self.porta.write(linha + b"\n")
+            except ERROS_SERIAL as erro:
+                self.avisar(f"escrita na serial falhou: {erro}")
+
+    def atender_cliente(self, conexao):
+        conexao.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        # RI-08 (DEC-45): keepalive de 60 s, 3 sondas a cada 10 s.
+        conexao.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        conexao.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPIDLE, 60)
+        conexao.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPINTVL, 10)
+        conexao.setsockopt(socket.IPPROTO_TCP, socket.TCP_KEEPCNT, 3)
+        self.clientes += 1
+        try:
+            for linha, truncada in linhas_do_cliente(conexao):
+                if linha.startswith(b"{"):
+                    self.enviar_a_mu(linha, conexao, None if truncada else id_requisicao(linha))
+                else:  # inclui '!', que não vem do switch (CS-01)
+                    self.avisar("linha do TCP descartada: " + repr(linha[:100]))
+        finally:
+            self.clientes -= 1
+
+    def atender_bancada(self, conexao):
+        self.bancada = conexao
+        try:
+            for linha, _ in linhas_do_cliente(conexao):
+                if linha.startswith(b"!"):
+                    self.enviar_a_mu(linha)
+                else:
+                    self.avisar("linha da bancada descartada: " + repr(linha[:100]))
+        finally:
+            self.bancada = None
+
+    def escutar(self, endereco, porta, maximo, atender):
+        servidor = socket.create_server((endereco, porta))
+        vagas = threading.Semaphore(maximo)
+
+        def atender_e_liberar(conexao, origem):
+            with conexao:
+                atender(conexao)
+            vagas.release()
+            self.avisar(f"porta {porta}: {origem} saiu")
+
+        def aceitar():
+            while True:
+                conexao, (ip, porta_origem) = servidor.accept()
+                origem = f"{ip}:{porta_origem}"
+                if not vagas.acquire(blocking=False):
+                    conexao.close()
+                    self.avisar(f"porta {porta}: {origem} recusado, já há {maximo} conexão(ões)")
+                    continue
+                self.avisar(f"porta {porta}: {origem} conectado")
+                threading.Thread(target=atender_e_liberar, args=(conexao, origem), daemon=True).start()
+
+        threading.Thread(target=aceitar, daemon=True).start()
+
+
+def main():
+    argumentos = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    argumentos.add_argument("--config", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "ponte.json"))
+    argumentos.add_argument("--log", default=f"ponte_{datetime.datetime.now():%Y%m%d_%H%M%S}.log")
+    opcoes = argumentos.parse_args()
+    with open(opcoes.config, encoding="utf8") as arquivo:
+        config = json.load(arquivo)
+
+    ponte = Ponte(config, opcoes.log)
+    porta_tcp = config.get("porta_tcp", 5000)
+    porta_bancada = config.get("porta_bancada", 5002)
+    ponte.escutar("0.0.0.0", porta_tcp, 2, ponte.atender_cliente)
+    ponte.escutar("127.0.0.1", porta_bancada, 1, ponte.atender_bancada)
+    ponte.avisar(f"UDP para {', '.join(config['destinos'])}; TCP {porta_tcp}; bancada 127.0.0.1:{porta_bancada}; "
+                 f"log em {opcoes.log}")
+    try:
+        ponte.rodar()
+    except KeyboardInterrupt:
+        ponte.relatar()
+        ponte.fila_log.join()
+
+
+if __name__ == "__main__":
+    main()

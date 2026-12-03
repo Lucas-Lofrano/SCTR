@@ -154,9 +154,6 @@ def achar_ensaios():
     for m in re.finditer(r'def (\w+)\(porta[^)]*\):\n\s+"""(.*?)"""', texto, re.S):
         for requisito in set(re.findall(r"\bR[A-Z]-\d\d\b", m.group(2))):
             por_id.setdefault(requisito, []).append(m.group(1))
-    autoteste = open(os.path.join(MODULO, "components", "mu_placa", "mu_teste_rede.c"), encoding="utf8").read()
-    for requisito in set(re.findall(r'relatar\("(R[A-Z]-\d\d)\b', autoteste)):
-        por_id.setdefault(requisito, []).append("!teste_rede")
     return por_id
 
 

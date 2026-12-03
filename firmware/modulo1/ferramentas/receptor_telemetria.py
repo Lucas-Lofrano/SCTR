@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Receptor de teste no PC, na mesma rede da MU (Seção de verificação do TR-01; RD-06, VT-04, VT-05, VT-08, VT-12).
+"""Faz o papel dos outros módulos num PC do switch (ou no próprio notebook); a MU é vista através da ponte (ponte.py).
+Verificação do TR-01: RD-06, VT-04, VT-05, VT-08, VT-12.
 
 Só usa a biblioteca padrão. Registra a telemetria, confere o formato e calcula as estatísticas usando apenas os campos
 dos pacotes e a hora de chegada:
 
     python3 receptor_telemetria.py escutar [--porta 5001] [--segundos 60] [--log pacotes.jsonl]
 
-E envia comandos e configuração pela conexão TCP da MU, mostrando a resposta e o tempo até ela:
+E envia comandos e configuração pelo TCP 5000 do notebook da ponte, mostrando a resposta e o tempo até ela:
 
-    python3 receptor_telemetria.py enviar 192.168.0.50 '{"versao":1,"tipo":"CMD",...}'
+    python3 receptor_telemetria.py enviar IP_DO_NOTEBOOK '{"versao":1,"tipo":"CMD",...}'
+    python3 receptor_telemetria.py exemplo IP_DO_NOTEBOOK [--versao 1]
+
+O exemplo manda uma CFG_ESCRITA (tNormalMs = 50), liga o degrau, espera 1 s e desliga. Se a MU já tiver uma versão de
+configuração maior, a CFG_ESCRITA volta com NACK VERSAO_ANTIGA: passe --versao.
 """
 import argparse
 import json
@@ -142,15 +147,33 @@ def escutar(porta, segundos, caminho_log):
     return estatistica
 
 
-def enviar(ip, porta, linhas):
+def enviar(ip, porta, linhas, pausa=0.0):
     with socket.create_connection((ip, porta), timeout=2) as conexao:
         conexao.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         arquivo = conexao.makefile("rb")
         for linha in linhas:
             inicio = time.monotonic()
-            conexao.sendall(linha.encode() + b"\n")
-            resposta = arquivo.readline().decode(errors="replace").rstrip()
+            try:
+                conexao.sendall(linha.encode() + b"\n")
+                resposta = arquivo.readline().decode(errors="replace").rstrip()
+            except TimeoutError:
+                print("sem resposta em 2 s (a ponte está sem a MU?)")
+                return
+            except ConnectionError:
+                resposta = ""
+            if not resposta:
+                print("a ponte fechou a conexão (já há 2 clientes no TCP?)")
+                return
             print(f"{(time.monotonic() - inicio) * 1000:7.2f} ms  {resposta}")
+            time.sleep(pausa)
+
+
+def exemplos(versao):
+    """CFG_ESCRITA e CMD como os do Apêndice do TR-01."""
+    comando = '{"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":%d,"comando":"DEGRAU","parametros":{"acao":"%s"}}'
+    return ['{"versao":1,"tipo":"CFG_ESCRITA","idMU":"MU-01","idRequisicao":1,"versaoConfig":%d,'
+            '"parametros":{"tNormalMs":50}}' % versao,
+            comando % (2, "LIGAR"), comando % (3, "DESLIGAR")]
 
 
 def main():
@@ -164,12 +187,18 @@ def main():
     t.add_argument("ip")
     t.add_argument("linhas", nargs="+")
     t.add_argument("--porta", type=int, default=5000)
+    x = comandos.add_parser("exemplo")
+    x.add_argument("ip")
+    x.add_argument("--versao", type=int, default=1)
+    x.add_argument("--porta", type=int, default=5000)
     opcoes = argumentos.parse_args()
 
     if opcoes.comando == "escutar":
         escutar(opcoes.porta, opcoes.segundos, opcoes.log)
-    else:
+    elif opcoes.comando == "enviar":
         enviar(opcoes.ip, opcoes.porta, opcoes.linhas)
+    else:
+        enviar(opcoes.ip, opcoes.porta, exemplos(opcoes.versao), pausa=1.0)
 
 
 if __name__ == "__main__":

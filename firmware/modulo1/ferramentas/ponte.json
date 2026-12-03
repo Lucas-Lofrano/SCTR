@@ -1,0 +1,1 @@
+{"serial": "/dev/ttyACM0", "destinos": ["127.0.0.1:5001"], "porta_tcp": 5000, "porta_bancada": 5002}
