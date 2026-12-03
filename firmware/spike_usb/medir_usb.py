@@ -2,7 +2,7 @@
 """Mede a vazão da USB Serial/JTAG com o app de firmware/spike_usb (Etapa 0). Precisa de pyserial.
 
   medir_usb.py --periodo 850                   # ESP -> PC por 60 s
-  medir_usb.py --periodo 850 --log 1|2         # com ESP_LOG (1: console secundário; 2: pelo driver)
+  medir_usb.py --periodo 850 --log 1|2|3       # com ESP_LOG (1: console secundário; 2: pelo driver; 3: um só escritor)
   medir_usb.py --periodo 850 --sem-leitor 10   # porta fechada por 10 s antes de ler
   medir_usb.py --periodo 0 --rx 100            # PC -> ESP, 100 linhas/s de 1024 bytes (--rx 0: sem limite)
 """
@@ -44,10 +44,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--porta", default="/dev/ttyACM0")
     p.add_argument("--periodo", type=int, default=1000, help="us; 0 = ESP não transmite")
-    p.add_argument("--log", type=int, default=0, choices=(0, 1, 2))
+    p.add_argument("--log", type=int, default=0, choices=(0, 1, 2, 3))
     p.add_argument("--duracao", type=float, default=60)
     p.add_argument("--sem-leitor", type=float, default=0)
     p.add_argument("--rx", type=int, help="linhas/s de 1024 bytes PC -> ESP; 0 = sem limite")
+    p.add_argument("--amostra", help="grava os primeiros 20 kB crus neste arquivo")
     a = p.parse_args()
 
     s = abrir(a.porta)
@@ -68,7 +69,7 @@ def main():
         escritor = threading.Thread(target=escrever_carga, args=(s, a.rx, fim, res))
         escritor.start()
 
-    resto = b""
+    resto = cru = b""
     linhas = bytes_s = tortas = perdidas = logs = log_inteiros = 0
     anterior = t_ant = t_ini = None
     maior = 0.0
@@ -78,6 +79,8 @@ def main():
     while time.monotonic() < fim:
         bloco = s.read(max(1, s.in_waiting))
         agora = time.monotonic()
+        if len(cru) < 20000:
+            cru += bloco
         if not bloco:
             continue
         *completas, resto = (resto + bloco).split(b"\n")
@@ -104,6 +107,9 @@ def main():
             elif linha.strip():
                 tortas += 1
 
+    if a.amostra:
+        with open(a.amostra, "wb") as f:
+            f.write(cru)
     if escritor:
         escritor.join()
     s.write(b"P\n")

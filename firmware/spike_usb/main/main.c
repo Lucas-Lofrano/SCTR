@@ -1,7 +1,8 @@
 // Etapa 0 (docs/plano_agentes_serial.md §3): vazão da USB Serial/JTAG. Descartável, não é o firmware da MU.
 //
 // PC -> ESP, uma linha por comando: "G <periodo_us> <log>" zera os contadores e começa (periodo 0 = não
-// transmite; log: 0 nenhum, 1 ESP_LOG pelo console secundário, 2 ESP_LOG pelo driver), "P" para,
+// transmite; log: 0 nenhum, 1 ESP_LOG pelo console secundário, 2 ESP_LOG pelo driver,
+// 3 ESP_LOG entregue à tarefa de transmissão, única a escrever na USB), "P" para,
 // "D..." é carga do sentido PC -> ESP.
 // ESP -> PC: "S,seq,t_us,xxx...\n" (540 bytes) e, a cada 1 s, "E,chave=valor,...\n".
 #include <stdio.h>
@@ -10,6 +11,7 @@
 #include <inttypes.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/message_buffer.h"
 #include "driver/usb_serial_jtag.h"
 #include "esp_timer.h"
 #include "esp_log.h"
@@ -23,6 +25,7 @@ static volatile int modo_log;
 static uint32_t seq;
 static esp_timer_handle_t temporizador;
 static TaskHandle_t tarefa_tx;
+static MessageBufferHandle_t fila_log;
 
 static void ao_vencer(void *arg)
 {
@@ -53,6 +56,12 @@ static void t_tx(void *arg)
         if (d > escrita_max_us) {
             escrita_max_us = d;
         }
+        // Modo 3: no máximo uma mensagem de log por linha de telemetria.
+        char texto[160];
+        size_t nt = xMessageBufferReceive(fila_log, texto, sizeof(texto), 0);
+        if (nt) {
+            usb_serial_jtag_write_bytes(texto, nt, 0);
+        }
     }
 }
 
@@ -64,7 +73,11 @@ static int log_pelo_driver(const char *formato, va_list args)
     if (n > (int)sizeof(texto) - 1) {
         n = sizeof(texto) - 1;
     }
-    usb_serial_jtag_write_bytes(texto, n, 0);
+    if (modo_log == 3) {
+        xMessageBufferSend(fila_log, texto, n, 0);  // um só produtor: t_aux
+    } else {
+        usb_serial_jtag_write_bytes(texto, n, 0);
+    }
     return n;
 }
 
@@ -100,7 +113,7 @@ static void comando(const char *linha)
         esp_timer_stop(temporizador);
         seq = enviadas = recusadas = atrasos = escrita_max_us = escrita_soma_us = 0;
         rx_linhas = rx_bytes = rx_erradas = 0;
-        esp_log_set_vprintf(log == 2 ? log_pelo_driver : vprintf);
+        esp_log_set_vprintf(log >= 2 ? log_pelo_driver : vprintf);
         modo_log = log;
         if (periodo) {
             esp_timer_start_periodic(temporizador, periodo);
@@ -145,6 +158,7 @@ void app_main(void)
     ESP_ERROR_CHECK(usb_serial_jtag_driver_install(&cfg));
     const esp_timer_create_args_t args = { .callback = ao_vencer, .name = "tx" };
     ESP_ERROR_CHECK(esp_timer_create(&args, &temporizador));
+    fila_log = xMessageBufferCreate(2048);
     xTaskCreate(t_tx, "tx", 4096, NULL, 15, &tarefa_tx);
     xTaskCreate(t_rx, "rx", 4096, NULL, 10, NULL);
     xTaskCreate(t_aux, "aux", 4096, NULL, 5, NULL);
