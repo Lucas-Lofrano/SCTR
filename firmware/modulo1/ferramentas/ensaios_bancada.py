@@ -487,12 +487,14 @@ def adc_taxa(porta, segundos=40):
     resumir(linhas)
 
 
-def escutar_udp(numero, guardar):
-    """Recebe a telemetria numa thread e chama guardar(hora no PC, datagrama) na chegada; devolve a função que para."""
+@contextlib.contextmanager
+def escutar_udp(numero):
+    """Guarda (hora no PC, datagrama) de cada pacote numa thread; a interpretação fica para depois, fora da recepção."""
     udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     udp.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
     udp.bind(("0.0.0.0", numero))
     udp.settimeout(0.2)
+    chegadas = []
     parar = threading.Event()
 
     def receber():
@@ -501,12 +503,16 @@ def escutar_udp(numero, guardar):
                 dados = udp.recv(2048)
             except socket.timeout:
                 continue
-            guardar(time.monotonic(), dados)
-        udp.close()
+            chegadas.append((time.monotonic(), dados))
 
-    thread = threading.Thread(target=receber, daemon=True)  # um erro no ensaio não pode prender o processo
+    thread = threading.Thread(target=receber)
     thread.start()
-    return lambda: (parar.set(), thread.join())
+    try:
+        yield chegadas
+    finally:  # um erro no ensaio não pode prender o processo
+        parar.set()
+        thread.join()
+        udp.close()
 
 
 def latencia(porta, degraus=20, sondas=10):
@@ -518,39 +524,29 @@ def latencia(porta, degraus=20, sondas=10):
     O mock aplica o degrau no início do primeiro quadro lido depois do comando, até 0,781 ms antes do quadro seguinte a tr.
     """
     rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")], 4)
-    chegadas = []  # (hora no PC, timestamp da MU em s) de cada MED_EVENTO
-
-    def guardar(agora, dados):
-        m = re.search(rb'"tipo":"MED_EVENTO".*?"timestampMonotonicUs":(\d+)', dados)
-        if m:
-            chegadas.append((agora, int(m[1]) / 1e6))
-
-    parar = escutar_udp(porta[2], guardar)
-    tcp, bancada = conectar(porta[0]), conectar(porta[1])
-    tcp.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-    respostas = tcp.makefile("rb")
-
     log = []  # o log da MU vem pela bancada; lido a cada pedido, para a ponte não derrubar a conexão com o buffer cheio
-
-    def ler_bancada():
-        while select.select([bancada], [], [], 0)[0]:
-            dados = bancada.recv(65536)
-            if not dados:
-                raise SystemExit("a ponte fechou a conexão de bancada")
-            log.append(dados)
-
-    def pedir(req, comando, parametros=""):
-        t0 = time.monotonic()
-        tcp.sendall((cmd(req, comando, parametros) + "\n").encode())
-        resposta = respostas.readline()
-        t3 = time.monotonic()
-        ler_bancada()
-        return t0, t3, json.loads(resposta)["timestampMonotonicUs"] / 1e6
-
     medidas = []
     rtts = []
-    req = 1000
-    try:
+    with escutar_udp(porta[2]) as datagramas, conectar(porta[0]) as tcp, conectar(porta[1]) as bancada:
+        tcp.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        respostas = tcp.makefile("rb")
+
+        def ler_bancada():
+            while select.select([bancada], [], [], 0)[0]:
+                dados = bancada.recv(65536)
+                if not dados:
+                    raise SystemExit("a ponte fechou a conexão de bancada")
+                log.append(dados)
+
+        def pedir(req, comando, parametros=""):
+            t0 = time.monotonic()
+            tcp.sendall((cmd(req, comando, parametros) + "\n").encode())
+            resposta = respostas.readline()
+            t3 = time.monotonic()
+            ler_bancada()
+            return t0, t3, json.loads(resposta)["timestampMonotonicUs"] / 1e6
+
+        req = 1000
         for _ in range(degraus):
             amostras = []
             for _ in range(sondas):
@@ -567,17 +563,16 @@ def latencia(porta, degraus=20, sondas=10):
         bancada.sendall(b"!estat\n")
         time.sleep(0.5)
         ler_bancada()
-    finally:
-        tcp.close()
-        bancada.close()
-        parar()
-    log = b"".join(log)
-    LINHAS_RECEBIDAS.extend(log.decode("utf8", "replace").splitlines())
+    linhas = b"".join(log).decode("utf8", "replace").splitlines()
+    LINHAS_RECEBIDAS.extend(linhas)
+    # (hora no PC, timestamp da MU em s) de cada MED_EVENTO
+    chegadas = [(t, p["timestampMonotonicUs"] / 1e6) for t, p in ((t, json.loads(d)) for t, d in datagramas)
+                if p["tipo"] == "MED_EVENTO"]
 
     print("  ms:  te-tr = do comando ao quadro que confirmou; quadro->receptor entre o mínimo e o máximo de θ;")
     print("       total = degrau (mock) -> receptor, teto; regime = maior quadro->receptor (teto) no resto do evento")
-    print("   n   te-tr   quadro->receptor   incerteza   total<=   regime<=")
-    piores = [0.0] * 4
+    print("   n   te-tr   quadro->receptor   total<=   regime<=")
+    tabela = []
     for i, (tr, teta_min, teta_max) in enumerate(medidas, 1):
         evento = [c for c in chegadas if tr < c[1] < tr + 1.3]
         if not evento:
@@ -588,18 +583,17 @@ def latencia(porta, degraus=20, sondas=10):
         minimo, maximo = t5 - te - teta_max, t5 - te - teta_min
         total = 0.00078125 + fila + maximo
         regime = max(t - t_mu - teta_min for t, t_mu in evento)
-        piores = [max(a, b) for a, b in zip(piores, (fila, maximo, total, regime))]
-        print(f"  {i:2d}  {fila * 1e3:6.3f}   {minimo * 1e3:6.3f} a {maximo * 1e3:6.3f}   {(teta_max - teta_min) * 1e3:6.3f}"
-              f"    {total * 1e3:6.3f}    {regime * 1e3:6.3f}")
-    print(f"  máximos (ms): te-tr {piores[0] * 1e3:.3f}; quadro->receptor {piores[1] * 1e3:.3f}; total {piores[2] * 1e3:.3f}; "
-          f"regime {piores[3] * 1e3:.3f}")
+        tabela.append((fila, maximo, total, regime))
+        print(f"  {i:2d}  {fila * 1e3:6.3f}   {minimo * 1e3:6.3f} a {maximo * 1e3:6.3f}    {total * 1e3:6.3f}    {regime * 1e3:6.3f}")
+    if tabela:
+        print("  máximos (ms): te-tr {:.3f}; quadro->receptor {:.3f}; total {:.3f}; regime {:.3f}".format(
+            *(max(coluna) * 1e3 for coluna in zip(*tabela))))
     rtts.sort()
     print(f"  RTT dos comandos (ms): min {rtts[0] * 1e3:.3f} mediana {rtts[len(rtts) // 2] * 1e3:.3f} "
           f"max {rtts[-1] * 1e3:.3f}")
     if len(medidas) > 1:
         deriva = (medidas[-1][1] - medidas[0][1]) / (medidas[-1][0] - medidas[0][0])
         print(f"  deriva entre os relógios {deriva * 1e6:+.1f} ppm ({abs(deriva) * 1.3e6:.0f} us em 1,3 s de evento)")
-    linhas = log.decode("utf8", "replace").splitlines()
     resumir(linhas)
     tx = [int(m[1]) for m in (re.search(r"C max \(despertar ao fim\): T_PER \d+ us, T_TX (\d+) us", l) for l in linhas) if m]
     if tx:
@@ -613,52 +607,43 @@ def ponte_parada(porta, vezes=5, segundos=30):
     sozinho, com a sua ponte parada. Os pacotes que estavam no anel do driver chegam primeiro, com o pacotesDescartados
     antigo; o primeiro pacote "novo" é o primeiro com o contador maior.
     """
-    try:
+    with contextlib.suppress(OSError):
         socket.create_connection(("127.0.0.1", porta[1]), timeout=1).close()
         raise SystemExit("há uma ponte rodando: pare-a, porque este ensaio sobe e para a sua")
-    except OSError:
-        pass
-    pacotes = []  # (hora no PC, sequencia, pacotesDescartados, estado, timestamp da MU em s)
-
-    def guardar(agora, dados):
-        m = re.search(rb'"sequencia":(\d+),"timestampMonotonicUs":(\d+).*"estado":"(\w+)".*"pacotesDescartados":(\d+)',
-                      dados)
-        if m:
-            pacotes.append((agora, int(m[1]), int(m[4]), m[3].decode(), int(m[2]) / 1e6))
+    caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ponte.py")
 
     def subir():
-        caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ponte.py")
         processo = subprocess.Popen([sys.executable, caminho, "--log", os.devnull], stdout=subprocess.DEVNULL,
                                     stderr=subprocess.STDOUT)
-        inicio = time.monotonic()
         time.sleep(1.5)
-        return processo, inicio
+        return processo
 
-    def parar_ponte(processo):
-        processo.terminate()
-        processo.wait(timeout=5)
-        return time.monotonic()
-
-    parar = escutar_udp(porta[2], guardar)
-    ponte, _ = subir()
-    faltas = []
-    try:
-        rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")], 4)
-        for i in range(vezes + 1):
-            evento = i == vezes
-            if evento:
-                rodar(porta, [(0.1, cmd(1, "DEGRAU", LIGAR))], 1)
-            time.sleep(3)
-            parou = parar_ponte(ponte)
-            time.sleep(10 if evento else segundos)
-            ponte, subiu = subir()
-            time.sleep(3)
-            faltas.append((parou, subiu, evento))
-            if evento:
-                rodar(porta, [(0.1, cmd(2, "DEGRAU", DESLIGAR))], 1)
-    finally:
-        parar_ponte(ponte)  # a porta serial não pode ficar presa numa ponte esquecida
-        parar()
+    faltas = []  # (hora da parada, hora da subida, em evento)
+    with escutar_udp(porta[2]) as datagramas:
+        ponte = subir()
+        try:
+            rodar(porta, [(0.3, "!apagar_nvs"), (0.6, "!reiniciar")], 4)
+            for i in range(vezes + 1):
+                evento = i == vezes
+                if evento:
+                    rodar(porta, [(0.1, cmd(1, "DEGRAU", LIGAR))], 1)
+                time.sleep(3)
+                ponte.terminate()
+                ponte.wait(5)
+                parou = time.monotonic()
+                time.sleep(10 if evento else segundos)
+                subiu = time.monotonic()
+                ponte = subir()
+                time.sleep(3)
+                faltas.append((parou, subiu, evento))
+                if evento:
+                    rodar(porta, [(0.1, cmd(2, "DEGRAU", DESLIGAR))], 1)
+        finally:  # a porta serial não pode ficar presa numa ponte esquecida
+            ponte.terminate()
+            ponte.wait(5)
+    # (hora no PC, sequencia, pacotesDescartados, estado, timestamp da MU em s)
+    pacotes = [(t, p["sequencia"], p["pacotesDescartados"], p["estado"], p["timestampMonotonicUs"] / 1e6)
+               for t, p in ((t, json.loads(d)) for t, d in datagramas)]
 
     print("  falta   duração  1o pacote  velhos  Δsequencia  ΔpacotesDescartados  na fronteira  esperado  estados")
     fronteira = 0
@@ -712,8 +697,8 @@ ENSAIOS = {
     "memoria": memoria,
     "adc_taxa": adc_taxa,
     "latencia": latencia,
-    "ponte_parada": ponte_parada,
 }
+SOZINHOS = {"ponte_parada": ponte_parada}  # sobe e para a própria ponte: só pelo nome, fora do "todos"
 
 
 class Duplicar(io.TextIOBase):
@@ -757,24 +742,27 @@ def main():
     argumentos.add_argument("--longo", action="store_true", help="periodica_lenta com os 10 min do critério de RD-05")
     argumentos.add_argument("--registro", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "registros"),
                             help="pasta do registro de cada execução; vazio para não gravar")
-    argumentos.add_argument("ensaios", nargs="*", choices=[[], *ENSAIOS], default=[])
+    argumentos.add_argument("ensaios", nargs="*", choices=[[], *ENSAIOS, *SOZINHOS], default=[])
     opcoes = argumentos.parse_args()
-    nomes = opcoes.ensaios or [nome for nome in ENSAIOS if nome != "ponte_parada"]  # ele para a ponte: só pelo nome
+    nomes = opcoes.ensaios or list(ENSAIOS)
+    todos = ENSAIOS | SOZINHOS
     porta = (opcoes.porta_tcp, opcoes.porta_bancada, opcoes.porta_udp)
     inicio = datetime.datetime.now()
     versao = versao_do_repositorio()
 
     saida = Duplicar(sys.stdout)
-    with contextlib.redirect_stdout(saida):
-        print(f"# repositório no PC: {versao}")
-        for nome in nomes:
-            print(f"=== {nome}: {ENSAIOS[nome].__doc__.splitlines()[0]}")
-            if nome == "periodica_lenta" and opcoes.longo:
-                periodica_lenta(porta, 600)
-            else:
-                ENSAIOS[nome](porta)
-    if opcoes.registro:
-        print("registro: " + gravar_registro(opcoes.registro, nomes, inicio, versao, saida.copia.getvalue()))
+    try:
+        with contextlib.redirect_stdout(saida):
+            print(f"# repositório no PC: {versao}")
+            for nome in nomes:
+                print(f"=== {nome}: {todos[nome].__doc__.splitlines()[0]}")
+                if nome == "periodica_lenta" and opcoes.longo:
+                    periodica_lenta(porta, 600)
+                else:
+                    todos[nome](porta)
+    finally:  # um ensaio que falha não leva junto o registro dos que já rodaram
+        if opcoes.registro:
+            print("registro: " + gravar_registro(opcoes.registro, nomes, inicio, versao, saida.copia.getvalue()))
 
 
 if __name__ == "__main__":
