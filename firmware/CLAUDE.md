@@ -228,7 +228,9 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   - **Achado:** abrir a porta com DTR e RTS em falso antes do `open` (como `ensaios_bancada.abrir()` e o §1 do
     contrato) reinicia a MU a cada abertura. O kernel levanta DTR e RTS no `open`, e o pyserial baixa DTR antes de RTS;
     DTR = 0 com RTS = 1 é o pedido de reinício da USB Serial/JTAG. Abrir com o padrão e baixar RTS antes de DTR não
-    reinicia (4 aberturas, 0 boots). O reinício por software (`!reiniciar`) não derruba a porta.
+    reinicia (4 aberturas, 0 boots). O reinício por software (`!reiniciar`) não derruba a porta. **Decisão do usuário
+    (03/12/2026): opção (a)**, abrir com o padrão e baixar RTS antes de DTR; o §1 do contrato fica com a sessão 2A, e
+    `ponte.py` e `ensaios_bancada.py` com a 2C. O firmware não muda.
   - Não medido (etapa 3): ISR da USB isolada, latência até o notebook (RD-09), RTA completa, ensaios longos, carga de CFG
     e rajada pela USB, e o caminho de reinício (PL-02) com a USB.
   - `ferramentas/rastreabilidade.py` lê `mu_teste_rede.c`, que saiu, e quebra; `RASTREABILIDADE.md` foi editado à mão
