@@ -114,7 +114,11 @@ Medido na Etapa 0 (`RESULTADO.md`):
 ```text
 Teto com linhas de 643 B: 908 a 911 kB/s → folga 908 / 823 = 1,10
 Linha máxima que cabe no teto a 1280/s: 908.000 / 1280 = 709 B
-Maior MED_EVENTO do serializador do projeto (mu_pacote.c), com idMU de 16 caracteres: 636 B (< 643 B testados)
+Maior MED_EVENTO do serializador do projeto (mu_pacote.c), com idMU de 16 caracteres: 663 B + '\n' = 664 B
+  (com K = 2000/150 a maior corrente da cadeia passou de 91,021 A a 109,225 A; antes eram 636 B. Só acima de
+  100 A, com ganho perto de 2. Etapa 2B, firmware/CLAUDE.md)
+  A Etapa 0 testou 643 B; os 664 B ainda não foram medidos na USB.
+  1280 × 664 = 849.920 B/s; folga 908.000 / 849.920 = 1,07; abaixo dos 709 B por linha
 Recusas: 4 em 384.102 linhas em 300 s = 1 em 96.000 (linhas inteiras, visíveis pela sequência); 0 estragadas
 Buffer de transmissão de 8192 B: 8192 / 823.040 = 10,0 ms de pausa do PC (a maior pausa vista foi 8,95 ms)
 Escrita de uma linha: no máximo 53 µs; CPU da aplicação de teste: 15,7 % (com log e recepção de 100 linhas/s)
@@ -292,7 +296,7 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | T84 | `09_apendices.tex:23` PR-06 | "Prioridades padrão do ESP-IDF: tarefa wifi 23 e tiT 18." | **Retirar** (sem pilha de rede). | D1 |
 | T85 | `09:25` PR-08 | "Roteador dedicado, sem tráfego concorrente…" | "Switch dedicado e notebook-ponte sem outra carga relevante durante os ensaios de tempo." | D1, P2 |
 | T86 | `09:27` PR-10 | "A rede Wi-Fi é protegida pelo WPA2 do roteador dedicado…" | "A rede do switch é física e isolada; não há autenticação na camada de aplicação; comandos '!' só pela porta local da ponte (IS)." Afeta: RI-06, RI-08. | D1, IS |
-| T87 | após `09:29` (novas) | — | **PR-13**: "A USB Serial/JTAG sustenta 1280 linhas/s de até 643 B (823 kB/s) da MU ao notebook, com teto medido de 908 kB/s (folga de 1,10) e recusas isoladas de cerca de 1 em 96.000 linhas, contadas em `pacotesDescartados` (Etapa 0, 03/12/2026)." Afeta: RA-03, RD-09, RI-11. **PR-14**: "Sobrecorrente de projeto de até 20 A RMS no primário; a 100 A o pino do ADC passaria 3,6 V em 41 mV (K5)." Afeta: RS-05, RI-01. | D4, K5, 2.1 |
+| T87 | após `09:29` (novas) | — | **PR-13**: "A USB Serial/JTAG sustenta 1280 linhas/s de até 643 B (823 kB/s) da MU ao notebook, com teto medido de 908 kB/s (folga de 1,10) e recusas isoladas de cerca de 1 em 96.000 linhas, contadas em `pacotesDescartados` (Etapa 0, 03/12/2026). O máximo do serializador é de 664 B (só acima de 100 A, com ganho perto de 2): 849.920 B/s, folga de 1,07, ainda não medido na USB." Afeta: RA-03, RD-09, RI-11. **PR-14**: "Sobrecorrente de projeto de até 20 A RMS no primário; a 100 A o pino do ADC passaria 3,6 V em 41 mV (K5)." Afeta: RS-05, RI-01. | D4, K5, 2.1 |
 | T88 | `09:47` PA-01 | U4 da WeAct, jumper EXT | "Encerrado: sem entrada externa nem jumper EXT (DEC-54); queda VBUS→5V medida ≈ 0 V." | D4 |
 | T89 | `09:49` PA-03 | "…em repouso e com Wi-Fi ativo…" | "…em repouso e com a USB transmitindo em EVENTO…" | D1 |
 | T90 | `09:51` PA-05 | "Desempenho do Wi-Fi (1280 pacotes/s e saldo de 20 ms)." | "Latência da USB e da ponte (RD-09); a vazão foi medida na Etapa 0 (PR-13)." Condição: "VT-05/VT-08 com o firmware real; se a folga de 1,10 cair (ex.: pacote maior), reabrir a forma da ligação." | D1, C1, 2.1 |
@@ -420,3 +424,11 @@ ganhou o passo de retirar o cabo do switch por 30 s. A tabela abaixo mostra o te
   conexões TCP terminam na própria ponte, e pará-la as derruba. Sugestão: "a retirada do cabo do switch por 30 s".
 - Fora da lista, só por layout: `x=0.945cm` e o rótulo da MU em três linhas na Fig. de contexto, e `tabcolsep` menor
   na Tab. RTA. Os rótulos "M2--M6" e "trip" da figura foram encurtados.
+
+### 8.3 Pontos levantados pela sessão 2B (03/12/2026)
+
+- **Abertura da porta (decisão do usuário, opção a).** A ponte abre com o padrão do sistema e baixa RTS e só então
+  DTR, porque abrir com os dois em falso antes do `open` reinicia a MU. Só o reinício por energia ou pela USB derruba
+  a porta. Aplicado em `interface_serial.md` §1 e na subseção "Linhas na USB" do Apêndice (T105). `ponte.py` e
+  `ensaios_bancada.py` ficam com a sessão 2C.
+- **MED_EVENTO de 664 B:** atualizados a PR-13 (T87), `interface_serial.md` §6 e a §2.1 desta lista.

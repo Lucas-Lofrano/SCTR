@@ -11,10 +11,13 @@ MU (ESP32-C6) ──USB Serial/JTAG (CDC-ACM, /dev/ttyACM0)── notebook: pont
 
 - É a USB nativa da WeAct (GPIO12/13), que já alimenta a placa. Full-speed, 12 Mbit/s, com pacotes de até 64 B
   (TRM v1.2, cap. 32, p.1027-1028). O baud rate não tem efeito.
-- A ponte abre a porta com **DTR e RTS em falso**, como `ensaios_bancada.abrir()`. O host consegue reiniciar o chip
-  e entrar no modo de gravação por essas linhas (TRM p.1027).
-- Quando a MU reinicia, a porta cai. A ponte reabre sozinha, sem derrubar os clientes TCP, e **descarta a primeira
-  linha depois de abrir** (pode estar pela metade).
+- A ponte abre a porta com o **padrão do sistema** (o kernel levanta DTR e RTS) e depois **baixa RTS e só então
+  DTR**. DTR=0 com RTS=1 é o pedido de reinício da USB Serial/JTAG, e abrir com os dois em falso antes do `open`
+  reinicia a MU a cada abertura (`firmware/modulo1/test/registro_weact_usb_20261203.txt`, seção 1). O host consegue
+  reiniciar o chip e entrar no modo de gravação por essas linhas (TRM p.1027).
+- Num reinício por energia ou pela USB, a porta cai. No reinício por software (`esp_restart`, `!reiniciar`) ela
+  continua aberta, e o boot chega no meio do fluxo como linhas de log. Quando a porta cai, a ponte reabre sozinha,
+  sem derrubar os clientes TCP, e **descarta a primeira linha depois de abrir** (pode estar pela metade).
 - Uma porta, um dono. Para gravar com o `idf.py`, a ponte precisa estar parada.
 
 ## 2. Enquadramento (os dois sentidos)
@@ -114,9 +117,9 @@ MU (ESP32-C6) ──USB Serial/JTAG (CDC-ACM, /dev/ttyACM0)── notebook: pont
 |---|---|---|
 | Linha ponte → MU | ≤ 1024 B com `\n` | RI-08 (`MU_SERVICO_LINHA_MAX`) |
 | Linha MU → ponte | ≤ 1473 B com `\n` | RI-11: datagrama ≤ 1472 B (`MU_PACOTE_MAX`) |
-| MED_EVENTO | 541 B típico, 636 B o maior do serializador, 643 B testado | Apêndice (≈ 540 + `\n`); Etapa 0 |
+| MED_EVENTO | 541 B típico; 643 B testado na Etapa 0; 664 B o máximo do serializador (663 B + `\n`, só acima de 100 A com ganho perto de 2), ainda não medido na USB | Apêndice (≈ 540 + `\n`); Etapa 0; Etapa 2B |
 | Taxa em EVENTO | 1280 linhas/s | 1 / 0,78125 ms |
-| Vazão MU → ponte | 692 kB/s típico, 823 kB/s pior caso | 1280 × 541 e 1280 × 643 B |
+| Vazão MU → ponte | 692 kB/s típico; 823 kB/s testado (folga 1,10); 850 kB/s no máximo do serializador (folga 1,07, não medido) | 1280 × 541, × 643 e × 664 B; 908.000 / 849.920 = 1,07 |
 | Teto medido | 908 a 911 kB/s: folga de 1,10; até 709 B por linha a 1280/s | Etapa 0: 908.000 / 1280 |
 | Recusas com a ponte lendo | cerca de 1 em 96.000 linhas (4 em 384.102 em 300 s) | Etapa 0; aceitas (RA-03) |
 | Vazão ponte → MU | ≤ 102 kB/s | PR-07: 100 linhas/s × 1024 B |

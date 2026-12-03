@@ -27,7 +27,7 @@ PR-09 & Uma única MU no sistema. & \pr{idMU}, carga da rede.\\
 PR-10 & A rede do switch é física e isolada; não há autenticação na camada de aplicação; comandos \texttt{!} só pela porta local da ponte (\texttt{docs/interface\_serial.md}). & \rref{RI-06}, \rref{RI-08}.\\
 PR-11 & A curva de calibração do ADC do ESP-IDF é aproximadamente linear, de modo que aplicá-la após a decimação (eq.~\eqref{eq:c2}) não altera o resultado dentro de \rref{RA-04}. & VT-09.\\
 PR-12 & A tensão VBUS da USB fica entre 4,75 e \SI{5,25}{\volt}: a bobina do relé de degrau opera com no máximo \SI{3,8}{\volt} e aceita até \SI{6,0}{\volt} contínuos (Metaltex SH). & \rref{RF-15}.\\
-PR-13 & A USB Serial/JTAG sustenta \num{1280} linhas/s de até 643 bytes (823\,kB/s) da MU ao notebook, com teto medido de 908\,kB/s (folga de 1,10) e recusas isoladas de cerca de 1 em \num{96000} linhas, contadas em \pr{pacotesDescartados} (Etapa~0, 03/12/2026). & \rref{RA-03}, \rref{RD-09}, \rref{RI-11}.\\
+PR-13 & A USB Serial/JTAG sustenta \num{1280} linhas/s de até 643 bytes (823\,kB/s) da MU ao notebook, com teto medido de 908\,kB/s (folga de 1,10) e recusas isoladas de cerca de 1 em \num{96000} linhas, contadas em \pr{pacotesDescartados} (Etapa~0, 03/12/2026). O máximo do serializador é de 664 bytes (só acima de \SI{100}{\ampere}, com ganho perto de 2): $\num{1280} \times 664 = \num{849920}$\,B/s, folga de $\num{908000}/\num{849920} = 1{,}07$, abaixo dos 709 bytes por linha que cabem no teto; os 664 bytes ainda não foram medidos na USB. & \rref{RA-03}, \rref{RD-09}, \rref{RI-11}.\\
 PR-14 & Sobrecorrente de projeto de até \SI{20}{\ampere} RMS no primário; a \SI{100}{\ampere} o pino do ADC passaria \SI{3,6}{\volt} em \SI{41}{\milli\volt}. & \rref{RS-05}, \rref{RI-01}.\\
 \bottomrule
 \end{longtable}
@@ -183,8 +183,11 @@ campos obrigatórios ausentes geram NACK \texttt{FORMATO\_INVALIDO}.
 \subsection{Linhas na USB}
 Resumo das §1 a §4 de \texttt{docs/interface\_serial.md}, que é o contrato completo.
 \begin{itemize}
-  \item Porta: USB Serial/JTAG da WeAct (CDC-ACM). A ponte a abre com DTR e RTS em falso,
-        reabre sozinha quando a MU reinicia e descarta a primeira linha após abrir.
+  \item Porta: USB Serial/JTAG da WeAct (CDC-ACM). A ponte a abre com o padrão do
+        sistema (o \textit{kernel} levanta DTR e RTS) e depois baixa RTS e só então DTR, porque
+        DTR~=~0 com RTS~=~1 pede o reinício. Num reinício por energia ou pela USB a porta cai, e
+        a ponte a reabre sozinha e descarta a primeira linha; no reinício por software ela
+        continua aberta, e o \textit{boot} chega no meio do fluxo como linhas de log.
   \item Linha que começa por \texttt{\{} é JSON; as demais são log ou, só da ponte para a MU,
         comando de bancada (\texttt{!}). A MU escreve cada linha inteira ou nada, sem
         bloquear, e uma só tarefa (\texttt{T\_TX}) escreve na USB.
