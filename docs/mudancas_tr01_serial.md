@@ -383,7 +383,10 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 ## 8. Aplicação (sessão 2A, 03/12/2026): divergências e menções que a lista não cobriu
 
 A lista foi aplicada em `latex/`, `docs/CONTEXTO_PROJETO.md`, `CLAUDE.md` e `hardware/CLAUDE.md`. `firmware/` não foi
-tocado. Os itens abaixo **aguardam decisão do usuário**.
+tocado.
+
+**Decisão do usuário (03/12/2026): aprovado; as sugestões de N01 a N10 e do T22 foram aplicadas.** No T22, o VT-12
+ganhou o passo de retirar o cabo do switch por 30 s. A tabela abaixo mostra o texto como estava antes.
 
 ### 8.1 Menções que a lista esqueceu (texto não alterado)
 

@@ -335,7 +335,7 @@ for bem-sucedida e \pr{habilitado}~=~falso.}
 {O Módulo~1 deve passar de \st{INICIALIZACAO} para \st{NORMAL} quando a verificação for
 bem-sucedida e \pr{habilitado}~=~verdadeiro, independentemente de a ponte estar
 lendo a USB.}
-{A medição e a detecção não dependem da rede; a falta de rede é tratada por
+{A medição e a detecção não dependem da ponte; a falta da ponte é tratada por
 \rref{RE-13}.}
 {§9; DEC-20}
 {\prioM}
@@ -486,7 +486,7 @@ rejeição.}
 {O Módulo~1 deve enfileirar o primeiro \pk{MED\_EVENTO} em no máximo \TMum{} após o
 início de uma mudança de corrente que satisfaça a condição de disparo.}
 {Parcela do Módulo~1 no orçamento de \Fsys{} (RQ-08). O pior caso calculado é
-\TMumcalc{} (Seção~\ref{sec:piorcaso}) sob as premissas PR-05 e PR-06; ele só é declarado
+\TMumcalc{} (Seção~\ref{sec:piorcaso}) sob a premissa PR-05; ele só é declarado
 garantido após VT-03 (taxa real do ADC) e VT-08 (tempos de execução medidos). A parcela da
 USB e da ponte até o switch é o \rref{RD-09} (DEC-53).}
 {RQ-08; §10.1; DEC-24}
@@ -665,7 +665,7 @@ classificadas sem erro.}
 datagrama por pacote, endereçado individualmente a cada destino do arquivo de configuração da
 ponte (o Módulo~2 obrigatório).}
 {O UDP não bloqueia pacotes novos para retransmitir um perdido; o endereçamento
-individual evita a retenção de \textit{broadcast} pelo roteador.}
+individual evita a retenção de \textit{broadcast} pelo switch.}
 {RQ-04; RQ-05; DEC-52}
 {\prioM}
 {Captura nos receptores mostra os pacotes em cada destino configurado e em nenhum outro.}
@@ -680,9 +680,9 @@ simultâneas e \textit{keepalive} TCP nas conexões aceitas (\SI{60}{\second} se
 resposta à conexão que a enviou.}
 {Parametrização e comandos exigem entrega confiável e têm taxa baixa. Sem o
 \textit{keepalive}, um cliente que some sem encerrar a conexão ocupa a vaga para sempre; com
-ele, a vaga é liberada em até $60 + 3 \times 10 = \SI{90}{\second}$, e a parada de
-\SI{30}{\second} da ponte em VT-12 não derruba as conexões vivas.}
-{RQ-07; DEC-03; DEC-40; DEC-45}
+ele, a vaga é liberada em até $60 + 3 \times 10 = \SI{90}{\second}$, e a retirada do cabo do
+switch por \SI{30}{\second} em VT-12 não derruba as conexões vivas.}
+{RQ-07; DEC-40; DEC-45; DEC-51}
 {\prioM}
 {Mensagens válidas recebem resposta; linhas acima de \num{1024} bytes recebem NACK
 \texttt{FORMATO\_INVALIDO}; uma terceira conexão é recusada sem afetar as outras; com as 2

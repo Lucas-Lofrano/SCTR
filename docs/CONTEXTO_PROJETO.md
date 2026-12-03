@@ -20,7 +20,7 @@ Não transformar uma premissa ou um ponto em aberto em fato sem registrar a deci
 3. A metodologia da disciplina e o exemplo de requisitos são referências de estrutura e de ideias; os seus requisitos só valem quando forem repetidos ou explicitamente adotados aqui.
 4. Quando houver conflito entre fontes, registrar o conflito e solicitar uma decisão antes de alegar conformidade.
 
-Em particular, não adotar automaticamente do material antigo a cadência normal de 10 ms, a taxa de 4.800 amostras/s, o protocolo IEC 61850 SV ou a comunicação UDP. A taxa de amostragem adotada é **3.840 amostras/s por canal** (Seção 5.2), escolhida para que as janelas RMS obrigatórias correspondam a números inteiros de meios-ciclos de 60 Hz.
+Em particular, não adotar automaticamente do material antigo a cadência normal de 10 ms, a taxa de 4.800 amostras/s, o protocolo IEC 61850 SV ou a comunicação UDP do material antigo (na arquitetura atual, quem usa UDP é a ponte, Seção 8.4). A taxa de amostragem adotada é **3.840 amostras/s por canal** (Seção 5.2), escolhida para que as janelas RMS obrigatórias correspondam a números inteiros de meios-ciclos de 60 Hz.
 
 ## 3. Objetivo e fronteiras do produto
 
@@ -461,7 +461,7 @@ Arredondando a meta interna até a fila para 12 ms e somando os 6 ms da USB e da
 32 ms - 18 ms = 14 ms
 ```
 
-para transmissão, Módulo 2, Módulo 6 e seus atrasos de interface. A integração só poderá declarar conformidade quando:
+para o switch, Módulo 2, Módulo 6 e seus atrasos de interface. A integração só poderá declarar conformidade quando:
 
 ```text
 T_M1 + T_rede_1_2 + T_M2 + T_rede_2_6 + T_M6 ≤ 32 ms

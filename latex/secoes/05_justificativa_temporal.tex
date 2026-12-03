@@ -6,12 +6,12 @@ Esta seção responde, com números, à pergunta: \emph{o sistema garante respos
 quanto tempo?} A resposta é dividida em duas partes, com naturezas diferentes:
 
 \begin{itemize}
-  \item \textbf{Módulo~1 -- determinado por cálculo, sob premissas declaradas.} Do
+  \item \textbf{Módulo~1 até a fila ($T_{\mathrm{fila}}$) -- determinado por cálculo, sob premissas declaradas.} Do
         início de uma mudança de corrente até o enfileiramento do primeiro
         \pk{MED\_EVENTO}, o pior caso calculado é \TMumcalc{}, dentro da meta de \TMum{}
         (Seção~\ref{sec:piorcaso}). As parcelas dependentes da amostragem são exatas,
         dado o desvio de taxa de \rref{RD-01}; a parcela de processamento usa tempos de
-        execução estimados (PR-05, PR-06), protegidos por um orçamento verificado por RTA
+        execução estimados (PR-05), protegidos por um orçamento verificado por RTA
         (Seção~\ref{sec:rta}). O valor passa a ser uma garantia somente depois de
         confirmados a taxa real do ADC (VT-03) e os tempos de execução medidos (VT-08);
         até lá, é uma meta sustentada por cálculo.
@@ -152,7 +152,7 @@ Figura~\ref{fig:temp-latencia} mostra a mesma sequência no tempo.
 
 \begin{table}[H]
 \centering
-\caption{Pior caso do Módulo~1: mudança de corrente $\rightarrow$ enfileiramento do primeiro \pk{MED\_EVENTO}.}
+\caption{Pior caso de $T_{\mathrm{fila}}$ (Módulo~1): mudança de corrente $\rightarrow$ enfileiramento do primeiro \pk{MED\_EVENTO}.}
 \label{tab:piorcaso}
 \small
 \begin{tabularx}{\linewidth}{@{}l L{3.2cm} L{2.6cm} r X@{}}
@@ -168,7 +168,7 @@ P6 & Resposta de \texttt{T\_PROC} & $R_{\mathrm{PROC}} \leq \Rmax$ & 0,2000 & Pr
 \midrule
  & \multicolumn{2}{l}{Subtotal P1--P5 (relógio nominal)} & 10,9375 & \\
  & \multicolumn{2}{l}{Subtotal P1--P5 com desvio de $+0{,}17\,\%$ (\rref{RD-01})} & 10,9561 & Período de amostra mais longo no pior caso.\\
- & \multicolumn{2}{l}{\textbf{Total do Módulo~1}} & \textbf{11,1561} & \textbf{$\leq$ \TMum{} (margem de \SI{0,84}{\milli\second})}\\
+ & \multicolumn{2}{l}{\textbf{Total ($T_{\mathrm{fila}}$)}} & \textbf{11,1561} & \textbf{$\leq$ \TMum{} (margem de \SI{0,84}{\milli\second})}\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -212,13 +212,13 @@ compensa o uso da acomodação completa do FIR em vez do atraso de grupo.
 \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (10.16,\yb) -- (10.94,\yb) node[midway,below=5pt]{P5};
 \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (10.94,\yb) -- (11.14,\yb) node[midway,below=5pt]{P6};
 % total
-\draw[<->, thick] (0,-6.5) -- node[fill=white]{$T_{M1} \leq \SI{11,16}{\milli\second} \leq \TMum$} (11.14,-6.5);
+\draw[<->, thick] (0,-6.5) -- node[fill=white]{$T_{\mathrm{fila}} \leq \SI{11,16}{\milli\second} \leq \TMum$} (11.14,-6.5);
 \foreach \x in {0,2,...,12} {\node[below] at (\x,-6.8) {\x};}
 \node[below] at (6,-7.1) {tempo após a mudança (ms)};
 \draw[dashed, gray] (0,0.6) -- (0,-6.5);
 \draw[dashed, gray] (11.14,-4.4) -- (11.14,-6.5);
 \end{tikzpicture}
-\caption{Diagrama de temporização do pior caso do Módulo~1 (escala aproximada).}
+\caption{Diagrama de temporização do pior caso até a fila da MU (escala aproximada).}
 \label{fig:temp-latencia}
 \end{figure}
 
@@ -229,8 +229,8 @@ compensa o uso da acomodação completa do FIR em vez do atraso de grupo.
 O ESP32-C6 tem um único núcleo de alto desempenho (RISC-V RV32IMAC, até
 \SI{160}{\mega\hertz}), sem a extensão de ponto flutuante~\cite{esp32c6ds}; o processamento usa aritmética de ponto fixo (DEC-35). O
 escalonamento é o preemptivo por prioridade fixa do FreeRTOS (prioridade maior = número
-maior; máximo 24). A Tabela~\ref{tab:tarefas} define as tarefas do Módulo~1 e as da pilha
-de rede do ESP-IDF que interferem nelas (DEC-37).
+maior; máximo 24). A Tabela~\ref{tab:tarefas} define as tarefas do Módulo~1 e as interrupções
+e tarefas do ESP-IDF, inclusive as da USB, que interferem nelas (DEC-37).
 
 \begin{table}[H]
 \centering
@@ -307,7 +307,7 @@ $0{,}185 + 5\,C_{\mathrm{USB}} \leq 0{,}200$); a verificação é pelo tempo de 
 \SI{0,178}{\milli\second}, com margem de $0{,}200 - 0{,}178 = \SI{0,022}{\milli\second}$. O teto
 vem de \rref{RD-04}: $P_{\max} + R_{\mathrm{PROC}} \leq \SI{1}{\milli\second}$ dá
 $R_{\mathrm{PROC}} \leq 1 - 0{,}7826 = \SI{0,2174}{\milli\second}$. Como \texttt{T\_PROC} é a
-tarefa de maior prioridade, seu tempo de resposta não depende das tarefas de rede, apenas
+tarefa de maior prioridade, seu tempo de resposta não depende das tarefas de menor prioridade, apenas
 das interrupções. A Tabela~\ref{tab:rta} resume os cenários medidos.
 
 \begin{table}[H]
