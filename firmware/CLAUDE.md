@@ -276,11 +276,18 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
     Módulo 2, acessado por SSH com a chave `~/.ssh/sctr_windows` (OpenSSH Server do Windows, início manual; firewall do
     Windows só para 192.168.10.0/24: TCP 22, UDP 5001 e ping). Ping de 560 B: RTT 0,723 / 1,021 / 2,517 ms (mín., média,
     máx.). `latencia` com os dois destinos: quadro → sendto ≤ 1,755 ms; em regime ≤ 3,386 ms; ponte ≤ 0,357 ms.
-    RD-09 (da fila à saída do switch) ≤ 1,755 + 2,517 / 2 = 3,01 ms (teto pessimista, com todo o RTT na ida:
-    1,755 + 2,517 = 4,27 ms); degrau → saída do switch ≤ 8,971 + 1,259 = 10,2 ms (orçamento 18 ms). Receptor no
+    RD-09 (da fila à saída do switch) ≤ 1,755 + 2,517 = 4,27 ms, com o RTT inteiro na ida (o único teto que a medição
+    garante); com RTT/2, estimativa de ≈ 1,755 + 1,259 = 3,01 ms, que supõe ida e volta iguais. Degrau → saída do
+    switch ≤ 8,971 + 2,517 = 11,5 ms (≈ 10,2 ms com RTT/2; orçamento 18 ms). Receptor no
     Windows (`eventos`): 33.343 MED_EVENTO, 0 lacuna, 0 inválido, chegadas a 0,135 a 1,137 ms uma da outra.
+  - RE-13 refeito pelo critério aplicado no TR-01 (`ponte_parada` conta pelos timestamps da MU; registro
+    `20261203_153622_ponte_parada_*`): NORMAL 602 = 602,0 nas 5 faltas; EVENTO 12.870 contra 12.871,0 (±1). Verificado.
+    Perdas na reabertura da porta: 1 a 3 em NORMAL e de novo 7 em EVENTO (o aceito era até 5).
+  - Correções da `/code-review high`: os ensaios `latencia` e `ponte_parada` não prendem mais o processo nem deixam a
+    ponte com a porta (thread do UDP como daemon, `finally`), `ponte_parada` avisa quando falta telemetria ou descarte,
+    `latencia` lê a bancada a cada pedido e só calcula a deriva com mais de um degrau.
   - `receptor_telemetria.py`: tempo de chegada por `perf_counter` (no Windows, `monotonic` anda de 15,6 em 15,6 ms) e
-    reinício da MU reconhecido pelo relógio dela voltando mais de 1 s (antes, cada pacote depois de um `!reiniciar`
+    reinício da MU reconhecido pelo relógio dela voltando mais de 100 ms (antes, cada pacote depois de um `!reiniciar`
     contava como retrocesso).
   - Não medido: o analisador lógico (RD-04, RD-05,
     RI-04) e os ensaios `memoria`, `rajada`, `nvs_rajada` e `recuperar` pela ponte depois do merge.

@@ -73,8 +73,9 @@ class Estatistica:
         self.pacotes[tipo] = self.pacotes.get(tipo, 0) + 1
         self.descartados = pacote["pacotesDescartados"]
 
-        # Relógio da MU mais de 1 s para trás: ela reiniciou, e a sequência e o relógio recomeçam (não é atraso na rede).
-        if self.timestamp is not None and pacote["timestampMonotonicUs"] < self.timestamp - 1000000:
+        # Relógio da MU mais de 100 ms para trás: ela reiniciou, e a sequência e o relógio recomeçam. Um pacote atrasado
+        # na rede volta só alguns ms; o primeiro pacote depois do boot sai aos ~0,43 s.
+        if self.timestamp is not None and pacote["timestampMonotonicUs"] < self.timestamp - 100000:
             self.reinicios += 1
             self.ultimo_tipo = self.sequencia = self.timestamp = self.indice = None
 
