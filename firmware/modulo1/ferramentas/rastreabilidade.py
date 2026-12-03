@@ -98,7 +98,7 @@ SITUACAO = {
     "RS-04": (RETIRADO, "Retirado em 26/11/2026: sem entrada externa (DEC-54, lista T30)"),
     "RS-05": (HARDWARE, "VT-03"),
     "RS-06": (HARDWARE, "Procedimento"),
-    "RA-01": (RESSALVA, "falhas: do !travar ao reinício 0,945 s, abaixo de 1 s: T_LED alimenta a cada 100 ms, então o reinício vem 0,9 a 1,0 s depois do travamento. Os 1,33 s de antes incluíam o pânico pela UART. Critério ou prazo a decidir"),
+    "RA-01": (VERIFICADO, "falhas: do !travar ao reinício 0,945 s, com a causa no log e em causaReinicio. T_LED alimenta a cada 100 ms, então o reinício vem 0,9 a 1,0 s depois do travamento: critério de 0,9 a 2 s decidido pelo usuário em 03/12/2026, ainda não aplicado no TR-01 (que diz 1 a 2 s)"),
     "RA-02": (VERIFICADO, "ponte_parada: 5 reaberturas em NORMAL e 1 em EVENTO, 1º pacote 41 a 47 ms depois de a ponte subir (limite 1 s)"),
     "RA-03": (LOGICA, "ponte_parada: Δsequencia 27.915 = recebidos 12.181 + ΔpacotesDescartados 15.717 + 17 perdidos na fronteira das reaberturas (1 a 7 por reabertura, aceitas pelo usuário até 5), que o receptor não distingue de perda na rede"),
     "RA-04": (HARDWARE, "VT-02 e VT-09: exatidão só com sinal e calibração"),

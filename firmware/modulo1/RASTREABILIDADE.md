@@ -7,9 +7,9 @@ precisa acontecer para o critério do TR-01 ser cumprido.
 
 | Situação | Significado | Requisitos | Só *Must* |
 |---|---|---:|---:|
-| Verificado | O critério do TR-01 foi cumprido no firmware, no PC ou na placa | 10 | 9 |
+| Verificado | O critério do TR-01 foi cumprido no firmware, no PC ou na placa | 11 | 10 |
 | Lógica ok | A lógica passa, mas o critério pede sinal real, rede ou instrumento | 42 | 41 |
-| Ressalva | Há um problema conhecido no critério, no texto ou na configuração | 3 | 2 |
+| Ressalva | Há um problema conhecido no critério, no texto ou na configuração | 2 | 1 |
 | Inspeção | O método do TR-01 é inspeção, e cabe ao autor fazê-la | 7 | 7 |
 | Só código | O código existe, mas nenhum teste nem ensaio o exercita | 4 | 2 |
 | Hardware | Depende da PCB; não há o que testar no firmware | 11 | 7 |
@@ -92,7 +92,7 @@ Total: 79 requisitos.
 | RS-04 | – | – | Retirado | – | – | Retirado em 26/11/2026: sem entrada externa (DEC-54, lista T30) |
 | RS-05 | M | A; T – VT-03 | Hardware | – | – | VT-03 |
 | RS-06 | S | I | Hardware | – | – | Procedimento |
-| RA-01 | M | T – VT-12 | Ressalva | `causa_de_reinicio` | `falhas`, `rajada` | falhas: do !travar ao reinício 0,945 s, abaixo de 1 s: T_LED alimenta a cada 100 ms, então o reinício vem 0,9 a 1,0 s depois do travamento. Os 1,33 s de antes incluíam o pânico pela UART. Critério ou prazo a decidir |
+| RA-01 | M | T – VT-12 | Verificado | `causa_de_reinicio` | `falhas`, `rajada` | falhas: do !travar ao reinício 0,945 s, com a causa no log e em causaReinicio. T_LED alimenta a cada 100 ms, então o reinício vem 0,9 a 1,0 s depois do travamento: critério de 0,9 a 2 s decidido pelo usuário em 03/12/2026, ainda não aplicado no TR-01 (que diz 1 a 2 s) |
 | RA-02 | M | T – VT-12 | Verificado | – | `ponte_parada` | ponte_parada: 5 reaberturas em NORMAL e 1 em EVENTO, 1º pacote 41 a 47 ms depois de a ponte subir (limite 1 s) |
 | RA-03 | M | T – VT-12 | Lógica ok | `descarte_consome_sequencia` | `ponte_parada`, `registro_weact_usb_20261203` | ponte_parada: Δsequencia 27.915 = recebidos 12.181 + ΔpacotesDescartados 15.717 + 17 perdidos na fronteira das reaberturas (1 a 7 por reabertura, aceitas pelo usuário até 5), que o receptor não distingue de perda na rede |
 | RA-04 | S | T – VT-02, VT-09 | Hardware | `rms_periodico` | – | VT-02 e VT-09: exatidão só com sinal e calibração |

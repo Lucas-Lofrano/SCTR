@@ -248,7 +248,8 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
     tempo dela à tarefa interrompida, e ela já está no U total.
   - Watchdog (`falhas`, `!travar` em T_CFG): reinício 0,945 s depois do comando (antes 1,33 s, com o pânico escrito na
     UART). Como T_LED alimenta a cada 100 ms, o reinício vem 0,9 a 1,0 s depois do travamento: fora do "1 a 2 s" de
-    RA-01. **Pendente de decisão do usuário** (critério ou prazo).
+    RA-01. **Decisão do usuário (03/12/2026): critério de 0,9 a 2 s**, com o prazo do watchdog mantido em 1 s; o
+    firmware não muda. A mudança no TR-01 (RA-01, critério de aceitação; nova DEC) foi apontada e ainda não aplicada.
   - RD-09 e D3 (`latencia`, 20 degraus). Relógio da MU situado pelo RTT dos comandos: t0 - tr ≤ θ ≤ t3 - tr, com 10
     sondas FIM_EVENTO (NACK) antes de cada degrau; incerteza 0,79 a 1,09 ms; RTT 0,82 a 1,80 ms; deriva +47 ppm.
     Do quadro que confirmou o disparo ao receptor: ≤ 2,206 ms (o RD-09 conta da fila, que vem depois, então o número
