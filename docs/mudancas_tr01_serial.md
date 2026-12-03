@@ -432,3 +432,5 @@ ganhou o passo de retirar o cabo do switch por 30 s. A tabela abaixo mostra o te
   a porta. Aplicado em `interface_serial.md` §1 e na subseção "Linhas na USB" do Apêndice (T105). `ponte.py` e
   `ensaios_bancada.py` ficam com a sessão 2C.
 - **MED_EVENTO de 664 B:** atualizados a PR-13 (T87), `interface_serial.md` §6 e a §2.1 desta lista.
+- **Folga de 1,07 (aprovado pelo usuário):** a ligação fica como está; a PA-05, o contrato §6 e o contexto §6.1 passam a
+  pedir a medição dos 664 B na etapa 3.

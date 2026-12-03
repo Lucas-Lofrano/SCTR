@@ -128,7 +128,7 @@ MU (ESP32-C6) ──USB Serial/JTAG (CDC-ACM, /dev/ttyACM0)── notebook: pont
 | Resposta pendente | Descartada após 1 s | §4 |
 
 **Vazão: medida (PR-13).** Fonte: `firmware/spike_usb/RESULTADO.md` (Etapa 0, commit `4f2c6a0`). A folga é de só
-1,10, então **nenhum campo novo no MED_EVENTO** sem refazer a conta: o limite é de 709 B por linha. Não há ACK,
+1,10 nos 643 B testados (1,07 no máximo de 664 B do serializador, ainda não medido), então **nenhum campo novo no MED_EVENTO** sem refazer a conta: o limite é de 709 B por linha. Não há ACK,
 checksum nem retransmissão na USB: a Etapa 0 não mostrou necessidade (0 linhas estragadas). A Etapa 0 **não**
 mediu a latência de uma linha até o PC (D3, RD-09) nem a ISR da USB junto com T_PROC; isso fica para a sessão 3.
 

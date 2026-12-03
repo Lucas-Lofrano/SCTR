@@ -50,7 +50,7 @@ PA-01 & Comportamento do U4 da WeAct (sem marcação). & Encerrado: sem entrada 
 PA-02 & Taxa real do ADC (\fos{} por canal). & VT-03(e); registrar desvio e efeito nas janelas.\\
 PA-03 & Ruído da cadeia e valores do detector ($\Delta I_{\mathrm{abs}}$, $\Delta I_{\mathrm{rel}}$, $I_{\min}$, $H_{\mathrm{abs}}$, $H_{\mathrm{rel}}$, $T_{\mathrm{clear}}$, $\tau_{\mathrm{ref}}$). & Valores provisórios já definidos (DEC-39). Medir o ruído em repouso e com a USB transmitindo em \st{EVENTO}; ajustar os valores com margem sobre o ruído; atualizar a Tabela~\ref{tab:parametros}.\\
 PA-04 & Resposta em frequência do SCT-013-000. & VT-03(c).\\
-PA-05 & Latência da USB e da ponte (\rref{RD-09}); a vazão foi medida na Etapa~0 (PR-13). & VT-05 e VT-08 com o firmware real; se a folga de 1,10 cair (ex.: pacote maior), reabrir a forma da ligação.\\
+PA-05 & Latência da USB e da ponte (\rref{RD-09}); a vazão foi medida na Etapa~0 (PR-13). & VT-05 e VT-08 com o firmware real; medir na etapa~3 os 664 bytes do máximo do serializador (folga calculada de 1,07; PR-13); se a USB não os sustentar a \num{1280} linhas/s, reabrir a forma da ligação.\\
 PA-06 & IPv4 estáticos do notebook-ponte e dos PCs dos outros módulos e máscara (switch sem DHCP; a MU não tem IP). Portas: DEC-40. & Definir na montagem do switch e registrar no arquivo da ponte e no contexto.\\
 PA-07 & WCET de \texttt{T\_TX} escrevendo na USB, da ISR\_USB, de \texttt{T\_CFG} lendo a USB e de \texttt{T\_LED} sem a UART. & VT-08.\\
 PA-08 & Utilização com 2 destinos. & Encerrado: a MU envia uma vez; os destinos ficam na ponte (DEC-52).\\

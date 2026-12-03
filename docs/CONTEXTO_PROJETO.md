@@ -150,7 +150,7 @@ Controle remoto ─► Gerenciador de parâmetros ──────────
 - **Controlador:** placa WeAct Studio ESP32-C6-Mini (SoC ESP32-C6FH4). Esquemático verificado: cristal de 40 MHz, **sem cristal de 32 kHz** (GPIO0 e GPIO1 livres), regulador próprio de 5 V para 3,3 V (U7), LED RGB WS2812 no GPIO8, botões BOOT e RESET. A placa só será considerada aceita após demonstrar que atende a aquisição, o escalonamento e a comunicação definidos neste contexto.
 - **Sensor:** **SCT-013-000** (100 A : 50 mA, relação 2000:1, saída em corrente), com burden na PCB.
 - **Conversão A/D:** ADC interno do ESP32-C6, multiplexado. O desvio temporal entre canais adjacentes é de 1/46.080 s ≈ 22 µs (cerca de 0,5° a 60 Hz), irrelevante para o cálculo RMS. Um ADC externo foi descartado por custo.
-- **Interface de comunicação:** **somente a USB Serial/JTAG** da WeAct (CDC-ACM, full-speed de 12 Mbit/s; TRM v1.2 p.1028), com a ponte no notebook. A vazão exigida (823 kB/s no pior caso) foi medida com folga de 1,10 (teto de 908 kB/s, Etapa 0); a latência até o switch é medida (RD-09).
+- **Interface de comunicação:** **somente a USB Serial/JTAG** da WeAct (CDC-ACM, full-speed de 12 Mbit/s; TRM v1.2 p.1028), com a ponte no notebook. A vazão exigida (823 kB/s no pior caso) foi medida com folga de 1,10 (teto de 908 kB/s, Etapa 0, com 643 B); no máximo do serializador (664 B) a folga calculada é de 1,07, a medir na etapa 3; a latência até o switch é medida (RD-09).
 
 ### 6.2 Bancada de testes
 
