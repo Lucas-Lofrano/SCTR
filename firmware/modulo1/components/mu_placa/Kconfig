@@ -1,11 +1,10 @@
 menu "Modulo 1"
     config MU_BANCADA_SERIAL
-        bool "Entrada de bancada pela serial USB, com injecao de falhas"
+        bool "Comandos de bancada '!' pela USB, com injecao de falhas"
         default y
         help
-            T_CFG tambem aceita mensagens pela serial USB, e comandos iniciados por '!', so por ela, injetam falhas
-            para VT-11 e VT-12. So para ensaios: desligar no firmware final (sdkconfig.final), porque RR-02 admite
-            somente Wi-Fi.
+            T_CFG aceita, alem do JSON, comandos iniciados por '!', que injetam falhas para VT-11 e VT-12. A ponte so os
+            repassa da sua porta local (CS-01). Desligado, um '!' recebe NACK como linha malformada.
 
     config MU_FONTE_ADC_REAL
         bool "Usar o ADC real, em vez do mock cadenciado"

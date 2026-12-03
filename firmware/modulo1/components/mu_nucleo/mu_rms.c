@@ -1,7 +1,10 @@
 #include "mu_rms.h"
 
-/* 25 / 36 em Q16: 0,694444 * 65536 = 45511,1. Erro relativo de 2,4e-6, sem divisão de 64 bits no caminho crítico. */
-#define K_Q16 45511u
+/*
+ * 5 / 6 em Q16: 0,833333 * 65536 = 54613,33 -> 54613. Erro relativo de 54613 / 54613,33 - 1 = -6,1e-6, sem divisão de 64
+ * bits no caminho crítico. Em mu_rms_ma, raiz * K_Q16 é feito em 32 bits: 65535 * 54613 = 3.579.062.955 < 2^32.
+ */
+#define K_Q16 54613u
 
 uint32_t mu_isqrt_u32(uint32_t x)
 {

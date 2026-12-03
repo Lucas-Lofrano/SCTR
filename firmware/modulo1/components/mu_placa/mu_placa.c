@@ -8,7 +8,6 @@
 #include "mu_fonte_adc.h"
 #include "mu_nvs.h"
 #include "mu_placa_interno.h"
-#include "mu_rede.h"
 #include "mu_saidas.h"
 #include "mu_tarefas.h"
 
@@ -53,12 +52,11 @@ void mu_placa_iniciar(void)
     mu_porta_relogio_t relogio = {.agora_us = relogio_agora_us};
     mu_porta_degrau_t degrau = {.comandar = degrau_comandar};
 
+    mu_tarefas_iniciar_usb(); /* antes do primeiro log: daqui em diante, o log vai pela fila de T_TX */
     mu_nvs_iniciar();
-    mu_rede_iniciar();
 
     mu_porta_armazenamento_t armazenamento = mu_nvs_porta();
-    mu_destino_t destino_inicial = mu_rede_destino_inicial();
-    mu_config_origem_t origem = mu_config_carregar(&armazenamento, &inicial, &destino_inicial);
+    mu_config_origem_t origem = mu_config_carregar(&armazenamento, &inicial);
     mu_causa_reinicio_t causa = causa_de_reinicio();
     ESP_LOGI(TAG, "configuracao %s, versao %" PRIu32 ", habilitado %d; reinicio: causa %d",
              origem == MU_CONFIG_CARREGADA ? "carregada" : origem == MU_CONFIG_PADRAO ? "inicial" : "INVALIDA",
@@ -76,15 +74,10 @@ void mu_placa_iniciar(void)
                     origem != MU_CONFIG_INVALIDA);
     mu_proc_usar_configuracoes(&mu_sistema.proc, &mu_sistema.configuracoes);
 
-    mu_tarefas_criar_fila();
     mu_porta_fila_t fila = mu_tarefas_porta_da_fila();
     mu_telemetria_iniciar(&mu_sistema.telemetria, &fila, &relogio, causa);
     mu_servico_iniciar(&mu_sistema.servico, &mu_sistema.proc, &mu_sistema.configuracoes, &relogio, &armazenamento,
                        &degrau, origem == MU_CONFIG_CARREGADA);
-
-#if CONFIG_MU_BANCADA_SERIAL
-    mu_tarefas_pedir_pacote(); /* o primeiro pacote confere a causa do reinício (RA-01) */
-#endif
 
     mu_saidas_ligar_botao();
     mu_tarefas_iniciar();

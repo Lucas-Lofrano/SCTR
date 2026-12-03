@@ -32,10 +32,10 @@ static void preparar_tabela(void)
     s_tabela_pronta = true;
 }
 
-/* Amplitude em códigos do ADC: i_rms * sqrt(2) * (180 / 2000) / 3,3 * 4095. */
+/* Amplitude em códigos do ADC: i_rms * sqrt(2) * (150 / 2000) / 3,3 * 4095. */
 static int32_t corrente_para_amplitude(double i_rms_a)
 {
-    long amplitude = lround(i_rms_a * sqrt(2.0) * (180.0 / 2000.0) / 3.3 * MU_ADC_CODIGO_MAX);
+    long amplitude = lround(i_rms_a * sqrt(2.0) * (150.0 / 2000.0) / 3.3 * MU_ADC_CODIGO_MAX);
     return amplitude > AMPLITUDE_MAX ? AMPLITUDE_MAX : (int32_t)amplitude;
 }
 
@@ -142,7 +142,7 @@ static mu_status_t fila_enfileirar(void *ctx, const void *dados, size_t tamanho)
 
     if (fila->falhar) {
         fila->rejeitados++;
-        return MU_ERRO_REDE;
+        return MU_ERRO_DESCARTADO;
     }
     fila->enfileirados++;
     fila->ultimo_tamanho = tamanho;

@@ -1,11 +1,23 @@
-/* Tarefas de medição, envio e log (Tabela de tarefas do TR-01). T_CFG fica em mu_controle.h. */
+/* Tarefas de medição, escrita na USB e log (Tabela de tarefas do TR-01). T_CFG fica em mu_controle.h. */
 #pragma once
+
+#include <stddef.h>
 
 #include "mu_portas.h"
 
-/* A fila precisa existir antes de mu_telemetria_iniciar, que recebe a porta. */
-void mu_tarefas_criar_fila(void);
+/*
+ * Cria a fila de T_TX, instala o driver da USB e desvia o ESP_LOG para a fila. Chamar antes de qualquer log da
+ * aplicação: depois disso, só T_TX escreve na USB (docs/interface_serial.md §2), e a fila existe antes de
+ * mu_telemetria_iniciar, que recebe a porta.
+ */
+void mu_tarefas_iniciar_usb(void);
 mu_porta_fila_t mu_tarefas_porta_da_fila(void);
+
+/*
+ * Resposta de T_CFG, já com o \n e de até MU_SERVICO_RESPOSTA_MAX bytes, para T_TX escrever. Não bloqueia: com a fila
+ * cheia, a linha é contada como perdida, e o cliente reenvia (RP-05).
+ */
+void mu_tarefas_escrever_texto(const char *texto, size_t tamanho);
 
 void mu_tarefas_iniciar(void);
 
@@ -15,7 +27,6 @@ void mu_tarefas_iniciar(void);
  */
 void mu_tarefas_esperar_log(void);
 
-/* Pedidos de bancada, atendidos por T_LED e T_TX. */
+/* Pedidos de bancada, atendidos por T_LED. */
 void mu_tarefas_pedir_estatisticas(void);
 void mu_tarefas_pedir_lista_de_tarefas(void);
-void mu_tarefas_pedir_pacote(void);

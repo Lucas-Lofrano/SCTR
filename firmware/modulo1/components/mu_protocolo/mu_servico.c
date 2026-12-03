@@ -48,44 +48,6 @@ static leitura_t converter(const cJSON *item, double escala, bool inteiro, uint3
     return LEITURA_OK;
 }
 
-static bool ler_destino(const char *texto, mu_destino_t *destino)
-{
-    unsigned a, b, c, d, porta;
-    char sobra;
-
-    if (sscanf(texto, "%u.%u.%u.%u:%u%c", &a, &b, &c, &d, &porta, &sobra) != 5) {
-        return false;
-    }
-    if (a > 255 || b > 255 || c > 255 || d > 255 || porta == 0 || porta > 65535) {
-        return false;
-    }
-    destino->ipv4 = (a << 24) | (b << 16) | (c << 8) | d;
-    destino->porta = (uint16_t)porta;
-    return true;
-}
-
-static leitura_t aplicar_destinos(const cJSON *lista, mu_config_t *cfg)
-{
-    if (!cJSON_IsArray(lista)) {
-        return LEITURA_FORMATO;
-    }
-    int quantidade = cJSON_GetArraySize(lista);
-    if (quantidade < 1 || quantidade > MU_CONFIG_DESTINOS_MAX) {
-        return LEITURA_FORA_FAIXA; /* RI-07 */
-    }
-    for (int i = 0; i < quantidade; i++) {
-        const cJSON *item = cJSON_GetArrayItem(lista, i);
-        if (!cJSON_IsString(item)) {
-            return LEITURA_FORMATO;
-        }
-        if (!ler_destino(item->valuestring, &cfg->destinos[i])) {
-            return LEITURA_FORA_FAIXA;
-        }
-    }
-    cfg->num_destinos = (uint32_t)quantidade;
-    return LEITURA_OK;
-}
-
 static leitura_t aplicar_calibracao(const cJSON *calibracao, mu_config_t *cfg, char *parametro, size_t capacidade)
 {
     static const char *const FASES[MU_NUM_FASES] = {"A", "B", "C"};
@@ -158,20 +120,12 @@ static leitura_t aplicar_parametros(const cJSON *parametros, mu_config_t *cfg, c
         strcpy(cfg->id_mu, id->valuestring);
     }
 
-    const cJSON *destinos = cJSON_GetObjectItemCaseSensitive(parametros, "destinos");
-    if (destinos != NULL) {
-        leitura_t r = aplicar_destinos(destinos, cfg);
-        if (r != LEITURA_OK) {
-            strncpy(parametro, "destinos", capacidade);
-            return r;
-        }
-    }
-
+    /* "destinos" saiu da MU (DEC-52): como qualquer campo desconhecido, é ignorado. */
     const cJSON *calibracao = cJSON_GetObjectItemCaseSensitive(parametros, "calibracao");
     return calibracao == NULL ? LEITURA_OK : aplicar_calibracao(calibracao, cfg, parametro, capacidade);
 }
 
-/* idRequisicao e versaoConfig são inteiros de 32 bits. Vêm da rede como double: converter sem conferir é indefinido. */
+/* idRequisicao e versaoConfig são inteiros de 32 bits. Vêm de fora como double: converter sem conferir é indefinido. */
 static bool inteiro_32_bits(const cJSON *item)
 {
     return item != NULL && cJSON_IsNumber(item) && item->valuedouble >= 0.0 && item->valuedouble <= 4294967295.0 &&

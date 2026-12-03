@@ -18,7 +18,7 @@ void mu_telemetria_iniciar(mu_telemetria_t *telemetria, const mu_porta_fila_t *f
 /* RA-03: o pacote descartado já consumiu o número de sequência. */
 static mu_status_t enfileirar(mu_telemetria_t *telemetria, const char *buffer, size_t tamanho)
 {
-    mu_status_t status = tamanho == 0 ? MU_ERRO_REDE
+    mu_status_t status = tamanho == 0 ? MU_ERRO_DESCARTADO
                                       : telemetria->fila.enfileirar(telemetria->fila.ctx, buffer, tamanho);
 
     if (status != MU_OK) {

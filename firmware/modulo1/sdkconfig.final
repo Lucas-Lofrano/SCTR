@@ -1,5 +1,0 @@
-# Firmware final (CS-02, RR-02): ADC real, sem a entrada de bancada e sem a cópia do log na USB. Exige wifi_local.h.
-#   idf.py -B build_final -DSDKCONFIG=build_final/sdkconfig "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.final" build
-CONFIG_MU_FONTE_ADC_REAL=y
-# CONFIG_MU_BANCADA_SERIAL is not set
-CONFIG_ESP_CONSOLE_SECONDARY_NONE=y

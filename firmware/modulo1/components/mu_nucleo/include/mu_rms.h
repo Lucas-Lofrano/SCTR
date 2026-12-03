@@ -1,8 +1,8 @@
 /*
  * Conversão para corrente e RMS em ponto fixo (RP-08, eq. c4 e c5 do TR-01; DEC-35). Correntes em mA.
  *
- * d é a amostra sem offset, em mV com 4 bits de fração. Eq. (c4), com K = 2000 / 180 ohm = 11,11 mA/mV:
- *   i_mA = G * K * d / 16 = G * d * 25 / 36
+ * d é a amostra sem offset, em mV com 4 bits de fração. Eq. (c4), com o burden de 150 ohm da placa produzida (DEC-54):
+ *   K = 2000 / 150 ohm = 13,33 mA/mV      i_mA = G * K * d / 16 = G * d * 2000 / (150 * 16) = G * d * 5 / 6
  * Pela mesma razão, no RMS o ganho e K multiplicam a raiz em vez de cada amostra da soma. É a mesma conta com G
  * constante na janela, e a troca de G vale de uma vez (RP-03) sem recalcular a soma.
  */

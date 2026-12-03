@@ -2,7 +2,8 @@
  * Implementações de teste das portas de mu_portas.h. Compilam no alvo linux e no esp32c6.
  *
  * O ADC mock gera os códigos a partir da corrente no primário, com a cadeia nominal do TR-01 (RI-01):
- *   v = 1,65 V + i * 180 ohm / 2000      código = v / 3,3 V * 4095      limitado a 0..4095
+ *   v = 1,65 V + i * 150 ohm / 2000      código = v / 3,3 V * 4095      limitado a 0..4095
+ * Com 10 A RMS, 10 * sqrt(2) * 150 / 2000 = 1,061 V de pico: os 2,12 V pico a pico do barramento de teste (RI-03).
  * É um ADC ideal: sem ruído, sem a curva real de calibração e sem o RC de entrada. Portanto não substitui VT-03
  * nem PA-02 e PA-03.
  *

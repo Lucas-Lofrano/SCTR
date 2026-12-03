@@ -156,13 +156,13 @@ static void test_isqrt(void)
     }
 }
 
-/* Eq. (c4): K = 2000 / 180 = 11,11 A/V, logo 1000 mV -> 11.111 mA. */
+/* Eq. (c4): K = 2000 / 150 = 13,33 A/V, logo 1000 mV -> 13.333 mA. */
 static void test_corrente_eq_c4(void)
 {
-    TEST_ASSERT_INT32_WITHIN(1, 11111, mu_corrente_ma(1000 * 16, MU_GANHO_UNITARIO_Q14));
-    TEST_ASSERT_INT32_WITHIN(1, -11111, mu_corrente_ma(-1000 * 16, MU_GANHO_UNITARIO_Q14));
-    /* G = 1,1 em Q14: 1,1 * 16384 = 18022; 11.111 * 1,1 = 12.222 mA. */
-    TEST_ASSERT_INT32_WITHIN(1, 12222, mu_corrente_ma(1000 * 16, 18022));
+    TEST_ASSERT_INT32_WITHIN(1, 13333, mu_corrente_ma(1000 * 16, MU_GANHO_UNITARIO_Q14));
+    TEST_ASSERT_INT32_WITHIN(1, -13333, mu_corrente_ma(-1000 * 16, MU_GANHO_UNITARIO_Q14));
+    /* G = 1,1 em Q14: 1,1 * 16384 = 18022 (1,09998); 13.333,3 * 18022 / 16384 = 14.666,3 mA. */
+    TEST_ASSERT_INT32_WITHIN(1, 14666, mu_corrente_ma(1000 * 16, 18022));
 }
 
 /* RP-08(b): os dois casos numéricos do TR-01. */
@@ -434,7 +434,10 @@ static void test_degrau_no_rms_rapido(void)
     TEST_ASSERT_UINT32_WITHIN(10, 1000, s_proc.i_rap_ma[MU_FASE_B]);
 }
 
-/* Acima do fundo de escala o RMS fica errado (RA-06), mas a aritmética não pode estourar: pico de 1650 mV = 18,3 A. */
+/*
+ * Acima do fundo de escala o RMS fica errado (RA-06), mas a aritmética não pode estourar: pico de 1650 mV * 2000 / 150 =
+ * 22,0 A, e o RMS da onda grampeada fica abaixo do pico.
+ */
 static void test_saturacao_nao_estoura(void)
 {
     static const mu_calibracao_fase_t cal_maxima[MU_NUM_FASES] = {
@@ -447,15 +450,15 @@ static void test_saturacao_nao_estoura(void)
     avancar(QUADROS_ATE_COMPLETAR + 128);
     uint32_t rms = mu_proc_rms_ma(&s_proc, MU_FASE_A, 128);
     TEST_ASSERT_GREATER_THAN_UINT32(10000, rms);
-    TEST_ASSERT_LESS_THAN_UINT32(20000, rms);
+    TEST_ASSERT_LESS_THAN_UINT32(22000, rms);
 
     /* Ganho máximo: 2 * rms, ainda sem estouro. */
     s_proc.cal = cal_maxima;
     TEST_ASSERT_UINT32_WITHIN(5, 2 * rms, mu_proc_rms_ma(&s_proc, MU_FASE_A, 128));
 
-    /* Maior soma possível de mu_rms_ma: 128 amostras de módulo 65535. */
+    /* Maior soma possível de mu_rms_ma: 128 amostras de módulo 65535; 65535 * 5 / 6 * 2 = 109.225 mA. */
     uint64_t soma = 128ull * 65535ull * 65535ull;
-    TEST_ASSERT_UINT32_WITHIN(2, 91020, mu_rms_ma(soma, 7, 2 * MU_GANHO_UNITARIO_Q14));
+    TEST_ASSERT_UINT32_WITHIN(2, 109225, mu_rms_ma(soma, 7, 2 * MU_GANHO_UNITARIO_Q14));
 }
 
 void rodar_testes_cadeia(void)

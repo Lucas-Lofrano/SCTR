@@ -1,0 +1,135 @@
+# Verificação na WeAct do firmware com a USB (sessão 2B, item 3), 03/12/2026
+# Firmware: ae0a50a (mock, CONFIG_MU_BANCADA_SERIAL), gravado em /dev/ttyACM0 (hash verificado).
+# Leitor: script de bancada fora do repositório; classifica como docs/interface_serial.md §3 e descarta a 1ª linha.
+# A porta foi aberta com o padrão do kernel e RTS e DTR baixados depois, nessa ordem (ver a seção 1).
+
+## 1. Abrir com DTR e RTS em falso antes do open (como ensaios_bancada.abrir) x outras formas; 2,5 s cada
+padrao: 21121 bytes, marcas de boot: 0, app_main: 0
+rts_depois_dtr: 22961 bytes, marcas de boot: 0, app_main: 0
+falso_antes: 16080 bytes, marcas de boot: 1, app_main: 1
+padrao: 22304 bytes, marcas de boot: 0, app_main: 0
+
+## 2. Boot com leitor (!reiniciar), linhas de log (trecho)
+55:   I (380) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+56:   ESP-ROM:esp32c6-20220919
+58:   rst:0xc (SW_CPU),boot:0xc (SPI_FAST_FLASH_BOOT)
+91:   I (145) app_init: App version:      fb3fb73-dirty
+93:   I (146) app_init: ELF file SHA256:  5f2065c6a...
+108:   I (154) mu: configuracao inicial, versao 0, habilitado 1; reinicio: causa 2
+109:   I (234) mu: T01 x1: estado INICIALIZACAO, causa -, ultimo quadro ha 0 us
+111:   I (434) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+
+## 3. CFG com destinos, DEGRAU, !estat, !tarefas, !xyz (9 s)
+telemetria: 2244 linhas em 9 s, tipos {'MED_PERIODICA': 172, 'MED_EVENTO': 2072}, invalidas 0
+sequencia 159..3082, pacotesDescartados 34..714
+saltos de sequencia (seq_a, seq_b, descart_a, descart_b): [(182, 863, 34, 714)]
+respostas (3):
+   {"versao":1,"tipo":"CFG_RESPOSTA","idMU":"MU-01","idRequisicao":1001,"resultado":"ACK","causa":null,"versaoConfigAplicada":1,"persistida":false,"estado":"NORMAL","timestampMonotonicUs":44298459}
+   {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":7,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":44801657}
+   {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":8,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":46318434}
+log (25 linhas):
+   I (10080) mu: ADC: 12670 quadros em 9986546 us, desvio -8823 ppm; invalidos 0; ISR max 0 us
+   I (44480) mu: CFG 1001 ACK v1 apl
+   I (44980) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+   I (44980) mu: CMD 7 ACK v1
+   I (45480) mu: MED_EVENTO: n=744 min=738 max=828 us; MED_PERIODICA: n=97 min=49950 max=50001 us; falhas de fila=0, descartados=714
+   I (45480) mu: T_PROC C/R max (com o mock): NORMAL 60/65 us, EVENTO 136/162 us, DESABILITADO 0/0 us; T_CFG 933 us; NVS 0 us
+   I (45480) mu: ADC: 6912 quadros em 5400163 us, desvio -31 ppm; invalidos 0; ISR max 0 us
+   I (45480) mu: ultima resposta ao 1o periodico: 188107 us
+   I (45480) mu: C max (despertar ao fim): T_PER 92 us, T_TX 58 us, T_LED 593 us
+   I (45480) mu: CPU em uso: 7.8%; USB: escritos 924, recusados 714, linhas de texto perdidas 23; estado EVENTO; heap livre 383488, minimo 378644
+   I (45981) mu: T_LED: prioridade 5, 0.0% desde o inicio, pilha livre 3016
+   I (45981) mu: IDLE: prioridade 0, 93.2% desde o inicio, pilha livre 1260
+   I (45981) mu: T_CFG: prioridade 17, 0.2% desde o inicio, pilha livre 7204
+   I (45981) mu: T_PROC: prioridade 24, 6.0% desde o inicio, pilha livre 2328
+   I (45981) mu: T_TX: prioridade 19, 0.1% desde o inicio, pilha livre 2176
+   I (45981) mu: T_PER: prioridade 20, 0.0% desde o inicio, pilha livre 2524
+   I (46480) mu: CMD 8 ACK v1
+   I (46580) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+   W (46914) mu_bancada: comando desconhecido: !xyz
+   I (47480) mu: MED_EVENTO: n=1327 min=661 max=948 us; MED_PERIODICA: n=18 min=49997 max=50003 us; falhas de fila=0, descartados=714
+   I (47480) mu: T_PROC C/R max (com o mock): NORMAL 103/109 us, EVENTO 149/286 us, DESABILITADO 0/0 us; T_CFG 933 us; NVS 0 us
+   I (47480) mu: ADC: 2560 quadros em 1999945 us, desvio 27 ppm; invalidos 0; ISR max 0 us
+   I (47480) mu: ultima resposta ao 1o periodico: 118651 us
+   I (47480) mu: C max (despertar ao fim): T_PER 43 us, T_TX 50 us, T_LED 966 us
+   I (47480) mu: CPU em uso: 13.6%; USB: escritos 2270, recusados 714, linhas de texto perdidas 23; estado NORMAL; heap livre 383488, minimo 378644
+
+## 4. EVENTO com leitor (DEGRAU; janela de 4,5 s entre os dois !estat)
+telemetria: 7354 linhas em 9 s, tipos {'MED_PERIODICA': 91, 'MED_EVENTO': 7263}, invalidas 0
+sequencia 3086..11206, pacotesDescartados 714..1481
+saltos de sequencia (seq_a, seq_b, descart_a, descart_b): [(3109, 3877, 714, 1481)]
+respostas (2):
+   {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":11,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":93024174}
+   {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":12,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":98593769}
+log (20 linhas):
+   --- enviado em 1.01 s: {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":11,"c
+   I (93180) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+   I (93180) mu: CMD 11 ACK v1
+   --- enviado em 1.51 s: !estat
+   I (93680) mu: MED_EVENTO: n=715 min=753 max=810 us; MED_PERIODICA: n=113 min=49949 max=50006 us; falhas de fila=0, descartados=1481
+   I (93680) mu: T_PROC C/R max (com o mock): NORMAL 54/67 us, EVENTO 133/139 us, DESABILITADO 0/0 us; T_CFG 933 us; NVS 0 us
+   I (93680) mu: ADC: 7935 quadros em 6200054 us, desvio -135 ppm; invalidos 0; ISR max 0 us
+   I (93680) mu: ultima resposta ao 1o periodico: 118651 us
+   I (93680) mu: C max (despertar ao fim): T_PER 97 us, T_TX 59 us, T_LED 582 us
+   I (93680) mu: CPU em uso: 7.6%; USB: escritos 3132, recusados 1481, linhas de texto perdidas 47; estado EVENTO; heap livre 383488, minimo 378644
+   --- enviado em 6.07 s: !estat
+   I (98180) mu: MED_EVENTO: n=5759 min=732 max=816 us; MED_PERIODICA: n=0 min=0 max=0 us; falhas de fila=0, descartados=1481
+   I (98180) mu: T_PROC C/R max (com o mock): NORMAL 0/0 us, EVENTO 154/165 us, DESABILITADO 0/0 us; T_CFG 933 us; NVS 0 us
+   I (98180) mu: ADC: 5760 quadros em 4500142 us, desvio -32 ppm; invalidos 0; ISR max 0 us
+   I (98180) mu: ultima resposta ao 1o periodico: 118651 us
+   I (98180) mu: C max (despertar ao fim): T_PER 23 us, T_TX 53 us, T_LED 926 us
+   I (98180) mu: CPU em uso: 20.2%; USB: escritos 8892, recusados 1481, linhas de texto perdidas 47; estado EVENTO; heap livre 383488, minimo 378644
+   --- enviado em 6.58 s: {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":12,"c
+   I (98780) mu: CMD 12 ACK v1
+   I (98880) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+
+## 5. Sem leitor por 12 s em EVENTO (porta fechada às 11:04:18,4 e reaberta às 11:04:30,4)
+### antes de fechar
+telemetria: 1334 linhas em 2 s, tipos {'MED_PERIODICA': 44, 'MED_EVENTO': 1290}, invalidas 0
+sequencia 11210..12734, pacotesDescartados 1481..1672
+saltos de sequencia (seq_a, seq_b, descart_a, descart_b): [(11232, 11424, 1481, 1672)]
+respostas (1):
+   {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":21,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":112940712}
+log (5 linhas):
+   I (108180) mu: MED_EVENTO: n=788 min=736 max=813 us; MED_PERIODICA: n=186 min=50000 max=50005 us; falhas de fila=0, descartados=1595
+   I (108180) mu: ultima resposta ao 1o periodico: 143297 us
+   --- enviado em 1.01 s: {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":21,"c
+   I (113080) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+   I (113080) mu: CMD 21 ACK v1
+### depois de reabrir
+telemetria: 2170 linhas em 5 s, tipos {'MED_EVENTO': 2102, 'MED_PERIODICA': 68}, invalidas 0
+sequencia 12739..30287, pacotesDescartados 1672..17051
+saltos de sequencia (seq_a, seq_b, descart_a, descart_b): [(12751, 28131, 1672, 17051)]
+respostas (1):
+   {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":22,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":127504873}
+log (22 linhas):
+   I (118180) mu: MED_EVENTO: n=6581 min=757 max=801 us; MED_PERIODICA: n=98 min=49948 max=50030 us; falhas de fila=0, descartados=6947
+   I (118180) mu: T_PROC C/R max (com o mock): NORMAL 62/67 us, EVENTO 129/135 us, DESABILITADO 0/0 us; T_CFG 933 us; NVS 0 us
+   I (118180) mu: ADC: 12798 quadros em 9999947 us, desvio -151 ppm; invalidos 0; ISR max 0 us
+   I (118180) mu: ultima resposta ao 1o periodico: 143297 us
+   I (118180) mu: C max (despertar ao fim): T_PER 131 us, T_TX 59 us, T_LED 619 us
+   --- enviado em 1.01 s: !estat
+   I (127180) mu: MED_EVENTO: n=11519 min=746 max=819 us; MED_PERIODICA: n=0 min=0 max=0 us; falhas de fila=0, descartados=17051
+   I (127180) mu: T_PROC C/R max (com o mock): NORMAL 0/0 us, EVENTO 159/164 us, DESABILITADO 0/0 us; T_CFG 933 us; NVS 0 us
+   I (127180) mu: ADC: 11520 quadros em 9000229 us, desvio -26 ppm; invalidos 0; ISR max 0 us
+   I (127180) mu: ultima resposta ao 1o periodico: 143297 us
+   I (127180) mu: C max (despertar ao fim): T_PER 7 us, T_TX 37 us, T_LED 709 us
+   I (127180) mu: CPU em uso: 17.7%; USB: escritos 12496, recusados 17051, linhas de texto perdidas 52; estado EVENTO; heap livre 383488, minimo 378644
+   --- enviado em 1.52 s: {"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":22,"c
+   I (127680) mu: CMD 22 ACK v1
+   I (127780) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+   --- enviado em 3.03 s: !estat
+   I (129180) mu: MED_EVENTO: n=674 min=756 max=808 us; MED_PERIODICA: n=28 min=49948 max=50004 us; falhas de fila=0, descartados=17051
+   I (129180) mu: T_PROC C/R max (com o mock): NORMAL 103/109 us, EVENTO 148/154 us, DESABILITADO 0/0 us; T_CFG 933 us; NVS 0 us
+   I (129180) mu: ADC: 2559 quadros em 1999810 us, desvio -296 ppm; invalidos 0; ISR max 0 us
+   I (129180) mu: ultima resposta ao 1o periodico: 132247 us
+   I (129180) mu: C max (despertar ao fim): T_PER 128 us, T_TX 96 us, T_LED 920 us
+   I (129180) mu: CPU em uso: 10.0%; USB: escritos 13198, recusados 17051, linhas de texto perdidas 52; estado NORMAL; heap livre 383488, minimo 378644
+
+## 6. Boot sem leitor (!reiniciar e porta fechada; reaberta 6 s depois)
+telemetria: 86 linhas em 3 s, tipos {'MED_PERIODICA': 86}, invalidas 0
+sequencia 1..177, pacotesDescartados 0..91
+saltos de sequencia (seq_a, seq_b, descart_a, descart_b): [(25, 117, 0, 91)]
+respostas (0):
+log (1 linhas):
+   I (434) mu: T04 x1: estado NORMAL, causa -, ultimo quadro ha 0 us

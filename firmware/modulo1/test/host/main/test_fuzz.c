@@ -1,7 +1,7 @@
 /*
  * Fuzz determinístico: a mesma semente repete a mesma sequência, então uma falha é reproduzível. Roda com
- * test/rodar_qualidade.sh para pegar comportamento indefinido. Entrada da rede é não confiável (RI-08), e a cadeia
- * precisa aguentar qualquer código do ADC.
+ * test/rodar_qualidade.sh para pegar comportamento indefinido. A linha que chega pela USB vem de qualquer cliente da ponte
+ * e não é confiável (RI-08), e a cadeia precisa aguentar qualquer código do ADC.
  */
 #include <stdio.h>
 #include <string.h>
@@ -38,7 +38,6 @@ static uint32_t sortear_ate(uint32_t limite)
     return sortear() % limite;
 }
 
-static const mu_destino_t MODULO2 = {.ipv4 = (192u << 24) | (168u << 16) | 1u, .porta = 5001};
 
 static mu_mock_relogio_t s_relogio;
 static mu_mock_adc_t s_adc;
@@ -58,7 +57,7 @@ static void iniciar_servico(void)
     mu_config_t cfg;
 
     memset(&s_armazenamento, 0, sizeof(s_armazenamento));
-    mu_config_padrao(&cfg, &MODULO2);
+    mu_config_padrao(&cfg);
     s_relogio.t_us = 0;
     mu_mock_adc_iniciar(&s_adc, &s_relogio, SINAIS);
     mu_config_gerente_iniciar(&s_configuracoes, &cfg);
@@ -291,7 +290,7 @@ static void test_fuzz_cadeia(void)
     mu_quadro_t quadro;
 
     semear(0x2468);
-    mu_config_padrao(&cfg, &MODULO2);
+    mu_config_padrao(&cfg);
     for (s_modo_adc = 0; s_modo_adc < 4; s_modo_adc++) {
         memset(&fila_mock, 0, sizeof(fila_mock));
         mu_detector_config_padrao(&det);
@@ -306,10 +305,10 @@ static void test_fuzz_cadeia(void)
                 mu_status_t s = mu_telemetria_periodica(&telemetria, &proc, &cfg);
                 TEST_ASSERT_TRUE(s == MU_OK || s == MU_ERRO_PARADO);
             }
-            /* 65535 * 25/36 * 2 = 91.021 mA é o maior RMS que a cadeia produz. */
+            /* 65535 * 54613 / 2^16 * 2 = 109.224 mA é o maior RMS que a cadeia produz. */
             for (int f = 0; f < MU_NUM_FASES; f++) {
-                TEST_ASSERT_LESS_OR_EQUAL_UINT32(91022, proc.i_rap_ma[f]);
-                TEST_ASSERT_LESS_OR_EQUAL_UINT32(91022, mu_proc_rms_ma(&proc, f, 128));
+                TEST_ASSERT_LESS_OR_EQUAL_UINT32(109225, proc.i_rap_ma[f]);
+                TEST_ASSERT_LESS_OR_EQUAL_UINT32(109225, mu_proc_rms_ma(&proc, f, 128));
             }
         }
         TEST_ASSERT_LESS_OR_EQUAL_size_t(MU_PACOTE_MAX, fila_mock.maior_tamanho);
@@ -338,7 +337,7 @@ static void test_fuzz_maquina(void)
             cfg.alpha_q32 = mu_detector_alpha_q32(10 + sortear_ate(59991));
         }
         for (int f = 0; f < MU_NUM_FASES; f++) {
-            i[f] = sortear_ate(q % 7 == 0 ? 91022 : 2000);
+            i[f] = sortear_ate(q % 7 == 0 ? 109225 : 2000);
         }
         t += 781;
         mu_saida_quadro_t saida = mu_maquina_quadro(&m, t, i, true);

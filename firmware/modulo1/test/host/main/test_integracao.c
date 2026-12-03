@@ -2,9 +2,9 @@
  * Integração no PC: ADC mock -> porta -> esqueleto de T_PROC, em tempo virtual.
  *
  * Valores esperados, calculados à mão a partir de RI-01 (e não pelo mock):
- *   amplitude por ampere RMS = sqrt(2) * (180 / 2000) V / 3,3 V * 4095 = 157,94 códigos/A
+ *   amplitude por ampere RMS = sqrt(2) * (150 / 2000) V / 3,3 V * 4095 = 131,62 códigos/A
  *   centro = 1,65 V / 3,3 V * 4095 = 2047,5
- *   10 A RMS: 2047,5 +- 1579,4 -> 468,1 a 3626,9
+ *   10 A RMS: 2047,5 +- 1316,2 -> 731,3 a 3363,7 (2,12 V pico a pico no barramento de teste, RI-03)
  *
  * O tempo é virtual: estes testes verificam a lógica e o formato, não a taxa real do ADC (PA-02, VT-03).
  */
@@ -19,7 +19,7 @@
 #include "testes.h"
 #include "unity.h"
 
-#define CODIGOS_POR_AMPERE 157.94
+#define CODIGOS_POR_AMPERE 131.62
 #define CENTRO 2047.5
 
 typedef struct {
@@ -116,15 +116,15 @@ static void test_fases_identificadas(void)
     TEST_ASSERT_DOUBLE_WITHIN(3.0, 2.0 * 3.0 * CODIGOS_POR_AMPERE, e.maximo[MU_FASE_C] - e.minimo[MU_FASE_C]);
 }
 
-/* RI-01(b): a 10 A RMS nenhuma amostra satura, e a excursão é 468,1 a 3626,9. */
+/* RI-01(b): a 10 A RMS nenhuma amostra satura, e a excursão é 731,3 a 3363,7. */
 static void test_fundo_de_escala_nao_satura(void)
 {
     iniciar(10.0f, 10.0f, 10.0f);
     extremos_t e = rodar(128);
 
     for (int f = 0; f < MU_NUM_FASES; f++) {
-        TEST_ASSERT_INT_WITHIN(2, 468, e.minimo[f]);
-        TEST_ASSERT_INT_WITHIN(2, 3627, e.maximo[f]);
+        TEST_ASSERT_INT_WITHIN(2, 731, e.minimo[f]);
+        TEST_ASSERT_INT_WITHIN(2, 3364, e.maximo[f]);
     }
 }
 
@@ -142,7 +142,7 @@ static void test_acima_do_fundo_de_escala_satura(void)
 
 /*
  * RD-08: cada fase é amostrada na sua vez na sequência A, B, C. Compara com um modelo independente em que a
- * conversão n ocorre em n / 46080 s. Tolerância de 3 códigos: passo da tabela 2*pi/4096 * 1579,4 = 2,4 + 0,5 de
+ * conversão n ocorre em n / 46080 s. Tolerância de 3 códigos: passo da tabela 2*pi/4096 * 1316,2 = 2,0 + 0,5 de
  * arredondamento.
  */
 static void test_desvio_entre_fases(void)
