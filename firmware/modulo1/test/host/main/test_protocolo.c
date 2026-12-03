@@ -527,15 +527,17 @@ static void test_tamanho_maximo_dos_pacotes(void)
     char buffer[MU_PACOTE_MAX + 1];
 
     for (int f = 0; f < MU_NUM_FASES; f++) {
-        /* Maior corrente representável na cadeia: 65535 * 25/36 * 2 = 91.021 mA. */
-        e.rms_rapido_ma[f] = e.rms_janela_ma[f] = e.iref_ma[f] = e.limiar_ma[f] = p.rms_ma[f] = p.iref_ma[f] = 91021;
+        /* Maior corrente representável na cadeia: 65535 * 54613 / 2^16 * 2 = 109.224 mA. */
+        e.rms_rapido_ma[f] = e.rms_janela_ma[f] = e.iref_ma[f] = e.limiar_ma[f] = p.rms_ma[f] = p.iref_ma[f] = 109224;
         for (int a = 0; a < MU_FIR_SAIDAS_POR_QUADRO; a++) {
-            e.amostras_ma[f][a] = -91021;
+            e.amostras_ma[f][a] = -109224;
         }
     }
     size_t tamanho_e = mu_pacote_evento(&e, buffer, MU_PACOTE_MAX);
     TEST_ASSERT_GREATER_THAN_size_t(0, tamanho_e);
     buffer[tamanho_e] = '\0';
+    /* docs/interface_serial.md §6: a 1280 linhas/s, a USB sustenta até 908.000 / 1280 = 709 B por linha, com o \n. */
+    TEST_ASSERT_LESS_OR_EQUAL_size_t(709 - 1, tamanho_e);
     cJSON *json = cJSON_Parse(buffer);
     TEST_ASSERT_NOT_NULL(json);
     cJSON_Delete(json);

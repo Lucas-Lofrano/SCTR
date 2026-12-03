@@ -306,10 +306,10 @@ static void test_fuzz_cadeia(void)
                 mu_status_t s = mu_telemetria_periodica(&telemetria, &proc, &cfg);
                 TEST_ASSERT_TRUE(s == MU_OK || s == MU_ERRO_PARADO);
             }
-            /* 65535 * 25/36 * 2 = 91.021 mA é o maior RMS que a cadeia produz. */
+            /* 65535 * 54613 / 2^16 * 2 = 109.224 mA é o maior RMS que a cadeia produz. */
             for (int f = 0; f < MU_NUM_FASES; f++) {
-                TEST_ASSERT_LESS_OR_EQUAL_UINT32(91022, proc.i_rap_ma[f]);
-                TEST_ASSERT_LESS_OR_EQUAL_UINT32(91022, mu_proc_rms_ma(&proc, f, 128));
+                TEST_ASSERT_LESS_OR_EQUAL_UINT32(109225, proc.i_rap_ma[f]);
+                TEST_ASSERT_LESS_OR_EQUAL_UINT32(109225, mu_proc_rms_ma(&proc, f, 128));
             }
         }
         TEST_ASSERT_LESS_OR_EQUAL_size_t(MU_PACOTE_MAX, fila_mock.maior_tamanho);
@@ -338,7 +338,7 @@ static void test_fuzz_maquina(void)
             cfg.alpha_q32 = mu_detector_alpha_q32(10 + sortear_ate(59991));
         }
         for (int f = 0; f < MU_NUM_FASES; f++) {
-            i[f] = sortear_ate(q % 7 == 0 ? 91022 : 2000);
+            i[f] = sortear_ate(q % 7 == 0 ? 109225 : 2000);
         }
         t += 781;
         mu_saida_quadro_t saida = mu_maquina_quadro(&m, t, i, true);

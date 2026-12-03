@@ -1,4 +1,7 @@
-/* Pinos da placa: pulsos de medição, chave de degrau, botão e LED (§6.3.5 do contexto; RI-04, RF-15, RF-16). */
+/*
+ * Pinos da placa: pulsos de medição, chave de degrau, botão e LED (§6.3.5 do contexto; RI-04, RF-15, RF-16). Sem J7, os
+ * pulsos são medidos nos pinos da WeAct. O GPIO8 (LED) é de strapping: a placa não põe carga nele (RR-05).
+ */
 #pragma once
 
 #include <stdbool.h>
