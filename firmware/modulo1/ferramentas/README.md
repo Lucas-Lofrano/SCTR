@@ -1,0 +1,124 @@
+# Ponte e ferramentas de bancada do Módulo 1
+
+```text
+WeAct ──cabo USB (/dev/ttyACM0)── notebook: ponte.py ──Ethernet── switch de 6 portas ── PCs dos Módulos 2, 3 e 6
+```
+
+Contrato: `docs/interface_serial.md`. Precisa de Python 3 e pyserial (no Fedora, pacote `python3-pyserial`).
+Os comandos abaixo partem desta pasta.
+
+| Arquivo | O que é |
+|---|---|
+| `ponte.py`, `ponte.json` | A ponte e a sua configuração |
+| `receptor_telemetria.py` | Faz o papel dos outros módulos: receptor UDP e cliente TCP |
+| `ensaios_bancada.py` | Ensaios na WeAct, através da ponte (registros em `registros/`) |
+| `test_ponte.py` | Testes da ponte sem a MU |
+
+## 1. Ligar no switch
+
+O switch **não tem DHCP**: cada PC, inclusive o notebook, recebe um IPv4 fixo na mesma sub-rede, sem gateway. Os
+endereços abaixo são **exemplos**, porque os valores ainda não foram definidos (PA-06). A sub-rede não pode ser a
+mesma do Wi-Fi do PC.
+
+| PC | IPv4 (exemplo) | Máscara |
+|---|---|---|
+| Notebook da ponte | 192.168.10.1 | 255.255.255.0 (`/24`) |
+| Módulo 2 | 192.168.10.2 | 255.255.255.0 |
+| Módulos 3, 6 | 192.168.10.3, .6 | 255.255.255.0 |
+
+Em Linux com NetworkManager, troque `INTERFACE` pelo nome da placa com fio, que aparece em `nmcli device`, e o
+endereço pelo do PC:
+
+```bash
+nmcli connection add type ethernet ifname INTERFACE con-name sctr-switch ipv4.method manual ipv4.addresses 192.168.10.1/24 ipv4.never-default yes ipv6.method disabled
+```
+
+```bash
+nmcli connection up sctr-switch
+```
+
+Noutro sistema, configure o IPv4 manual com a mesma máscara. Confira com `ping` entre os PCs.
+
+**Firewall.** O notebook precisa aceitar TCP 5000, e o PC do Módulo 2, UDP 5001. A zona padrão `FedoraWorkstation`
+já libera as portas 1025 a 65535; confira com `firewall-cmd --list-all`. Se não liberar:
+
+```bash
+sudo firewall-cmd --add-port=5000/tcp
+```
+
+## 2. Rodar a ponte
+
+Em `ponte.json`, ponha em `destinos` o IP e a porta de cada receptor, **o Módulo 2 primeiro**. Só IP numérico. O
+arquivo do repositório aponta para o próprio notebook (127.0.0.1:5001).
+
+```json
+{"serial": "/dev/ttyACM0", "destinos": ["192.168.10.2:5001"], "porta_tcp": 5000, "porta_bancada": 5002}
+```
+
+```bash
+python3 ponte.py
+```
+
+Para com Ctrl-C. A tela mostra o log da MU e as mensagens da ponte (`ponte: …`), que vão também para
+`ponte_<data>_<hora>.log` (`--log` muda o nome; `--config`, o arquivo). Abrir a ponte não reinicia a MU. Num reinício
+por software (`!reiniciar`) a porta continua aberta e o boot aparece no log; se o cabo sair ou a porta cair, a ponte a
+reabre sozinha. **Para gravar com o `idf.py`, pare a ponte**: a porta tem um dono só.
+
+Ao fechar e reabrir a porta, de 1 a 5 linhas da fronteira somem sem entrar em `pacotesDescartados`: a que estava em
+trânsito no fechamento e as que o pyserial joga fora no `open` (`registros/20261203_abertura_porta_d0f3417.log`).
+Leve isso em conta nos ensaios que param a ponte (RE-13, RA-03). Com a porta aberta, nada disso acontece.
+
+A cada 10 s sai uma linha com telemetria/s, log/s, perdas pela sequência, `pacotesDescartados` da MU e o tempo
+**serial→sendto** (média, máximo e quantos passaram de 1 ms).
+
+Esse tempo vai de quando a leitura entrega a linha ao Python até depois do `sendto` do último destino. **Não inclui**
+a espera na MU, a USB, o tempo até o Linux acordar a ponte nem a fila da placa de rede: não é a parcela inteira do
+RD-09, que se mede de ponta a ponta com os timestamps da MU.
+
+## 3. Outros módulos (simuladores)
+
+No PC do Módulo 2 (copie `receptor_telemetria.py`, que só usa a biblioteca padrão):
+
+```bash
+python3 receptor_telemetria.py escutar --porta 5001 --segundos 60
+```
+
+De qualquer PC do switch, uma CFG_ESCRITA e um degrau de exemplo, ou linhas suas:
+
+```bash
+python3 receptor_telemetria.py exemplo 192.168.10.1
+```
+
+```bash
+python3 receptor_telemetria.py enviar 192.168.10.1 '{"versao":1,"tipo":"CMD","idMU":"MU-01","idRequisicao":77,"comando":"RECUPERAR","parametros":{}}'
+```
+
+A ponte aceita 2 conexões TCP ao mesmo tempo; a 3ª é fechada.
+
+## 4. Ensaios de bancada
+
+Com a ponte rodando, noutro terminal do notebook (sem outro cliente no TCP 5000):
+
+```bash
+python3 ensaios_bancada.py formato eventos
+```
+
+Os `!` vão pela porta de bancada (5002, só em 127.0.0.1), que devolve o log; CMD e CFG_ESCRITA vão pelo TCP 5000.
+`falhas`, `reparo_nvs` e `nvs` também leem a telemetria: `destinos` precisa incluir `127.0.0.1:5001` (ou a porta de
+`--porta-udp`), sem outro receptor nela. O firmware precisa ser o de bancada (`CONFIG_MU_BANCADA_SERIAL`).
+
+## 5. Sem a placa
+
+Testes da ponte com uma MU falsa num pty (UDP, TCP, destino das respostas, reabertura da serial e a taxa de
+EVENTO), cerca de 20 s:
+
+```bash
+python3 test_ponte.py
+```
+
+Para ensaiar o switch sem a placa, rode a MU falsa, copie o caminho que ela imprime para `"serial"` no `ponte.json`
+e suba a ponte:
+
+```bash
+python3 test_ponte.py --mu-falsa
+```

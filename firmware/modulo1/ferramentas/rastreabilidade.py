@@ -22,6 +22,7 @@ RESSALVA = "Ressalva"      # há um problema conhecido no critério ou no texto
 INSPECAO = "Inspeção"      # o método do TR-01 é inspeção, e cabe ao autor
 IMPLEMENTADO = "Só código"  # o código existe, mas nenhum teste nem ensaio o exercita
 HARDWARE = "Hardware"      # depende da PCB; não há o que testar no firmware
+RETIRADO = "Retirado"      # saiu do TR-01; o ID continua
 
 SITUACAO = {
     "RF-01": (LOGICA, "VT-01: 3 sinais de amplitudes distintas, com permutação"),
@@ -33,76 +34,81 @@ SITUACAO = {
     "RF-07": (LOGICA, "VT-06 com sinal; o texto de (b) já conta do RMS rápido acomodado"),
     "RF-08": (LOGICA, "VT-06: degraus reais de 0,9 L e 1,1 L"),
     "RF-09": (LOGICA, "VT-06 com sinal"),
-    "RF-10": (LOGICA, "VT-06 pela rede"),
+    "RF-10": (LOGICA, "VT-06 pela ponte"),
     "RF-11": (INSPECAO, "Conferido por teste que os pacotes não têm classificação"),
-    "RF-12": (LOGICA, "VT-04 e VT-11 pelo receptor, na rede"),
-    "RF-13": (LOGICA, "VT-05 com sinal e rede"),
+    "RF-12": (LOGICA, "VT-04 e VT-11 pelo receptor, através da ponte"),
+    "RF-13": (LOGICA, "VT-05 com sinal, pela ponte"),
     "RF-14": (LOGICA, "VT-06 com degrau em duas fases"),
-    "RF-15": (LOGICA, "VT-05: observar GPIO23 e o botão com instrumento"),
+    "RF-15": (LOGICA, "VT-05: observar GPIO3 e o botão com instrumento"),
     "RF-16": (IMPLEMENTADO, "VT-11: conferir as cores e os 100 ms olhando a placa"),
     "RE-01": (VERIFICADO, ""),
     "RE-02": (LOGICA, "VT-11: as 5 repetições de cada caso"),
     "RE-03": (VERIFICADO, ""),
-    "RE-04": (LOGICA, "VT-11 e VT-12 com o roteador"),
-    "RE-05": (LOGICA, "VT-07 na rede; na bancada, 36,1 a 54,6 ms contra o limite de 60 ms"),
+    "RE-04": (LOGICA, "VT-11 e VT-12 com a ponte parada. Na WeAct, boot sem leitor na USB: T04 aos 434 ms, como com leitor"),
+    "RE-05": (LOGICA, "VT-07 pela ponte. Os 36,1 a 54,6 ms (limite 60 ms) foram medidos com a pilha de rede ativa: perdeu validade em 03/12/2026 (Wi-Fi retirado)"),
     "RE-06": (LOGICA, "VT-07: conferir pacotes no receptor"),
     "RE-07": (LOGICA, "VT-05 com sinal"),
     "RE-08": (LOGICA, "VT-06 com sinal"),
-    "RE-09": (LOGICA, "VT-07 na rede, com a cadência medida"),
+    "RE-09": (LOGICA, "VT-07 pela ponte, com a cadência medida"),
     "RE-10": (VERIFICADO, ""),
     "RE-11": (VERIFICADO, ""),
-    "RE-12": (LOGICA, "NP-01 resolvido (DEC-43, ensaio reparo_nvs); falta RECUPERAR pelo TCP, com o ACK no cliente (VT-11)"),
-    "RE-13": (LOGICA, "VT-12: desligar o roteador por 30 s; só a fila cheia foi simulada"),
+    "RE-12": (LOGICA, "NP-01 resolvido (DEC-43, ensaio reparo_nvs); falta RECUPERAR pelo TCP da ponte, com o ACK no cliente (VT-11)"),
+    "RE-13": (LOGICA, "VT-12: parar a ponte por 30 s, com o receptor. Na WeAct, 12 s sem leitor em EVENTO: sem reinício nem bloqueio, e o salto de sequência igual ao aumento de pacotesDescartados (15.379)"),
     "RD-01": (LOGICA, "VT-03(e): medir com instrumento. O TR-01 não define o pino de teste"),
     "RD-02": (LOGICA, "VT-03: 600 Hz e 3500 Hz, medidos"),
     "RD-03": (LOGICA, "VT-05 com sinal, degraus em cerca de 1,015 L, e (a) refeita com os tempos de VT-08"),
-    "RD-04": (LOGICA, "VT-05 com o rádio transmitindo e o analisador lógico (PA-05)"),
-    "RD-05": (LOGICA, "VT-04 com o rádio transmitindo e o analisador lógico"),
-    "RD-06": (IMPLEMENTADO, "VT-08 na rede; o receptor calcula as 4 estatísticas, sem relatório ainda"),
-    "RD-07": (LOGICA, "RTA refeita sem o rádio (ensaio rta: U máx 65,1 %, R_PROC 0,178 ms); falta VT-08 com o rádio e 2 destinos"),
+    "RD-04": (LOGICA, "VT-05 com o analisador lógico. Na WeAct, com a USB a 1280 linhas/s (mock): 732 a 819 us, com e sem leitor. Os 840 a 857 us anteriores tinham a pilha de rede: perdeu validade em 03/12/2026 (Wi-Fi retirado)"),
+    "RD-05": (LOGICA, "VT-04 com a USB transmitindo e o analisador lógico"),
+    "RD-06": (IMPLEMENTADO, "VT-08 pela ponte; o receptor calcula as 4 estatísticas, sem relatório ainda"),
+    "RD-07": (LOGICA, "VT-08 com a USB (T_TX, ISR_USB, T_CFG). A RTA do ensaio rta (U máx 65,1 %, R_PROC 0,178 ms) tinha a pilha de rede no loopback: perdeu validade em 03/12/2026 (Wi-Fi retirado). Na WeAct, EVENTO com a USB a 1280 linhas/s: T_PROC C/R 154/165 us, CPU 20,2 %"),
     "RD-08": (VERIFICADO, "Análise: padrão A, B, C em mu_fonte_adc_real.c; o teste do PC cobre o mock"),
+    "RD-09": (IMPLEMENTADO, "Novo (lista T10; DEC-53): até 6 ms do enfileiramento à saída no notebook. Na MU, T_TX escreve sem esperar (C máx 59 us); a medição é da etapa 3"),
     "RI-01": (HARDWARE, "Esquemático e VT-09"),
     "RI-02": (HARDWARE, "Jumpers da PCB"),
     "RI-03": (HARDWARE, "Entrada de teste da PCB, VT-03"),
-    "RI-04": (IMPLEMENTADO, "Medir a largura dos pulsos em GPIO21 e GPIO22 no osciloscópio"),
-    "RI-05": (LOGICA, "Conferir o log nos GPIO16/17 e cruzar com o analisador lógico"),
-    "RI-06": (IMPLEMENTADO, "VT-12: valores de PA-06 e o roteador"),
-    "RI-07": (LOGICA, "VT-04 e VT-07: captura nos receptores; só loopback até agora"),
-    "RI-08": (LOGICA, "VT-07 pelo Wi-Fi; só loopback até agora. Keepalive (DEC-45): VT-12 com o roteador"),
+    "RI-04": (IMPLEMENTADO, "Medir a largura dos pulsos em GPIO21 e GPIO22, nos pinos da WeAct (J7 retirado), no osciloscópio"),
+    "RI-05": (LOGICA, "Log pela USB (J8 retirado; DEC-55): na WeAct, boot e log entre a telemetria, 0 linha estragada. Falta cruzar com o analisador lógico (VT-04, VT-05)"),
+    "RI-06": (LOGICA, "Agora é a ligação pela USB (lista T20). VT-04 e VT-05 com a ponte. Na WeAct, cerca de 13 mil linhas classificadas pelo contrato sem erro"),
+    "RI-07": (IMPLEMENTADO, "O UDP e os destinos são da ponte (DEC-52); a MU escreve cada pacote uma vez. VT-04 pela ponte. `!teste_rede` e `rede_loopback`: perdeu validade em 03/12/2026 (Wi-Fi retirado)"),
+    "RI-08": (LOGICA, "VT-07 pela ponte: a porta 5000, as 2 conexões e o keepalive (DEC-45) passam a ela. `!teste_rede` e `rede_loopback`: perdeu validade em 03/12/2026 (Wi-Fi retirado)"),
     "RI-09": (LOGICA, "VT-04 e VT-05 pelo receptor"),
     "RI-10": (LOGICA, "VT-04 pelo receptor"),
-    "RI-11": (LOGICA, "VT-05 pelo receptor"),
-    "RI-12": (LOGICA, "VT-06 e VT-07: tempo pelo Wi-Fi"),
+    "RI-11": (LOGICA, "VT-05 pelo receptor. A maior linha na USB, 663 B + \\n, cabe nos 709 B que a USB sustenta (teste)"),
+    "RI-12": (LOGICA, "VT-06 e VT-07: tempo pela ponte. `!teste_rede`: perdeu validade em 03/12/2026 (Wi-Fi retirado)"),
     "RI-13": (LOGICA, "VT-07 pelo receptor"),
     "RP-01": (LOGICA, "VT-07: efeito de cada parâmetro nos pacotes, com sinal"),
     "RP-02": (VERIFICADO, ""),
     "RP-03": (LOGICA, "VT-07: as 1000 trocas de N na placa, com sinal"),
-    "RP-04": (LOGICA, "VT-07 pelo Wi-Fi, com os timestamps da MU; pela serial, medido no PC: 29 ms com gravação (limite de 35 ms, DEC-44)"),
+    "RP-04": (LOGICA, "VT-07 pela ponte, com os timestamps da MU. Os 29 ms com gravação (limite 35 ms, DEC-44), medidos no PC pela serial, tinham a pilha de rede ativa: perdeu validade em 03/12/2026 (Wi-Fi retirado)"),
     "RP-05": (VERIFICADO, ""),
     "RP-06": (VERIFICADO, ""),
     "RP-07": (VERIFICADO, ""),
     "RP-08": (LOGICA, "(a) VT-09 com sinal; (b) já passa"),
     "RR-01": (INSPECAO, ""),
-    "RR-02": (INSPECAO, "Entregar a imagem de sdkconfig.final (sem bancada nem USB; exige wifi_local.h) e inspecioná-la"),
+    "RR-02": (INSPECAO, "Passa a só USB (lista T25). sdkconfig.final saiu; inspecionar a imagem com o ADC real e CONFIG_MU_BANCADA_SERIAL desligado (compila, 03/12/2026)"),
     "RR-03": (INSPECAO, "Taxa conferida com o divisor fracionário, que o driver sozinho não atinge"),
     "RR-04": (HARDWARE, "Esquemático"),
-    "RR-05": (INSPECAO, "Pinos no firmware conferidos; falta a inspeção do esquemático"),
+    "RR-05": (INSPECAO, "Pinos no firmware conferidos, com o GPIO8 (LED) entre os de strapping (lista T27); falta a inspeção do esquemático"),
     "RR-06": (HARDWARE, "Layout"),
-    "RR-07": (INSPECAO, ""),
-    "RR-08": (INSPECAO, "Inspecionar sdkconfig e mapa de ligação; PL-07: mu_rede_conectada e ulTaskNotifyTake na flash"),
+    "RR-07": (INSPECAO, "Drivers: ADC contínuo, USB Serial/JTAG, NVS e watchdog (lista T29)"),
+    "RR-08": (INSPECAO, "Inspecionar sdkconfig e mapa de ligação; PL-07: ulTaskNotifyTake na flash (mu_rede_conectada saiu)"),
     "RS-01": (HARDWARE, "Esquemático"),
     "RS-02": (HARDWARE, "Esquemático e procedimento"),
-    "RS-03": (HARDWARE, "VT-10"),
-    "RS-04": (HARDWARE, "VT-10"),
+    "RS-03": (RETIRADO, "Retirado em 26/11/2026: sem entrada externa (DEC-54, lista T30)"),
+    "RS-04": (RETIRADO, "Retirado em 26/11/2026: sem entrada externa (DEC-54, lista T30)"),
     "RS-05": (HARDWARE, "VT-03"),
     "RS-06": (HARDWARE, "Procedimento"),
     "RA-01": (VERIFICADO, ""),
-    "RA-02": (IMPLEMENTADO, "VT-12: reconexão real com o roteador, 5 de 5"),
-    "RA-03": (LOGICA, "VT-12 pelo receptor; só simulado até agora"),
+    "RA-02": (IMPLEMENTADO, "VT-12: ponte reiniciada 5 vezes, 1º MED_* em até 1 s (lista T31). Na WeAct, a transmissão voltou sozinha ao reabrir a porta. Abrir com DTR e RTS em falso antes do open reinicia a MU"),
+    "RA-03": (LOGICA, "VT-12 pelo receptor. Na WeAct, a recusa da USB é descartada e contada em pacotesDescartados (15.379 em 12 s)"),
     "RA-04": (HARDWARE, "VT-02 e VT-09: exatidão só com sinal e calibração"),
     "RA-05": (HARDWARE, "Burden na PCB; os parâmetros remotos já atendem"),
     "RA-06": (RESSALVA, "Limite de código 0 ou 4095: pela curva, 3300 mV é o código 3319, e o lado de cima pode não indicar"),
 }
+
+
+# Registros de bancada que valem como ensaio e não são uma função de ensaios_bancada.py.
+REGISTROS = {i: "registro_weact_usb_20261203" for i in ("RE-13", "RI-06", "RA-03")}
 
 
 def ler_requisitos():
@@ -126,7 +132,8 @@ def ler_requisitos():
                 j += 1
             campos.append(fonte[i + 1:j])
             i = j + 1
-        prioridade = re.search(r"prio([MSC])", campos[4]).group(1)
+        achado = re.search(r"prio([MSC])", campos[4])
+        prioridade = achado.group(1) if achado else "–"  # requisito retirado: o TR-01 traz "--"
         metodo = re.sub(r"\s+", " ", campos[6]).strip().rstrip(".").replace("--", "–")
         requisitos.append((campos[0], prioridade, metodo))
     return requisitos
@@ -154,9 +161,6 @@ def achar_ensaios():
     for m in re.finditer(r'def (\w+)\(porta[^)]*\):\n\s+"""(.*?)"""', texto, re.S):
         for requisito in set(re.findall(r"\bR[A-Z]-\d\d\b", m.group(2))):
             por_id.setdefault(requisito, []).append(m.group(1))
-    autoteste = open(os.path.join(MODULO, "components", "mu_placa", "mu_teste_rede.c"), encoding="utf8").read()
-    for requisito in set(re.findall(r'relatar\("(R[A-Z]-\d\d)\b', autoteste)):
-        por_id.setdefault(requisito, []).append("!teste_rede")
     return por_id
 
 
@@ -164,6 +168,8 @@ def main():
     requisitos = ler_requisitos()
     testes = achar_testes()
     ensaios = achar_ensaios()
+    for i, registro in REGISTROS.items():
+        ensaios.setdefault(i, []).append(registro)
     ids = [r[0] for r in requisitos]
 
     problemas = [f"{i}: sem situação" for i in ids if i not in SITUACAO]
@@ -199,6 +205,7 @@ def main():
         (INSPECAO, "O método do TR-01 é inspeção, e cabe ao autor fazê-la"),
         (IMPLEMENTADO, "O código existe, mas nenhum teste nem ensaio o exercita"),
         (HARDWARE, "Depende da PCB; não há o que testar no firmware"),
+        (RETIRADO, "Retirado do TR-01 pela lista aprovada; ID mantido"),
     ]
     for situacao, significado in significados:
         total, must = contagem.get(situacao, (0, 0))
