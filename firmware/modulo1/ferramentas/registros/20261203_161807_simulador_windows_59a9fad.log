@@ -1,0 +1,89 @@
+# Simulador do Módulo 2 no PC Windows, comandado por SSH (03/12/2026): notebook-ponte 192.168.10.1 e PC Windows
+# 192.168.10.2 (pc_pet_tv\pet-adm, Python 3.11.0), switch de 6 portas sem DHCP. SSH com a chave ~/.ssh/sctr_windows.
+# WeAct em /dev/ttyACM0 com o firmware de bancada e o ADC mock (sem regravar nesta sessão).
+# Config da ponte (temporária, fora do repositório): {"serial": "/dev/ttyACM0", "destinos": ["192.168.10.2:5001"],
+#   "porta_tcp": 5000, "porta_bancada": 5002}
+# receptor_telemetria.py no Windows (C:\Users\PET-ADM\sctr) igual ao do repositório: SHA-256 d0ce9150...fcddbc nos dois.
+# Ordem: ponte.py no notebook; no Windows, `escutar --porta 5001 --segundos 60 --log teste_ssh_20261203.jsonl`;
+# ~13 s depois, também no Windows, `exemplo 192.168.10.1`; ponte parada com SIGINT ao fim do receptor.
+# Na 1ª janela da ponte, "perdidos pela sequência 39234" é o salto do tempo em que a MU ficou sem leitor antes da
+# abertura (pacotesDescartados = 52159, sem mudar durante o ensaio); da 2ª janela em diante, 0.
+
+## ping do notebook ao Windows antes do ensaio (3 pacotes de 56 B)
+rtt min/avg/max/mdev = 1.004/1.251/1.616/0.263 ms, 0 % de perda
+
+## Cliente TCP no Windows: receptor_telemetria.py exemplo 192.168.10.1 (tempo do envio à resposta, medido no Windows)
+   3.00 ms  {"versao":1,"tipo":"CFG_RESPOSTA","idMU":"MU-01","idRequisicao":1,"resultado":"ACK","causa":null,"versaoConfigAplicada":1,"persistida":false,"estado":"NORMAL","timestampMonotonicUs":2012330039}
+   3.06 ms  {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":2,"resultado":"ACK","causa":null,"estado":"NORMAL","timestampMonotonicUs":2013333708}
+   1.68 ms  {"versao":1,"tipo":"CMD_RESPOSTA","idMU":"MU-01","idRequisicao":3,"resultado":"ACK","causa":null,"estado":"EVENTO","timestampMonotonicUs":2014336312}
+
+## Receptor UDP no Windows (60 s; saída convertida de cp1252 para UTF-8)
+pacotes: {'MED_PERIODICA': 1178, 'MED_EVENTO': 1418}; maior 567 bytes (RI-11: 1472)
+MED_EVENTO por chegada: n=1417 min=523 max=974 desvio=47 us (limite do enfileiramento: 1000 us)
+MED_EVENTO por timestamp: n=1417 min=768 max=797 desvio=1 us (limite do enfileiramento: 1000 us)
+MED_PERIODICA por chegada: n=1176 min=48078 max=51877 desvio=341 us (limite do enfileiramento: 100000 us)
+MED_PERIODICA por timestamp: n=1176 min=49222 max=50013 desvio=51 us (limite do enfileiramento: 100000 us)
+sequência: 0 lacunas, 0 pacotes faltando, 0 retrocessos; pacotesDescartados na origem: 52159; reinícios da MU: 0
+timestamps não crescentes: 0; lacunas de amostra: 0; pacotes inválidos: 0
+
+## Log da ponte (tela e arquivo; só log da MU e mensagens da ponte, sem a telemetria)
+2026-12-03 16:18:07.617 ponte: UDP para 192.168.10.2:5001; TCP 5000; bancada 127.0.0.1:5002; log em ponte_windows.log
+2026-12-03 16:18:07.622 ponte: serial /dev/ttyACM0 aberta
+2026-12-03 16:18:07.626 I (40133) mu: MED_EVENTO: n=6260 min=741 max=834 us; MED_PERIODICA: n=101 min=49997 max=50000 us; falhas de fila=0, descartados=12981
+2026-12-03 16:18:07.626 I (40133) mu: ADC: 12799 quadros em 10000026 us, desvio -81 ppm; invalidos 0; ISR max 0 us
+2026-12-03 16:18:08.723 I (2000133) mu: MED_EVENTO: n=0 min=0 max=0 us; MED_PERIODICA: n=200 min=49950 max=50017 us; falhas de fila=0, descartados=52159
+2026-12-03 16:18:08.723 I (2000133) mu: T_PROC C/R max (com o mock): NORMAL 54/60 us, EVENTO 0/0 us, DESABILITADO 0/0 us; T_CFG 774 us; NVS 0 us
+2026-12-03 16:18:08.723 I (2000133) mu: ADC: 12799 quadros em 10000056 us, desvio -84 ppm; invalidos 0; ISR max 0 us
+2026-12-03 16:18:08.723 I (2000133) mu: ultima resposta ao 1o periodico: 118855 us
+2026-12-03 16:18:08.724 I (2000133) mu: C max (despertar ao fim): T_PER 98 us, T_TX 59 us, T_LED 609 us
+2026-12-03 16:18:08.724 I (2000133) mu: CPU em uso: 6.3%; USB: escritos 11542, recusados 52159, linhas de texto perdidas 1180; estado NORMAL; heap livre 383488, minimo 378744
+2026-12-03 16:18:17.625 ponte: 10.0 s: 22.2 telemetria/s, 0.8 log/s; perdidos pela sequência 39234 (total 39234), pacotesDescartados na MU 52159; serial->sendto média 109 us, máx 183 us (desde o início 183 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 16:18:18.724 I (2010133) mu: MED_EVENTO: n=0 min=0 max=0 us; MED_PERIODICA: n=200 min=49950 max=50005 us; falhas de fila=0, descartados=52159
+2026-12-03 16:18:18.724 I (2010133) mu: T_PROC C/R max (com o mock): NORMAL 54/60 us, EVENTO 0/0 us, DESABILITADO 0/0 us; T_CFG 774 us; NVS 0 us
+2026-12-03 16:18:18.724 I (2010133) mu: ADC: 12799 quadros em 9999992 us, desvio -78 ppm; invalidos 0; ISR max 0 us
+2026-12-03 16:18:18.724 I (2010133) mu: ultima resposta ao 1o periodico: 118855 us
+2026-12-03 16:18:18.724 I (2010133) mu: C max (despertar ao fim): T_PER 98 us, T_TX 96 us, T_LED 777 us
+2026-12-03 16:18:18.724 I (2010133) mu: CPU em uso: 6.3%; USB: escritos 11742, recusados 52159, linhas de texto perdidas 1180; estado NORMAL; heap livre 383488, minimo 378744
+2026-12-03 16:18:21.067 ponte: porta 5000: 192.168.10.2:54652 conectado
+2026-12-03 16:18:21.123 I (2012533) mu: CFG 1 ACK v1 apl
+2026-12-03 16:18:22.124 I (2013533) mu: T07 x1: estado EVENTO, causa -, ultimo quadro ha 0 us
+2026-12-03 16:18:22.124 I (2013533) mu: CMD 2 ACK v1
+2026-12-03 16:18:23.124 I (2014533) mu: CMD 3 ACK v1
+2026-12-03 16:18:23.224 I (2014633) mu: T08 x1: estado NORMAL, causa -, ultimo quadro ha 0 us
+2026-12-03 16:18:24.076 ponte: porta 5000: 192.168.10.2:54652 saiu
+2026-12-03 16:18:27.626 ponte: 10.0 s: 159.5 telemetria/s, 1.1 log/s; perdidos pela sequência 0 (total 39234), pacotesDescartados na MU 52159; serial->sendto média 20 us, máx 259 us (desde o início 259 us), acima de 1 ms 0; clientes TCP 0, respostas 3
+2026-12-03 16:18:28.724 I (2020133) mu: MED_EVENTO: n=1417 min=730 max=841 us; MED_PERIODICA: n=176 min=49949 max=50004 us; falhas de fila=0, descartados=52159
+2026-12-03 16:18:28.724 I (2020133) mu: T_PROC C/R max (com o mock): NORMAL 105/111 us, EVENTO 150/156 us, DESABILITADO 0/0 us; T_CFG 774 us; NVS 0 us
+2026-12-03 16:18:28.724 I (2020133) mu: ADC: 12799 quadros em 10000042 us, desvio -83 ppm; invalidos 0; ISR max 0 us
+2026-12-03 16:18:28.724 I (2020133) mu: ultima resposta ao 1o periodico: 150647 us
+2026-12-03 16:18:28.724 I (2020133) mu: C max (despertar ao fim): T_PER 133 us, T_TX 197 us, T_LED 781 us
+2026-12-03 16:18:28.724 I (2020133) mu: CPU em uso: 7.9%; USB: escritos 13337, recusados 52159, linhas de texto perdidas 1180; estado NORMAL; heap livre 383488, minimo 378744
+2026-12-03 16:18:37.626 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 39234), pacotesDescartados na MU 52159; serial->sendto média 118 us, máx 205 us (desde o início 259 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 16:18:38.724 I (2030133) mu: MED_EVENTO: n=0 min=0 max=0 us; MED_PERIODICA: n=200 min=49950 max=50004 us; falhas de fila=0, descartados=52159
+2026-12-03 16:18:38.724 I (2030133) mu: T_PROC C/R max (com o mock): NORMAL 54/60 us, EVENTO 0/0 us, DESABILITADO 0/0 us; T_CFG 774 us; NVS 0 us
+2026-12-03 16:18:38.724 I (2030133) mu: ADC: 12799 quadros em 9999975 us, desvio -76 ppm; invalidos 0; ISR max 0 us
+2026-12-03 16:18:38.724 I (2030133) mu: ultima resposta ao 1o periodico: 150647 us
+2026-12-03 16:18:38.725 I (2030133) mu: C max (despertar ao fim): T_PER 99 us, T_TX 96 us, T_LED 824 us
+2026-12-03 16:18:38.725 I (2030133) mu: CPU em uso: 6.3%; USB: escritos 13537, recusados 52159, linhas de texto perdidas 1180; estado NORMAL; heap livre 383488, minimo 378744
+2026-12-03 16:18:47.627 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 39234), pacotesDescartados na MU 52159; serial->sendto média 121 us, máx 219 us (desde o início 259 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 16:18:48.725 I (2040133) mu: MED_EVENTO: n=0 min=0 max=0 us; MED_PERIODICA: n=200 min=49950 max=50005 us; falhas de fila=0, descartados=52159
+2026-12-03 16:18:48.725 I (2040133) mu: T_PROC C/R max (com o mock): NORMAL 54/60 us, EVENTO 0/0 us, DESABILITADO 0/0 us; T_CFG 774 us; NVS 0 us
+2026-12-03 16:18:48.725 I (2040133) mu: ADC: 12799 quadros em 9999978 us, desvio -76 ppm; invalidos 0; ISR max 0 us
+2026-12-03 16:18:48.725 I (2040133) mu: ultima resposta ao 1o periodico: 150647 us
+2026-12-03 16:18:48.725 I (2040133) mu: C max (despertar ao fim): T_PER 99 us, T_TX 96 us, T_LED 790 us
+2026-12-03 16:18:48.725 I (2040133) mu: CPU em uso: 6.3%; USB: escritos 13737, recusados 52159, linhas de texto perdidas 1180; estado NORMAL; heap livre 383488, minimo 378744
+2026-12-03 16:18:57.627 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 39234), pacotesDescartados na MU 52159; serial->sendto média 120 us, máx 227 us (desde o início 259 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 16:18:58.725 I (2050133) mu: MED_EVENTO: n=0 min=0 max=0 us; MED_PERIODICA: n=200 min=49949 max=50005 us; falhas de fila=0, descartados=52159
+2026-12-03 16:18:58.725 I (2050133) mu: T_PROC C/R max (com o mock): NORMAL 54/60 us, EVENTO 0/0 us, DESABILITADO 0/0 us; T_CFG 774 us; NVS 0 us
+2026-12-03 16:18:58.725 I (2050133) mu: ADC: 12799 quadros em 10000023 us, desvio -81 ppm; invalidos 0; ISR max 0 us
+2026-12-03 16:18:58.725 I (2050133) mu: ultima resposta ao 1o periodico: 150647 us
+2026-12-03 16:18:58.725 I (2050133) mu: C max (despertar ao fim): T_PER 99 us, T_TX 79 us, T_LED 780 us
+2026-12-03 16:18:58.726 I (2050133) mu: CPU em uso: 6.3%; USB: escritos 13937, recusados 52159, linhas de texto perdidas 1180; estado NORMAL; heap livre 383488, minimo 378744
+2026-12-03 16:19:07.627 ponte: 10.0 s: 20.0 telemetria/s, 0.6 log/s; perdidos pela sequência 0 (total 39234), pacotesDescartados na MU 52159; serial->sendto média 121 us, máx 184 us (desde o início 259 us), acima de 1 ms 0; clientes TCP 0
+2026-12-03 16:19:08.725 I (2060133) mu: MED_EVENTO: n=0 min=0 max=0 us; MED_PERIODICA: n=200 min=49950 max=50004 us; falhas de fila=0, descartados=52159
+2026-12-03 16:19:08.726 I (2060133) mu: T_PROC C/R max (com o mock): NORMAL 54/60 us, EVENTO 0/0 us, DESABILITADO 0/0 us; T_CFG 774 us; NVS 0 us
+2026-12-03 16:19:08.726 I (2060133) mu: ADC: 12799 quadros em 9999999 us, desvio -79 ppm; invalidos 0; ISR max 0 us
+2026-12-03 16:19:08.726 I (2060133) mu: ultima resposta ao 1o periodico: 150647 us
+2026-12-03 16:19:08.726 I (2060133) mu: C max (despertar ao fim): T_PER 99 us, T_TX 96 us, T_LED 797 us
+2026-12-03 16:19:08.726 I (2060133) mu: CPU em uso: 6.3%; USB: escritos 14137, recusados 52159, linhas de texto perdidas 1180; estado NORMAL; heap livre 383488, minimo 378744
+2026-12-03 16:19:15.380 ponte: 7.8 s: 20.1 telemetria/s, 0.8 log/s; perdidos pela sequência 0 (total 39234), pacotesDescartados na MU 52159; serial->sendto média 120 us, máx 213 us (desde o início 259 us), acima de 1 ms 0; clientes TCP 0
