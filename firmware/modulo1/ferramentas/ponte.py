@@ -128,6 +128,7 @@ class Ponte:
         if not self.udp:
             raise ValueError("ponte.json sem destinos: o Módulo 2 é obrigatório")
 
+        self.avisado = {}  # hora do último aviso de cada tipo que se repete numa rajada
         self.fila_log = queue.Queue()  # tela e arquivo ficam em outra thread, para não atrasar a telemetria
         self.arquivo = open(caminho_log, "ab")
         threading.Thread(target=self.escrever_log, daemon=True).start()
@@ -148,6 +149,13 @@ class Ponte:
 
     def avisar(self, texto):
         self.fila_log.put((datetime.datetime.now(), ("ponte: " + texto).encode(), False))
+
+    def avisar_repetido(self, tipo, texto):
+        """Numa rajada, no máximo um aviso de cada tipo por segundo; o total sai no relatório."""
+        agora = time.monotonic()
+        if agora - self.avisado.get(tipo, 0.0) >= 1.0:
+            self.avisado[tipo] = agora
+            self.avisar(texto)
 
     def escrever_log(self):
         while True:
@@ -221,11 +229,12 @@ class Ponte:
                 conexao = None
         if conexao is None:
             self.contagem["órfãs"] += 1
-            self.avisar("resposta órfã: " + linha[:200].decode("utf8", "replace"))
+            self.avisar_repetido("órfã", "resposta órfã: " + linha[:200].decode("utf8", "replace"))
         elif enviar_sem_bloquear(conexao, linha + b"\n"):
             self.contagem["respostas"] += 1
         else:
-            self.avisar(f"resposta ao id {ident} descartada: a conexão fechou")
+            self.contagem["sem destino"] += 1
+            self.avisar_repetido("fechou", f"resposta ao id {ident} descartada: a conexão fechou")
 
     def expirar_pendentes(self):
         vencidos = []
@@ -235,7 +244,8 @@ class Ponte:
                 vencidos.append(self.pendentes.popleft()[1])
         if vencidos:
             self.contagem["sem resposta"] += len(vencidos)
-            self.avisar(f"{len(vencidos)} linha(s) sem resposta em {PRAZO_RESPOSTA_S:g} s; ids: {vencidos[:10]}")
+            self.avisar_repetido("vencidas", f"{len(vencidos)} linha(s) sem resposta em {PRAZO_RESPOSTA_S:g} s; "
+                                             f"ids: {vencidos[:10]}")
 
     def relatar(self):
         c = self.contagem
