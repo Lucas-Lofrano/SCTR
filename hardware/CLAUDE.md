@@ -33,18 +33,18 @@ hardware/_arquivo/       projeto vazio antigo + bibliotecas da abordagem descart
 ## Requisitos de hardware que a placa deve atender (TR-01)
 
 RI-01 a RI-03 (sensor, jumpers SCT/gerador, entrada do gerador), RR-01 a RR-06 (plataforma, ADC,
-condicionamento, mapa de pinos, fabricação), RS-01 a RS-05 (segurança elétrica), RA-05 (troca de faixa só pelo
+condicionamento, mapa de pinos, fabricação), RS-01, RS-02 e RS-05 (segurança elétrica; RS-03 e RS-04 retirados), RA-05 (troca de faixa só pelo
 burden) e o suporte de hardware a RF-15 e RF-16 (degrau e LED). Entregar tabela
 requisito → elemento do esquemático/layout → como verificar.
 
 ## Escopo do circuito (detalhe na Seção 6.3 do contexto)
 
-- 3 canais: jack P2 → burden 180 Ω 1 % sempre ligado ao jack → jumper SCT/barramento de teste
-  → 1 kΩ + 22 nF C0G → GPIO0/1/2, com BAT85 para 3V3A e GND.
+- 3 canais: jack P2 → burden 150 Ω 1 % sempre ligado ao jack → jumper SCT/barramento de teste
+  → 4,7 kΩ + 4,7 nF C0G → GPIO0/1/2, com BAT85S para 3V3A e GND.
 - Vmid: divisor 2 × 10 kΩ + buffer MCP6002-A, 100 Ω + 10 µF (a opção de medir Vmid no GPIO3 foi retirada).
-- Entrada do gerador: laços para garra (GEN, GND) → 10 µF → R_s 10 kΩ (com o contato do relé reed K1 em
+- Entrada do gerador: laços para garra (GEN, GND) → R_in 1 kΩ → 22 µF NP → X (BAT85S) → R_s 11 kΩ (com o contato do relé reed K1 em
   paralelo; bobina no +5V via Q1 2N3904, R21 1K2 e D14 1N4148; comando GPIO3 com pull-down de 4,7 kΩ)
-  → nó B (R_b 10 kΩ para Vmid, BAT85) → buffer MCP6002-B → barramento de teste.
+  → nó B (R_b 10 kΩ para Vmid, BAT85S) → R_p 10 kΩ → buffer MCP6002-B → barramento de teste.
   Botão no GPIO7.
 - 3V3A: 3V3 da WeAct → ferrite → 10 µF + 100 nF.
 - Alimentação: **só pela USB-C da WeAct** (o regulador externo foi retirado em 26/11/2026; RS-03 e RS-04 deixam
@@ -63,7 +63,7 @@ requisito → elemento do esquemático/layout → como verificar.
    (≤ 1,6 Hz, RI-03).
 5. Estabilidade do buffer Vmid com 100 Ω + 10 µF e capacidade de corrente do MCP6002.
 6. Degrau de +100 % (RF-15) e ausência de salto de nível CC ao chavear.
-7. Orçamento de corrente em 5 V (USB) e 3V3 (com picos do Wi-Fi). Os pontos da entrada externa (Mini560,
+7. Orçamento de corrente em 5 V (USB) e 3V3 (o rádio não é usado desde 03/12/2026). Os pontos da entrada externa (Mini560,
    P6KE22A, PTC, retorno para a USB) saíram com o regulador em 26/11/2026.
 8. Acionamento do relé de degrau: tensão da bobina com o VBUS mínimo, saturação do Q1, diodo de roda-livre e
    estado no reset (`hardware/calc/verifica_tht.py`).

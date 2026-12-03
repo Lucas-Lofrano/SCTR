@@ -4,8 +4,8 @@
 % =====================================================================
 A máquina de estados usa os estados do contexto (§9): \st{INICIALIZACAO},
 \st{DESABILITADO}, \st{NORMAL}, \st{EVENTO} e \st{ERRO}. Os três estados de operação
-estão agrupados porque compartilham a transição por falha de aquisição. A perda de Wi-Fi
-não é um estado (\rref{RE-13}). O código Mermaid equivalente está no
+estão agrupados porque compartilham a transição por falha de aquisição. A parada da ponte
+(USB sem leitura) não é um estado (\rref{RE-13}). O código Mermaid equivalente está no
 Apêndice~\ref{ap:mermaid}.
 
 \begin{figure}[H]
@@ -61,10 +61,10 @@ Apêndice~\ref{ap:mermaid}.
 \textbf{ID} & \textbf{Origem} & \textbf{Evento} & \textbf{Condição} & \textbf{Ação} & \textbf{Destino} & \textbf{Req.} & \textbf{VT}\\
 \midrule
 \endhead
-T01 & -- & energização, reinicialização ou \textit{watchdog} & -- & iniciar ADC, Wi-Fi e LED azul & \st{INICIALIZACAO} & \rref{RE-01}, \rref{RA-01} & 11, 12\\
+T01 & -- & energização, reinicialização ou \textit{watchdog} & -- & iniciar ADC, USB e LED azul & \st{INICIALIZACAO} & \rref{RE-01}, \rref{RA-01} & 11, 12\\
 T02 & \st{INICIALIZACAO} & fim do autodiagnóstico & ADC sem quadros ou configuração corrompida/inválida & registrar \pr{causaErro}, LED vermelho & \st{ERRO} & \rref{RE-02} & 11\\
 T03 & \st{INICIALIZACAO} & fim do autodiagnóstico & ok, buffers completos, \pr{habilitado} = falso & LED branco & \st{DESABILITADO} & \rref{RE-03} & 11\\
-T04 & \st{INICIALIZACAO} & fim do autodiagnóstico & ok, buffers completos, \pr{habilitado} = verdadeiro (com ou sem Wi-Fi) & $I_{\mathrm{ref}} \leftarrow I_{\mathrm{rap}}$, iniciar \texttt{T\_PER}, LED verde & \st{NORMAL} & \rref{RE-04} & 11, 12\\
+T04 & \st{INICIALIZACAO} & fim do autodiagnóstico & ok, buffers completos, \pr{habilitado} = verdadeiro (com ou sem a ponte) & $I_{\mathrm{ref}} \leftarrow I_{\mathrm{rap}}$, iniciar \texttt{T\_PER}, LED verde & \st{NORMAL} & \rref{RE-04} & 11, 12\\
 T05 & \st{DESABILITADO} & \pk{CFG\_ESCRITA} com \pr{habilitado} = verdadeiro & configuração válida e buffers completos & ACK; $I_{\mathrm{ref}} \leftarrow I_{\mathrm{rap}}$; iniciar \texttt{T\_PER} & \st{NORMAL} & \rref{RE-05} & 07\\
 T06 & \st{NORMAL} & \pk{CFG\_ESCRITA} com \pr{habilitado} = falso & configuração válida & ACK; parar telemetria; gravar NVS (\rref{RP-06}) & \st{DESABILITADO} & \rref{RE-06} & 07\\
 T07 & \st{NORMAL} & avaliação do quadro & $D_p \geq L_p$ em 2 avaliações consecutivas & congelar $I_{\mathrm{ref}}$; enfileirar 1º \pk{MED\_EVENTO}; LED amarelo & \st{EVENTO} & \rref{RE-07}, \rref{RF-08} & 05, 06\\
@@ -78,7 +78,7 @@ T12 & \st{ERRO} & \pk{CMD} \pk{RECUPERAR} ou reinicialização & comando válido
 
 \noindent Eventos não listados para um estado são ignorados quanto à transição; comandos
 fora do estado válido recebem NACK com causa \texttt{ESTADO\_INVALIDO}
-(\pk{FIM\_EVENTO} fora de \st{EVENTO}, \pk{RECUPERAR} fora de \st{ERRO}). A queda do Wi-Fi
+(\pk{FIM\_EVENTO} fora de \st{EVENTO}, \pk{RECUPERAR} fora de \st{ERRO}). A parada da ponte
 mantém o estado (\rref{RE-13}, VT-12).
 
 \subsection{Ações permitidas por estado}

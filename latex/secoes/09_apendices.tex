@@ -20,13 +20,15 @@ PR-02 & Corrente até \SI{10}{\ampere} RMS com fator de crista até 1,8. & \rref
 PR-03 & Conteúdo espectral da entrada em torno de \SI{15,36}{\kilo\hertz} é desprezível (o RC é anti-\textit{aliasing} parcial nessa faixa). & \rref{RD-02}.\\
 PR-04 & Harmônicas pares pequenas (cargas com simetria de meia onda). & Exatidão do RMS rápido de 32 amostras.\\
 PR-05 & Tempos de execução e bloqueio da Tabela~\ref{tab:tarefas} são estimativas até VT-08. & Tabelas~\ref{tab:piorcaso} (P6) e~\ref{tab:rta}.\\
-PR-06 & Prioridades padrão do ESP-IDF: tarefa wifi 23 e tiT (lwIP) 18. & Tabela~\ref{tab:rta}.\\
+PR-06 & Retirada em 03/12/2026: sem pilha de rede na MU (prioridades de wifi e tiT). & --\\
 PR-07 & Os clientes enviam no máximo uma mensagem \pk{CFG}/\pk{CMD} a cada \SI{10}{\milli\second}. & RTA de \texttt{T\_CFG}, \rref{RP-04}. Tráfego acima disso: DEC-46.\\
-PR-08 & Roteador dedicado, sem tráfego concorrente relevante durante os ensaios de tempo. & VT-05, VT-08, PA-05.\\
+PR-08 & Switch dedicado e notebook-ponte sem outra carga relevante durante os ensaios de tempo. & VT-05, VT-08, PA-05.\\
 PR-09 & Uma única MU no sistema. & \pr{idMU}, carga da rede.\\
-PR-10 & A rede Wi-Fi é protegida pelo WPA2 do roteador dedicado; não há autenticação na camada de aplicação. & \rref{RI-06}, \rref{RI-08}.\\
+PR-10 & A rede do switch é física e isolada; não há autenticação na camada de aplicação; comandos \texttt{!} só pela porta local da ponte (\texttt{docs/interface\_serial.md}). & \rref{RI-06}, \rref{RI-08}.\\
 PR-11 & A curva de calibração do ADC do ESP-IDF é aproximadamente linear, de modo que aplicá-la após a decimação (eq.~\eqref{eq:c2}) não altera o resultado dentro de \rref{RA-04}. & VT-09.\\
 PR-12 & A tensão VBUS da USB fica entre 4,75 e \SI{5,25}{\volt}: a bobina do relé de degrau opera com no máximo \SI{3,8}{\volt} e aceita até \SI{6,0}{\volt} contínuos (Metaltex SH). & \rref{RF-15}.\\
+PR-13 & A USB Serial/JTAG sustenta \num{1280} linhas/s de até 643 bytes (823\,kB/s) da MU ao notebook, com teto medido de 908\,kB/s (folga de 1,10) e recusas isoladas de cerca de 1 em \num{96000} linhas, contadas em \pr{pacotesDescartados} (Etapa~0, 03/12/2026). O máximo do serializador é de 664 bytes (só acima de \SI{100}{\ampere}, com ganho perto de 2): $\num{1280} \times 664 = \num{849920}$\,B/s, folga de $\num{908000}/\num{849920} = 1{,}07$, abaixo dos 709 bytes por linha que cabem no teto; os 664 bytes ainda não foram medidos na USB. & \rref{RA-03}, \rref{RD-09}, \rref{RI-11}.\\
+PR-14 & Sobrecorrente de projeto de até \SI{20}{\ampere} RMS no primário; a \SI{100}{\ampere} o pino do ADC passaria \SI{3,6}{\volt} em \SI{41}{\milli\volt}. & \rref{RS-05}, \rref{RI-01}.\\
 \bottomrule
 \end{longtable}
 
@@ -44,20 +46,21 @@ PR-12 & A tensão VBUS da USB fica entre 4,75 e \SI{5,25}{\volt}: a bobina do re
 \textbf{ID} & \textbf{Ponto} & \textbf{Condição para fechar}\\
 \midrule
 \endhead
-PA-01 & Comportamento do U4 da WeAct (sem marcação). & Medir a queda VBUS $\rightarrow$ 5V: 0,2 a \SI{0,4}{\volt} indica diodo; perto de zero indica ligação direta (manter jumper EXT aberto com USB em PC).\\
+PA-01 & Comportamento do U4 da WeAct (sem marcação). & Encerrado: sem entrada externa nem jumper EXT (DEC-54); queda VBUS $\rightarrow$ 5V medida $\approx$ \SI{0}{\volt}.\\
 PA-02 & Taxa real do ADC (\fos{} por canal). & VT-03(e); registrar desvio e efeito nas janelas.\\
-PA-03 & Ruído da cadeia e valores do detector ($\Delta I_{\mathrm{abs}}$, $\Delta I_{\mathrm{rel}}$, $I_{\min}$, $H_{\mathrm{abs}}$, $H_{\mathrm{rel}}$, $T_{\mathrm{clear}}$, $\tau_{\mathrm{ref}}$). & Valores provisórios já definidos (DEC-39). Medir o ruído em repouso e com Wi-Fi ativo; ajustar os valores com margem sobre o ruído; atualizar a Tabela~\ref{tab:parametros}.\\
+PA-03 & Ruído da cadeia e valores do detector ($\Delta I_{\mathrm{abs}}$, $\Delta I_{\mathrm{rel}}$, $I_{\min}$, $H_{\mathrm{abs}}$, $H_{\mathrm{rel}}$, $T_{\mathrm{clear}}$, $\tau_{\mathrm{ref}}$). & Valores provisórios já definidos (DEC-39). Medir o ruído em repouso e com a USB transmitindo em \st{EVENTO}; ajustar os valores com margem sobre o ruído; atualizar a Tabela~\ref{tab:parametros}.\\
 PA-04 & Resposta em frequência do SCT-013-000. & VT-03(c).\\
-PA-05 & Desempenho do Wi-Fi (\num{1280} pacotes/s e saldo de \SI{20}{\milli\second}). & VT-08 e ensaio de integração; se não houver máximo repetível, reabrir a decisão de comunicação.\\
-PA-06 & Valores concretos de SSID, senha, IP da MU e do Módulo~2, máscara e \textit{gateway} (portas já definidas: DEC-40). & Definir na instalação do roteador e registrar no firmware e no contexto.\\
-PA-07 & WCET das tarefas e prioridades reais da pilha do ESP-IDF. & Prioridades confirmadas no alvo, na v6.1: wifi 23 e tiT 18, e também esp\_timer 22 e sys\_evt 20, agora na Tabela~\ref{tab:tarefas}. Tempos medidos sem o rádio transmitindo (Tabela~\ref{tab:rta}); faltam wifi, ISR\_WIFI e \texttt{T\_TX} com o rádio, em VT-08.\\
-PA-08 & Utilização com 2 destinos em \st{EVENTO} estimada em 68,4\,\% (margem de 1,6 ponto percentual sobre o limite). Medida sem o rádio, com 1 destino: 46,9\,\% em \st{EVENTO} e 65,1\,\% com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second}. & VT-08 com o roteador e 2 destinos; se ultrapassar 70\,\%, limitar a 1 destino em \st{EVENTO} ou reduzir o custo de \texttt{T\_TX}.\\
+PA-05 & Latência da USB e da ponte (\rref{RD-09}); a vazão foi medida na Etapa~0 (PR-13). & VT-05 e VT-08 com o firmware real; medir na etapa~3 os 664 bytes do máximo do serializador (folga calculada de 1,07; PR-13); se a USB não os sustentar a \num{1280} linhas/s, reabrir a forma da ligação.\\
+PA-06 & IPv4 estáticos do notebook-ponte e dos PCs dos outros módulos e máscara (switch sem DHCP; a MU não tem IP). Portas: DEC-40. & Definir na montagem do switch e registrar no arquivo da ponte e no contexto.\\
+PA-07 & WCET de \texttt{T\_TX} escrevendo na USB, da ISR\_USB, de \texttt{T\_CFG} lendo a USB e de \texttt{T\_LED} sem a UART. & VT-08.\\
+PA-08 & Utilização com 2 destinos. & Encerrado: a MU envia uma vez; os destinos ficam na ponte (DEC-52).\\
 PA-09 & Interface Módulo~2 $\rightarrow$ Módulo~6 e tempos $T_{M2}$, $T_{M6}$. & Fora do escopo; necessária para declarar RQ-08 no sistema.\\
 PA-10 & Coeficientes do FIR de 17 taps. & Resolvida: projetados por janela de Kaiser e aprovados; \rref{RD-02}(d) verificado no cálculo (Seção~\ref{sec:fund-fir}); falta a resposta medida em VT-03.\\
 PA-11 & Valores e critérios propostos neste documento (DEC-35 a DEC-38). & Aprovação do autor.\\
 PA-12 & Medição de tensão (opcional). & Somente com requisitos próprios de segurança, isolamento e calibração.\\
 PA-13 & Capacidade do analisador lógico WeAct Studio (taxa e duração de captura contínua). & Confirmar $\geq \SI{1}{\mega\hertz}$ e $\geq \SI{600}{\second}$ em 2 canais no PulseView; se não atender, a estatística do firmware (\rref{RI-05}) passa a ser a evidência principal de VT-04.\\
 PA-14 & Repique do contato do relé reed do degrau (não informado pela Metaltex) e tempo de desoperação com o diodo de roda-livre. & Medir no osciloscópio, no barramento de teste, durante VT-05.\\
+PA-15 & Valor de $T_{\mathrm{ponte}}$ (\rref{RD-09}) e método de medição. & Etapa~0 e VT-05; avisar os Módulos~2 e~6 do saldo de \SI{14}{\milli\second}; se a medição ficar bem abaixo de \Tponte, baixar o \rref{RD-09} e devolver a diferença a eles.\\
 \bottomrule
 \end{longtable}
 
@@ -82,14 +85,14 @@ documento que aguarda confirmação (PA-11).
 \endhead
 DEC-01 & RQ-01 a RQ-08 são os requisitos do professor; o contexto do projeto é a referência principal; a metodologia está desatualizada quanto ao Módulo~1 (10\,ms, \num{4800}~amostras/s, UDP \textit{broadcast}, IEC~61850) e só é usada sem substituto direto. & Aprovada\\
 DEC-02 & Estrutura conforme ISO/IEC/IEEE 29148:2018 (substitui a IEEE~830 citada na metodologia). & Aprovada\\
-DEC-03 & Telemetria por UDP endereçado a cada destino; parametrização e comandos por TCP; roteador dedicado. & Aprovada\\
-DEC-04 & Destinos UDP: Módulo~2 obrigatório e no máximo 1 opcional (revisado em 23/10/2026: 3 destinos violariam \rref{RD-07}); o Módulo~6 não recebe pacotes do Módulo~1. & Aprovada\\
+DEC-03 & Telemetria por UDP endereçado a cada destino; parametrização e comandos por TCP; roteador dedicado. & Substituída por DEC-51\\
+DEC-04 & Destinos UDP: Módulo~2 obrigatório e no máximo 1 opcional (revisado em 23/10/2026: 3 destinos violariam \rref{RD-07}); o Módulo~6 não recebe pacotes do Módulo~1. & Substituída por DEC-52\\
 DEC-05 & A parametrização vem de um cliente de configuração genérico. & Aprovada\\
 DEC-06 & Todo \pk{CMD} recebe \pk{CMD\_RESPOSTA}; um único pacote \pk{CMD} com \pr{comando} $\in$ \{FIM\_EVENTO, RECUPERAR, DEGRAU\}. & Aprovada\\
 DEC-07 & ACK/NACK em até \SI{10}{\milli\second} (exceção em DEC-44); aplicação na fronteira do próximo quadro; versão repetida recebe ACK sem reaplicar. & Aprovada\\
 DEC-08 & Gravação na NVS somente em \st{DESABILITADO} (ampliada por DEC-43); a configuração vale na RAM após o ACK; \pk{CFG\_RESPOSTA} informa \pr{persistida}. & Aprovada\\
 DEC-09 & Valores iniciais: \pr{habilitado} = verdadeiro, $T_{\mathrm{normal}}$ = \SI{50}{\milli\second}, $T_{\mathrm{evento}}$ = \SI{1}{\milli\second}, $N$ = 64. & Aprovada\\
-DEC-10 & Nome e senha da rede Wi-Fi fixos no firmware na versão~1; economia de energia do rádio desativada. & Aprovada\\
+DEC-10 & Nome e senha da rede Wi-Fi fixos no firmware na versão~1; economia de energia do rádio desativada. & Substituída por DEC-51\\
 DEC-11 & \pk{MED\_EVENTO} leva todas as amostras desde o pacote anterior e o índice da primeira amostra. & Aprovada\\
 DEC-12 & Em \st{EVENTO}, \pk{MED\_EVENTO} substitui \pk{MED\_PERIODICA} e leva RMS rápido e RMS de $N$. & Aprovada\\
 DEC-13 & $I_{\mathrm{ref}}$ por média móvel exponencial com $\tau_{\mathrm{ref}}$ configurável, atualizada só em \st{NORMAL} e congelada na primeira avaliação acima do limiar. & Aprovada\\
@@ -99,13 +102,13 @@ DEC-16 & Limiares, $T_{\mathrm{clear}}$ e $\tau_{\mathrm{ref}}$ ajustados após 
 DEC-17 & Tolerância de RMS de 10\,\% da leitura entre 1 e \SI{10}{\ampere}, após calibração. & Aprovada\\
 DEC-18 & \st{ERRO} somente por falha de aquisição ($>$ \SI{5}{\milli\second} sem quadro ou estouro) ou configuração armazenada inválida; removida a transição por ``parâmetro inconsistente''. & Aprovada\\
 DEC-19 & Desabilitar durante \st{EVENTO} recebe NACK. & Aprovada\\
-DEC-20 & Perda de Wi-Fi não é estado: medição continua, sequência continua, reconexão automática. & Aprovada\\
+DEC-20 & Parada da ponte (USB sem leitura) não é estado: medição e sequência continuam; a transmissão volta sozinha (revista em 03/12/2026). & Aprovada\\
 DEC-21 & Aquisição continua em \st{DESABILITADO}. & Aprovada\\
 DEC-22 & Saída de \st{ERRO} somente por \pk{RECUPERAR} ou reinicialização. & Aprovada\\
 DEC-23 & Cores do LED: azul, verde, amarelo, vermelho e branco fraco. & Aprovada\\
-DEC-24 & O documento garante apenas $T_{M1} \leq \SI{12}{\milli\second}$; os \SI{20}{\milli\second} restantes ficam para os Módulos~2 e~6. & Aprovada\\
+DEC-24 & O documento garante $T_{\mathrm{fila}} \leq \SI{12}{\milli\second}$ por cálculo e limita $T_{\mathrm{ponte}} \leq \SI{6}{\milli\second}$ por medição ($T_{M1} \leq \SI{18}{\milli\second}$); os \SI{14}{\milli\second} restantes ficam para os Módulos~2 e~6 (revista em 03/12/2026, DEC-53). & Aprovada\\
 DEC-25 & Conformidade do sistema por ensaio ponta a ponta com osciloscópio, sem sincronizar relógios. & Aprovada\\
-DEC-26 & Critérios de pior caso: 20 eventos de pelo menos \SI{1}{\second} e \SI{10}{\minute} de telemetria normal, sem falhas; perdas no Wi-Fi apenas registradas. & Aprovada\\
+DEC-26 & Critérios de pior caso: 20 eventos de pelo menos \SI{1}{\second} e \SI{10}{\minute} de telemetria normal, sem falhas; perdas entre a MU e os receptores apenas registradas. & Aprovada\\
 DEC-27 & Degrau de teste por botão e comando remoto, prioridade \textit{Could}. & Aprovada\\
 DEC-28 & \textit{Watchdog} de tarefas com prazo de \SI{1}{\second}. & Aprovada\\
 DEC-29 & Uma única MU; \pr{idMU} em texto (\texttt{MU-01}). & Aprovada\\
@@ -117,19 +120,24 @@ DEC-34 & Valores: desvio de taxa $\leq 0{,}17\,\%$; rejeição $\geq \SI{40}{\de
 DEC-35 & Processamento em ponto fixo (o ESP32-C6 não tem FPU); correntes nos pacotes em ampères com 3 casas decimais. \texttt{double} e alocação dinâmica só em \texttt{T\_CFG}, fora do caminho crítico (interpretação do JSON). & Proposta\\
 DEC-36 & Durante a gravação na NVS, a aquisição é pausada, o monitor de \rref{RE-10} é desarmado e buffers e somas são reiniciados ao retomar; \st{DESABILITADO}$\to$\st{NORMAL} aguarda buffers completos. & Proposta\\
 DEC-37 & Arquitetura de tarefas e prioridades da Tabela~\ref{tab:tarefas}; orçamento $R_{\mathrm{PROC}} \leq \Rmax$; \textit{tick} de \SI{1}{\kilo\hertz}. & Proposta\\
-DEC-38 & Critérios e faixas secundários: offset por EMA $\geq \SI{1}{\second}$ e $|\bar\imath| \leq \SI{0,1}{\ampere}$; variação de RMS $\leq 2\,\%$; ensaio do detector em $0{,}9L$/$1{,}1L$; filtro do botão de \SI{20}{\milli\second}; saída de \st{INICIALIZACAO} em até \SI{2}{\second}; linha TCP de até \num{1024} bytes e 2 conexões; faixas de parâmetros da Tabela~\ref{tab:parametros}; pulsos de teste $\geq \SI{5}{\micro\second}$; corrente reversa na USB $\leq \SI{1}{\milli\ampere}$; reconexão em até \SI{30}{\second}. & Proposta\\
+DEC-38 & Critérios e faixas secundários: offset por EMA $\geq \SI{1}{\second}$ e $|\bar\imath| \leq \SI{0,1}{\ampere}$; variação de RMS $\leq 2\,\%$; ensaio do detector em $0{,}9L$/$1{,}1L$; filtro do botão de \SI{20}{\milli\second}; saída de \st{INICIALIZACAO} em até \SI{2}{\second}; linha de até \num{1024} bytes e 2 conexões TCP na ponte; faixas de parâmetros da Tabela~\ref{tab:parametros}; pulsos de teste $\geq \SI{5}{\micro\second}$; retomada em até \SI{1}{\second} após a ponte reabrir a porta. & Proposta\\
 DEC-39 & Valores iniciais provisórios do detector: $\Delta I_{\mathrm{abs}} = \SI{0,5}{\ampere}$; $\Delta I_{\mathrm{rel}} = 0{,}5$; $I_{\min} = \SI{1,0}{\ampere}$; $H_{\mathrm{abs}} = \SI{0,25}{\ampere}$; $H_{\mathrm{rel}} = 0{,}25$; $T_{\mathrm{clear}} = \SI{100}{\milli\second}$; $\tau_{\mathrm{ref}} = \SI{1000}{\milli\second}$; revisão após PA-03. & Aprovada\\
-DEC-40 & IP fixo da MU definido no firmware, fora da faixa DHCP do roteador; servidor TCP na porta 5000; destino UDP padrão na porta 5001 do Módulo~2. & Aprovada (delegada)\\
-DEC-41 & Cadeia de conversão: FIR e decimação sobre códigos $\rightarrow$ mV pela calibração do ESP-IDF $\rightarrow$ remoção de offset CC (EMA; a leitura de Vmid pelo GPIO3 foi retirada do hardware) $\rightarrow$ ganho $G_p$ e $K = \SI{11,11}{\ampere\per\volt}$ $\rightarrow$ RMS $\rightarrow$ remoção do ruído de fundo $O_p$ em quadratura; parâmetro \pr{offsetRms} substitui o offset somado às amostras. & Aprovada (delegada)\\
+DEC-40 & IP fixo da MU definido no firmware, fora da faixa DHCP do roteador; servidor TCP na porta 5000; destino UDP padrão na porta 5001 do Módulo~2. & Revista por DEC-52: sem IP na MU; portas 5000 e 5001 mantidas, no notebook\\
+DEC-41 & Cadeia de conversão: FIR e decimação sobre códigos $\rightarrow$ mV pela calibração do ESP-IDF $\rightarrow$ remoção de offset CC (EMA; a leitura de Vmid pelo GPIO3 foi retirada do hardware) $\rightarrow$ ganho $G_p$ e $K = \SI{13,33}{\ampere\per\volt}$ (burden de \SI{150}{\ohm}, DEC-54) $\rightarrow$ RMS $\rightarrow$ remoção do ruído de fundo $O_p$ em quadratura; parâmetro \pr{offsetRms} substitui o offset somado às amostras. & Aprovada (delegada)\\
 DEC-42 & ``Publicar'' significa enfileirar para transmissão; RQ-04 aplica-se a \st{NORMAL} e \st{EVENTO}; ensaios longos com analisador lógico e estatística de intervalos no firmware; pulsos de teste $\geq \SI{5}{\micro\second}$. & Aprovada\\
 DEC-43 & Em \st{ERRO}, a configuração aceita é gravada na NVS, com a aquisição já parada; sem \pk{CFG\_ESCRITA}, nada é gravado, e a configuração corrompida não é trocada pelos valores iniciais sem pedido (\rref{RP-06}, \rref{RE-12}). & Aprovada\\
 DEC-44 & Mensagem \pk{CFG}/\pk{CMD} recebida durante uma gravação na NVS é respondida em até \SI{35}{\milli\second}, e não \SI{10}{\milli\second}: a gravação chega a \SI{22,3}{\milli\second}, e nada é atendido nela (\rref{RP-04}, \rref{RI-12}). & Aprovada\\
-DEC-45 & \textit{Keepalive} TCP nas conexões de controle: \SI{60}{\second} sem tráfego, 3 sondas a cada \SI{10}{\second}; uma conexão morta libera a vaga em até \SI{90}{\second} (\rref{RI-08}). & Aprovada\\
+DEC-45 & \textit{Keepalive} TCP nas conexões de controle aceitas pela ponte (revista em 03/12/2026): \SI{60}{\second} sem tráfego, 3 sondas a cada \SI{10}{\second}; uma conexão morta libera a vaga em até \SI{90}{\second} (\rref{RI-08}). & Aprovada\\
 DEC-46 & Tráfego de controle acima de PR-07: \texttt{T\_CFG} espera \SI{10}{\milli\second} a cada 10 linhas seguidas (linhas a mais de \SI{5}{\milli\second} uma da outra zeram a contagem), e o log escreve no máximo um lote de registros por ciclo, contando os perdidos; a medição não é reiniciada pelo \textit{watchdog} (\rref{RA-01}). & Aprovada\\
 DEC-47 & \rref{RD-07}(a) é verificado pelo tempo de resposta medido em VT-08, porque os tempos medidos já contêm as preempções; a fórmula da Seção~\ref{sec:rta} fica como limite pessimista. \texttt{T\_PROC}: \SI{0,178}{\milli\second} medidos contra \SI{0,200}{\milli\second}. & Aprovada\\
 DEC-48 & Prazo de \texttt{T\_PER}: $D_{\mathrm{PER}} = 100 - T_{\mathrm{normal}}$\,ms, em vez de $\min(T_{\mathrm{normal}}, 100 - T_{\mathrm{normal}})$; uma ativação que passe de $T_{\mathrm{normal}}$ só faz a seguinte não publicar (\rref{RD-05}, \rref{RI-09}). & Aprovada\\
-DEC-49 & Log das respostas em linha curta, mantendo a UART em \SI{115200}{baud}: com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} em \st{EVENTO}, a utilização medida cai de 71,6\,\% para 65,1\,\% (\rref{RD-07}, \rref{RI-05}). & Aprovada\\
+DEC-49 & Log das respostas em linha curta, mantendo a UART em \SI{115200}{baud}: com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} em \st{EVENTO}, a utilização medida cai de 71,6\,\% para 65,1\,\% (\rref{RD-07}, \rref{RI-05}). & Substituída por DEC-55: a UART saiu e o log vai pela USB sem bloquear; a linha curta continua\\
 DEC-50 & Placa de face única só com componentes THT (\rref{RR-06}); degrau por relé reed Metaltex SH1NAC-5V acionado por um 2N3904 a partir do +5V da USB, no lugar da chave SN74LVC1G66 (sem versão THT); comando do degrau no GPIO3 (\rref{RF-15}). Decisão do autor em 26/11/2026. & Aprovada\\
+DEC-51 & Comunicação MU $\leftrightarrow$ USB Serial/JTAG (CDC-ACM) $\leftrightarrow$ notebook-ponte $\leftrightarrow$ switch de 6 portas (UDP/TCP), autorizada pelo professor em 03/12/2026. A ponte escuta TCP 5000 e repassa cada linha à MU; a resposta volta pelo mesmo caminho; os outros módulos não mudam. Substitui DEC-03 e DEC-10. & Aprovada\\
+DEC-52 & A MU escreve cada pacote uma vez na USB; a ponte envia um datagrama UDP a cada destino do seu arquivo; \pr{destinos} sai da configuração da MU; switch sem DHCP, PCs com IPv4 estático, MU sem IP. Substitui DEC-04 e revê DEC-40. & Aprovada\\
+DEC-53 & A parcela do Módulo~1 no orçamento de \Fsys{} vai até o pacote sair no switch, com a USB e o notebook incluídos (\SI{12}{\milli\second} calculados até a fila + \SI{6}{\milli\second} medidos até o switch = \SI{18}{\milli\second}; os Módulos~2 e~6 ficam com \SI{14}{\milli\second}). & Aprovada\\
+DEC-54 & Hardware da placa produzida: burden de \SI{150}{\ohm} e $K = 2000/150$ fixo (sem parâmetro de burden); RC \SI{4,7}{\kilo\ohm}/\SI{4,7}{\nano\farad} C0G; barramento de \SI{2,12}{\volt} pico a pico $\leftrightarrow$ \SI{10}{\ampere}; sem J7/J8 (pontos de tempo nos pinos da WeAct, log pela USB); sem entrada externa (\rref{RS-03}, \rref{RS-04} e VT-10 retirados; PA-01 encerrado); GPIO8 entre os pinos de \textit{strapping}; regras de \textit{layout} de \rref{RR-06}. & Aprovada\\
+DEC-55 & Contrato da USB (\texttt{docs/interface\_serial.md}): uma mensagem por linha; \texttt{\{} = JSON e o resto é log; linha inteira ou nada, sem bloquear, com uma só tarefa escrevendo na USB; \texttt{!} só pela porta local da ponte; respostas devolvidas por \pr{idRequisicao}. & Proposta (PA-11)\\
 \bottomrule
 \end{longtable}}
 
@@ -164,11 +172,34 @@ stateDiagram-v2
 \section{Formato dos pacotes}
 \label{ap:pacotes}
 % =====================================================================
-Todos os pacotes são objetos JSON em UTF-8. Telemetria: um objeto por datagrama UDP.
-Comandos e configuração: um objeto por linha TCP (terminada em \texttt{\textbackslash n}).
+Todos os pacotes são objetos JSON em UTF-8. Na USB, todo objeto é uma linha terminada em
+\texttt{\textbackslash n} (DEC-55). Da ponte em diante: telemetria, um objeto por datagrama
+UDP (a linha sem o \texttt{\textbackslash n}); comandos e configuração, um objeto por linha
+TCP.
 Correntes em ampères com 3 casas decimais; \textit{timestamps} em microssegundos do
 relógio monotônico da MU (\texttt{esp\_timer}). Campos desconhecidos são ignorados;
 campos obrigatórios ausentes geram NACK \texttt{FORMATO\_INVALIDO}.
+
+\subsection{Linhas na USB}
+Resumo das §1 a §4 de \texttt{docs/interface\_serial.md}, que é o contrato completo.
+\begin{itemize}
+  \item Porta: USB Serial/JTAG da WeAct (CDC-ACM). A ponte a abre com o padrão do
+        sistema (o \textit{kernel} levanta DTR e RTS) e depois baixa RTS e só então DTR, porque
+        DTR~=~0 com RTS~=~1 pede o reinício. Num reinício por energia ou pela USB a porta cai, e
+        a ponte a reabre sozinha e descarta a primeira linha; no reinício por software ela
+        continua aberta, e o \textit{boot} chega no meio do fluxo como linhas de log.
+  \item Linha que começa por \texttt{\{} é JSON; as demais são log ou, só da ponte para a MU,
+        comando de bancada (\texttt{!}). A MU escreve cada linha inteira ou nada, sem
+        bloquear, e uma só tarefa (\texttt{T\_TX}) escreve na USB.
+  \item MU $\rightarrow$ ponte: \pk{MED\_*} (até \num{1473} bytes) vai por UDP a cada
+        destino sem ser interpretada; as respostas voltam à conexão TCP que fez o pedido;
+        o log é mostrado e gravado.
+  \item Ponte $\rightarrow$ MU: cada linha do TCP 5000 iniciada por \texttt{\{} é repassada
+        inteira (até \num{1024} bytes; o excesso é truncado e a MU responde NACK
+        \texttt{FORMATO\_INVALIDO}). A resposta é casada pelo \pr{idRequisicao}, e a entrada
+        pendente expira em \SI{1}{\second}. Comandos \texttt{!} só pela porta 5002, local ao
+        notebook.
+\end{itemize}
 
 \subsection{Campos comuns}
 \begin{table}[H]
@@ -270,13 +301,11 @@ de \rref{RI-11}.
 \subsection{\pk{CFG\_ESCRITA} e \pk{CFG\_RESPOSTA}}
 \pk{CFG\_ESCRITA} pode conter qualquer subconjunto dos parâmetros da
 Tabela~\ref{tab:parametros}; a configuração resultante (atual com as alterações) é
-validada inteira. \pr{destinos} é uma lista de 1 ou 2 textos no formato
-\texttt{a.b.c.d:porta}, com o Módulo~2 em primeiro (no exemplo, um endereço de documentação).
+validada inteira. Um \pr{destinos} recebido é ignorado, como qualquer campo desconhecido.
 \begin{lstlisting}
 {"versao":1,"tipo":"CFG_ESCRITA","idMU":"MU-01","idRequisicao":12,
  "versaoConfig":9,
  "parametros":{"nPeriodico":128,"tNormalMs":50,"deltaIRel":0.25,
-   "destinos":["192.0.2.10:5001"],
    "calibracao":{"A":{"ganho":1.020,"offsetRms":0.000}}}}
 {"versao":1,"tipo":"CFG_RESPOSTA","idMU":"MU-01","idRequisicao":12,
  "resultado":"ACK","versaoConfigAplicada":9,"causa":null,
