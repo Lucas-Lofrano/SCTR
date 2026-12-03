@@ -64,6 +64,10 @@ Para com Ctrl-C. A tela mostra o log da MU e as mensagens da ponte (`ponte: …`
 por software (`!reiniciar`) a porta continua aberta e o boot aparece no log; se o cabo sair ou a porta cair, a ponte a
 reabre sozinha. **Para gravar com o `idf.py`, pare a ponte**: a porta tem um dono só.
 
+Ao fechar e reabrir a porta, de 1 a 5 linhas da fronteira somem sem entrar em `pacotesDescartados`: a que estava em
+trânsito no fechamento e as que o pyserial joga fora no `open` (`registros/20261203_abertura_porta_d0f3417.log`).
+Leve isso em conta nos ensaios que param a ponte (RE-13, RA-03). Com a porta aberta, nada disso acontece.
+
 A cada 10 s sai uma linha com telemetria/s, log/s, perdas pela sequência, `pacotesDescartados` da MU e o tempo
 **serial→sendto** (média, máximo e quantos passaram de 1 ms).
 

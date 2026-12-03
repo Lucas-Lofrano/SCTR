@@ -1,0 +1,77 @@
+# Abertura da porta sem reiniciar a MU (opção a) e reinício sem queda da porta, na WeAct, 03/12/2026
+# Firmware da sessão 2B (mock), já gravado; nada foi regravado. Notebook Fedora, pyserial 3.5. Ponte de d0f3417.
+#
+# Resultado: 0 reinícios em 15 aberturas (10 por abrir_porta() e 5 pela ponte.py). Com a porta aberta, todo salto da
+# sequência é igual ao aumento de pacotesDescartados. Na fronteira de cada reabertura faltam ainda de 1 a 5 linhas que
+# pacotesDescartados não conta. Causas, pela seção 2: sem o flush que o pyserial faz dentro do open, falta exatamente
+# 1 linha (a que estava em trânsito quando a porta fechou); com o flush, que é o comportamento atual, faltam 3 a 5.
+
+## 1. abrir_porta() da ponte.py, 3 s aberta e 3 s fechada; e o controle com a forma antiga
+## NORMAL: abrir_porta() da ponte, 5 aberturas
+abertura 1: 83 pacotes, sequencia 180..17261, estado NORMAL; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 202 -> 17202: faltam 16999, pacotesDescartados +16999, sem explicação 0
+abertura 2: 85 pacotes, sequencia 17264..17382, estado NORMAL; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 17261 -> 17264: faltam 2, pacotesDescartados +0, sem explicação 2
+   salto 17288 -> 17323: faltam 34, pacotesDescartados +34, sem explicação 0
+abertura 3: 81 pacotes, sequencia 17387..17503, estado NORMAL; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 17382 -> 17387: faltam 4, pacotesDescartados +0, sem explicação 4
+   salto 17407 -> 17444: faltam 36, pacotesDescartados +36, sem explicação 0
+abertura 4: 85 pacotes, sequencia 17506..17624, estado NORMAL; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 17503 -> 17506: faltam 2, pacotesDescartados +0, sem explicação 2
+   salto 17530 -> 17565: faltam 34, pacotesDescartados +34, sem explicação 0
+abertura 5: 83 pacotes, sequencia 17629..17745, estado NORMAL; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 17624 -> 17629: faltam 4, pacotesDescartados +0, sem explicação 4
+   salto 17651 -> 17686: faltam 34, pacotesDescartados +34, sem explicação 0
+## EVENTO: abrir_porta() da ponte, 5 aberturas
+abertura 1: 3857 pacotes, sequencia 18453..26136, estado EVENTO; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 18464 -> 22292: faltam 3827, pacotesDescartados +3827, sem explicação 0
+abertura 2: 3857 pacotes, sequencia 26141..33853, estado EVENTO; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 26136 -> 26141: faltam 4, pacotesDescartados +0, sem explicação 4
+   salto 26153 -> 30010: faltam 3856, pacotesDescartados +3856, sem explicação 0
+abertura 3: 3857 pacotes, sequencia 33859..41594, estado EVENTO; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 33853 -> 33859: faltam 5, pacotesDescartados +0, sem explicação 5
+   salto 33871 -> 37751: faltam 3879, pacotesDescartados +3879, sem explicação 0
+abertura 4: 3856 pacotes, sequencia 41599..49330, estado EVENTO; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 41594 -> 41599: faltam 4, pacotesDescartados +0, sem explicação 4
+   salto 41611 -> 45488: faltam 3876, pacotesDescartados +3876, sem explicação 0
+abertura 5: 3857 pacotes, sequencia 49336..57067, estado EVENTO; ESP-ROM 0, Calling app_main 0; JSON inválido 0
+   salto 49330 -> 49336: faltam 5, pacotesDescartados +0, sem explicação 5
+   salto 49348 -> 53224: faltam 3875, pacotesDescartados +3875, sem explicação 0
+## controle: DTR e RTS em falso ANTES do open (forma antiga), 1 abertura
+ESP-ROM 0, Calling app_main 1
+
+## 2. De onde vêm as linhas sem explicação (7 aberturas de 2 s; a sobra do fechamento é emendada no que chega depois)
+## com o flush do open (atual)
+  reabertura 1: sem explicação 4; 1o pedaço: 16 B, começa por b'{Reinicio":n', objetos nele 0
+  reabertura 2: sem explicação 3; 1o pedaço: 14 B, começa por b'{inicio":nul', objetos nele 0
+  reabertura 3: sem explicação 5; 1o pedaço: 192 B, começa por b'{AL","janela', objetos nele 0
+  reabertura 4: sem explicação 3; 1o pedaço: 224 B, começa por b'{tonicUs":28', objetos nele 0
+  reabertura 5: sem explicação 5; 1o pedaço: 192 B, começa por b'{AL","janela', objetos nele 0
+  reabertura 6: sem explicação 3; 1o pedaço: 224 B, começa por b'{tonicUs":34', objetos nele 0
+## sem o flush do open
+  reabertura 1: sem explicação 1; 1o pedaço: 304 B, começa por b'{{"versao":1', objetos nele 1
+  reabertura 2: sem explicação 1; 1o pedaço: 304 B, começa por b'{{"versao":1', objetos nele 1
+  reabertura 3: sem explicação 1; 1o pedaço: 304 B, começa por b'{{"versao":1', objetos nele 1
+  reabertura 4: sem explicação 1; 1o pedaço: 304 B, começa por b'{{"versao":1', objetos nele 1
+  reabertura 5: sem explicação 1; 1o pedaço: 305 B, começa por b'{{"versao":1', objetos nele 1
+  reabertura 6: sem explicação 1; 1o pedaço: 305 B, começa por b'{{"versao":1', objetos nele 1
+
+## 3. A própria ponte.py, aberta e fechada 5 vezes (UDP em 127.0.0.1:5001)
+## ponte.py aberta e fechada 5 vezes
+1: 102 pacotes UDP 1179..1749, inválidos 0; ESP-ROM 0, app_main 0; saltos (faltam, descartados): [(469, 469)]
+2: 106 pacotes UDP 1751..1890, inválidos 0; ESP-ROM 0, app_main 0; saltos (faltam, descartados): [(1, 0), (34, 34)]
+3: 105 pacotes UDP 1893..2031, inválidos 0; ESP-ROM 0, app_main 0; saltos (faltam, descartados): [(2, 0), (34, 34)]
+4: 105 pacotes UDP 2033..2172, inválidos 0; ESP-ROM 0, app_main 0; saltos (faltam, descartados): [(1, 0), (35, 35)]
+5: 101 pacotes UDP 2176..2313, inválidos 0; ESP-ROM 0, app_main 0; saltos (faltam, descartados): [(3, 0), (37, 37)]
+
+## 4. !reiniciar com a ponte rodando: a porta não cai (1 "aberta" no log) e a sequência recomeça em 0
+## !reiniciar com a ponte rodando, 3 vezes
+1: 55 pacotes, 0..54, quebras da sequência: [], 1o..: [0, 1, 2]
+2: 55 pacotes, 0..54, quebras da sequência: [], 1o..: [0, 1, 2]
+3: 55 pacotes, 0..54, quebras da sequência: [], 1o..: [0, 1, 2]
+
+## 5. Linhas cortadas por !reiniciar em EVENTO e NORMAL, nos ensaios (não foram por UDP)
+2026-12-03 11:29:35.871 ponte: linha inválida da MU: {"versao":1,"tipo":"MED_EVENTO","idMU":"MU-01","sequencia":18345,"timestampMonotonicUs":16558823,"estado":"EVENTO","fasesDisparadas":["A","B","C"],"fasesAtivas":["A","B","C"],"rmsRapido":{"A":2.005,"B
+2026-12-03 11:33:09.214 ponte: linha inválida da MU: {"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":24805,"timestampMonotonicUs":27050196,"estado":"NORMAL","janelaRms":64,"rmsA":1.002,"rmsB":1.997,"rmsC":3.000,"iref":{"A":1.002,"BESP-ROM:
+2026-12-03 11:33:36.415 ponte: linha inválida da MU: {"versao":1,"tipo":"MED_EVENTO","idMU":"MU-01","sequencia":31774,"timestampMonotonicUs":27051763,"estado":"EVENTO","fasesDisparaESP-ROM:esp32c6-20220919
+2026-12-03 11:34:03.559 ponte: linha inválida da MU: {"versao":1,"tipo":"MED_EVENTO","idMU":"MU-01","sequencia":31700,"timestampMonotonicUs":26993957,"estado":"EVENTO","fasesDisparadas":["A","B","C"],"fasesAtivas":["A","B","C"],"rmsRapido":{"A":2.005,"B
