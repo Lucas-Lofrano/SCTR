@@ -15,10 +15,10 @@ quanto tempo?} A resposta é dividida em duas partes, com naturezas diferentes:
         (Seção~\ref{sec:rta}). O valor passa a ser uma garantia somente depois de
         confirmados a taxa real do ADC (VT-03) e os tempos de execução medidos (VT-08);
         até lá, é uma meta sustentada por cálculo.
-  \item \textbf{Rede, Módulo~2 e Módulo~6 -- dependem de medição.} O Wi-Fi não é
-        determinístico; seus tempos são medidos e registrados. O saldo de
-        \SI{20}{\milli\second} do orçamento de \Fsys{} pertence aos Módulos~2 e~6
-        (Seção~\ref{sec:orcamento}).
+  \item \textbf{USB, ponte, Módulo~2 e Módulo~6 -- dependem de medição.} A USB e o
+        notebook não são determinísticos; a parcela até o switch tem limite medido
+        (\rref{RD-09}), e o saldo de \SI{14}{\milli\second} do orçamento de \Fsys{} é dos
+        Módulos~2 e~6 (Seção~\ref{sec:orcamento}).
 \end{itemize}
 
 % ---------------------------------------------------------------------
@@ -46,9 +46,9 @@ $f = k \cdot f_s \pm f_b$, com $f_b \in [0; 600]\,\si{\hertz}$, se rebate sobre 
 \end{equation}
 e, na taxa sobreamostrada, as faixas perigosas vão até $f_{os}/2 = \SI{7680}{\hertz}$.
 Por isso o FIR deve rejeitar \SIrange{3240}{7680}{\hertz} (\rref{RD-02}). O RC analógico
-($f_c = 1/(2\pi \cdot \SI{1}{\kilo\ohm} \cdot \SI{22}{\nano\farad}) \approx
-\SI{7,23}{\kilo\hertz}$) atenua o que estiver em torno de $f_{os}$ e afeta apenas
-$1 - 1/\sqrt{1+(600/7234)^2} \approx 0{,}34\,\%$ em \SI{600}{\hertz}.
+($f_c = 1/(2\pi \cdot \SI{4,7}{\kilo\ohm} \cdot \SI{4,7}{\nano\farad}) \approx
+\SI{7,20}{\kilo\hertz}$) atenua o que estiver em torno de $f_{os}$ e afeta apenas
+$1 - 1/\sqrt{1+(600/7205)^2} \approx 0{,}34\,\%$ em \SI{600}{\hertz}.
 
 \subsubsection{RMS em meio-ciclo}
 \label{sec:fund-rms}
@@ -235,8 +235,9 @@ de rede do ESP-IDF que interferem nelas (DEC-37).
 \begin{table}[H]
 \centering
 \caption{Tarefas e interrupções: período ($T$), prazo relativo ($D$), prioridade e tempo
-de execução de pior caso ($C$). Valores medidos na WeAct em 05/11/2026 (VT-08 parcial, sem o
-rádio transmitindo); valores \est{} são estimativas ainda não medidas.}
+de execução de pior caso ($C$). Valores medidos na WeAct em 05/11/2026 (VT-08 parcial, com a
+telemetria no \textit{loopback} da pilha de rede, retirada); \texttt{T\_TX}, ISR\_USB,
+\texttt{T\_CFG} e \texttt{T\_LED} serão medidos de novo com a USB; valores \est{} são estimativas ainda não medidas.}
 \label{tab:tarefas}
 \footnotesize
 \begin{tabularx}{\linewidth}{@{}L{1.55cm} X L{1.3cm} L{1.25cm} L{1.0cm} c L{1.75cm}@{}}
@@ -245,37 +246,32 @@ rádio transmitindo); valores \est{} são estimativas ainda não medidas.}
 \midrule
 ISR\_ADC & Fim de quadro do DMA; notifica \texttt{T\_PROC}; registra instante do quadro (monitor de \rref{RE-10}) & hardware (ADC) & 0,78125 & -- & ISR & 0,002\textsuperscript{h}\\
 ISR\_TICK & \textit{Tick} do FreeRTOS; verifica ausência de quadro $> \SI{5}{\milli\second}$ & periódica & 1 & -- & ISR & 0,005\est\\
-ISR\_WIFI & Interrupções do rádio & por quadro Wi-Fi & $P_q/n_d$ & -- & ISR & 0,010\est\\
+ISR\_USB & Driver USB Serial/JTAG: copia até 64\,B entre o anel e a FIFO & pacote USB & $\geq 0{,}0427$ & -- & ISR & a medir\est\\
 \texttt{T\_PROC} & Lê quadro, FIR e decimação, offset, calibração, buffers, RMS rápido, detector, máquina de estados; em \st{EVENTO} monta e enfileira \pk{MED\_EVENTO} e pulsa GPIO21 & quadro & 0,78125 & 0,200 & 24 & 0,158\textsuperscript{d} (\st{EVENTO}) 0,101\textsuperscript{d} (\st{NORMAL})\\
-wifi (ESP-IDF) & Pilha Wi-Fi & por pacote & $P_q/n_d$ & -- & 23 & 0,050\est\\
 esp\_timer (ESP-IDF) & Temporizadores do \texttt{esp\_timer} & por temporizador & -- & -- & 22 & desprezível\textsuperscript{f}\\
 \texttt{T\_PER} & RMS periódico; monta e enfileira \pk{MED\_PERIODICA}; pulsa GPIO22 & periódica & $T_{\mathrm{normal}}$ (1 a 90) & $D_{\mathrm{PER}}$\textsuperscript{b} & 20 & 1,027\textsuperscript{d}\\
-sys\_evt (ESP-IDF) & Laço de eventos do sistema (Wi-Fi, IP) & por evento & -- & -- & 20 & desprezível\textsuperscript{f}\\
-\texttt{T\_TX} & Retira da fila e envia por UDP a cada destino & por pacote & $P_q/n_d$ & -- (rede) & 19 & 2,847\textsuperscript{d} por pacote\\
-tiT (lwIP) & Pilha TCP/IP & por pacote & $P_q/n_d$ & -- & 18 & 0,030\est\\
-\texttt{T\_CFG} & Servidor TCP; valida, aplica e responde \pk{CFG}/\pk{CMD}; grava NVS só em \st{DESABILITADO} e, a configuração aceita nele, em \st{ERRO} & esporádica & $\geq 10$\textsuperscript{c} & 10 & 17 & 6,638\textsuperscript{g}\\
-\texttt{T\_LED} & LED, log e estatísticas & periódica & 100 & 100 & 5 & 77,6\textsuperscript{d}\\
+sys\_evt (ESP-IDF) & Laço de eventos do sistema & por evento & -- & -- & 20 & desprezível\textsuperscript{f}\\
+\texttt{T\_TX} & Retira da fila e escreve a linha inteira na USB, sem bloquear (\rref{RA-03}) & por pacote & $P_q$ & -- (\rref{RD-09}) & 19 & a medir\est\\
+\texttt{T\_CFG} & Lê linhas da USB; valida, aplica e responde \pk{CFG}/\pk{CMD}; grava NVS só em \st{DESABILITADO} e, a configuração aceita nele, em \st{ERRO} & esporádica & $\geq 10$\textsuperscript{c} & 10 & 17 & 6,638\textsuperscript{g}\\
+\texttt{T\_LED} & LED, log (na USB, sem bloquear) e estatísticas & periódica & 100 & 100 & 5 & 77,6\textsuperscript{d}\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\noindent Notas: $n_d$ é o número de destinos UDP (1 ou 2, \rref{RI-07}; o caso
-$n_d = 3$ aparece na nota da Tabela~\ref{tab:rta} apenas para justificar esse limite).
+\noindent Notas:
 \textsuperscript{b}~$D_{\mathrm{PER}} = 100 - T_{\mathrm{normal}}$\,ms (DEC-48): \rref{RD-05} exige
 $T_{\mathrm{normal}} + R_{\mathrm{PER}} \leq \SI{100}{\milli\second}$; uma ativação que passe de
 $T_{\mathrm{normal}}$ só faz a seguinte não publicar, sem pacote repetido (\rref{RI-09}).
-\textsuperscript{c}~Intervalo mínimo entre mensagens (premissa PR-07). As prioridades das tarefas
-wifi e tiT são as padrão do ESP-IDF, confirmadas no alvo na v6.1 (PA-07). A
-tarefa \texttt{T\_TX} e a pilha de rede não têm prazo do Módulo~1: seus tempos compõem
-$T_{\mathrm{rede}}$. O bloqueio máximo por seções não preemptíveis (drivers e núcleo) é
+\textsuperscript{c}~Intervalo mínimo entre mensagens (premissa PR-07). \texttt{T\_TX} não tem prazo dentro de
+\rref{RD-03}; seu tempo entra em \rref{RD-09}. O bloqueio máximo por seções não preemptíveis (drivers e núcleo) é
 $B = \SI{0,020}{\milli\second}$\est. Em \st{EVENTO}, \texttt{T\_PER} não publica
 (\rref{RF-12}).
 \textsuperscript{d}~Máximo do despertar ao fim da ativação, com as preempções por tarefas de prioridade
-maior (ensaio \texttt{rta}: ADC simulado, telemetria no \textit{loopback}, rádio sem transmitir). Em
+maior (ensaio \texttt{rta} de 05/11/2026, com a pilha de rede no \textit{loopback}, que saiu; a refazer
+com a USB em VT-08). Em
 \st{NORMAL}, \texttt{T\_PROC} inclui o quadro de T08, que ainda publica; \texttt{T\_PER} chega a
 \SI{1,027}{\milli\second} com $T_{\mathrm{normal}} = \SI{1}{\milli\second}$ e
-\SI{0,096}{\milli\second} com \SI{50}{\milli\second}; \texttt{T\_TX} inclui a espera pela pilha
-TCP/IP no \textit{loopback}.
+\SI{0,096}{\milli\second} com \SI{50}{\milli\second}.
 \textsuperscript{h}~Medido com o ADC real.
 \textsuperscript{f}~Utilização medida de 0,00\,\% em todos os cenários.
 \textsuperscript{g}~Tempo de resposta medido com uma mensagem a cada \SI{10}{\milli\second} em \st{EVENTO},
@@ -301,10 +297,13 @@ medido (DEC-47), e a fórmula fica como limite pessimista. Para \texttt{T\_PROC}
 \st{EVENTO}, com o $C$ medido:
 \begin{equation}
 R_{\mathrm{PROC}} \leq 0{,}158 + 0{,}020 + \underbrace{0{,}002}_{\mathrm{ADC}}
- + \underbrace{0{,}005}_{\mathrm{tick}} + \underbrace{0{,}010}_{\mathrm{Wi\text{-}Fi}}
- = \SI{0,195}{\milli\second} \leq \SI{0,200}{\milli\second},
+ + \underbrace{0{,}005}_{\mathrm{tick}}
+ + \underbrace{\left\lceil \frac{R_{\mathrm{PROC}}}{0{,}0427} \right\rceil C_{\mathrm{USB}}}_{\mathrm{USB}},
 \end{equation}
-e o maior tempo medido, da interrupção do quadro ao fim do processamento, foi
+que sem a USB vale \SI{0,185}{\milli\second} e cabe em \SI{0,200}{\milli\second} se
+$C_{\mathrm{USB}} \leq \SI{3}{\micro\second}$ ($\lceil 0{,}200/0{,}0427 \rceil = 5$ e
+$0{,}185 + 5\,C_{\mathrm{USB}} \leq 0{,}200$); a verificação é pelo tempo de resposta medido
+(DEC-47). O maior tempo medido, da interrupção do quadro ao fim do processamento, foi
 \SI{0,178}{\milli\second}, com margem de $0{,}200 - 0{,}178 = \SI{0,022}{\milli\second}$. O teto
 vem de \rref{RD-04}: $P_{\max} + R_{\mathrm{PROC}} \leq \SI{1}{\milli\second}$ dá
 $R_{\mathrm{PROC}} \leq 1 - 0{,}7826 = \SI{0,2174}{\milli\second}$. Como \texttt{T\_PROC} é a
@@ -317,25 +316,23 @@ das interrupções. A Tabela~\ref{tab:rta} resume os cenários medidos.
 FreeRTOS em janelas de \SI{20}{\second} e maiores tempos de resposta (ensaio \texttt{rta},
 05/11/2026).}
 \label{tab:rta}
-\small
-\begin{tabular}{@{}l c r r r r r c@{}}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l r r r r r r c@{}}
 \toprule
-\textbf{Cenário} & $n_d$ & $U$ & $R_{\mathrm{PROC}}$ & $R_{\mathrm{PER}}$ & $R_{\mathrm{CFG}}$ & $R_{\mathrm{LED}}$ & $U \leq 70\,\%$\\
+\textbf{Cenário} & $U$ & $U$ sem rede & $R_{\mathrm{PROC}}$ & $R_{\mathrm{PER}}$ & $R_{\mathrm{CFG}}$ & $R_{\mathrm{LED}}$ & $U \leq 70\,\%$\\
 \midrule
-\st{NORMAL}, $T_{\mathrm{normal}} = 50$ & 1 & 12,6\,\% & 0,077 & 0,096 & 0,046 & 42,0 & sim\\
-\st{NORMAL}, $T_{\mathrm{normal}} = 1$ & 1 & 37,1\,\% & 0,081 & 1,027 & 1,048 & 44,2 & sim\\
-\st{EVENTO} & 1 & 46,9\,\% & 0,148 & -- & 1,009 & 45,5 & sim\\
-\st{EVENTO}, \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} & 1 & 65,1\,\% & 0,178 & -- & 6,638 & 77,6 & sim\\
+\st{NORMAL}, $T_{\mathrm{normal}} = 50$ & 12,6\,\% & 11,56\,\% & 0,077 & 0,096 & 0,046 & 42,0 & sim\\
+\st{NORMAL}, $T_{\mathrm{normal}} = 1$ & 37,1\,\% & 16,35\,\% & 0,081 & 1,027 & 1,048 & 44,2 & sim\\
+\st{EVENTO} & 46,9\,\% & 20,02\,\% & 0,148 & -- & 1,009 & 45,5 & sim\\
+\st{EVENTO}, \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second} & 65,1\,\% & 35,25\,\% & 0,178 & -- & 6,638 & 77,6 & sim\\
 \midrule
 Prazo $D$ & & & 0,200 & $100 - T_{\mathrm{normal}}$ & 10 & 100 & \\
 \bottomrule
 \end{tabular}
 
 \vspace{2pt}
-{\footnotesize $U = 100\,\% -$ tempo da tarefa ociosa. Medido com 1 destino e a telemetria no
-\textit{loopback}: a pilha TCP/IP processa o envio e também a recepção de cada pacote, e o rádio
-não transmite. Os casos de 2 e 3 destinos seguem só estimados: em \st{EVENTO}, 68,4\,\% e
-92,7\,\%; o de 3 destinos justifica o limite de \rref{RI-07}.}
+{\footnotesize $U = 100\,\% -$ tempo da tarefa ociosa. ``Sem rede'': sem wifi, tcpip e
+\texttt{T\_TX} pela rede; falta somar \texttt{T\_TX} e ISR\_USB na USB (VT-08).}
 \end{table}
 
 \paragraph{Conclusões.}
@@ -349,9 +346,10 @@ não transmite. Os casos de 2 e 3 destinos seguem só estimados: em \st{EVENTO},
   \item O limite de utilização de 70\,\% (\rref{RD-07}) é respeitado: o pior caso medido é
         \st{EVENTO} com \pk{CFG\_ESCRITA} a cada \SI{10}{\milli\second}, o máximo de PR-07, com
         65,1\,\%. Era 71,6\,\% antes de encurtar o log das respostas, porque \texttt{T\_LED} espera
-        a UART de \SI{115200}{baud} (DEC-49). A margem de 4,9 pontos percentuais, o rádio
-        transmitindo e os 2 destinos dependem de VT-08 com o roteador (PA-05, PA-08). O tempo do
-        Módulo~1 não é afetado, pois \texttt{T\_PROC} tem a maior prioridade.
+        a UART de \SI{115200}{baud} (DEC-49). Sem a pilha de rede, o pior
+        cenário vai a 35,25\,\% mais o custo da USB, que cabe em 70\,\% enquanto
+        $1280\,C_{\mathrm{TX}} + \num{10820}\,C_{\mathrm{ISR}} \leq \num{0,3475}$\,s/s (VT-08,
+        PA-07). O ponto crítico é a ISR da USB em $R_{\mathrm{PROC}}$.
   \item A gravação em flash suspende o escalonador; por isso só ocorre em
         \st{DESABILITADO} e \st{ERRO}, com a aquisição pausada (\rref{RP-06}), e não entra nesta
         análise. O atraso que ela causa nas respostas está em \rref{RP-04} (DEC-44).
@@ -366,14 +364,17 @@ saída do Módulo~6 (sem o tempo mecânico do relé):
 \begin{equation}
 T_{M1} + T_{\mathrm{rede},1\to2} + T_{M2} + T_{\mathrm{rede},2\to6} + T_{M6} \leq \Fsys.
 \end{equation}
+Aqui $T_{M1} = T_{\mathrm{fila}} + T_{\mathrm{ponte}} \leq 12 + 6 = \SI{18}{\milli\second}$
+(DEC-53), e $T_{\mathrm{rede},1\to2}$ é só a travessia do switch até o Módulo~2.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=0.45cm, font=\scriptsize]
-\draw[fill=linhatab, draw=ufuazul, thick] (0,0) rectangle (12,0.8);
-\node[align=center] at (6,0.4) {\textbf{$T_{M1} \leq 12$}\\ (cálculo: 11,16)};
-\draw[fill=eventobox, draw=eventoborda, thick] (12,0) rectangle (32,0.8);
-\node[align=center] at (22,0.4) {$T_{\mathrm{rede},1\to2} + T_{M2} + T_{\mathrm{rede},2\to6} + T_{M6} \leq 20$\\ (Módulos 2 e 6; medido)};
+\draw[fill=linhatab, draw=ufuazul, thick] (0,0) rectangle (18,0.8);
+\node[align=center] at (9,0.4) {\textbf{$T_{M1} \leq 18$}\\ (fila: 12, calculado; ponte: 6, medido)};
+\draw[dashed, ufuazul] (12,0) -- (12,-0.15);
+\draw[fill=eventobox, draw=eventoborda, thick] (18,0) rectangle (32,0.8);
+\node[align=center] at (25,0.4) {Módulos 2 e 6 e switch\\ $\leq 14$ (medido)};
 \foreach \x in {0,4,...,32} {\draw (\x,0) -- (\x,-0.15) node[below]{\x};}
 \node[below] at (16,-0.6) {ms};
 \end{tikzpicture}
@@ -390,9 +391,10 @@ T_{M1} + T_{\mathrm{rede},1\to2} + T_{M2} + T_{\mathrm{rede},2\to6} + T_{M6} \le
 \toprule
 \textbf{Parcela} & \textbf{Limite} & \textbf{Como é garantida}\\
 \midrule
-$T_{M1}$ & \TMum & \textbf{Cálculo sob premissas} (Tabela~\ref{tab:piorcaso}: \TMumcalc), confirmado por VT-03, VT-05 e VT-08. Responsabilidade do Módulo~1.\\
-$T_{\mathrm{rede},1\to2}$ & -- & \textbf{Medição.} Inclui \texttt{T\_TX}, lwIP, Wi-Fi da MU, roteador e recepção no Módulo~2. Não determinístico.\\
-$T_{M2}$, $T_{\mathrm{rede},2\to6}$, $T_{M6}$ & -- & Responsabilidade dos Módulos~2 e~6, que dividem entre si o saldo de \SI{20}{\milli\second} (DEC-24).\\
+$T_{\mathrm{fila}}$ & \TMum & \textbf{Cálculo sob premissas} (Tabela~\ref{tab:piorcaso}: \TMumcalc), confirmado por VT-03, VT-05 e VT-08. Responsabilidade do Módulo~1.\\
+$T_{\mathrm{ponte}}$ & \Tponte & \textbf{Medição} (\rref{RD-09}): \texttt{T\_TX}, USB e notebook. Responsabilidade do Módulo~1.\\
+$T_{\mathrm{rede},1\to2}$ & -- & \textbf{Medição.} Switch e recepção no Módulo~2.\\
+$T_{M2}$, $T_{\mathrm{rede},2\to6}$, $T_{M6}$ & -- & Responsabilidade dos Módulos~2 e~6, que dividem entre si o saldo de \SI{14}{\milli\second}, incluída a travessia do switch (DEC-24, DEC-53).\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -401,8 +403,8 @@ A conformidade do sistema só pode ser declarada após o ensaio de integração 
 ponta (DEC-25): canal~1 do osciloscópio no barramento de teste do Módulo~1 e canal~2 na
 saída de comando do Módulo~6. Essa medição dispensa a sincronização de relógios entre os
 módulos; o tempo de rede é obtido por diferença com os tempos internos de cada módulo.
-Se o Wi-Fi não sustentar limites máximos repetíveis, ele não poderá ser usado para
-comprovar RQ-08 e a decisão de comunicação deverá ser reaberta (PA-05).
+Se a USB e a ponte não sustentarem limites máximos repetíveis (\rref{RD-09}), a forma da
+ligação deverá ser reaberta (PA-05).
 
 % ---------------------------------------------------------------------
 \subsection{Cadências de publicação}
@@ -439,8 +441,8 @@ Na transição \st{EVENTO}$\to$\st{NORMAL}, o último \pk{MED\_EVENTO} (que tamb
 e \pr{idMU}) e o primeiro \pk{MED\_PERIODICA} distam no máximo
 $T_{\mathrm{normal}} + R_{\mathrm{PER}}$, e RQ-04 continua atendido.
 
-\paragraph{Variação e perdas.} A variação (\textit{jitter}) e as perdas no Wi-Fi não têm
-critério de aprovação: são medidas no receptor e registradas (mínimo, máximo, desvio e
+\paragraph{Variação e perdas.} A variação (\textit{jitter}) e as perdas entre a MU e
+os receptores (USB, ponte e switch) não têm critério de aprovação: são medidas no receptor e registradas (mínimo, máximo, desvio e
 perdas; \rref{RD-06}).
 
 \begin{figure}[H]
@@ -477,7 +479,7 @@ mecanismos de garantia são:
   \item \textbf{\textit{Timestamp} monotônico} (\pr{timestampMonotonicUs}): mede
         intervalos na origem, independente do relógio de parede.
   \item \textbf{Contador \pr{pacotesDescartados}}: separa perdas na origem (fila cheia ou
-        sem rede) de perdas na rede.
+        USB sem leitura) de perdas na rede.
   \item \textbf{Índice de amostra} (\pr{indicePrimeiraAmostra}): garante a continuidade
         da forma de onda entre pacotes \pk{MED\_EVENTO} consecutivos.
   \item \textbf{ACK/NACK com versão} na parametrização e resposta a todo comando, com
@@ -532,14 +534,14 @@ encerramento pelo Módulo~2.}
 \draw[fill=cenario, draw=cenarioborda] (-0.9,-0.6) rectangle (-0.3,-4.1);
 \node[rotate=90, align=center] at (-0.6,-2.35) {PERDA NA\\REDE};
 \draw[fill=cenario, draw=cenarioborda] (-0.9,-4.3) rectangle (-0.3,-8.2);
-\node[rotate=90, align=center] at (-0.6,-6.25) {PERDA NA\\ORIGEM (SEM REDE)};
+\node[rotate=90, align=center] at (-0.6,-6.25) {PERDA NA\\ORIGEM (PONTE PARADA)};
 \draw[dashed, gray] (-0.9,-4.2) -- (12.6,-4.2);
 \draw[msg] (1.6,-1.0) -- node[msgl]{seq=1041, descartados=0, amostra=3120} (11.6,-1.0);
 \draw[thick] (1.6,-1.8) -- node[msgl]{seq=1042, descartados=0, amostra=3123} (7.6,-1.8);
 \node[red, font=\large\bfseries] at (7.75,-1.8) {$\times$};
 \draw[msg] (1.6,-2.6) -- node[msgl]{seq=1043, descartados=0, amostra=3126} (11.6,-2.6);
 \node[evbox, minimum width=2.6cm, minimum height=1.3cm] at (11.6,-3.45) {salto 1041$\to$1043:\\1 perdido na rede\\(descartados inalterado)};
-\node[evbox, minimum width=2.4cm, minimum height=1.6cm] at (1.6,-5.4) {Wi-Fi caiu:\\seq 1044 a 1300\\descartados $+$257\\(\rref{RE-13}, \rref{RA-03})};
+\node[evbox, minimum width=2.4cm, minimum height=1.6cm] at (1.6,-5.4) {Ponte parada:\\seq 1044 a 1300\\descartados $+$257\\(\rref{RE-13}, \rref{RA-03})};
 \draw[msg] (1.6,-6.8) -- node[msgl]{seq=1301, descartados=257} (11.6,-6.8);
 \node[evbox, minimum width=2.6cm, minimum height=1.2cm] at (11.6,-7.65) {$1301-1043-1 = 257$\\faltantes = 257 na origem\\+ 0 na rede};
 \end{tikzpicture}

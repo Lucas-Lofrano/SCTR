@@ -45,8 +45,8 @@ O Módulo 1 **não decide que existe um curto-circuito** e não aciona atuadores
 - Classificação de curto-circuito, funções de proteção e comando de abertura ou fechamento.
 - Conformidade completa com IEC 61850 Sampled Values. O formato de pacote pode ser JSON ou texto/binário, como permitido pelo professor.
 - Operação diretamente ligada à rede elétrica. **Decisão de projeto:** a PCB não possui fonte AC/DC nem qualquer ponto ligado à rede; a única interface com o circuito de potência é o SCT-013, que é isolado.
-- Bateria interna e carregador. A alimentação externa pode vir de uma bateria de 9 V, mas ela não faz parte da placa (Seção 6.3.6).
-- Interfaces de comunicação cabeadas (Ethernet, CAN, RS-485). **Decisão de projeto:** a comunicação usa somente Wi-Fi.
+- Bateria interna e carregador. A placa é alimentada só pela USB-C da WeAct.
+- Interfaces cabeadas na MU além da USB. **Decisão de projeto (03/12/2026, autorizada pelo professor):** a MU fala só pela USB com uma ponte no notebook, que liga ao switch dos outros módulos (Seção 8.4).
 
 ## 4. Requisitos obrigatórios consolidados
 
@@ -129,7 +129,7 @@ O firmware manterá um buffer circular por fase. A telemetria periódica usará 
 ## 6. Arquitetura de referência
 
 ```text
-SCT-013-000 A/B/C ─► Burden 180 Ω ─┐
+SCT-013-000 A/B/C ─► Burden 150 Ω ─┐
                                     ├─► Jumper SCT/GERADOR ─► RC + grampeamento ─► ADC interno ESP32-C6
 Gerador de funções ─► Degrau ─► Buffer ┘                                               │
                                                                                        ▼
@@ -142,7 +142,7 @@ Gerador de funções ─► Degrau ─► Buffer ┘                            
 Controle remoto ─► Gerenciador de parâmetros ─────────────────────────────────────────► Máquina de estados
                                                                                               │
                                                                                               ▼
-                                                                                     Wi-Fi (ESP32-C6)
+                                                                                     USB (CDC) → ponte no notebook → switch
 ```
 
 ### 6.1 Plataforma e módulos
@@ -150,76 +150,80 @@ Controle remoto ─► Gerenciador de parâmetros ──────────
 - **Controlador:** placa WeAct Studio ESP32-C6-Mini (SoC ESP32-C6FH4). Esquemático verificado: cristal de 40 MHz, **sem cristal de 32 kHz** (GPIO0 e GPIO1 livres), regulador próprio de 5 V para 3,3 V (U7), LED RGB WS2812 no GPIO8, botões BOOT e RESET. A placa só será considerada aceita após demonstrar que atende a aquisição, o escalonamento e a comunicação definidos neste contexto.
 - **Sensor:** **SCT-013-000** (100 A : 50 mA, relação 2000:1, saída em corrente), com burden na PCB.
 - **Conversão A/D:** ADC interno do ESP32-C6, multiplexado. O desvio temporal entre canais adjacentes é de 1/46.080 s ≈ 22 µs (cerca de 0,5° a 60 Hz), irrelevante para o cálculo RMS. Um ADC externo foi descartado por custo.
-- **Interface de comunicação:** **somente Wi-Fi**. A escolha ainda precisa ser validada por medição contra a cadência de 1 ms e o orçamento de 32 ms; uma interface sem fio não pode ser tratada como determinística sem medições que comprovem seus limites.
+- **Interface de comunicação:** **somente a USB Serial/JTAG** da WeAct (CDC-ACM, full-speed de 12 Mbit/s; TRM v1.2 p.1028), com a ponte no notebook. A vazão exigida (823 kB/s no pior caso) foi medida com folga de 1,10 (teto de 908 kB/s, Etapa 0); a latência até o switch é medida (RD-09).
 
 ### 6.2 Bancada de testes
 
 A placa suporta as duas abordagens, selecionáveis por fase com jumper:
 
-1. **SCT-013 com carga real:** usar o sensor em torno de um condutor de um aparelho e aumentar a corrente aparente com voltas adicionais no condutor, dentro dos limites seguros do sensor e do experimento.
+1. **SCT-013 com carga real:** usar o sensor em torno de um condutor de um aparelho e aumentar a corrente aparente com voltas adicionais no condutor, dentro dos limites seguros do sensor e do experimento. A janela do SCT tem 13 × 13 mm para as voltas adicionais; a faixa de 0 a 10 A fica abaixo da região de linearidade especificada pela YHDC (10 a 120 A).
 2. **Gerador de funções:** injetar um sinal conhecido na entrada de teste por meio de garras. Essa abordagem é apropriada para testes reproduzíveis de RMS, harmônicas, detecção e tempo; ela não comprova sozinha o comportamento do SCT-013 nem sua calibração.
 
 **Instrumentos disponíveis:** FNIRSI 2C53P (osciloscópio de 2 canais, 250 MSa/s, 50 MHz, com gerador de 1 saída, 0,1 a 3,0 V) e outros geradores de bancada. Cuidados:
 
-- Os canais do osciloscópio do 2C53P compartilham o terra; as duas pontas de prova e o terra do gerador devem ser ligados ao GND da placa.
+- Os canais do osciloscópio do 2C53P compartilham o terra; as duas pontas de prova e o terra do gerador devem ser ligados ao GND da placa: a garra prende no plano exposto da borda esquerda (ou no parafuso do H3).
 - O manual do 2C53P proíbe carregá-lo pela USB do equipamento sob teste; usá-lo na bateria durante os ensaios.
-- A amplitude no ponto de teste não deve passar de 1,25 V de pico (2,5 V pico a pico) para ficar dentro do fundo de escala.
+- A amplitude no ponto de teste não deve passar de 1,06 V de pico (2,12 V pico a pico, 10 A RMS) para ficar dentro do fundo de escala.
 
 ## 6.3 Hardware da PCB
 
 ### 6.3.1 Faixa de medição e burden
 
-**Decisão de projeto:** fundo de escala de **10 A RMS** por fase (senoidal), com burden de **180 Ω, 1 %**.
+**Decisão de projeto:** fundo de escala de **10 A RMS** por fase (senoidal), com burden de **150 Ω, 1 %**.
 
 ```text
-R_burden = 1,25 V / (I_rms,max × √2 / 2000)
-         = 1,25 / (10 × 1,414 / 2000) = 177 Ω → 180 Ω
+Pico no burden, senoide de 10 A:  10 × √2 × 150 / 2000 = 1,061 V → 1,65 ± 1,061 V (0,589 a 2,711 V)
+Com fator de crista 1,8:          1,8 × 10 × 150 / 2000 = 1,350 V → 0,300 a 3,000 V
+Faixa útil do ADC a 12 dB: 0 a 3300 mV, erro total de ±40 mV (datasheet v1.5, Tab. 5-6, p.66)
 ```
+
+Com 180 Ω e fator de crista 1,8, não havia margem para o erro do ADC nem para a tolerância do 3V3A (`hardware/etapa1_levantamento.md`, K4).
 
 | Grandeza | Valor |
 | --- | --- |
-| Excursão nominal no ADC | 1,65 V ± 1,27 V (0,38 a 2,92 V) |
-| Fator de crista máximo antes de saturar a 10 A RMS | ≈ 1,8 |
-| Resolução nominal (12 bits, 3,3 V) | ≈ 9 mA por LSB no primário |
-| Potência no burden a 10 A | ≈ 4,5 mW |
-| Equivalência no ponto de teste | 1 V de pico ↔ 11,1 A de pico no primário; 2,5 V pico a pico ↔ ≈ 9,8 A RMS |
+| Excursão nominal no ADC | 1,65 V ± 1,061 V (0,589 a 2,711 V) |
+| Fator de crista máximo nominal a 10 A RMS | 2,2 (o projeto garante 1,8, com ≈ 300 mV de margem) |
+| Resolução (12 bits) | 10,7 mA/LSB nominal; 13,3 mA/código pela curva medida |
+| Potência no burden a 10 A | 3,75 mW |
+| Equivalência no ponto de teste | 1 V de pico ↔ 13,3 A de pico no primário; 2,12 V pico a pico ↔ 10,0 A RMS |
 
-A faixa não é fixada pelos requisitos do professor. Correntes acima de 10 A RMS ou com fator de crista acima de cerca de 1,8 saturam o ADC: a detecção continua funcionando, mas o RMS publicado fica incorreto nesse intervalo. A faixa pode ser alterada trocando apenas o burden.
+A faixa não é fixada pelos requisitos do professor. Correntes acima de 10 A RMS com fator de crista alto saturam o ADC: a detecção continua funcionando, mas o RMS publicado fica incorreto nesse intervalo. A faixa pode ser alterada trocando o burden e ajustando `G_p = 150/R'` (R' de 75 a 300 Ω).
 
-**Segurança:** com saída em corrente, desplugar o P2 com corrente no primário deixa o secundário do TC aberto. Procedimento obrigatório: nunca desplugar o sensor com a carga ligada, a menos que o datasheet confirme proteção interna.
+**Segurança:** com saída em corrente, desplugar o P2 com corrente no primário deixa o secundário do TC aberto. Procedimento obrigatório: nunca desplugar o sensor com a carga ligada. O datasheet confirma um TVS interno no SCT-013-000, sem tensão especificada (`SCT-013_familia_YHDC.pdf`): manter o procedimento de não desplugar com carga.
 
 ### 6.3.2 Entrada do gerador e circuito de degrau
 
 ```text
-GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) ──► barramento de teste ──► jumpers das fases
-                   │              │
-                   └─ SW ─────────┤   SW = contato NA do relé reed K1 (Metaltex SH1NAC-5V) em paralelo com R_s
-                                  │
-                              R_b 10 kΩ
-                                  │
-                                 Vmid
+GEN ──R_in 1 kΩ──C_in 22 µF NP──X──R_s 11 kΩ (10 k + 1 k)──B──R_p 10 kΩ──► buffer (MCP6002-B) ──► barramento de teste ──► jumpers das fases
+                                │                          │
+                                └─────────── SW ───────────┤   SW = contato NA do relé reed K1 (Metaltex SH1NAC-5V) em paralelo com R_s
+                                                           │
+                                                       R_b 10 kΩ
+                                                           │
+                                                          Vmid
+BAT85S em X e em B (para 3V3A e GND)
 ```
 
 - Acoplamento CA: o terra do gerador vai no GND da placa e o sinal é recentrado em Vmid. Isso evita curto-circuito da polarização quando o gerador e o PC são aterrados.
-- Corte do acoplamento: cerca de 0,8 Hz (SW aberta) e 1,6 Hz (SW fechada).
+- Corte do acoplamento: 0,655 Hz (relé fechado) e 0,328 Hz (aberto).
 - **Degrau controlado:** com SW aberta, o barramento recebe 50 % do sinal do gerador; com SW fechada, 100 %. O degrau é de +100 % e não causa salto de nível CC, porque os dois terminais do contato do relé estão em Vmid.
 - O relé é acionado pelo GPIO3 por um 2N3904 (resistor de base de 1,2 kΩ), com a bobina no +5V da USB (pino 5V da WeAct) e um 1N4148 de roda-livre. O pull-down de 4,7 kΩ mantém o relé aberto durante o boot (no reset, o GPIO3 não tem pull interno). O botão é lido pelo GPIO7, e o firmware aplica o degrau ao detectar o botão ou ao receber um comando remoto. O GPIO3 é medido no pino da WeAct como referência temporal para o osciloscópio (VT-05); o contato fecha até 1 ms depois.
 - Um transistor 2N7002 chaveando para GND foi avaliado e descartado: o sinal no ponto de chaveamento é bipolar ou centrado em Vmid, o que causaria condução do diodo de corpo ou um salto de nível CC a cada acionamento.
 - Placa só com THT (26/11/2026): o SN74LVC1G66 não existe em THT. Também foram avaliadas e descartadas as chaves SN74AHC4066N e CD74HCT4066E (NRND e sem venda no Brasil), CD4066B (reprova a 3,3 V: V_IH de 3,5 V e R_on até 1,2 kΩ) e o PhotoMOS AQY212EH (sem venda no Brasil). Detalhes em `hardware/tht_etapa1_pecas.md`.
-- Diodos BAT85 no nó B protegem a entrada do buffer. A entrada de teste tolera até cerca de ±10 V sem dano; a escala nominal continua sendo 2,5 V pico a pico no barramento.
+- Diodos BAT85S nos nós X e B protegem a entrada do buffer. A entrada de teste tolera até cerca de ±10 V sem dano; a escala nominal é 2,12 V pico a pico no barramento (2,34 Vpp no gerador com o relé fechado).
 
 ### 6.3.3 Condicionamento por fase (A, B e C)
 
-- Jack P2 → burden de 180 Ω entre o terminal do TC e Vmid (o burden fica sempre ligado ao jack).
+- Jack P2 → burden de 150 Ω entre o terminal do TC e Vmid (o burden fica sempre ligado ao jack; secundário na ponta e no corpo do P2, anel vazio).
 - Jumper de 3 pinos: seleciona o sinal do burden ou o barramento de teste.
-- 1 kΩ em série + 22 nF C0G para GND no pino do ADC (fc ≈ 7,2 kHz; atenuação de ≈ 0,35 % em 600 Hz). O capacitor também serve de reservatório de carga para o ADC SAR.
-- Grampeamento com 2 × BAT85 (para 3V3A e para GND) após o resistor de 1 kΩ.
+- 4,7 kΩ em série + 4,7 nF C0G para GND no pino do ADC (f_c = 7205 Hz; 0,34 % em 600 Hz). O capacitor também serve de reservatório de carga para o ADC SAR.
+- Grampeamento com 2 × BAT85S (para 3V3A e para GND) após o resistor de 4,7 kΩ (≤ 0,05 mA a 20 A no primário).
 
 ### 6.3.4 Referência Vmid e alimentação analógica
 
 - Divisor 2 × 10 kΩ a partir do 3V3A, com 100 nF, seguido de buffer MCP6002-A. Saída com resistor de isolação de 100 Ω e 10 µF.
 - A corrente do TC circula apenas na malha TC–burden; o buffer não fornece a corrente de medição.
-- **3V3A:** derivado do 3V3 da WeAct por ferrite THT Fair-Rite 2743009112 (≥ 176 Ω a 100 MHz) + 10 µF + 100 nF, para isolar o ruído do Wi-Fi. Os 10 µF (C4 e C10) são MLCC radiais X7R.
+- **3V3A:** derivado do 3V3 da WeAct por ferrite THT Fair-Rite 2743009112 (≥ 176 Ω a 100 MHz) + 10 µF + 100 nF, para isolar o ruído digital da WeAct. Os 10 µF (C4 e C10) são MLCC radiais X7R.
 
 ### 6.3.5 Mapa de pinos do ESP32-C6
 
@@ -231,23 +235,15 @@ GEN ──C_in 10 µF──X──R_s 10 kΩ──B──► buffer (MCP6002-B) 
 | 3 | Comando do relé de degrau (DEGRAU) e ponto de teste |
 | 7 | Botão do degrau (pull-up interno) |
 | 8 | LED RGB da WeAct: estado NORMAL / EVENTO / ERRO |
-| 21, 22 | Pontos de teste de tempo |
+| 21, 22 | Pontos de teste de tempo (medidos nos pinos da WeAct) |
 | 23 | Não usado |
-| 12, 13 | USB (não usar) |
-| 16, 17 | UART de log |
-| 4, 5, 9, 15 | Pinos de strapping: sem carga externa |
+| 12, 13 | USB da WeAct: comunicação e log (a placa não liga nada) |
+| 4, 5, 8, 9, 15 | Pinos de strapping: sem carga da placa (o 8 tem o LED e o pull-up da WeAct) |
 
 ### 6.3.6 Alimentação
 
-**Decisão de projeto:** duas fontes, combinadas no pino 5V da WeAct.
+**Decisão de projeto (26/11/2026):** só a USB-C da WeAct (5 V, pela proteção U4 da própria placa).
 
-1. **USB-C da WeAct** (5 V), passando pela proteção U4 da própria placa.
-2. **Entrada externa de 9 a 18 V CC** (fonte de bancada ou bateria de 9 V): borne → PTC 500 mA → 1N5819 (polaridade) → TVS P6KE22A (tensão de trabalho de 18,8 V) → 100 µF/25 V → Mini560 5 V → 1N5819 → jumper EXT → pino 5V.
-
-- O Mini560 5 V aceita tipicamente de 7 a 20 V, conforme o fabricante. A faixa de 9 a 18 V tem margem nos dois limites.
-- Uma bateria de 9 V alcalina perde a regulação perto do fim da carga, quando a sua tensão menos a queda do 1N5819 fica abaixo de cerca de 7 V.
-- A queda do 1N5819 na saída do Mini560 coloca o caminho externo (≈ 4,6 a 4,7 V) abaixo da tensão normal da USB, de modo que a USB assume a carga quando estiver ligada.
-- O jumper EXT permite desligar a entrada externa quando a USB estiver conectada a um PC, até que o comportamento do U4 seja confirmado (Seção 12).
 - Os 3,3 V vêm do regulador da WeAct. A carga analógica adicional é desprezível.
 - O +5V (pino 5V da WeAct) alimenta só a bobina do relé de degrau: no máximo 11,7 mA.
 
@@ -283,9 +279,9 @@ Placa só com THT (26/11/2026). Códigos de compra e datasheets em `hardware/tht
 ### 6.3.8 Fabricação e layout
 
 - PCB caseira em CNC a laser, face única (cobre só na face inferior), só com componentes THT: furo de 0,8 mm para terminais finos, 1,0 mm para barras, 1,1 mm para o botão e 1,3 mm para o jack; anel de pelo menos 0,6 mm; resistores com passo de 10,16 mm e ferrite com 20,32 mm.
-- Usar a face inferior como plano de GND e minimizar vias, que serão feitas manualmente.
+- Usar a face inferior como plano de GND sem vias. Placa de 80 × 80 mm com 4 furos M2.5; trilha mínima de 0,5 mm e isolação de 0,4 mm; entalhes na borda para os jacks; área sem cobre ao lado da antena; plano de GND com ligação sólida.
 - Manter a antena da WeAct para fora da borda da placa ou sem cobre embaixo dela.
-- Manter as trilhas analógicas (burden, RC, Vmid) curtas e afastadas da antena e do Mini560.
+- Manter as trilhas analógicas (burden, RC, Vmid) curtas e afastadas da antena.
 
 ## 7. Detector de mudança abrupta
 
@@ -405,6 +401,10 @@ O serviço de configuração deve aceitar, confirmar e versionar pelo menos este
 
 O dispositivo deve responder com ACK ou NACK contendo a versão da configuração aplicada. Configurações inválidas devem gerar NACK com causa legível e não podem alterar os valores em uso.
 
+### 8.4 Transporte (03/12/2026)
+
+MU → USB (CDC, uma mensagem por linha) → ponte no notebook → switch de 6 portas sem roteador nem DHCP. Telemetria por UDP a cada destino do arquivo da ponte (Módulo 2 obrigatório, porta 5001); CFG/CMD por TCP na porta 5000 do notebook; IPv4 estático em todos os PCs. Contrato em `docs/interface_serial.md`.
+
 ## 9. Máquina de estados
 
 ```mermaid
@@ -439,7 +439,7 @@ O LED RGB da WeAct (GPIO8) indica o estado atual.
 
 ### 10.1 Meta interna do Módulo 1
 
-**Meta de projeto:** do início de uma mudança detectável até a colocação do primeiro pacote de evento na fila da interface de comunicação, o Módulo 1 deve consumir no máximo **12 ms**. A meta anterior de 10 ms foi revista porque a janela rápida exata (meio-ciclo) dura 8,333 ms.
+**Meta de projeto:** do início de uma mudança detectável até o primeiro pacote de evento sair do notebook-ponte para o switch, o Módulo 1 tem duas partes: até a fila da MU, no máximo **12 ms** por cálculo; da fila ao switch (USB e ponte), no máximo **6 ms** por medição. A meta anterior de 10 ms foi revista porque a janela rápida exata (meio-ciclo) dura 8,333 ms.
 
 | Parcela | Limite planejado | Observação |
 | --- | ---: | --- |
@@ -449,15 +449,16 @@ O LED RGB da WeAct (GPIO8) indica o estado atual.
 | Agendamento e confirmação do detector | 2,000 ms | Até 1 ms para a primeira avaliação (inclui a entrega do quadro DMA) e 1 ms para a segunda, que define o disparo. |
 | Montagem e enfileiramento do pacote | 0,333 ms | Deve ser medido no firmware. |
 | **Total interno do Módulo 1** | **11,447 ms** | Não inclui atraso imprevisível do meio de comunicação. |
+| Fila de T_TX, USB e ponte | 6 ms | Medido (RD-09). |
 
 Esta tabela é uma meta de engenharia, não uma prova de que o sistema completo já atende 32 ms. Para a prova completa, a comunicação escolhida, o Módulo 2 e o Módulo 6 devem fornecer seus tempos máximos medidos.
 
 ### 10.2 Orçamento de integração
 
-Arredondando a meta interna para 12 ms, restam:
+Arredondando a meta interna até a fila para 12 ms e somando os 6 ms da USB e da ponte, restam:
 
 ```text
-32 ms - 12 ms = 20 ms
+32 ms - 18 ms = 14 ms
 ```
 
 para transmissão, Módulo 2, Módulo 6 e seus atrasos de interface. A integração só poderá declarar conformidade quando:
@@ -466,7 +467,7 @@ para transmissão, Módulo 2, Módulo 6 e seus atrasos de interface. A integraç
 T_M1 + T_rede_1_2 + T_M2 + T_rede_2_6 + T_M6 ≤ 32 ms
 ```
 
-for demonstrado com timestamps monotônicos ou instrumento externo. Se o Wi-Fi não sustentar limites máximos repetíveis, ele não poderá ser a interface usada para comprovar este requisito, e a decisão de comunicação da Seção 6.1 deverá ser reaberta.
+for demonstrado com timestamps monotônicos ou instrumento externo. Se a USB e a ponte não sustentarem limites máximos repetíveis, a forma da ligação da Seção 8.4 deverá ser reaberta.
 
 ### 10.3 Cadência de evento
 
@@ -491,20 +492,20 @@ Média de intervalo não basta: devem ser avaliados máximo, mínimo, desvio e p
 | VT-07 | Atualização remota de todos os grupos de parâmetros, com ACK/NACK e sem corromper um ciclo de medição. |
 | VT-08 | Medição de cada parcela temporal da expressão de integração da Seção 10.2. |
 | VT-09 | Calibração de cada fase, com registro de ganho, offset, instrumento de referência e erro obtido. |
-| VT-10 | Alimentação: operação pela USB, pela entrada externa de 9 a 18 V e pelas duas ao mesmo tempo, sem retorno de corrente para a USB. |
+| VT-10 | Retirado (sem entrada externa, 26/11/2026). |
 
 ## 12. Pontos em aberto e condição para fechá-los
 
 | Item | Estado atual | O que é necessário para decidir |
 | --- | --- | --- |
-| Comportamento do U4 da WeAct | Aberto. Componente sem marcação; jumper de solda ao lado está aberto. | Medir a queda de tensão entre o VBUS da USB e o pino 5V (Seção 6.3.6). Queda de 0,2 a 0,4 V indica diodo, que bloqueia retorno. Queda próxima de zero indica ligação direta: manter o jumper EXT aberto sempre que a USB estiver num PC. |
+| Comportamento do U4 da WeAct | Encerrado: sem entrada externa. | Queda VBUS → 5V medida ≈ 0 V. |
 | Taxa real do ADC | Aberto. | Medir se o driver alcança 15.360 amostras/s por canal e registrar o erro. |
-| Ruído real da cadeia e valores do detector | Aberto. | Medir o ruído em repouso e com Wi-Fi ativo; então definir `DeltaI_abs`, `DeltaI_rel`, `I_min`, `H_abs`, `H_rel` e `T_clear`. |
+| Ruído real da cadeia e valores do detector | Aberto. | Medir o ruído em repouso e com a USB transmitindo em EVENTO; então definir `DeltaI_abs`, `DeltaI_rel`, `I_min`, `H_abs`, `H_rel` e `T_clear`. |
 | Resposta em frequência do SCT-013-000 | Aberto. | Ensaio VT-03 (c). |
-| Desempenho do Wi-Fi | Aberto. | Medir se sustenta pacote a cada 1 ms e o orçamento da Seção 10.2. |
+| Vazão e latência da USB e da ponte | Aberto. | Etapa 0 (spike) e RD-09. |
 | Medição de tensão | Opcional e fora da linha de base. | Só adicionar com requisitos próprios de segurança, isolamento e calibração. |
 
-**Pontos fechados nesta revisão:** fonte de sinal (SCT-013-000 e gerador, ambos na placa); modelo e faixa do sensor (10 A RMS, burden 180 Ω); conversor A/D (interno do ESP32-C6); anti-aliasing (RC de 7,2 kHz + FIR de decimação); transporte (somente Wi-Fi); alimentação (USB-C + entrada externa de 9 a 18 V via Mini560; sem AC/DC e sem bateria interna); taxa de amostragem (3.840 amostras/s).
+**Pontos fechados nesta revisão:** fonte de sinal (SCT-013-000 e gerador, ambos na placa); modelo e faixa do sensor (10 A RMS, burden 150 Ω); conversor A/D (interno do ESP32-C6); anti-aliasing (RC de 7,2 kHz + FIR de decimação); transporte (USB + ponte no notebook + switch, 03/12/2026); alimentação (só USB-C, 26/11/2026; sem AC/DC e sem bateria interna); taxa de amostragem (3.840 amostras/s).
 
 ## 13. Referências de contexto
 

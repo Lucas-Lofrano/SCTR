@@ -23,7 +23,7 @@ reqs=[]
 for m in re.finditer(r'\\req(?=\{)',src):
     a,_=args(src,m.end(),7)
     reqs.append(a)
-prio={'\\prioM':'M','\\prioS':'S','\\prioC':'C'}
+prio={'\\prioM':'M','\\prioS':'S','\\prioC':'C','--':'--'}  # '--': requisito retirado
 rqtxt={'RQ-01':'Medir correntes trifásicas','RQ-02':'Calcular RMS ($N \\in \\{32,64,128\\}$)','RQ-03':'Cobrir a 10ª harmônica',
 'RQ-04':'Telemetria normal ($\\leq$ \\SI{100}{\\milli\\second})','RQ-05':'Telemetria de evento (\\SI{1}{\\milli\\second})','RQ-06':'Detectar mudança abrupta',
 'RQ-07':'Parametrização remota com confirmação','RQ-08':'Orçamento do sistema ($\\leq$ \\Fsys)'}
@@ -38,7 +38,7 @@ A Tabela~\ref{tab:rastr-prof} liga cada requisito do professor aos requisitos de
 documento e aos ensaios. A Tabela~\ref{tab:rastr-completa} lista todos os requisitos com
 origem, prioridade, método e ensaio. Todos os requisitos do professor têm ao menos um
 requisito e um ensaio associados; todos os ensaios VT-01 a VT-12 verificam ao menos um
-requisito.
+requisito, exceto VT-10, retirado.
 
 \begin{table}[H]
 \centering
@@ -75,13 +75,13 @@ out.append(r"""\bottomrule
 allv=set()
 for r in reqs:
     m=r[6].split('--')[0].strip().rstrip('.')
-    m=re.sub(r'\s+',' ',m)
+    m=re.sub(r'\s+',' ',m) or '--'
     v=vts(r); allv|=set(v)
     extra=' + teste unitário' if 'unitário' in r[6] else ''
     out.append(f"\\rref{{{r[0]}}} & {re.sub(chr(10),' ',r[3])} & {prio[r[4].strip()]} & {m} & {', '.join(v) if v else '--'}{extra}\\\\")
 out.append(r"""\end{longtable}
 }""")
-missing=[f"VT-{i:02d}" for i in range(1,13) if f"VT-{i:02d}" not in allv]
+missing=[f"VT-{i:02d}" for i in range(1,13) if i!=10 and f"VT-{i:02d}" not in allv]
 assert not missing, missing
 open(os.path.join(BASE,'secoes','08_rastreabilidade.tex'),'w',encoding='utf8').write('\n'.join(out)+'\n')
 from collections import Counter

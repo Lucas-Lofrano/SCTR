@@ -19,8 +19,8 @@ o documento responde, com números, à pergunta central de um sistema de tempo r
 \subsection{Escopo}
 \label{sec:escopo}
 O Módulo~1 mede as correntes das fases A, B e C, calcula valores RMS, identifica
-variações abruptas de corrente e publica telemetria, por Wi-Fi, para os outros módulos
-do sistema SCTR. Em regime normal, publica pacotes periódicos com intervalo máximo de
+variações abruptas de corrente e publica telemetria, pela USB e por uma ponte
+no notebook ligada a um switch, para os outros módulos do sistema SCTR. Em regime normal, publica pacotes periódicos com intervalo máximo de
 \SI{100}{\milli\second}; ao detectar uma variação abrupta, passa a publicar pacotes de
 evento com intervalo máximo de \SI{1}{\milli\second}, até que a condição cesse ou que o
 Módulo~2 encerre o evento. Os tempos, os limiares do detector e a calibração são
@@ -34,11 +34,11 @@ parametrizáveis remotamente, com confirmação (ACK/NACK).
         ocorrência elétrica é responsabilidade do Módulo~2.
   \item O Módulo~1 \textbf{não aciona atuadores}; a atuação (abertura ou fechamento)
         é responsabilidade do Módulo~6.
-  \item O compromisso temporal do Módulo~1 termina na \textbf{colocação do pacote na fila
-        da interface de comunicação} (enfileiramento), conforme a §10.1 do
-        contexto~\cite{ctx} e as decisões DEC-24 e DEC-26. A transmissão por Wi-Fi, o
-        processamento do Módulo~2 e o do Módulo~6 compõem o restante do orçamento de
-        \Fsys{} (Seção~\ref{sec:orcamento}). A transmissão e a recepção são medidas e
+  \item O compromisso temporal do Módulo~1 termina na \textbf{saída do datagrama do
+        notebook-ponte para o switch} (DEC-53): o enfileiramento na MU é calculado
+        (\rref{RD-03}) e a USB e a ponte são medidas (\rref{RD-09}). O switch e os
+        Módulos~2 e~6 compõem o restante do orçamento de \Fsys{}
+        (Seção~\ref{sec:orcamento}). A transmissão e a recepção nos receptores são medidas e
         registradas (\rref{RD-06}), sem critério de aprovação atribuído ao Módulo~1.
 \end{itemize}
 
@@ -52,7 +52,7 @@ parametrizáveis remotamente, com confirmação (ACK/NACK).
         à rede; a única interface com o circuito de potência é o sensor SCT-013,
         isolado.
   \item Bateria interna e carregador.
-  \item Interfaces cabeadas (Ethernet, CAN, RS-485).
+  \item Interfaces cabeadas na MU além da USB (Ethernet, CAN, RS-485).
   \item Mais de uma MU no sistema (há uma única MU, identificada por \pr{idMU}).
 \end{itemize}
 
@@ -93,6 +93,7 @@ parametrizáveis remotamente, com confirmação (ACK/NACK).
 ACK / NACK & Confirmação positiva / negativa\\
 ADC & Conversor analógico-digital\\
 CA / CC & Corrente alternada / corrente contínua\\
+CDC-ACM & Classe USB de porta serial virtual\\
 DHCP & Protocolo de configuração dinâmica de endereços IP\\
 DMA & Acesso direto à memória\\
 EMA & Média móvel exponencial (\textit{exponential moving average})\\
@@ -106,12 +107,11 @@ MoSCoW & \textit{Must, Should, Could, Won't} (método de priorização)\\
 MU & Unidade de medição (\textit{measurement/merging unit})\\
 NVS & Armazenamento não volátil do ESP-IDF (\textit{non-volatile storage})\\
 PCB & Placa de circuito impresso\\
+Ponte & Programa no notebook que liga a USB da MU ao switch (UDP/TCP)\\
 RMS & Valor eficaz (\textit{root mean square})\\
 RTA & Análise de tempo de resposta (\textit{response time analysis})\\
 SCTR & Sistemas Computacionais em Tempo Real\\
-STA & Modo estação do Wi-Fi\\
 TC & Transformador de corrente\\
-SSID & Nome da rede Wi-Fi\\
 TCP / UDP & Protocolos de transporte \textit{Transmission Control} / \textit{User Datagram}\\
 TVS & Diodo supressor de transientes\\
 VT & Ensaio de validação\\

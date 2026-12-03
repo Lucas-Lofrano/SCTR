@@ -8,7 +8,7 @@ A Tabela~\ref{tab:rastr-prof} liga cada requisito do professor aos requisitos de
 documento e aos ensaios. A Tabela~\ref{tab:rastr-completa} lista todos os requisitos com
 origem, prioridade, método e ensaio. Todos os requisitos do professor têm ao menos um
 requisito e um ensaio associados; todos os ensaios VT-01 a VT-12 verificam ao menos um
-requisito.
+requisito, exceto VT-10, retirado.
 
 \begin{table}[H]
 \centering
@@ -22,11 +22,11 @@ requisito.
 RQ-01 & Medir correntes trifásicas & \rref{RF-01}, \rref{RI-01} & VT-01, VT-09\\
 RQ-02 & Calcular RMS ($N \in \{32,64,128\}$) & \rref{RF-04}, \rref{RF-05}, \rref{RD-01}, \rref{RP-02}, \rref{RA-04} & VT-02, VT-03, VT-07, VT-09\\
 RQ-03 & Cobrir a 10ª harmônica & \rref{RF-03}, \rref{RD-01}, \rref{RD-02} & VT-03\\
-RQ-04 & Telemetria normal ($\leq$ \SI{100}{\milli\second}) & \rref{RF-12}, \rref{RD-05}, \rref{RI-07}, \rref{RI-09}, \rref{RI-10} & VT-04, VT-05, VT-07, VT-11\\
+RQ-04 & Telemetria normal ($\leq$ \SI{100}{\milli\second}) & \rref{RF-12}, \rref{RD-05}, \rref{RI-07}, \rref{RI-09}, \rref{RI-10} & VT-04, VT-05, VT-11\\
 RQ-05 & Telemetria de evento (\SI{1}{\milli\second}) & \rref{RF-09}, \rref{RF-10}, \rref{RF-13}, \rref{RE-07}, \rref{RE-08}, \rref{RD-04}, \rref{RD-06}, \rref{RI-07}, \rref{RI-11}, \rref{RI-12} & VT-04, VT-05, VT-06, VT-07, VT-08\\
 RQ-06 & Detectar mudança abrupta & \rref{RF-06}, \rref{RF-07}, \rref{RF-08}, \rref{RF-11}, \rref{RF-14}, \rref{RE-07} & VT-05, VT-06, VT-08\\
 RQ-07 & Parametrização remota com confirmação & \rref{RE-06}, \rref{RI-08}, \rref{RI-12}, \rref{RI-13}, \rref{RP-01}, \rref{RP-02}, \rref{RP-03}, \rref{RP-04}, \rref{RP-05}, \rref{RP-06}, \rref{RP-08}, \rref{RA-05} & VT-06, VT-07, VT-09, VT-11\\
-RQ-08 & Orçamento do sistema ($\leq$ \Fsys) & \rref{RF-06}, \rref{RD-03}, \rref{RD-07} & VT-05, VT-08\\
+RQ-08 & Orçamento do sistema ($\leq$ \Fsys) & \rref{RF-06}, \rref{RD-03}, \rref{RD-09}, \rref{RD-07} & VT-05, VT-08\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -79,6 +79,7 @@ RQ-08 & Orçamento do sistema ($\leq$ \Fsys) & \rref{RF-06}, \rref{RD-03}, \rref
 \rref{RD-04} & RQ-05; §10.3; DEC-26; DEC-30 & M & A; T & VT-05\\
 \rref{RD-05} & RQ-04; DEC-26; DEC-31 & M & A; T & VT-04\\
 \rref{RD-06} & RQ-05; §10.3; DEC-26 & S & T & VT-08\\
+\rref{RD-09} & RQ-08; DEC-53 & M & T & VT-05, VT-08\\
 \rref{RD-07} & RQ-08; DEC-34; DEC-37; DEC-47 & M & A; T & VT-08\\
 \rref{RD-08} & §6.1 & C & A & --\\
 \rref{RI-01} & RQ-01; §6.3.1 & M & I; T & VT-09\\
@@ -86,8 +87,8 @@ RQ-08 & Orçamento do sistema ($\leq$ \Fsys) & \rref{RF-06}, \rref{RD-03}, \rref
 \rref{RI-03} & §6.3.2 & M & T & VT-03\\
 \rref{RI-04} & §6.3.5; §11; DEC-42 & M & I; D & VT-04, VT-05\\
 \rref{RI-05} & §6.3.5; DEC-42 & M & D & VT-04, VT-05, VT-11\\
-\rref{RI-06} & §6.1; DEC-03; DEC-10; DEC-40 & M & I; D & VT-12\\
-\rref{RI-07} & RQ-04; RQ-05; RD-07; DEC-03; DEC-04 & M & T & VT-04, VT-07\\
+\rref{RI-06} & DEC-51; DEC-55 & M & I; T & VT-04, VT-05\\
+\rref{RI-07} & RQ-04; RQ-05; DEC-52 & M & T & VT-04\\
 \rref{RI-08} & RQ-07; DEC-03; DEC-40; DEC-45 & M & T & VT-07\\
 \rref{RI-09} & RQ-04; §8.1 & M & I; T & VT-04, VT-05\\
 \rref{RI-10} & RQ-04; §8.2; DEC-12 & M & I; T & VT-04\\
@@ -103,7 +104,7 @@ RQ-08 & Orçamento do sistema ($\leq$ \Fsys) & \rref{RF-06}, \rref{RD-03}, \rref
 \rref{RP-07} & DEC-09; DEC-39 & M & I; T & VT-11\\
 \rref{RP-08} & RQ-07; §8.3; DEC-41 & M & T & VT-09 + teste unitário\\
 \rref{RR-01} & §6.1 & M & I & --\\
-\rref{RR-02} & §3.2; §6.1 & M & I & --\\
+\rref{RR-02} & §3.2; §6.1; DEC-51 & M & I & --\\
 \rref{RR-03} & §5.4; DEC-30 & M & I; T & VT-03\\
 \rref{RR-04} & §6.3.3; §6.3.4 & M & I & --\\
 \rref{RR-05} & §6.3.5 & M & I & --\\
@@ -112,12 +113,12 @@ RQ-08 & Orçamento do sistema ($\leq$ \Fsys) & \rref{RF-06}, \rref{RD-03}, \rref
 \rref{RR-08} & DEC-37 & M & I & --\\
 \rref{RS-01} & §3.2 & M & I & --\\
 \rref{RS-02} & §6.3.1 & M & I & --\\
-\rref{RS-03} & §6.3.6 & M & I; T & VT-10\\
-\rref{RS-04} & §6.3.6; §12 & M & T & VT-10\\
+\rref{RS-03} & §6.3.6; DEC-54 & -- & -- & --\\
+\rref{RS-04} & §6.3.6; §12; DEC-54 & -- & -- & --\\
 \rref{RS-05} & §6.3.2; §6.3.3 & M & A; T & VT-03\\
 \rref{RS-06} & §6.2 & S & I & --\\
 \rref{RA-01} & DEC-28 & M & T & VT-12\\
-\rref{RA-02} & DEC-20 & M & T & VT-12\\
+\rref{RA-02} & DEC-20; DEC-51 & M & T & VT-12\\
 \rref{RA-03} & §8.1; DEC-20 & M & T & VT-12\\
 \rref{RA-04} & RQ-02; DEC-17 & S & T & VT-02, VT-09\\
 \rref{RA-05} & §6.3.1; RQ-07 & S & I & --\\

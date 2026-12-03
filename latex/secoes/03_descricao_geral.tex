@@ -13,29 +13,33 @@ máximo \Fsys{} (RQ-08). A Figura~\ref{fig:contexto} mostra o contexto e as inte
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
+\begin{tikzpicture}[x=0.945cm,
   bloco/.style={draw=ufuazul, thick, rounded corners=3pt, fill=linhatab, align=center,
     minimum height=1.0cm, minimum width=2.4cm, font=\footnotesize},
   ext/.style={draw=black!60, thick, rounded corners=3pt, fill=white, align=center,
     minimum height=1.0cm, minimum width=2.3cm, font=\footnotesize},
   lig/.style={thick,->},
   lab/.style={font=\scriptsize, align=center, inner sep=1.5pt}]
-\node[bloco] (mu) at (0,0) {\textbf{Módulo 1 -- MU}\\ ESP32-C6 (Wi-Fi STA)};
-\node[ext] (rot) at (5.6,0) {\textbf{Roteador Wi-Fi}\\ 2,4\,GHz dedicado};
-\node[ext] (m2) at (9.9,1.9) {\textbf{Módulo 2}\\ identificação/proteção};
-\node[ext] (m6) at (9.9,-1.9) {\textbf{Módulo 6}\\ atuador};
-\node[ext] (cli) at (5.6,-2.9) {\textbf{Cliente de configuração}\\ (Módulo 3 ou bancada)};
-\node[ext, minimum width=2.3cm] (sens) at (-3.3,0.85) {SCT-013-000\\ fases A, B, C};
-\node[ext, minimum width=2.3cm] (ger) at (-3.3,-0.85) {Gerador de\\ funções (teste)};
+\node[bloco] (mu) at (0,0) {\textbf{Módulo 1 -- MU}\\ ESP32-C6\\ (USB CDC)};
+\node[bloco] (pon) at (3.9,0) {\textbf{Notebook}\\ (ponte)};
+\node[ext] (sw) at (7.8,0) {\textbf{Switch}\\ 6 portas\\ (IPv4 estático)};
+\node[ext] (m2) at (11.1,1.9) {\textbf{Módulo 2}\\ identificação/proteção};
+\node[ext] (m6) at (11.1,-1.9) {\textbf{Módulo 6}\\ atuador};
+\node[ext] (cli) at (7.8,-2.9) {\textbf{Cliente de configuração}\\ (Módulo 3 ou bancada)};
+\node[ext, minimum width=2.1cm] (sens) at (-3.0,0.85) {SCT-013-000\\ fases A, B, C};
+\node[ext, minimum width=2.1cm] (ger) at (-3.0,-0.85) {Gerador de\\ funções (teste)};
 \draw[lig] (sens.east) -- (mu.west |- sens.east);
 \draw[lig] (ger.east) -- (mu.west |- ger.east);
-\draw[lig, <->] (mu) -- node[lab, above]{UDP: \pk{MED\_*}} node[lab, below]{TCP: \pk{CMD}, \pk{CFG}} (rot);
-\draw[lig, <->] (rot) -- node[lab, sloped, above]{\pk{MED\_*}, \pk{CMD}} (m2.west);
-\draw[lig, <->] (rot) -- node[lab, sloped, above, pos=0.5]{M2--M6 (fora do escopo)} (m6.west);
-\draw[lig, <->] (rot) -- node[lab, right]{\pk{CFG}, \pk{CMD}} (cli);
-\draw[lig, dashed] (m2) -- node[lab, right]{comando\\ de trip} (m6);
+\draw[lig, <->] (mu) -- (pon);
+\node[lab, anchor=south] at (2.0,0.65) {USB: linhas\\ JSON e log};
+\draw[lig, <->] (pon) -- (sw);
+\node[lab, anchor=south] at (5.8,0.65) {UDP: \pk{MED\_*}\\ TCP 5000: \pk{CMD}, \pk{CFG}};
+\draw[lig, <->] (sw) -- node[lab, sloped, above]{\pk{MED\_*}, \pk{CMD}} (m2.west);
+\draw[lig, <->] (sw) -- node[lab, sloped, above, pos=0.5]{M2--M6} (m6.west);
+\draw[lig, <->] (sw) -- node[lab, right]{\pk{CFG}, \pk{CMD}} (cli);
+\draw[lig, dashed] (m2) -- node[lab, right]{trip} (m6);
 \begin{scope}[on background layer]
-\node[draw=gray, dashed, rounded corners, fit=(sens)(ger)(mu), inner sep=7pt,
+\node[draw=gray, dashed, rounded corners, fit=(sens)(ger)(mu)(pon), inner sep=7pt,
   label={[font=\scriptsize]above:Escopo do Módulo 1}] {};
 \end{scope}
 \end{tikzpicture}
@@ -43,12 +47,12 @@ máximo \Fsys{} (RQ-08). A Figura~\ref{fig:contexto} mostra o contexto e as inte
 \label{fig:contexto}
 \end{figure}
 
-A comunicação usa somente Wi-Fi, com um roteador dedicado gerenciando a rede (DEC-03,
-DEC-10). A telemetria segue por UDP endereçado (\textit{unicast}) a cada destino
-configurado, porque o TCP bloquearia todos os pacotes seguintes durante a
-retransmissão de um segmento perdido; parametrização e comandos seguem por TCP, que
-tem baixa taxa e exige confiabilidade. A MU usa endereço IP fixo, aceita conexões TCP
-na porta 5000 e envia a telemetria, por padrão, à porta 5001 do Módulo~2 (DEC-40). Os formatos dos pacotes trocados com o
+A MU fala só pela USB com um programa-ponte no notebook (DEC-51). A ponte envia a
+telemetria por UDP endereçado (\textit{unicast}) a cada destino do seu arquivo de
+configuração, porque o TCP bloquearia os pacotes seguintes durante a retransmissão; a
+parametrização e os comandos chegam por TCP na porta 5000 do notebook e seguem pela USB. O
+switch não tem DHCP: os PCs usam IPv4 estático, e a MU não tem IP (DEC-52). Por padrão, a
+telemetria vai à porta 5001 do Módulo~2. Os formatos dos pacotes trocados com o
 Módulo~2 e com o cliente de configuração são definidos por este documento
 (Apêndice~\ref{ap:pacotes}).
 
@@ -61,7 +65,7 @@ Módulo~2 e com o cliente de configuração são definidos por este documento
   hw/.style={b, fill=white, draw=black!70},
   a/.style={->, thick}]
 \node[hw] (sct) at (0,1.1) {SCT-013-000\\ A/B/C};
-\node[hw] (bur) at (2.5,1.1) {Burden\\ 180\,$\Omega$};
+\node[hw] (bur) at (2.5,1.1) {Burden\\ 150\,$\Omega$};
 \node[hw] (gen) at (0,-0.6) {Gerador\\ (degrau)};
 \node[hw] (buf) at (2.5,-0.6) {Buffer\\ MCP6002};
 \node[hw] (jp) at (4.9,0.25) {Jumper\\ SCT/GER};
@@ -75,8 +79,8 @@ Módulo~2 e com o cliente de configuração são definidos por este documento
 \node[b] (me) at (6.95,-3.3) {máquina de\\ estados};
 \node[b] (pkt) at (9.7,-3.3) {\pk{MED\_EVENTO}\\ (\texttt{T\_PROC})};
 \node[b] (per) at (1.4,-4.8) {\pk{MED\_PERIODICA}\\ (\texttt{T\_PER})};
-\node[b] (cfg) at (5.5,-4.8) {gerenciador de\\ parâmetros (TCP)};
-\node[b] (tx) at (9.7,-6.1) {fila e transmissão\\ Wi-Fi (\texttt{T\_TX})};
+\node[b] (cfg) at (5.5,-4.8) {gerenciador de\\ parâmetros (USB)};
+\node[b] (tx) at (9.7,-6.1) {fila e escrita\\ na USB (\texttt{T\_TX})};
 \draw[a] (sct) -- (bur); \draw[a] (gen) -- (buf);
 \draw[a] (bur) -- (jp); \draw[a] (buf) -- (jp);
 \draw[a] (jp) -- (rc); \draw[a] (rc) -- (adc); \draw[a] (adc) -- (fir);
@@ -131,11 +135,11 @@ Professor / avaliador & Verifica a conformidade com RQ-01 a RQ-08 e a justificat
   \item Plataforma: placa WeAct ESP32-C6-Mini (SoC ESP32-C6FH4, núcleo RISC-V único de
         alto desempenho RV32IMAC, \textbf{sem unidade de ponto flutuante}~\cite{esp32c6ds}), ADC interno de
         12~bits, firmware em ESP-IDF com FreeRTOS (\rref{RR-01}, \rref{RR-07}).
-  \item Comunicação somente por Wi-Fi 2,4\,GHz (\rref{RR-02}).
+  \item Comunicação somente pela USB, com a ponte no notebook (\rref{RR-02}).
   \item Fabricação caseira da PCB em CNC a laser, face única, só com componentes THT
         (\rref{RR-06}).
-  \item Alimentação por USB-C (5\,V) e/ou entrada externa de 9 a 18\,V CC; sem fonte
-        ligada à rede e sem bateria interna (\rref{RS-01}, \rref{RS-03}).
+  \item Alimentação só pela USB-C (5\,V) da WeAct, que também leva a comunicação; sem
+        fonte ligada à rede e sem bateria interna (\rref{RS-01}).
   \item Instrumentação disponível: FNIRSI 2C53P (2 canais, terra comum, gerador de
         0,1 a 3,0\,V) e geradores de bancada.
 \end{itemize}
@@ -144,8 +148,9 @@ Professor / avaliador & Verifica a conformidade com RQ-01 a RQ-08 e a justificat
 As premissas usadas nos cálculos estão no Apêndice~\ref{ap:premissas} e os pontos em
 aberto no Apêndice~\ref{ap:abertos}. As dependências externas são:
 \begin{itemize}
-  \item \textbf{Roteador Wi-Fi} dedicado, 2,4\,GHz, sem outro tráfego relevante durante
-        os ensaios de tempo.
+  \item \textbf{Notebook-ponte} (Fedora, Python~3 e pyserial) e \textbf{switch} não
+        gerenciável de 6 portas, sem DHCP e sem outro tráfego relevante durante os ensaios
+        de tempo.
   \item \textbf{Módulo~2} implementando os formatos do Apêndice~\ref{ap:pacotes} e
         enviando \pk{CMD} \pk{FIM\_EVENTO} quando reconhecer o evento.
   \item \textbf{Módulos~2 e~6} respeitando, juntos com a rede, o saldo de

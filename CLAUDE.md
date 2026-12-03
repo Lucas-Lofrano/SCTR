@@ -6,7 +6,8 @@ nesta pasta (raiz do repositório): é daqui que ele lê `.claude/settings.json`
 ## Estrutura
 
 - `latex/`: TR-01 — fonte LaTeX (`main.tex`, `secoes/`, `scripts/`) e PDF compilado (`main.pdf`)
-- `docs/`: `CONTEXTO_PROJETO.md`
+- `docs/`: `CONTEXTO_PROJETO.md`, `interface_serial.md` (contrato da USB), `plano_agentes_serial.md`,
+  `mudancas_tr01_serial.md`
 - `docs/referencias/`: `WeActStudio_ESP32-C6-MINI/` (esquemático, contorno, STEP), manual do FNIRSI 2C53P, `Metodologia.pdf`,
   exemplo de requisitos (`ex_mod1/`)
 - `datasheets/`: PDFs dos componentes (fonte citável de todo limite usado)
@@ -22,7 +23,9 @@ nesta pasta (raiz do repositório): é daqui que ele lê `.claude/settings.json`
 - Sensor SCT-013-000, fundo de escala aceito de 10 A RMS. A placa aceita o SCT e também a entrada de um
   gerador de funções (bancada: FNIRSI 2C53P, osciloscópio de 2 canais + multímetro + gerador).
 - Alimentação: só pela USB-C da WeAct (a entrada externa via Mini560 foi retirada em 26/11/2026).
-- Comunicação só por Wi-Fi, numa rede gerenciada por um roteador que atende o Módulo 1 e os demais módulos.
+- Comunicação: MU → USB (serial CDC) → notebook-ponte → UDP/TCP num switch de 6 portas sem roteador nem DHCP
+  (IPv4 estático), onde estão os demais módulos (autorizado pelo professor em 03/12/2026; contrato em
+  `docs/interface_serial.md`).
 - Exatidão do RMS não é o foco (tolerância de até 10 %); o objetivo é integrar as ferramentas.
   O Módulo 1 responde apenas pela sua parcela do orçamento de 32 ms; o restante é dos Módulos 2/6.
 

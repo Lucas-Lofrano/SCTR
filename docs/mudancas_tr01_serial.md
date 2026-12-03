@@ -377,3 +377,43 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
   o keepalive; os prazos de RP-04 e RI-12, medidos na MU.
 - RQ-01 a RQ-08: nenhum texto do professor muda. O que muda é como o RQ-08 é dividido (C1).
 - RD-04 e RD-05: só mudam se você escolher a opção (b) de C2.
+
+---
+
+## 8. Aplicação (sessão 2A, 03/12/2026): divergências e menções que a lista não cobriu
+
+A lista foi aplicada em `latex/`, `docs/CONTEXTO_PROJETO.md`, `CLAUDE.md` e `hardware/CLAUDE.md`. `firmware/` não foi
+tocado. Os itens abaixo **aguardam decisão do usuário**.
+
+### 8.1 Menções que a lista esqueceu (texto não alterado)
+
+| # | Local | Texto que ficou | Sugestão |
+|---|---|---|---|
+| N01 | `01_introducao.tex`, definição "Enfileiramento" | "(fim da responsabilidade temporal do Módulo 1)" | contradiz a D3: "(fim da parcela calculada, T_fila)" |
+| N02 | `03_descricao_geral.tex`, Premissas e dependências | "juntos com a rede, o saldo de 20 ms" | 14 ms [C1] |
+| N03 | `04_requisitos.tex`, RE-04, justificativa | "não dependem da rede; a falta de rede é tratada por RE-13" | "da ponte" |
+| N04 | `04`, RI-07, justificativa | "evita a retenção de *broadcast* pelo roteador" | "pelo switch", ou tirar a frase |
+| N05 | `04`, RI-08, origem (e `08`) | DEC-03, agora substituída | trocar por DEC-51 |
+| N06 | `05`, introdução, Tab. de pior caso e Fig. de latência | "Módulo 1" e `T_M1 ≤ 11,16 ≤ 12 ms` | `T_fila`, porque `T_M1` agora é 18 ms |
+| N07 | `05`, Tarefas do firmware e RTA | "as da pilha de rede do ESP-IDF que interferem nelas"; "não depende das tarefas de rede" | "da USB"; "das tarefas de menor prioridade" |
+| N08 | `05:14` e RD-03 | citam PR-06, agora retirada | citar só PR-05 |
+| N09 | CONTEXTO §2 | "protocolo IEC 61850 SV ou a comunicação UDP" | acrescentar que a ponte usa UDP (D2) |
+| N10 | CONTEXTO §10.2 | "para transmissão, Módulo 2, Módulo 6" | "para o switch e os Módulos 2 e 6" |
+
+### 8.2 Trechos da lista que não batiam, e o que foi feito
+
+- **T57 (`sys_evt`):** a 2B não confirmou. A linha ficou; só saiu "(Wi-Fi, IP)" da função. O laço ainda é criado em
+  `mu_placa/mu_rede.c:71` neste branch.
+- **T81 (`07:8-10`):** a frase "VT-01 a VT-12 verificam…" não existe lá; foi acrescentado "VT-10 foi retirado". Em `08`,
+  que é gerado, a frase foi mudada em `scripts/gera_rastreabilidade.py`, que também passou a aceitar as fichas
+  retiradas (RS-03, RS-04) e a falta do VT-10.
+- **T84 e T93 (PR-06, PA-08):** "retirar" foi feito mantendo a linha, marcada como retirada ou encerrada.
+- **T10 (RD-09):** inserido logo após o RD-06, como diz a lista; no PDF a ordem fica RD-06, RD-09, RD-07, RD-08.
+- **X17 (§8.4):** a linha `:356` fica antes da 8.2; a seção foi posta no fim da Seção 8, depois da 8.3.
+- **X19:** a linha de 6 ms entrou depois da linha "Total" da tabela do §10.1.
+- **`T_USB`/T65:** a lista usa 10.820 interrupções/s (típico) na condição de 70 %, e o pior caso da Seção 2.2 é
+  12.860/s. Foi mantido o número da lista.
+- **T22 (RI-08):** o texto "a parada de 30 s da ponte em VT-12 não derruba as conexões vivas" foi aplicado, mas as
+  conexões TCP terminam na própria ponte, e pará-la as derruba. Sugestão: "a retirada do cabo do switch por 30 s".
+- Fora da lista, só por layout: `x=0.945cm` e o rótulo da MU em três linhas na Fig. de contexto, e `tabcolsep` menor
+  na Tab. RTA. Os rótulos "M2--M6" e "trip" da figura foram encurtados.

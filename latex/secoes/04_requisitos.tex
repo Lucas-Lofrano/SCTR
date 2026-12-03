@@ -63,7 +63,7 @@ Para cada fase $p$, a corrente publicada e usada no detector é obtida, nesta or
   \item Corrente no primário, com o ganho de calibração $G_p$ ($u_p$ e $\hat u_p$ em volts):
   \begin{equation}\label{eq:c4}
   i_p[m] = G_p \cdot K \cdot \big(u_p[m] - \hat u_p[m]\big),
-  \qquad K = \frac{2000}{\SI{180}{\ohm}} = \SI{11,11}{\ampere\per\volt}.
+  \qquad K = \frac{2000}{\SI{150}{\ohm}} = \SI{13,33}{\ampere\per\volt}.
   \end{equation}
   \item RMS sobre $N$ amostras (periódico) ou 32 amostras (rápido) e remoção do ruído de
   fundo $O_p$ em quadratura:
@@ -298,7 +298,7 @@ requisito desta subseção.
 \req{RE-01}
 {O Módulo~1 deve, no estado \st{INICIALIZACAO}, verificar a chegada de quadros do ADC
 (128 quadros em \SI{100}{\milli\second}, $\pm 1$), verificar a integridade e a validade
-da configuração armazenada, iniciar a conexão Wi-Fi sem aguardá-la e preencher os buffers
+da configuração armazenada e preencher os buffers
 com 128 amostras por fase, sem publicar pacotes \pk{MED\_*}. As 128 amostras vêm depois
 de 4 amostras de descarte do FIR e de 64 de semente do offset~\eqref{eq:c3}: são
 $4 + 64 + 128 = 196$ amostras decimadas por fase.}
@@ -307,7 +307,7 @@ parâmetros estarem verificados.}
 {§9}
 {\prioM}
 {Nenhum \pk{MED\_*} antes da saída de \st{INICIALIZACAO}; a saída ocorre até
-\SI{2}{\second} após a energização ou reinicialização (sem contar a conexão Wi-Fi).}
+\SI{2}{\second} após a energização ou reinicialização, com ou sem a ponte lendo a USB.}
 {T -- VT-11.}
 
 \req{RE-02}
@@ -333,14 +333,14 @@ for bem-sucedida e \pr{habilitado}~=~falso.}
 
 \req{RE-04}
 {O Módulo~1 deve passar de \st{INICIALIZACAO} para \st{NORMAL} quando a verificação for
-bem-sucedida e \pr{habilitado}~=~verdadeiro, independentemente de a conexão Wi-Fi estar
-estabelecida.}
+bem-sucedida e \pr{habilitado}~=~verdadeiro, independentemente de a ponte estar
+lendo a USB.}
 {A medição e a detecção não dependem da rede; a falta de rede é tratada por
 \rref{RE-13}.}
 {§9; DEC-20}
 {\prioM}
-{Com o roteador desligado, a MU entra em \st{NORMAL} (LED verde, log) e passa a publicar
-assim que o roteador é ligado, sem reinicialização.}
+{Com a ponte parada, a MU entra em \st{NORMAL} (LED verde) e passa a publicar
+assim que a ponte abre a porta, sem reinicialização.}
 {T -- VT-11, VT-12.}
 
 \req{RE-05}
@@ -437,14 +437,15 @@ tentativas.}
 {T -- VT-11.}
 
 \req{RE-13}
-{O Módulo~1 deve, ao perder a conexão Wi-Fi, permanecer no estado em que está,
-continuar a aquisição, a detecção e a numeração de sequência, contar os pacotes não
-transmitidos e tentar reconectar automaticamente.}
-{A falta de rede não invalida a medição; a lacuna na sequência e o contador permitem ao
+{O Módulo~1 deve, quando a ponte deixar de ler a USB (programa parado ou porta
+fechada), permanecer no estado em que está, continuar a aquisição, a detecção e a numeração
+de sequência, contar os pacotes não transmitidos e retomar a transmissão sozinha quando a
+leitura voltar.}
+{A falta da ponte não invalida a medição; a lacuna na sequência e o contador permitem ao
 receptor quantificar a perda.}
 {§9; DEC-20}
 {\prioM}
-{Desligando o roteador por \SI{30}{\second}: o estado não muda; após religar, o primeiro
+{Parando a ponte por \SI{30}{\second}: o estado não muda; após reiniciá-la, o primeiro
 pacote recebido tem \pr{sequencia} e \pr{pacotesDescartados} coerentes com a duração da
 falta ($\pm 1$ pacote).}
 {T -- VT-12.}
@@ -486,7 +487,8 @@ rejeição.}
 início de uma mudança de corrente que satisfaça a condição de disparo.}
 {Parcela do Módulo~1 no orçamento de \Fsys{} (RQ-08). O pior caso calculado é
 \TMumcalc{} (Seção~\ref{sec:piorcaso}) sob as premissas PR-05 e PR-06; ele só é declarado
-garantido após VT-03 (taxa real do ADC) e VT-08 (tempos de execução medidos).}
+garantido após VT-03 (taxa real do ADC) e VT-08 (tempos de execução medidos). A parcela da
+USB e da ponte até o switch é o \rref{RD-09} (DEC-53).}
 {RQ-08; §10.1; DEC-24}
 {\prioM}
 {(a) Análise da Seção~\ref{sec:piorcaso}, refeita com os tempos medidos em VT-08,
@@ -527,7 +529,7 @@ máximo $\leq \SI{100}{\milli\second}$ e nenhuma falha.}
 {O Módulo~1 deve permitir ao receptor registrar intervalo mínimo, máximo, desvio padrão
 e perdas dos pacotes recebidos, por meio de \pr{sequencia}, \textit{timestamp} e
 \pr{pacotesDescartados}.}
-{O desempenho do Wi-Fi não é garantido por cálculo; ele é medido e registrado, sem
+{O desempenho da USB, da ponte e do switch não é garantido por cálculo; ele é medido e registrado, sem
 critério de aprovação.}
 {RQ-05; §10.3; DEC-26}
 {\prioS}
@@ -535,12 +537,25 @@ critério de aprovação.}
 evento, obtidas apenas dos campos dos pacotes.}
 {T -- VT-08.}
 
+\req{RD-09}
+{O Módulo~1 deve entregar ao switch o primeiro \pk{MED\_EVENTO} em no máximo \Tponte{}
+após o seu enfileiramento na MU (fila de \texttt{T\_TX}, USB e ponte).}
+{Parcela do Módulo~1 que vai até o switch (DEC-53); não é calculável (Linux e Python), só
+medida.}
+{RQ-08; DEC-53}
+{\prioM}
+{Nos 20 degraus de VT-05: máximo $\leq$ \Tponte. Método na etapa~3: \pk{CMD}
+\pk{DEGRAU} enviado pela ponte; o tempo de ida e volta (RTT) da resposta e os
+\textit{timestamps} da MU separam a ida e a volta pela USB; a ponte registra a leitura e o
+\texttt{sendto}.}
+{T -- VT-05, VT-08.}
+
 \req{RD-07}
 {O Módulo~1 deve ter conjunto de tarefas escalonável: toda tarefa da
 Tabela~\ref{tab:tarefas} com tempo de resposta de pior caso menor ou igual ao seu prazo e
 utilização total do processador de no máximo 70\,\%.}
-{Garante por análise (RTA) a resposta do firmware e reserva capacidade para a pilha
-Wi-Fi.}
+{Garante por análise (RTA) a resposta do firmware e reserva capacidade para a escrita
+na USB (driver e interrupções).}
 {RQ-08; DEC-34; DEC-37; DEC-47}
 {\prioM}
 {(a) O tempo de resposta medido em VT-08 de cada tarefa da Tabela~\ref{tab:tarefas} é menor
@@ -567,10 +582,12 @@ e para o detector.}
 
 \req{RI-01}
 {O Módulo~1 deve aceitar, em cada fase, um SCT-013-000 (100\,A\,:\,50\,mA) por jack P2
-de 3,5\,mm, com burden de \SI{180}{\ohm} $\pm 1\,\%$ e fundo de escala de
+de 3,5\,mm, com burden de \SI{150}{\ohm} $\pm 1\,\%$ (secundário na
+ponta e no corpo do P2, anel vazio) e fundo de escala de
 \SI{10}{\ampere} RMS senoidal (fator de crista até 1,8).}
 {Faixa escolhida para a bancada; a excursão no ADC fica em
-$\SI{1,65}{\volt} \pm \SI{1,27}{\volt}$.}
+$\SI{1,65}{\volt} \pm \SI{1,06}{\volt}$ com senoide de \SI{10}{\ampere} e
+$\pm \SI{1,35}{\volt}$ com fator de crista 1,8.}
 {RQ-01; §6.3.1}
 {\prioM}
 {(a) Inspeção da lista de materiais e do esquemático. (b) Com \SI{10}{\ampere} RMS no
@@ -590,29 +607,31 @@ teste por jumper de 3 pinos.}
 
 \req{RI-03}
 {O Módulo~1 deve aceitar na entrada de teste um gerador com terra no GND da placa,
-acoplamento CA e escala nominal de \SI{2,5}{\volt} pico a pico no barramento de teste.}
+acoplamento CA e escala nominal de \SI{2,12}{\volt} pico a pico no barramento de teste
+(\SI{10}{\ampere} RMS).}
 {O acoplamento CA recentra o sinal em Vmid sem curto-circuitar a polarização.}
 {§6.3.2}
 {\prioM}
-{Corte inferior medido $\leq \SI{1,6}{\hertz}$; senoide de \SI{2,5}{\volt} pico a pico
-publicada como $\approx \SI{9,8}{\ampere}$ RMS dentro de \rref{RA-04}.}
+{Corte inferior medido $\leq \SI{1,6}{\hertz}$; senoide de \SI{2,12}{\volt} pico a pico
+publicada como $\approx \SI{10,0}{\ampere}$ RMS dentro de \rref{RA-04}.}
 {T -- VT-03.}
 
 \req{RI-04}
-{O Módulo~1 deve disponibilizar no conector J7 os pontos de teste GPIO21 (pulso a cada
-enfileiramento de \pk{MED\_EVENTO}), GPIO22 (pulso a cada enfileiramento de
-\pk{MED\_PERIODICA}), GPIO3 (comando do degrau) e GND, com pulsos de largura mínima de
-\SI{5}{\micro\second}.}
+{O Módulo~1 deve disponibilizar, nos pinos da WeAct, os pontos de teste GPIO21
+(pulso a cada enfileiramento de \pk{MED\_EVENTO}), GPIO22 (pulso a cada enfileiramento de
+\pk{MED\_PERIODICA}) e GPIO3 (comando do degrau), com GND acessível no plano exposto da borda
+esquerda, com pulsos de largura mínima de \SI{5}{\micro\second}.}
 {Medição externa dos tempos com o osciloscópio e o analisador lógico, sem depender do
 relógio da MU; a largura mínima garante a detecção com amostragem de \SI{1}{\mega\hertz}.}
 {§6.3.5; §11; DEC-42}
 {\prioM}
-{Inspeção do conector e observação dos pulsos (largura $\geq \SI{5}{\micro\second}$) no
+{Inspeção dos pinos e observação dos pulsos (largura $\geq \SI{5}{\micro\second}$) no
 osciloscópio e no analisador lógico.}
 {I; D -- VT-04, VT-05.}
 
 \req{RI-05}
-{O Módulo~1 deve registrar no log serial (GPIO16/17) as transições de estado com causa,
+{O Módulo~1 deve registrar no log, em linhas na USB Serial/JTAG que não comecem por
+\texttt{\{}, sem bloquear (contrato da USB, Apêndice~\ref{ap:pacotes}), as transições de estado com causa,
 os erros, as respostas de configuração e, a cada \SI{10}{\second}, as estatísticas de
 intervalo entre enfileiramentos de \pk{MED\_EVENTO} e de \pk{MED\_PERIODICA} (mínimo,
 máximo e contagem, medidos com \texttt{esp\_timer}); a tarefa de processamento de quadros
@@ -626,51 +645,50 @@ registrado pelo firmware difere em no máximo \SI{10}{\micro\second} do medido p
 analisador lógico.}
 {D -- VT-11; T -- VT-04, VT-05.}
 
-\subsubsection{Wi-Fi}
+\subsubsection{USB e ponte}
 
 \req{RI-06}
-{O Módulo~1 deve conectar-se como estação Wi-Fi de 2,4\,GHz a um roteador dedicado, com
-nome de rede, senha e endereço IPv4 estático (fora da faixa DHCP do roteador) definidos no
-firmware e economia de energia do rádio desativada.}
-{O modo de economia de energia acrescenta latência de dezenas de milissegundos à
-recepção; o IP fixo permite ao Módulo~2 e ao cliente de configuração abrir a conexão TCP
-sem mecanismo de descoberta; credenciais fixas simplificam a versão~1.}
-{§6.1; DEC-03; DEC-10; DEC-40}
+{O Módulo~1 deve ligar a MU ao notebook-ponte pela USB Serial/JTAG da WeAct
+(CDC-ACM), com uma mensagem por linha terminada em \texttt{\textbackslash n}, JSON começando
+por \texttt{\{} e log nas demais linhas, escrevendo cada linha inteira ou nenhuma, sem
+bloquear (Apêndice~\ref{ap:pacotes}; \texttt{docs/interface\_serial.md}).}
+{Autorização do professor (03/12/2026); a USB já alimenta a placa e não precisa de
+hardware~\cite[cap.~32, p.~1027--1028]{esp32c6trm}.}
+{DEC-51; DEC-55}
 {\prioM}
-{Inspeção da configuração (modo STA, IP estático, economia de energia desativada); em
-VT-12, o IP da MU é o configurado após 5 reinicializações e 5 quedas do roteador.}
-{I; D -- VT-12.}
+{Inspeção do firmware e da ponte; em VT-04 e VT-05, 100\,\% das linhas recebidas pela ponte
+classificadas sem erro.}
+{I; T -- VT-04, VT-05.}
 
 \req{RI-07}
-{O Módulo~1 deve enviar \pk{MED\_PERIODICA} e \pk{MED\_EVENTO} por UDP, endereçados
-individualmente ao Módulo~2 (destino obrigatório) e a no máximo 1 destino opcional
-configurável.}
+{O Módulo~1 deve enviar cada \pk{MED\_*} por UDP a partir do notebook-ponte, um
+datagrama por pacote, endereçado individualmente a cada destino do arquivo de configuração da
+ponte (o Módulo~2 obrigatório).}
 {O UDP não bloqueia pacotes novos para retransmitir um perdido; o endereçamento
-individual evita a retenção de \textit{broadcast} pelo roteador; com no máximo 2 destinos a
-utilização estimada fica abaixo de 70\,\% em todos os cenários (Tabela~\ref{tab:rta},
-\rref{RD-07}).}
-{RQ-04; RQ-05; RD-07; DEC-03; DEC-04}
+individual evita a retenção de \textit{broadcast} pelo roteador.}
+{RQ-04; RQ-05; DEC-52}
 {\prioM}
-{Captura nos receptores mostra os pacotes em cada destino configurado e em nenhum outro;
-\pk{CFG\_ESCRITA} com 3 destinos recebe NACK.}
-{T -- VT-04, VT-07.}
+{Captura nos receptores mostra os pacotes em cada destino configurado e em nenhum outro.}
+{T -- VT-04.}
 
 \req{RI-08}
 {O Módulo~1 deve receber \pk{CMD} e \pk{CFG\_ESCRITA} e enviar \pk{CMD\_RESPOSTA} e
-\pk{CFG\_RESPOSTA} por TCP, na porta 5000, uma mensagem JSON por linha (terminada em
-\texttt{\textbackslash n}, até \num{1024} bytes), com até 2 conexões simultâneas e
-\textit{keepalive} TCP nas conexões aceitas (\SI{60}{\second} sem tráfego, 3 sondas a cada
-\SI{10}{\second}).}
+\pk{CFG\_RESPOSTA} por TCP na porta 5000 do notebook-ponte, uma mensagem JSON por linha
+(terminada em \texttt{\textbackslash n}, até \num{1024} bytes), com até 2 conexões
+simultâneas e \textit{keepalive} TCP nas conexões aceitas (\SI{60}{\second} sem tráfego,
+3 sondas a cada \SI{10}{\second}), repassando cada linha à MU pela USB e devolvendo cada
+resposta à conexão que a enviou.}
 {Parametrização e comandos exigem entrega confiável e têm taxa baixa. Sem o
 \textit{keepalive}, um cliente que some sem encerrar a conexão ocupa a vaga para sempre; com
-ele, a vaga é liberada em até $60 + 3 \times 10 = \SI{90}{\second}$, e a queda de
-\SI{30}{\second} do roteador em VT-12 não derruba as conexões vivas.}
+ele, a vaga é liberada em até $60 + 3 \times 10 = \SI{90}{\second}$, e a parada de
+\SI{30}{\second} da ponte em VT-12 não derruba as conexões vivas.}
 {RQ-07; DEC-03; DEC-40; DEC-45}
 {\prioM}
 {Mensagens válidas recebem resposta; linhas acima de \num{1024} bytes recebem NACK
 \texttt{FORMATO\_INVALIDO}; uma terceira conexão é recusada sem afetar as outras; com as 2
 vagas ocupadas por clientes que sumiram sem encerrar a conexão, uma nova é aceita em até
-\SI{90}{\second} (VT-12).}
+\SI{90}{\second} (VT-12); duas conexões com o mesmo \pr{idRequisicao} recebem cada uma a
+sua resposta.}
 {T -- VT-07.}
 
 \subsubsection{Pacotes}
@@ -701,13 +719,15 @@ Apêndice~\ref{ap:pacotes}: \pr{estado}, \pr{janelaRms}, \pr{rmsA}, \pr{rmsB}, \
 {O Módulo~1 deve incluir em \pk{MED\_EVENTO} os campos do Apêndice~\ref{ap:pacotes},
 incluindo todas as amostras de cada fase produzidas desde o pacote anterior (3 por fase)
 e o índice da primeira amostra, com cada pacote cabendo em um único datagrama de até
-\num{1472} bytes.}
+\num{1472} bytes (uma linha de até \num{1473} bytes com o \texttt{\textbackslash n} na
+USB).}
 {O Módulo~2 recebe a forma de onda contínua, sem lacunas, e detecta amostras faltantes
 pelo índice.}
 {RQ-05; §7.5; DEC-11}
 {\prioM}
 {Validação automática de 100\,\% dos pacotes de VT-05; índices de amostra contínuos
-entre pacotes consecutivos recebidos; maior pacote $\leq \num{1472}$ bytes.}
+entre pacotes recebidos de sequência consecutiva (uma recusa da USB aparece como salto de
+sequência e de \pr{pacotesDescartados}); maior pacote $\leq \num{1472}$ bytes.}
 {I; T -- VT-05.}
 
 \req{RI-12}
@@ -758,7 +778,6 @@ Operação & \pr{habilitado} & verdadeiro / falso & verdadeiro & DEC-09\\
  & \pr{idMU} & texto, 1 a 16 caracteres & \texttt{MU-01} & DEC-29\\
  & \pr{tNormalMs} & inteiro, 1 a 90 & 50 & DEC-31\\
  & \pr{tEventoMs} & somente 1 & 1 & máximo; nominal $P_q$ (DEC-31)\\
- & \pr{destinos} & 1 ou 2 pares IP:porta, lista de textos no formato \texttt{a.b.c.d:porta}; o 1º é o Módulo~2 & IP do Módulo~2, porta 5001 & DEC-04, DEC-40\\
 RMS & \pr{nPeriodico} & 32, 64 ou 128 & 64 & RQ-02\\
 Detector & \pr{deltaIAbs} & $0 < x \leq 10$ (A) & 0,5 & provisório (PA-03)\\
  & \pr{deltaIRel} & $0 \leq x \leq 10$ & 0,5 & provisório (PA-03)\\
@@ -880,9 +899,10 @@ resultam em \SI{0}{\ampere}.}
 {I.}
 
 \req{RR-02}
-{O Módulo~1 deve usar somente Wi-Fi como interface de comunicação.}
-{Decisão de projeto; não há interfaces cabeadas.}
-{§3.2; §6.1}
+{O Módulo~1 deve usar somente a USB Serial/JTAG da WeAct, ligada ao
+notebook-ponte, como interface de comunicação; a rede (UDP/TCP no switch) é da ponte.}
+{Autorizado pelo professor em 03/12/2026, no lugar do Wi-Fi (DEC-51).}
+{§3.2; §6.1; DEC-51}
 {\prioM}
 {Inspeção do esquemático e do firmware.}
 {I.}
@@ -899,19 +919,23 @@ amostragem; taxa abaixo do limite de cerca de \SI{83,3}{\kilo\hertz} do modo con
 {I; T -- VT-03.}
 
 \req{RR-04}
-{O Módulo~1 deve condicionar cada fase com resistor de \SI{1}{\kilo\ohm} em série,
-capacitor de \SI{22}{\nano\farad} C0G no pino do ADC e grampeamento com BAT85, com Vmid
+{O Módulo~1 deve condicionar cada fase com resistor de \SI{4,7}{\kilo\ohm} em série,
+capacitor de \SI{4,7}{\nano\farad} C0G no pino do ADC e grampeamento com BAT85S, com Vmid
 gerado por divisor e buffer MCP6002 e alimentação analógica 3V3A filtrada por ferrite.}
-{Anti-\textit{aliasing} parcial ($f_c \approx \SI{7,2}{\kilo\hertz}$), proteção do ADC e
-isolamento do ruído do Wi-Fi.}
+{Anti-\textit{aliasing} parcial ($f_c = 1/(2\pi \cdot \SI{4,7}{\kilo\ohm} \cdot
+\SI{4,7}{\nano\farad}) \approx \SI{7,2}{\kilo\hertz}$), proteção do ADC (corrente de
+grampeamento $\leq \SI{0,05}{\milli\ampere}$ a \SI{20}{\ampere} no primário) e isolamento do
+ruído digital da WeAct.}
 {§6.3.3; §6.3.4}
 {\prioM}
 {Inspeção do esquemático e da lista de materiais.}
 {I.}
 
 \req{RR-05}
-{O Módulo~1 deve seguir o mapa de pinos da §6.3.5 do contexto, sem carga externa nos
-pinos de \textit{strapping} (GPIO4, 5, 9 e 15) e sem uso dos pinos USB (GPIO12 e 13).}
+{O Módulo~1 deve seguir o mapa de pinos da §6.3.5 do contexto, sem carga da placa
+nos pinos de \textit{strapping} (GPIO4, 5, 8, 9 e 15; o GPIO8 só tem o LED WS2812 e o
+\textit{pull-up} de \SI{10}{\kilo\ohm} da própria WeAct) e sem ligação da placa aos pinos USB
+(GPIO12 e 13), que levam a comunicação à USB-C da WeAct.}
 {Evita conflitos de inicialização e com a USB.}
 {§6.3.5}
 {\prioM}
@@ -922,16 +946,22 @@ pinos de \textit{strapping} (GPIO4, 5, 9 e 15) e sem uso dos pinos USB (GPIO12 e
 {O Módulo~1 deve ter PCB de face única (cobre só na face inferior) fabricável em CNC a
 laser, só com componentes THT (corpo na face superior e solda na inferior), furos de
 \SI{0,8}{\milli\meter} a \SI{1,3}{\milli\meter} com anel de pelo menos \SI{0,6}{\milli\meter},
-plano de GND na face inferior onde couber e sem cobre sob a antena da WeAct.}
-{Processo de fabricação disponível e desempenho do rádio.}
+exceto as barras a \SI{2,54}{\milli\meter} (\textit{pad} de \SI{2,1}{\milli\meter}, anel de
+\SI{0,55}{\milli\meter}); fora da faixa: guias do jack (\SI{1,2}{\milli\meter}, sem cobre), TP1
+(\SI{2,0}{\milli\meter}) e furos M2.5 (\SI{2,7}{\milli\meter}); plano de GND na face inferior
+onde couber, sem cobre sob a antena da WeAct, trilha mínima de \SI{0,5}{\milli\meter},
+isolação mínima de \SI{0,4}{\milli\meter}, sem vias, entalhes na borda para o bico dos
+\textit{jacks} e área sem cobre ao lado da antena.}
+{Processo de fabricação disponível (a área sem cobre sob a antena vem da versão com Wi-Fi).}
 {§6.3.8}
 {\prioS}
-{Inspeção do \textit{layout} (KiCad) e da placa fabricada.}
+{Inspeção do \textit{layout}: DRC sem erros e paridade 0
+(\texttt{hardware/layout/checklist.md}).}
 {I.}
 
 \req{RR-07}
 {O Módulo~1 deve ter firmware desenvolvido em ESP-IDF, com o FreeRTOS fornecido por ele.}
-{Plataforma oficial com drivers de ADC contínuo, Wi-Fi, NVS e \textit{watchdog}.}
+{Plataforma oficial com drivers de ADC contínuo, USB Serial/JTAG, NVS e \textit{watchdog}.}
 {DEC-32}
 {\prioM}
 {Inspeção do projeto de firmware.}
@@ -975,24 +1005,20 @@ VT-09.}
 {I.}
 
 \req{RS-03}
-{O Módulo~1 deve proteger a entrada externa de 9 a 18\,V com PTC de \SI{500}{\milli\ampere},
-diodo de polaridade 1N5819 e TVS P6KE22A.}
-{Proteção contra sobrecorrente, inversão de polaridade e transientes.}
-{§6.3.6}
-{\prioM}
-{(a) Inspeção. (b) Com a polaridade invertida a 12\,V, a placa não liga e não sofre
-dano; com 9 e 18\,V, opera normalmente.}
-{I; T -- VT-10.}
+{Retirado em 26/11/2026: a placa não tem entrada externa (DEC-54).}
+{--}
+{§6.3.6; DEC-54}
+{--}
+{--}
+{--}
 
 \req{RS-04}
-{O Módulo~1 não deve injetar corrente da entrada externa na porta USB.}
-{Proteção do computador conectado.}
-{§6.3.6; §12}
-{\prioM}
-{Com USB e entrada externa ligadas ao mesmo tempo, corrente reversa na USB $\leq
-\SI{1}{\milli\ampere}$; até a confirmação do U4 (PA-01), o jumper EXT permanece aberto com
-a USB ligada a um PC.}
-{T -- VT-10.}
+{Retirado em 26/11/2026: a placa não tem entrada externa (DEC-54).}
+{--}
+{§6.3.6; §12; DEC-54}
+{--}
+{--}
+{--}
 
 \req{RS-05}
 {O Módulo~1 deve suportar até $\pm \SI{10}{\volt}$ na entrada de teste sem dano e manter os
@@ -1031,20 +1057,21 @@ ocorre entre 1 e \SI{2}{\second} e a causa é registrada.}
 {T -- VT-12.}
 
 \req{RA-02}
-{O Módulo~1 deve tentar reconectar o Wi-Fi automaticamente após a perda de conexão, sem
-interromper a aquisição e a detecção.}
+{O Módulo~1 deve retomar a transmissão automaticamente quando a ponte voltar a ler a
+USB, sem reinicialização e sem interromper a aquisição e a detecção.}
 {Disponibilidade da telemetria.}
-{DEC-20}
+{DEC-20; DEC-51}
 {\prioM}
-{Reconexão em até \SI{30}{\second} após o retorno do roteador em 5 de 5 tentativas.}
+{Com a ponte reiniciada 5 vezes, o primeiro \pk{MED\_*} chega ao receptor em até
+\SI{1}{\second} após a ponte reabrir a porta, em 5 de 5 tentativas.}
 {T -- VT-12.}
 
 \req{RA-03}
 {O Módulo~1 deve enfileirar pacotes sem bloquear o processamento de quadros e, quando a
-fila estiver cheia ou não houver rede, descartar o pacote, consumir o número de
+fila estiver cheia ou a USB não aceitar a linha inteira (ponte sem ler), descartar o pacote, consumir o número de
 sequência e incrementar \pr{pacotesDescartados}.}
 {O receptor distingue perdas na origem de perdas na rede; o caminho crítico nunca espera
-pela rede.}
+pela USB nem pela ponte.}
 {§8.1; DEC-20}
 {\prioM}
 {Em VT-12, $\Delta\pr{sequencia} = $ recebidos $+$ perdas na rede $+$
@@ -1065,7 +1092,9 @@ $\leq 10\,\%$.}
 \req{RA-05}
 {O Módulo~1 deve permitir alterar a faixa de medição trocando apenas os resistores de
 burden e alterar parâmetros sem reprogramação.}
-{Manutenibilidade.}
+{Manutenibilidade: com $K$ fixo (DEC-54), um burden $R'$ exige
+$G_p = \SI{150}{\ohm}/R'$ por \pk{CFG\_ESCRITA}, sem reprogramar; com $G_p$ de 0,5 a 2,0, $R'$
+vai de 75 a \SI{300}{\ohm}.}
 {§6.3.1; RQ-07}
 {\prioS}
 {Inspeção do esquemático e dos parâmetros remotos.}
