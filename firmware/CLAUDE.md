@@ -268,5 +268,8 @@ Esboço: completar quando o trabalho de firmware começar. Caminhos relativos à
   - Decisões do usuário sobre as mudanças no TR-01 (03/12/2026): RD-09 fica em 6 ms; aplicados o critério de RE-13
     (primeiro pacote novo, timestamps da MU) e a Tabela de tarefas e a RTA com a USB (sem `esp_timer` e `sys_evt`,
     que não existem mais; PA-07 encerrada; DEC-47 com 0,176 ms). Ainda não aplicado: o critério de 0,9 a 2 s do RA-01.
-  - Não medido: a linha de 664 B na USB (PR-13; o mock gera até 559 B), o switch, o analisador lógico (RD-04, RD-05,
+  - PA-05, linha de 664 B (`firmware/spike_usb/RESULTADO.md`, etapa 3): sem recusa sozinha ou com log; com 100 linhas/s
+    de 1024 B no sentido contrário (PR-07), 0,15 % a 0,91 % recusadas e contadas. Aceito pelo usuário e registrado no
+    PR-13 (opção a, 03/12/2026): só acima de 100 A, coincidindo com esse tráfego.
+  - Não medido: o switch, o analisador lógico (RD-04, RD-05,
     RI-04) e os ensaios `memoria`, `rajada`, `nvs_rajada` e `recuperar` pela ponte depois do merge.
