@@ -26,12 +26,21 @@ MU (ESP32-C6) ──USB Serial/JTAG (CDC-ACM, /dev/ttyACM0)── notebook: pont
 - A MU nunca escreve uma linha de log que comece por `{`.
 - **A MU escreve cada linha inteira ou nada**, numa só chamada a `usb_serial_jtag_write_bytes(linha, n, 0)`. No
   IDF v6.1 essa chamada põe o bloco todo no anel ou devolve 0 (`usb_serial_jtag.c:259-283`, anel do tipo
-  BYTEBUF). Duas linhas nunca se misturam. Por isso o log **não** pode sair pelo `printf`/VFS: o VFS escreve
-  caractere por caractere (`usb_serial_jtag_vfs.c:741-756`) e cortaria uma linha de telemetria ao meio. O
-  ESP_LOG vai para a mesma função de linha (`esp_log_set_vprintf`).
-- O anel de transmissão do driver precisa ter **pelo menos 1473 B**, uma linha máxima; o padrão é 256 B. Proposta:
-  4096 B, que são 4096 / 692.480 B/s ≈ 5,9 ms de MED_EVENTO. A 2B fixa o valor com os números da Etapa 0.
-- Saída de pânico e do ROM pode cortar uma linha. A ponte trata como linha inválida (§3) e segue.
+  BYTEBUF), e a Etapa 0 confirmou: só recusa linhas inteiras, nunca estraga uma.
+- **Uma só tarefa escreve na USB: T_TX.** O log (RI-05) e as respostas de T_CFG entram numa fila e T_TX os escreve
+  junto com a telemetria. Na Etapa 0 (`RESULTADO.md`, (b)), com duas tarefas escrevendo, houve recusas pela disputa
+  do mutex do driver (30 em 5 s numa rodada); com um só escritor, 0. O ESP_LOG chega a essa fila por
+  `esp_log_set_vprintf`.
+- **Depois que T_TX começa, nada escreve na USB por fora do driver.** O console secundário na USB (configuração
+  atual do `modulo1`) escreve direto na FIFO e cortou 16.884 linhas em 60 s na Etapa 0. Também não vale `printf`
+  pelo VFS, que escreve caractere por caractere (`usb_serial_jtag_vfs.c:741-756`). O boot, antes das tarefas,
+  pode escrever: a ponte precisa das linhas "App version" e "ELF file SHA256". A 2B escolhe o console
+  (`CONFIG_ESP_CONSOLE_*`) que atende a isso e confirma no alvo; o spike não testou essa parte.
+- Buffers do driver: **TX de 8192 B** (o padrão é 256 B; 8192 / 823.040 B/s = 10,0 ms de pausa do PC; a maior
+  pausa vista na Etapa 0 foi 8,95 ms) e **RX de 4096 B** (4 linhas de 1024 B). Com o RX cheio, o driver descarta
+  os bytes **sem avisar** (`RESULTADO.md`, (c)), e uma linha recebida sai estragada (NACK com id null; a ponte
+  libera a entrada pendente em 1 s). T_CFG lê a USB a cada ciclo, como hoje.
+- Saída de pânico pode cortar uma linha. A ponte trata como linha inválida (§3) e segue.
 
 ## 3. MU → ponte
 
@@ -89,7 +98,11 @@ MU (ESP32-C6) ──USB Serial/JTAG (CDC-ACM, /dev/ttyACM0)── notebook: pont
   cheia, faz o mesmo que hoje. Nenhuma tarefa espera pela USB.
 - **Log e respostas:** também sem bloquear. Uma linha recusada é contada no contador de registros perdidos do
   log (DEC-46) e não reenviada. O cliente que ficar sem resposta reenvia (RP-05).
-- Quando a ponte volta, as linhas que ficaram no anel (≤ 4096 B, umas 7 de MED_EVENTO) saem primeiro. São pacotes
+- A Etapa 0 confirmou que, sem leitor, a escrita não bloqueia (máximo de 39 µs) e o driver recusa a linha inteira.
+  Mesmo com a ponte lendo, há recusas isoladas, cerca de 1 em 96.000 linhas, por pausas do PC. Elas também são
+  descartadas e contadas: é o que o RA-03 prevê (decisão do usuário, 03/12/2026).
+- Quando a ponte volta, as linhas que ficaram no anel (≤ 8192 B, cerca de 12 de 643 B; a Etapa 0 viu cerca de 15
+  de 540 B) saem primeiro. São pacotes
   antigos, com a sequência em ordem, e o salto até os novos é explicado por `pacotesDescartados`. A ponte não
   precisa tratá-los.
 - Desconectar o cabo desliga a MU (alimentação só pela USB). Nesse caso a MU volta com `causaReinicio`, e isso não
@@ -101,19 +114,20 @@ MU (ESP32-C6) ──USB Serial/JTAG (CDC-ACM, /dev/ttyACM0)── notebook: pont
 |---|---|---|
 | Linha ponte → MU | ≤ 1024 B com `\n` | RI-08 (`MU_SERVICO_LINHA_MAX`) |
 | Linha MU → ponte | ≤ 1473 B com `\n` | RI-11: datagrama ≤ 1472 B (`MU_PACOTE_MAX`) |
-| MED_EVENTO | 541 B típico, 643 B pior caso | Apêndice (≈ 540 + `\n`); pior caso no §2.1 da lista |
+| MED_EVENTO | 541 B típico, 636 B o maior do serializador, 643 B testado | Apêndice (≈ 540 + `\n`); Etapa 0 |
 | Taxa em EVENTO | 1280 linhas/s | 1 / 0,78125 ms |
 | Vazão MU → ponte | 692 kB/s típico, 823 kB/s pior caso | 1280 × 541 e 1280 × 643 B |
+| Teto medido | 908 a 911 kB/s: folga de 1,10; até 709 B por linha a 1280/s | Etapa 0: 908.000 / 1280 |
+| Recusas com a ponte lendo | cerca de 1 em 96.000 linhas (4 em 384.102 em 300 s) | Etapa 0; aceitas (RA-03) |
 | Vazão ponte → MU | ≤ 102 kB/s | PR-07: 100 linhas/s × 1024 B |
 | Conexões TCP | 2 na porta 5000, 1 na 5002 local | RI-08 |
 | Destinos UDP | Fixos no `ponte.json`, Módulo 2 primeiro, porta padrão 5001 | D2, DEC-40 |
 | Resposta pendente | Descartada após 1 s | §4 |
 
-**Vazão: premissa a confirmar (PR-13).** `firmware/spike_usb/RESULTADO.md` ainda não existe. 823 kB/s são 55 %
-dos 12 Mbit/s brutos, mas a vazão útil do bulk full-speed e do driver não foi medida. A Etapa 0 tem que medir a
-**0,78125 ms com 643 B** (ver C3 da lista); 1 ms e 0,85 ms não bastam. Se não sustentar, isso volta para decisão
-(ex.: linha compacta na USB e a ponte gerando o JSON). Não há ACK, checksum nem retransmissão na USB (KISS), a
-não ser que a Etapa 0 prove que é preciso.
+**Vazão: medida (PR-13).** Fonte: `firmware/spike_usb/RESULTADO.md` (Etapa 0, commit `4f2c6a0`). A folga é de só
+1,10, então **nenhum campo novo no MED_EVENTO** sem refazer a conta: o limite é de 709 B por linha. Não há ACK,
+checksum nem retransmissão na USB: a Etapa 0 não mostrou necessidade (0 linhas estragadas). A Etapa 0 **não**
+mediu a latência de uma linha até o PC (D3, RD-09) nem a ISR da USB junto com T_PROC; isso fica para a sessão 3.
 
 Exemplo de `ponte.json` (os IPs são da faixa de documentação; os reais saem da PA-06):
 

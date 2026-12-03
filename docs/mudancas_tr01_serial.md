@@ -5,9 +5,8 @@
 Contrato da USB: `docs/interface_serial.md`.
 
 Linhas conferidas em `latex/secoes/` e `docs/` do commit `36cf352` (master). D1–D4 e P1–P3 são as decisões e as
-premissas do plano; não foram reabertas. `firmware/spike_usb/RESULTADO.md` ainda não existe: a branch da Etapa 0
-(`claude/esp32-c6-usb-telemetry-spike-d4b818`) tem só o commit inicial. Por isso a vazão da USB fica como premissa
-(PR-13), com a conta na Seção 2.
+premissas do plano; não foram reabertas. Os números da USB vêm de `firmware/spike_usb/RESULTADO.md` (Etapa 0, commit
+`4f2c6a0` da branch `claude/esp32-c6-usb-telemetry-spike-d4b818`, medido em 03/12/2026).
 
 ---
 
@@ -67,7 +66,10 @@ O prompt da Etapa 0 manda escrever a cada 1 ms (1000/s) e a cada 0,85 ms (1176/s
 você pede à sessão da Etapa 0 que meça também a 0,78125 ms com linhas de 643 B; (b) aceitar o resultado como está
 e medir 1280/s só na etapa 3, com risco de descobrir o problema depois da refatoração.
 
-**Situação (03/12/2026): o usuário levou o ponto à sessão da Etapa 0; aguardando o resultado.**
+**Resolvido (03/12/2026).** A Etapa 0 mediu 643 B a 781 µs (1280,3 linhas/s, 823,3 kB/s). A USB atende, com
+folga de 908 / 823 = **1,10**. Em 300 s, com log e recepção de 100 linhas/s, o driver recusou 4 de 384.102 linhas
+(1 em 96.000), sem nenhuma linha estragada. **Decisão do usuário: aceitar.** Descartar e contar é o que o RA-03
+já prevê. Não houve buffer de 16 KiB nem pacote mais curto.
 
 ### C4. Plano §4 × arquivos que precisam mudar
 
@@ -93,7 +95,7 @@ linhas K. O `firmware/CLAUDE.md` é da 2B. **Proposta:** a 2A aplica todas as li
 
 ## 2. Contas
 
-### 2.1 Vazão na USB (premissa PR-13, a confirmar na Etapa 0)
+### 2.1 Vazão na USB (PR-13, medida na Etapa 0)
 
 ```text
 Pacote MED_EVENTO típico (Apêndice, 09_apendices.tex:256): ≈ 540 B + '\n' = 541 B
@@ -107,8 +109,20 @@ Bus: USB 2.0 full-speed, 12 Mbit/s (datasheet v1.5, p.53; TRM v1.2, cap. 32, p.1
 Ocupação do bit rate bruto: 6,58 / 12 = 55 %
 ```
 
-A vazão útil do bulk full-speed é menor que 12 Mbit/s por causa do protocolo, e não usei valor de memória. Fica
-para a Etapa 0. Sentido PC → MU, pior caso pela PR-07: 100 linhas/s × 1024 B = 102.400 B/s = 0,82 Mbit/s. Ele
+Medido na Etapa 0 (`RESULTADO.md`):
+
+```text
+Teto com linhas de 643 B: 908 a 911 kB/s → folga 908 / 823 = 1,10
+Linha máxima que cabe no teto a 1280/s: 908.000 / 1280 = 709 B
+Maior MED_EVENTO do serializador do projeto (mu_pacote.c), com idMU de 16 caracteres: 636 B (< 643 B testados)
+Recusas: 4 em 384.102 linhas em 300 s = 1 em 96.000 (linhas inteiras, visíveis pela sequência); 0 estragadas
+Buffer de transmissão de 8192 B: 8192 / 823.040 = 10,0 ms de pausa do PC (a maior pausa vista foi 8,95 ms)
+Escrita de uma linha: no máximo 53 µs; CPU da aplicação de teste: 15,7 % (com log e recepção de 100 linhas/s)
+```
+
+Uma consequência para os ensaios: em 20 eventos de 1 s (VT-05), saem 20 × 1280 = 25.600 MED_EVENTO. A chance de
+pelo menos uma recusa é 1 − e^(−25.600/96.000) = 1 − e^(−0,267) = 23 %. Por isso a continuidade dos índices
+do RI-11 fica entre pacotes de sequência consecutiva (T23b). Sentido PC → MU, pior caso pela PR-07: 100 linhas/s × 1024 B = 102.400 B/s = 0,82 Mbit/s. Ele
 divide o mesmo barramento (a USB é half-duplex).
 
 ### 2.2 Interrupções da USB e T_PROC
@@ -143,23 +157,24 @@ CFG e log já passavam pela USB (bancada), então a ISR da USB para essas linhas
 | EVENTO | 46,69 | 0,45 | 19,43 | 6,79 | 46,69 − 26,67 = **20,02 %** |
 | EVENTO + CFG_ESCRITA a cada 10 ms | 65,07 | 0,62 | 21,36 | 7,84 | 65,07 − 29,82 = **35,25 %** |
 
-Custo novo, **a medir**: `ΔU = f × C_TX + (f × L / 64) × C_ISR`, com f em pacotes/s e L em bytes por linha. Com
-valores **estimados** C_TX = 20 µs por linha (cópia para o anel) e C_ISR = 5 µs:
+Custo novo da USB, pela Etapa 0. A CPU da aplicação de teste a 1280 linhas/s de 643 B (escrita, ISR, despertar
+do temporizador e montagem da linha) foi de 12,8 % com log e de 15,7 % com log e recepção de 100 linhas/s. Uso
+esses valores como teto do custo da USB: no firmware, a montagem do pacote já está no T_PROC, contado na coluna
+"sem rede". Nos cenários NORMAL, escalei pelos bytes por segundo (estimativa):
 
-| Cenário | f, L | T_TX | ISR_USB | U estimada |
-|---|---|---:|---:|---:|
-| NORMAL 50 ms | 20/s, 301 B | 20 × 0,020 ms = 0,04 % | 20 × 301/64 = 94/s × 0,005 ms = 0,05 % | **11,65 %** |
-| NORMAL 1 ms | 1000/s, 301 B | 2,00 % | 4703/s × 0,005 ms = 2,35 % | **20,70 %** |
-| EVENTO | 1280/s, 541 B | 2,56 % | 10.820/s × 0,005 ms = 5,41 % | **27,99 %** |
-| EVENTO + CFG | 1280/s, 541 B | 2,56 % | 5,41 % | **43,22 %** |
+| Cenário | Bytes/s na USB | Custo da USB | U estimada |
+|---|---:|---:|---:|
+| NORMAL 50 ms | 20 × 301 = 6.020 | 15,7 × 6.020 / 823.040 = 0,11 % | 11,56 + 0,11 = **11,67 %** |
+| NORMAL 1 ms | 1000 × 301 = 301.000 | 15,7 × 301.000 / 823.040 = 5,74 % | 16,35 + 5,74 = **22,09 %** |
+| EVENTO | 823.040 (pior caso) | 12,8 % (medido) | 20,02 + 12,8 = **32,82 %** |
+| EVENTO + CFG a cada 10 ms | 823.040 + recepção | 15,7 % (medido) | 35,25 + 15,7 = **50,95 %** |
 
 O MED_PERIODICA do Apêndice tem 300 B sem espaços, ou 301 B com o '\n'. O T_LED (9,28 % no último cenário) ainda
 inclui a espera ativa na UART de 115200 baud (DEC-49), que sai com o log na USB; não descontei, para ficar do lado
-seguro. **Limite do RD-07 no pior cenário:** `1280 × C_TX + 10.820 × C_ISR ≤ 0,70 − 0,3525 = 0,3475` s por
-segundo. Por exemplo, com C_TX = 20 µs: C_ISR ≤ (0,3475 − 0,0256) / 10.820 = 29,7 µs. A utilização não é o
-problema; o ponto crítico é a ISR da USB no T_PROC (2.2).
+seguro. **RD-07:** o pior cenário fica em 50,95 %, com 70 − 50,95 = 19,05 pontos de margem. A utilização não é o
+problema; o ponto crítico é a ISR da USB no T_PROC (2.2), que a Etapa 0 não mediu.
 
-**Passa a depender de medição (VT-08):** C de T_TX escrevendo na USB, C da ISR_USB, R_PROC com a USB, T_CFG lendo
+**Passa a depender de medição (VT-08):** a utilização no firmware real, C da ISR_USB, R_PROC com a USB, T_CFG lendo
 a USB (os 6,638 ms incluíam a preempção pelo tcpip, de prioridade 18), T_LED sem a espera ativa da UART e a
 parcela T_ponte [C1].
 
@@ -212,6 +227,7 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | T20 | `:631-642` **RI-06** (substituído no mesmo ID) | "…conectar-se como estação Wi-Fi… roteador dedicado… IPv4 estático… economia de energia…" | "O Módulo 1 deve ligar a MU ao notebook-ponte pela USB Serial/JTAG da WeAct (CDC-ACM), com uma mensagem por linha terminada em `\n`, JSON começando por '{' e log nas demais linhas, escrevendo cada linha inteira ou nenhuma, sem bloquear (Apêndice, IS)." Justificativa: "Autorização do professor (03/12/2026); a USB já alimenta a placa e não precisa de hardware." Origem: DEC-51, DEC-55. Critério: "Inspeção do firmware e da ponte; em VT-04 e VT-05, 100 % das linhas recebidas pela ponte classificadas sem erro." Verificação: I; T – VT-04, VT-05. | D1, IS |
 | T21 | `:644-656` RI-07 | "…enviar MED_* por UDP, endereçados individualmente ao Módulo 2 (destino obrigatório) e a no máximo 1 destino opcional configurável." Critério: "…CFG_ESCRITA com 3 destinos recebe NACK." | "O Módulo 1 deve enviar cada MED_* por UDP a partir do notebook-ponte, um datagrama por pacote, endereçado individualmente a cada destino do arquivo de configuração da ponte (o Módulo 2 obrigatório)." Justificativa: tirar a parte das 2 destinações e da RTA. Critério: "Captura nos receptores mostra os pacotes em cada destino configurado e em nenhum outro." Origem: RQ-04; RQ-05; DEC-52. Verificação: T – VT-04. | D2 |
 | T22 | `:658-674` RI-08 | "…por TCP, na porta 5000, uma mensagem JSON por linha… até 2 conexões… keepalive…" | "O Módulo 1 deve receber CMD e CFG_ESCRITA e enviar as respostas por TCP na porta 5000 do notebook-ponte (o resto igual: uma mensagem JSON por linha, até 1024 bytes, 2 conexões, keepalive), repassando cada linha à MU pela USB e devolvendo cada resposta à conexão que a enviou." Critério: acrescentar "duas conexões com o mesmo idRequisicao recebem cada uma a sua resposta"; "a queda de 30 s do roteador" → "a parada de 30 s da ponte". | D1, IS |
+| T23b | `:709-710` RI-11 critério | "…índices de amostra contínuos entre pacotes consecutivos recebidos…" | "…índices de amostra contínuos entre pacotes recebidos de sequência consecutiva (uma recusa da USB aparece como salto de sequência e de `pacotesDescartados`)…" | Etapa 0 (2.1) |
 | T23 | `:704` RI-11 | "…em um único datagrama de até 1472 bytes." | "…em um único datagrama de até 1472 bytes (uma linha de até 1473 bytes com o `\n` na USB)." | D2, IS |
 | T24 | `:761` Tabela de parâmetros | linha `destinos` | **Retirar a linha.** | D2 |
 | T25 | `:883-888` RR-02 | "…usar somente Wi-Fi… Decisão de projeto; não há interfaces cabeadas." Origem "§3.2; §6.1" | "…usar somente a USB Serial/JTAG da WeAct, ligada ao notebook-ponte, como interface de comunicação; a rede (UDP/TCP no switch) é da ponte." Justificativa: "Autorizado pelo professor em 03/12/2026, no lugar do Wi-Fi (DEC-51)." Origem: "§3.2; §6.1; DEC-51" | D1 |
@@ -276,10 +292,10 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | T84 | `09_apendices.tex:23` PR-06 | "Prioridades padrão do ESP-IDF: tarefa wifi 23 e tiT 18." | **Retirar** (sem pilha de rede). | D1 |
 | T85 | `09:25` PR-08 | "Roteador dedicado, sem tráfego concorrente…" | "Switch dedicado e notebook-ponte sem outra carga relevante durante os ensaios de tempo." | D1, P2 |
 | T86 | `09:27` PR-10 | "A rede Wi-Fi é protegida pelo WPA2 do roteador dedicado…" | "A rede do switch é física e isolada; não há autenticação na camada de aplicação; comandos '!' só pela porta local da ponte (IS)." Afeta: RI-06, RI-08. | D1, IS |
-| T87 | após `09:29` (novas) | — | **PR-13**: "A USB Serial/JTAG e a ponte sustentam 1280 linhas/s de até 643 B (823 kB/s) da MU ao notebook (Seção 2.1)." Afeta: RA-03, RD-09, PA-05. **PR-14**: "Sobrecorrente de projeto de até 20 A RMS no primário; a 100 A o pino do ADC passaria 3,6 V em 41 mV (K5)." Afeta: RS-05, RI-01. | D4, K5, 2.1 |
+| T87 | após `09:29` (novas) | — | **PR-13**: "A USB Serial/JTAG sustenta 1280 linhas/s de até 643 B (823 kB/s) da MU ao notebook, com teto medido de 908 kB/s (folga de 1,10) e recusas isoladas de cerca de 1 em 96.000 linhas, contadas em `pacotesDescartados` (Etapa 0, 03/12/2026)." Afeta: RA-03, RD-09, RI-11. **PR-14**: "Sobrecorrente de projeto de até 20 A RMS no primário; a 100 A o pino do ADC passaria 3,6 V em 41 mV (K5)." Afeta: RS-05, RI-01. | D4, K5, 2.1 |
 | T88 | `09:47` PA-01 | U4 da WeAct, jumper EXT | "Encerrado: sem entrada externa nem jumper EXT (DEC-54); queda VBUS→5V medida ≈ 0 V." | D4 |
 | T89 | `09:49` PA-03 | "…em repouso e com Wi-Fi ativo…" | "…em repouso e com a USB transmitindo em EVENTO…" | D1 |
-| T90 | `09:51` PA-05 | "Desempenho do Wi-Fi (1280 pacotes/s e saldo de 20 ms)." | "Vazão e latência da USB e da ponte (PR-13, RD-09)." Condição: "Etapa 0 (spike) e VT-05/VT-08; se não sustentar, reabrir a forma da ligação (ex.: linha compacta na USB)." | D1, C1 |
+| T90 | `09:51` PA-05 | "Desempenho do Wi-Fi (1280 pacotes/s e saldo de 20 ms)." | "Latência da USB e da ponte (RD-09); a vazão foi medida na Etapa 0 (PR-13)." Condição: "VT-05/VT-08 com o firmware real; se a folga de 1,10 cair (ex.: pacote maior), reabrir a forma da ligação." | D1, C1, 2.1 |
 | T91 | `09:52` PA-06 | "Valores concretos de SSID, senha, IP da MU e do Módulo 2, máscara e gateway…" | "IPv4 estáticos do notebook-ponte e dos PCs dos outros módulos e máscara (switch sem DHCP; a MU não tem IP). Portas: DEC-40." Condição: "Definir na montagem do switch e registrar no arquivo da ponte e no contexto." | D2, P2 |
 | T92 | `09:53` PA-07 | "…prioridades reais da pilha do ESP-IDF… faltam wifi, ISR_WIFI e T_TX com o rádio…" | "WCET de T_TX escrevendo na USB, da ISR_USB, de T_CFG lendo a USB e de T_LED sem a UART (2.2, 2.3)." Condição: "VT-08." | D1 |
 | T93 | `09:54` PA-08 | utilização com 2 destinos | **Retirar** ("Encerrado: a MU envia uma vez; destinos na ponte, DEC-52"). | D2 |
@@ -293,7 +309,7 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | T101 | `09:123` DEC-41 | "…ganho G_p e K = 11,11 A/V…" | "…ganho G_p e K = 13,33 A/V (burden de 150 Ω, DEC-54)…" | D4 |
 | T102 | `09:127` DEC-45 | "Keepalive TCP nas conexões de controle…" | "…nas conexões de controle aceitas pela ponte…" (revista em 03/12/2026) | D1 |
 | T103 | `09:131` DEC-49 | "Log das respostas em linha curta, mantendo a UART em 115200 baud…" | Situação → "Substituída por DEC-55: a UART saiu e o log vai pela USB sem bloquear; a linha curta continua." | D4, IS |
-| T104 | após `09:132` (novas) | — | **DEC-51** (D1) "Comunicação MU ↔ USB Serial/JTAG (CDC-ACM) ↔ notebook-ponte ↔ switch de 6 portas (UDP/TCP), autorizada pelo professor em 03/12/2026. A ponte escuta TCP 5000 e repassa cada linha à MU; a resposta volta pelo mesmo caminho; os outros módulos não mudam. Substitui DEC-03 e DEC-10." Aprovada. **DEC-52** (D2) "A MU escreve cada pacote uma vez na USB; a ponte envia um datagrama UDP a cada destino do seu arquivo; `destinos` sai da configuração da MU; switch sem DHCP, PCs com IPv4 estático, MU sem IP. Substitui DEC-04 e revê DEC-40." Aprovada. **DEC-53** (D3) "A parcela do Módulo 1 no orçamento de 32 ms vai até o pacote sair no switch, com a USB e o notebook incluídos (12 ms calculados até a fila + 6 ms medidos até o switch = 18 ms; os Módulos 2 e 6 ficam com 14 ms)." Aprovada. **DEC-54** (D4) "Hardware da placa produzida: burden 150 Ω e K = 2000/150 fixo (sem parâmetro de burden); RC 4,7 kΩ/4,7 nF C0G; barramento 2,12 Vpp ↔ 10 A; sem J7/J8 (pontos de tempo nos pinos da WeAct, log pela USB); sem entrada externa (RS-03, RS-04 e VT-10 retirados; PA-01 encerrado); GPIO8 entre os pinos de strapping; regras de layout do RR-06." Aprovada. **DEC-55** "Contrato da USB (`docs/interface_serial.md`): uma mensagem por linha; '{' = JSON e o resto é log; linha inteira ou nada, sem bloquear; '!' só pela porta local da ponte; respostas devolvidas por idRequisicao." Proposta (PA-11). | D1–D4, IS |
+| T104 | após `09:132` (novas) | — | **DEC-51** (D1) "Comunicação MU ↔ USB Serial/JTAG (CDC-ACM) ↔ notebook-ponte ↔ switch de 6 portas (UDP/TCP), autorizada pelo professor em 03/12/2026. A ponte escuta TCP 5000 e repassa cada linha à MU; a resposta volta pelo mesmo caminho; os outros módulos não mudam. Substitui DEC-03 e DEC-10." Aprovada. **DEC-52** (D2) "A MU escreve cada pacote uma vez na USB; a ponte envia um datagrama UDP a cada destino do seu arquivo; `destinos` sai da configuração da MU; switch sem DHCP, PCs com IPv4 estático, MU sem IP. Substitui DEC-04 e revê DEC-40." Aprovada. **DEC-53** (D3) "A parcela do Módulo 1 no orçamento de 32 ms vai até o pacote sair no switch, com a USB e o notebook incluídos (12 ms calculados até a fila + 6 ms medidos até o switch = 18 ms; os Módulos 2 e 6 ficam com 14 ms)." Aprovada. **DEC-54** (D4) "Hardware da placa produzida: burden 150 Ω e K = 2000/150 fixo (sem parâmetro de burden); RC 4,7 kΩ/4,7 nF C0G; barramento 2,12 Vpp ↔ 10 A; sem J7/J8 (pontos de tempo nos pinos da WeAct, log pela USB); sem entrada externa (RS-03, RS-04 e VT-10 retirados; PA-01 encerrado); GPIO8 entre os pinos de strapping; regras de layout do RR-06." Aprovada. **DEC-55** "Contrato da USB (`docs/interface_serial.md`): uma mensagem por linha; '{' = JSON e o resto é log; linha inteira ou nada, sem bloquear, com uma só tarefa escrevendo na USB; '!' só pela porta local da ponte; respostas devolvidas por idRequisicao." Proposta (PA-11). | D1–D4, IS |
 | T105 | `09:167-168` Apêndice de pacotes | "Telemetria: um objeto por datagrama UDP. Comandos e configuração: um objeto por linha TCP…" | "Na USB, todo objeto é uma linha terminada em `\n` (DEC-55). Da ponte em diante: telemetria, um objeto por datagrama UDP (a linha sem o `\n`); comandos e configuração, um objeto por linha TCP." Acrescentar uma subseção curta "Linhas na USB" com o resumo de `docs/interface_serial.md` §1–§4. | D1, IS |
 | T106 | `09:273-274` | "…`destinos` é uma lista de 1 ou 2 textos no formato a.b.c.d:porta…" | Retirar a frase. Acrescentar: "Um `destinos` recebido é ignorado, como qualquer campo desconhecido." | D2 |
 | T107 | `09:279` exemplo | `"destinos":["192.0.2.10:5001"],` | Retirar a linha. | D2 |
@@ -307,7 +323,7 @@ Legenda de origem: **D1–D4** (plano); **K…** (`hardware/etapa1_levantamento.
 | X01 | `:48` | "…A alimentação externa pode vir de uma bateria de 9 V… (Seção 6.3.6)." | "Bateria interna e carregador. A placa é alimentada só pela USB-C da WeAct." | D4 |
 | X02 | `:49` | "Interfaces de comunicação cabeadas… a comunicação usa somente Wi-Fi." | "Interfaces cabeadas na MU além da USB. **Decisão de projeto (03/12/2026, autorizada pelo professor):** a MU fala só pela USB com uma ponte no notebook, que liga ao switch dos outros módulos (Seção 8.4)." | D1 |
 | X03 | `:132, :145` diagrama | "Burden 180 Ω"; "Wi-Fi (ESP32-C6)" | "Burden 150 Ω"; "USB (CDC) → ponte no notebook → switch" | D4, D1 |
-| X04 | `:153` §6.1 | "Interface de comunicação: somente Wi-Fi. A escolha ainda precisa ser validada…" | "Interface de comunicação: somente a USB Serial/JTAG da WeAct (CDC-ACM, full-speed de 12 Mbit/s; TRM v1.2 p.1028), com a ponte no notebook. A vazão (≈ 823 kB/s no pior caso) e a latência até o switch são medidas (PR-13, RD-09)." | D1, 2.1 |
+| X04 | `:153` §6.1 | "Interface de comunicação: somente Wi-Fi. A escolha ainda precisa ser validada…" | "Interface de comunicação: somente a USB Serial/JTAG da WeAct (CDC-ACM, full-speed de 12 Mbit/s; TRM v1.2 p.1028), com a ponte no notebook. A vazão exigida (823 kB/s no pior caso) foi medida com folga de 1,10 (teto de 908 kB/s, Etapa 0); a latência até o switch é medida (RD-09)." | D1, 2.1 |
 | X05 | `:164-166` §6.2 | "…terra do gerador devem ser ligados ao GND da placa." / "…não deve passar de 1,25 V de pico (2,5 V pico a pico)…" | "…ligados ao GND da placa: a garra prende no plano exposto da borda esquerda (ou no parafuso do H3)." / "…não deve passar de 1,06 V de pico (2,12 V pico a pico, 10 A RMS)…" | D4, K4, CK6 |
 | X06 | `:159` §6.2 item 1 | (sem nota de linearidade) | Acrescentar: "A janela do SCT tem 13 × 13 mm para as voltas adicionais; a faixa de 0 a 10 A fica abaixo da região de linearidade especificada pela YHDC (10 a 120 A)." | §7 (SCT) |
 | X07 | `:172-187` §6.3.1 | "burden de 180 Ω"; conta de 177 Ω → 180 Ω; tabela com 1,65 ± 1,27 V, FC ≈ 1,8, ≈ 9 mA/LSB, 4,5 mW, "1 V de pico ↔ 11,1 A; 2,5 Vpp ↔ ≈ 9,8 A" | "burden de **150 Ω, 1 %**" com a conta do K4 (FC 1,8 → 1,350 V, faixa de 0,300 a 3,000 V). Tabela: excursão 1,65 ± 1,061 V (0,589 a 2,711 V); FC máximo nominal 2,2 (projeto garante 1,8 com ≈ 300 mV de margem); 10,7 mA/LSB nominal, 13,3 mA/código pela curva; 3,75 mW; "1 V de pico ↔ 13,3 A de pico; 2,12 Vpp ↔ 10,0 A RMS". "A faixa pode ser alterada trocando o burden e ajustando G_p = 150/R' (75 a 300 Ω)." | D4, K4, 2.4 |
