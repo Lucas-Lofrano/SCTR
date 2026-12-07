@@ -5,6 +5,7 @@
 
 Telemetria da MU vai por UDP a cada destino do arquivo; o TCP 5000 repassa CMD e CFG_ESCRITA e devolve cada resposta à
 conexão que pediu; as linhas de log vão para a tela, para o arquivo e para a porta de bancada (só em 127.0.0.1).
+Com o bloco "hotspot" no ponte.json, o notebook entra primeiro no hotspot Wi-Fi, pelo NetworkManager; a MU segue na USB.
 """
 import argparse
 import collections
@@ -16,6 +17,7 @@ import os
 import queue
 import re
 import socket
+import subprocess
 import sys
 import termios
 import threading
@@ -91,6 +93,34 @@ def abrir_porta(caminho):
             porta.close()
             raise
     return porta
+
+
+def conectar_hotspot(hotspot):
+    """Liga o notebook ao hotspot {"ssid": ..., "senha": ...} do ponte.json pelo nmcli; devolve a mensagem dele.
+
+    Se já estiver ligado, o nmcli só reativa a conexão. O IP vem do DHCP do hotspot: a ponte o mostra ao subir.
+    """
+    comando = ["nmcli", "--wait", "30", "device", "wifi", "connect", hotspot["ssid"]]
+    if hotspot.get("senha"):
+        comando += ["password", hotspot["senha"]]
+    try:
+        feito = subprocess.run(comando, capture_output=True, text=True)
+    except OSError as erro:
+        raise SystemExit(f"ponte: sem o nmcli para entrar no hotspot {hotspot['ssid']!r}: {erro}")
+    if feito.returncode != 0:
+        raise SystemExit(f"ponte: não entrou no hotspot {hotspot['ssid']!r}: "
+                         f"{(feito.stderr or feito.stdout).strip()}")
+    return feito.stdout.strip()
+
+
+def ip_local_para(destino):
+    """O IP do notebook na interface que leva a (ip, porta); o connect de UDP não envia nada."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as conexao:
+        try:
+            conexao.connect(destino)
+        except OSError as erro:
+            return f"sem rota ({erro.strerror})"
+        return conexao.getsockname()[0]
 
 
 def enviar_sem_bloquear(conexao, dados):
@@ -397,8 +427,13 @@ def main():
     opcoes = argumentos.parse_args()
     with open(opcoes.config, encoding="utf8") as arquivo:
         config = json.load(arquivo)
+    hotspot = config.get("hotspot")
+    mensagem_hotspot = conectar_hotspot(hotspot) if hotspot else None
 
     ponte = Ponte(config, opcoes.log)
+    if hotspot:
+        ips = ", ".join(f"{ip}:{porta} via {ip_local_para((ip, porta))}" for _, (ip, porta) in ponte.udp)
+        ponte.avisar(f"hotspot {hotspot['ssid']!r}: {mensagem_hotspot}; IP do notebook para cada destino: {ips}")
     porta_tcp = config.get("porta_tcp", 5000)
     porta_bancada = config.get("porta_bancada", 5002)
     ponte.escutar("0.0.0.0", porta_tcp, 2, ponte.atender_cliente)

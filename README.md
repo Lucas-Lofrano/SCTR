@@ -74,6 +74,7 @@ integrar, troque `destinos` pelos IPs dos PCs que vão receber a telemetria**, o
 | `destinos` | Lista de `"IP:porta"` que recebem a telemetria por UDP | **Só IP numérico** (a ponte recusa nome, para não consultar DNS a cada pacote). Pelo menos um. Cada destino recebe uma cópia de cada pacote. |
 | `porta_tcp` | Porta TCP onde a ponte aceita `CMD` e `CFG_ESCRITA` | 5000 (RI-08); escuta em todas as interfaces |
 | `porta_bancada` | Porta dos comandos `!` | 5002, só em 127.0.0.1 |
+| `hotspot` | `null`, ou `{"ssid": ..., "senha": ...}` para a ponte pôr o notebook no hotspot Wi-Fi ao subir | IPs por DHCP do hotspot; ver [ferramentas/README.md](firmware/modulo1/ferramentas/README.md), §1.1 |
 
 Cada módulo pode escolher a própria porta UDP: basta pô-la no destino dele (por exemplo `"192.168.10.6:6000"`).
 Depois de editar, reinicie a ponte (`python3 ponte.py`, na pasta [firmware/modulo1/ferramentas](firmware/modulo1/ferramentas)).
