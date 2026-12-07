@@ -437,20 +437,30 @@ class TesteHotspot(unittest.TestCase):
 
 
 class TesteCamposModulo2(unittest.TestCase):
-    """"campos_modulo2" no ponte.json: id, ts e rmsA..C no fim do pacote, sem tirar nada (exemplos do README da raiz)."""
+    """"campos_modulo2" no ponte.json: id, ts em ms e current (maior fase) no fim do pacote, sem tirar nada."""
 
-    def test_periodica_e_evento(self):
+    def conferir(self, linha, esperado):
         import ponte
-        periodica = pacote(7)
-        evento = (b'{"versao":1,"tipo":"MED_EVENTO","idMU":"MU-01","sequencia":8,"timestampMonotonicUs":123457570,'
-                  b'"rmsJanela":{"A":4.120,"B":2.285,"C":-0.5},"pacotesDescartados":0}')
-        for linha, rms in ((periodica, (0, 0, 0)), (evento, (4.12, 2.285, -0.5))):
-            original = json.loads(linha)
-            novo = json.loads(ponte.com_campos_modulo2(linha, 3))
-            self.assertEqual({k: novo[k] for k in ("id", "ts", "rmsA", "rmsB", "rmsC")},
-                             {"id": 3, "ts": original["timestampMonotonicUs"], "rmsA": rms[0], "rmsB": rms[1],
-                              "rmsC": rms[2]})
-            self.assertEqual({k: novo[k] for k in original}, original)
+        original = json.loads(linha)
+        novo = json.loads(ponte.com_campos_modulo2(linha, 3))
+        self.assertEqual({k: novo[k] for k in esperado}, esperado)
+        self.assertEqual({k: novo[k] for k in original}, original)
+
+    def test_periodica(self):
+        linha = (b'{"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":7,"timestampMonotonicUs":123456789,'
+                 b'"estado":"NORMAL","janelaRms":64,"rmsA":2.310,"rmsB":2.280,"rmsC":2.350,"iref":{"A":2.305}}')
+        self.conferir(linha, {"id": 3, "ts": 123456, "current": 2.35})
+
+    def test_periodica_em_erro(self):
+        linha = (b'{"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":7,"timestampMonotonicUs":999,'
+                 b'"estado":"ERRO","janelaRms":64,"rmsA":null,"rmsB":null,"rmsC":null,"iref":{"A":null}}')
+        self.conferir(linha, {"id": 3, "ts": 0, "current": None})
+
+    def test_evento(self):
+        linha = (b'{"versao":1,"tipo":"MED_EVENTO","idMU":"MU-01","sequencia":8,"timestampMonotonicUs":123457570,'
+                 b'"rmsRapido":{"A":5.870,"B":2.290,"C":2.340},"rmsJanela":{"A":4.120,"B":2.285,"C":-0.5},'
+                 b'"pacotesDescartados":0}')
+        self.conferir(linha, {"id": 3, "ts": 123457, "current": 4.12, "rmsA": 4.12, "rmsB": 2.285, "rmsC": -0.5})
 
 
 if __name__ == "__main__":

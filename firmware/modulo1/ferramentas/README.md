@@ -65,9 +65,13 @@ aberta). Os IPs vêm do DHCP do hotspot e podem mudar a cada conexão: a ponte m
 ### 1.2 Opção: campos que o Módulo 2 lê
 
 Para teste com o programa do Módulo 2, troque o `"campos_modulo2": null` do `ponte.json` por `{"id": 1}`. A ponte
-acrescenta no fim de cada pacote, **sem tirar nenhum campo do contrato**: `"id"` (o número do bloco), `"ts"` (o
-`timestampMonotonicUs`, em µs desde o boot da MU) e, no `MED_EVENTO`, `"rmsA"`, `"rmsB"` e `"rmsC"` (cópia do
-`rmsJanela`, em A; a `MED_PERIODICA` já os tem). Em `ERRO`, `rmsA`..`rmsC` vão como `null`.
+acrescenta no fim de cada pacote, **sem tirar nenhum campo do contrato**, o que o parser publicado do Módulo 2 exige
+(`felipeft2/sctr`, branch `feature`, `9401092`): `"id"` (o número do bloco), `"ts"` em **ms** (`timestampMonotonicUs`
+// 1000) e `"current"`, a maior das três fases (`rmsA`..`rmsC` na `MED_PERIODICA`, `rmsJanela` no `MED_EVENTO`; `null`
+em `ERRO`, e o Módulo 2 recusa o pacote). No `MED_EVENTO` entram também `"rmsA"`, `"rmsB"` e `"rmsC"`.
+
+Limitação: em ms, os 1280 `MED_EVENTO`/s caem em 1000 valores de `ts` por segundo, e o Módulo 2 descarta o pacote com
+`ts` igual ao anterior: cerca de 1280 − 1000 = 280 por segundo (22 %) durante o evento.
 
 ## 2. Rodar a ponte
 

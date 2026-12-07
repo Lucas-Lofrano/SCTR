@@ -33,6 +33,7 @@ ERROS_SERIAL = (serial.SerialException, OSError, termios.error)
 SEQUENCIA = re.compile(rb'"sequencia":(\d+)')
 DESCARTADOS = re.compile(rb'"pacotesDescartados":(\d+)')
 TIMESTAMP = re.compile(rb'"timestampMonotonicUs":(\d+)')
+RMS_PERIODICA = re.compile(rb'"rmsA":([^,]+),"rmsB":([^,]+),"rmsC":([^,]+),')
 RMS_JANELA = re.compile(rb'"rmsJanela":\{"A":([^,]+),"B":([^,]+),"C":([^}]+)\}')
 
 
@@ -126,12 +127,22 @@ def ip_local_para(destino):
 
 
 def com_campos_modulo2(linha, ident):
-    """Acrescenta no fim do pacote "id", "ts" e, no MED_EVENTO, "rmsA", "rmsB" e "rmsC" (do rmsJanela), que o Módulo 2
-    lê; os campos do contrato ficam como estão. "ts" é o timestampMonotonicUs (µs desde o boot da MU)."""
-    extra = b',"id":%d,"ts":%s' % (ident, TIMESTAMP.search(linha)[1])
-    rms = RMS_JANELA.search(linha)
-    if rms and b'"rmsA":' not in linha:
-        extra += b',"rmsA":%s,"rmsB":%s,"rmsC":%s' % rms.groups()
+    """Acrescenta no fim do pacote os campos que o Módulo 2 lê, sem tirar os do contrato (só para teste).
+
+    Pelo parser publicado do Módulo 2 (felipeft2/sctr, branch feature, 9401092): "id" (inteiro), "ts" em ms (o
+    timestampMonotonicUs // 1000) e "current", a maior das três fases (null em ERRO, e o Módulo 2 recusa). No
+    MED_EVENTO entram também "rmsA".."rmsC", cópia do rmsJanela, que a MED_PERIODICA já tem.
+    """
+    extra = b',"id":%d,"ts":%d' % (ident, int(TIMESTAMP.search(linha)[1]) // 1000)
+    rms = RMS_PERIODICA.search(linha)
+    if rms is None:
+        rms = RMS_JANELA.search(linha)
+        if rms:
+            extra += b',"rmsA":%s,"rmsB":%s,"rmsC":%s' % rms.groups()
+    if rms and b"null" not in rms.groups():
+        extra += b',"current":%.3f' % max(float(valor) for valor in rms.groups())
+    else:
+        extra += b',"current":null'
     return linha[:-1] + extra + b"}"
 
 
