@@ -436,6 +436,23 @@ class TesteHotspot(unittest.TestCase):
         self.assertEqual(self.ponte.ip_local_para(("127.0.0.1", 5001)), "127.0.0.1")
 
 
+class TesteCamposModulo2(unittest.TestCase):
+    """"campos_modulo2" no ponte.json: id, ts e rmsA..C no fim do pacote, sem tirar nada (exemplos do README da raiz)."""
+
+    def test_periodica_e_evento(self):
+        import ponte
+        periodica = pacote(7)
+        evento = (b'{"versao":1,"tipo":"MED_EVENTO","idMU":"MU-01","sequencia":8,"timestampMonotonicUs":123457570,'
+                  b'"rmsJanela":{"A":4.120,"B":2.285,"C":-0.5},"pacotesDescartados":0}')
+        for linha, rms in ((periodica, (0, 0, 0)), (evento, (4.12, 2.285, -0.5))):
+            original = json.loads(linha)
+            novo = json.loads(ponte.com_campos_modulo2(linha, 3))
+            self.assertEqual({k: novo[k] for k in ("id", "ts", "rmsA", "rmsB", "rmsC")},
+                             {"id": 3, "ts": original["timestampMonotonicUs"], "rmsA": rms[0], "rmsB": rms[1],
+                              "rmsC": rms[2]})
+            self.assertEqual({k: novo[k] for k in original}, original)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--mu-falsa"]:
         mu_falsa()

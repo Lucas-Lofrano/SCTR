@@ -32,6 +32,8 @@ RELATORIO_S = 10.0
 ERROS_SERIAL = (serial.SerialException, OSError, termios.error)
 SEQUENCIA = re.compile(rb'"sequencia":(\d+)')
 DESCARTADOS = re.compile(rb'"pacotesDescartados":(\d+)')
+TIMESTAMP = re.compile(rb'"timestampMonotonicUs":(\d+)')
+RMS_JANELA = re.compile(rb'"rmsJanela":\{"A":([^,]+),"B":([^,]+),"C":([^}]+)\}')
 
 
 def id_requisicao(linha):
@@ -123,6 +125,16 @@ def ip_local_para(destino):
         return conexao.getsockname()[0]
 
 
+def com_campos_modulo2(linha, ident):
+    """Acrescenta no fim do pacote "id", "ts" e, no MED_EVENTO, "rmsA", "rmsB" e "rmsC" (do rmsJanela), que o Módulo 2
+    lê; os campos do contrato ficam como estão. "ts" é o timestampMonotonicUs (µs desde o boot da MU)."""
+    extra = b',"id":%d,"ts":%s' % (ident, TIMESTAMP.search(linha)[1])
+    rms = RMS_JANELA.search(linha)
+    if rms and b'"rmsA":' not in linha:
+        extra += b',"rmsA":%s,"rmsB":%s,"rmsC":%s' % rms.groups()
+    return linha[:-1] + extra + b"}"
+
+
 def enviar_sem_bloquear(conexao, dados):
     """Um cliente que não lê não pode atrasar a telemetria: em vez de esperar por ele, a conexão é derrubada."""
     try:
@@ -140,6 +152,7 @@ def enviar_sem_bloquear(conexao, dados):
 class Ponte:
     def __init__(self, config, caminho_log):
         self.caminho_serial = config["serial"]
+        self.id_modulo2 = (config.get("campos_modulo2") or {}).get("id")
         self.porta = None
         self.trava_serial = threading.Lock()  # escrita, abertura e fechamento: linhas de dois clientes não se misturam
         self.pendentes = collections.deque()  # (conexão, idRequisicao, hora), na ordem de envio à MU
@@ -212,6 +225,8 @@ class Ponte:
             return
         # Sem o '}' no fim, a linha foi cortada por um pânico ou reinício: não vai para o switch (contrato §2).
         if b'"tipo":"MED_' in linha[:40] and linha.endswith(b"}"):
+            if self.id_modulo2 is not None:
+                linha = com_campos_modulo2(linha, self.id_modulo2)
             for conexao, destino in self.udp:
                 try:
                     conexao.sendto(linha, destino)

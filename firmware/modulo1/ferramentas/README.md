@@ -62,6 +62,13 @@ aberta). Os IPs vêm do DHCP do hotspot e podem mudar a cada conexão: a ponte m
 (é o IP que os outros módulos usam no TCP 5000), e os `destinos` são ajustados à mão quando mudarem. Com
 `"hotspot": null`, nada disso acontece.
 
+### 1.2 Opção: campos que o Módulo 2 lê
+
+Para teste com o programa do Módulo 2, troque o `"campos_modulo2": null` do `ponte.json` por `{"id": 1}`. A ponte
+acrescenta no fim de cada pacote, **sem tirar nenhum campo do contrato**: `"id"` (o número do bloco), `"ts"` (o
+`timestampMonotonicUs`, em µs desde o boot da MU) e, no `MED_EVENTO`, `"rmsA"`, `"rmsB"` e `"rmsC"` (cópia do
+`rmsJanela`, em A; a `MED_PERIODICA` já os tem). Em `ERRO`, `rmsA`..`rmsC` vão como `null`.
+
 ## 2. Rodar a ponte
 
 Em `ponte.json`, ponha em `destinos` o IP e a porta de cada receptor, **o Módulo 2 primeiro**. Só IP numérico. O
