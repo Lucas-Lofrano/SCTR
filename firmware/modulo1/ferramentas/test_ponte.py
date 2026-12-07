@@ -463,6 +463,24 @@ class TesteCamposModulo2(unittest.TestCase):
         self.conferir(linha, {"id": 3, "ts": 123457, "current": 4.12, "rmsA": 4.12, "rmsB": 2.285, "rmsC": -0.5})
 
 
+class TesteBroadcast(unittest.TestCase):
+    def test_destino_broadcast(self):
+        """Destino no broadcast da sub-rede (127.255.255.255 no loopback): sem SO_BROADCAST o Linux recusa (EACCES)."""
+        import ponte
+        receptor = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.addCleanup(receptor.close)
+        receptor.bind(("0.0.0.0", 0))
+        receptor.settimeout(2)
+        with tempfile.TemporaryDirectory() as pasta:
+            destino = "127.255.255.255:%d" % receptor.getsockname()[1]
+            p = ponte.Ponte({"serial": "/dev/naoexiste", "destinos": [destino]}, os.path.join(pasta, "ponte.log"))
+            self.assertEqual(ponte.ip_local_para(("127.255.255.255", 5000)), "127.0.0.1")
+            p.linha_da_mu(pacote(1), time.monotonic())
+            self.assertEqual(json.loads(receptor.recv(2000))["sequencia"], 1)
+            self.assertFalse([k for k in p.contagem if k.startswith("erro UDP")])
+            p.arquivo.close()
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--mu-falsa"]:
         mu_falsa()

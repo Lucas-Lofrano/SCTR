@@ -119,6 +119,7 @@ def conectar_hotspot(hotspot):
 def ip_local_para(destino):
     """O IP do notebook na interface que leva a (ip, porta); o connect de UDP não envia nada."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as conexao:
+        conexao.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         try:
             conexao.connect(destino)
         except OSError as erro:
@@ -177,6 +178,7 @@ class Ponte:
             ip, porta = texto.rsplit(":", 1)
             ipaddress.IPv4Address(ip)  # só IP literal: um nome faria consulta DNS a cada pacote
             conexao = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            conexao.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)  # destino pode ser o broadcast da sub-rede
             conexao.setblocking(False)
             self.udp.append((conexao, (ip, int(porta))))
         if not self.udp:

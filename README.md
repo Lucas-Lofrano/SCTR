@@ -71,7 +71,7 @@ integrar, troque `destinos` pelos IPs dos PCs que vão receber a telemetria**, o
 | Chave | O que é | Observação |
 |---|---|---|
 | `serial` | Porta da MU no notebook | `/dev/ttyACM0` na WeAct |
-| `destinos` | Lista de `"IP:porta"` que recebem a telemetria por UDP | **Só IP numérico** (a ponte recusa nome, para não consultar DNS a cada pacote). Pelo menos um. Cada destino recebe uma cópia de cada pacote. |
+| `destinos` | Lista de `"IP:porta"` que recebem a telemetria por UDP | **Só IP numérico** (a ponte recusa nome, para não consultar DNS a cada pacote). Pelo menos um. Cada destino recebe uma cópia de cada pacote. Pode ser o broadcast da sub-rede (ex.: `10.89.5.255:5000`), nunca `255.255.255.255`. |
 | `porta_tcp` | Porta TCP onde a ponte aceita `CMD` e `CFG_ESCRITA` | 5000 (RI-08); escuta em todas as interfaces |
 | `porta_bancada` | Porta dos comandos `!` | 5002, só em 127.0.0.1 |
 | `hotspot` | `null`, ou `{"ssid": ..., "senha": ...}` para a ponte pôr o notebook no hotspot Wi-Fi ao subir | IPs por DHCP do hotspot; ver [ferramentas/README.md](firmware/modulo1/ferramentas/README.md), §1.1 |
