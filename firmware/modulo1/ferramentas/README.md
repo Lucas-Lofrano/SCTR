@@ -47,6 +47,21 @@ já libera as portas 1025 a 65535; confira com `firewall-cmd --list-all`. Se nã
 sudo firewall-cmd --add-port=5000/tcp
 ```
 
+### 1.1 Opção: hotspot Wi-Fi no lugar do switch
+
+A MU continua na USB; quem entra no hotspot (de um celular, por exemplo) é o notebook, e os outros módulos entram no
+mesmo hotspot. Troque o `"hotspot": null` do `ponte.json` pelo nome e senha da rede:
+
+```json
+{"serial": "/dev/ttyACM0", "destinos": ["192.168.43.20:5001"], "porta_tcp": 5000, "porta_bancada": 5002,
+ "hotspot": {"ssid": "NomeDoHotspot", "senha": "senha"}}
+```
+
+Ao subir, a ponte roda `nmcli device wifi connect` e só continua se o notebook entrar na rede (sem `senha`, rede
+aberta). Os IPs vêm do DHCP do hotspot e podem mudar a cada conexão: a ponte mostra o IP do notebook para cada destino
+(é o IP que os outros módulos usam no TCP 5000), e os `destinos` são ajustados à mão quando mudarem. Com
+`"hotspot": null`, nada disso acontece.
+
 ## 2. Rodar a ponte
 
 Em `ponte.json`, ponha em `destinos` o IP e a porta de cada receptor, **o Módulo 2 primeiro**. Só IP numérico. O

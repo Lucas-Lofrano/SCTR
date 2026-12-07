@@ -18,6 +18,7 @@ import threading
 import time
 import tty
 import unittest
+from unittest import mock
 
 import receptor_telemetria
 
@@ -396,6 +397,43 @@ def mu_falsa():
             time.sleep(0.05)
     except KeyboardInterrupt:
         mu.cair()
+
+
+class TesteHotspot(unittest.TestCase):
+    """O bloco "hotspot" do ponte.json, com um nmcli falso no PATH."""
+
+    def setUp(self):
+        pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(pasta.cleanup)
+        nmcli = os.path.join(pasta.name, "nmcli")
+        self.argumentos = nmcli + ".argumentos"
+        with open(nmcli, "w") as arquivo:
+            arquivo.write('#!/bin/sh\n'
+                          'echo "$@" > "$0.argumentos"\n'
+                          'if [ "$6" = sumiu ]; then echo "Erro: rede sumiu nao encontrada." >&2; exit 10; fi\n'
+                          'echo "Dispositivo wlp0 ativado com sucesso."\n')
+        os.chmod(nmcli, 0o755)
+        caminho = mock.patch.dict(os.environ, {"PATH": pasta.name + os.pathsep + os.environ["PATH"]})
+        caminho.start()
+        self.addCleanup(caminho.stop)
+        import ponte
+        self.ponte = ponte
+
+    def test_conecta_com_senha(self):
+        self.assertEqual(self.ponte.conectar_hotspot({"ssid": "Celular", "senha": "s3nha"}),
+                         "Dispositivo wlp0 ativado com sucesso.")
+        with open(self.argumentos) as arquivo:
+            self.assertEqual(arquivo.read().split(), "--wait 30 device wifi connect Celular password s3nha".split())
+
+    def test_rede_aberta_e_falha(self):
+        self.ponte.conectar_hotspot({"ssid": "Aberta"})
+        with open(self.argumentos) as arquivo:
+            self.assertNotIn("password", arquivo.read())
+        with self.assertRaisesRegex(SystemExit, "não entrou no hotspot 'sumiu': Erro: rede sumiu"):
+            self.ponte.conectar_hotspot({"ssid": "sumiu", "senha": "x"})
+
+    def test_ip_local(self):
+        self.assertEqual(self.ponte.ip_local_para(("127.0.0.1", 5001)), "127.0.0.1")
 
 
 if __name__ == "__main__":
