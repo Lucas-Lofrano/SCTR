@@ -32,6 +32,9 @@ RELATORIO_S = 10.0
 ERROS_SERIAL = (serial.SerialException, OSError, termios.error)
 SEQUENCIA = re.compile(rb'"sequencia":(\d+)')
 DESCARTADOS = re.compile(rb'"pacotesDescartados":(\d+)')
+TIMESTAMP = re.compile(rb'"timestampMonotonicUs":(\d+)')
+RMS_PERIODICA = re.compile(rb'"rmsA":([^,]+),"rmsB":([^,]+),"rmsC":([^,]+),')
+RMS_JANELA = re.compile(rb'"rmsJanela":\{"A":([^,]+),"B":([^,]+),"C":([^}]+)\}')
 
 
 def id_requisicao(linha):
@@ -116,11 +119,32 @@ def conectar_hotspot(hotspot):
 def ip_local_para(destino):
     """O IP do notebook na interface que leva a (ip, porta); o connect de UDP não envia nada."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as conexao:
+        conexao.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         try:
             conexao.connect(destino)
         except OSError as erro:
             return f"sem rota ({erro.strerror})"
         return conexao.getsockname()[0]
+
+
+def com_campos_modulo2(linha, ident):
+    """Acrescenta no fim do pacote os campos que o Módulo 2 lê, sem tirar os do contrato (só para teste).
+
+    Pelo parser publicado do Módulo 2 (felipeft2/sctr, branch feature, 9401092): "id" (inteiro), "ts" em ms (o
+    timestampMonotonicUs // 1000) e "current", a maior das três fases (null em ERRO, e o Módulo 2 recusa). No
+    MED_EVENTO entram também "rmsA".."rmsC", cópia do rmsJanela, que a MED_PERIODICA já tem.
+    """
+    extra = b',"id":%d,"ts":%d' % (ident, int(TIMESTAMP.search(linha)[1]) // 1000)
+    rms = RMS_PERIODICA.search(linha)
+    if rms is None:
+        rms = RMS_JANELA.search(linha)
+        if rms:
+            extra += b',"rmsA":%s,"rmsB":%s,"rmsC":%s' % rms.groups()
+    if rms and b"null" not in rms.groups():
+        extra += b',"current":%.3f' % max(float(valor) for valor in rms.groups())
+    else:
+        extra += b',"current":null'
+    return linha[:-1] + extra + b"}"
 
 
 def enviar_sem_bloquear(conexao, dados):
@@ -140,6 +164,7 @@ def enviar_sem_bloquear(conexao, dados):
 class Ponte:
     def __init__(self, config, caminho_log):
         self.caminho_serial = config["serial"]
+        self.id_modulo2 = (config.get("campos_modulo2") or {}).get("id")
         self.porta = None
         self.trava_serial = threading.Lock()  # escrita, abertura e fechamento: linhas de dois clientes não se misturam
         self.pendentes = collections.deque()  # (conexão, idRequisicao, hora), na ordem de envio à MU
@@ -153,6 +178,7 @@ class Ponte:
             ip, porta = texto.rsplit(":", 1)
             ipaddress.IPv4Address(ip)  # só IP literal: um nome faria consulta DNS a cada pacote
             conexao = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            conexao.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)  # destino pode ser o broadcast da sub-rede
             conexao.setblocking(False)
             self.udp.append((conexao, (ip, int(porta))))
         if not self.udp:
@@ -212,6 +238,8 @@ class Ponte:
             return
         # Sem o '}' no fim, a linha foi cortada por um pânico ou reinício: não vai para o switch (contrato §2).
         if b'"tipo":"MED_' in linha[:40] and linha.endswith(b"}"):
+            if self.id_modulo2 is not None:
+                linha = com_campos_modulo2(linha, self.id_modulo2)
             for conexao, destino in self.udp:
                 try:
                     conexao.sendto(linha, destino)

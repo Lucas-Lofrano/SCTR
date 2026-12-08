@@ -62,6 +62,23 @@ aberta). Os IPs vêm do DHCP do hotspot e podem mudar a cada conexão: a ponte m
 (é o IP que os outros módulos usam no TCP 5000), e os `destinos` são ajustados à mão quando mudarem. Com
 `"hotspot": null`, nada disso acontece.
 
+**Broadcast.** Um destino pode ser o broadcast da sub-rede do hotspot (por exemplo `"10.89.5.255:5000"`): todo PC da
+sub-rede que escuta essa porta recebe, sem precisar saber os IPs. O broadcast muda junto com a sub-rede que o hotspot
+der. No Wi-Fi ele não tem confirmação nem retransmissão e sai na taxa básica do ponto de acesso: em `EVENTO`
+(1280 pacotes/s, cerca de 6 Mbit/s) espere perdas e atraso. Não use `255.255.255.255`, que pode sair pela interface
+errada.
+
+### 1.2 Opção: campos que o Módulo 2 lê
+
+Para teste com o programa do Módulo 2, troque o `"campos_modulo2": null` do `ponte.json` por `{"id": 1}`. A ponte
+acrescenta no fim de cada pacote, **sem tirar nenhum campo do contrato**, o que o parser publicado do Módulo 2 exige
+(`felipeft2/sctr`, branch `feature`, `9401092`): `"id"` (o número do bloco), `"ts"` em **ms** (`timestampMonotonicUs`
+// 1000) e `"current"`, a maior das três fases (`rmsA`..`rmsC` na `MED_PERIODICA`, `rmsJanela` no `MED_EVENTO`; `null`
+em `ERRO`, e o Módulo 2 recusa o pacote). No `MED_EVENTO` entram também `"rmsA"`, `"rmsB"` e `"rmsC"`.
+
+Limitação: em ms, os 1280 `MED_EVENTO`/s caem em 1000 valores de `ts` por segundo, e o Módulo 2 descarta o pacote com
+`ts` igual ao anterior: cerca de 1280 − 1000 = 280 por segundo (22 %) durante o evento.
+
 ## 2. Rodar a ponte
 
 Em `ponte.json`, ponha em `destinos` o IP e a porta de cada receptor, **o Módulo 2 primeiro**. Só IP numérico. O

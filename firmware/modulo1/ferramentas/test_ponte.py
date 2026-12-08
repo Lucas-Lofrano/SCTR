@@ -436,6 +436,51 @@ class TesteHotspot(unittest.TestCase):
         self.assertEqual(self.ponte.ip_local_para(("127.0.0.1", 5001)), "127.0.0.1")
 
 
+class TesteCamposModulo2(unittest.TestCase):
+    """"campos_modulo2" no ponte.json: id, ts em ms e current (maior fase) no fim do pacote, sem tirar nada."""
+
+    def conferir(self, linha, esperado):
+        import ponte
+        original = json.loads(linha)
+        novo = json.loads(ponte.com_campos_modulo2(linha, 3))
+        self.assertEqual({k: novo[k] for k in esperado}, esperado)
+        self.assertEqual({k: novo[k] for k in original}, original)
+
+    def test_periodica(self):
+        linha = (b'{"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":7,"timestampMonotonicUs":123456789,'
+                 b'"estado":"NORMAL","janelaRms":64,"rmsA":2.310,"rmsB":2.280,"rmsC":2.350,"iref":{"A":2.305}}')
+        self.conferir(linha, {"id": 3, "ts": 123456, "current": 2.35})
+
+    def test_periodica_em_erro(self):
+        linha = (b'{"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":7,"timestampMonotonicUs":999,'
+                 b'"estado":"ERRO","janelaRms":64,"rmsA":null,"rmsB":null,"rmsC":null,"iref":{"A":null}}')
+        self.conferir(linha, {"id": 3, "ts": 0, "current": None})
+
+    def test_evento(self):
+        linha = (b'{"versao":1,"tipo":"MED_EVENTO","idMU":"MU-01","sequencia":8,"timestampMonotonicUs":123457570,'
+                 b'"rmsRapido":{"A":5.870,"B":2.290,"C":2.340},"rmsJanela":{"A":4.120,"B":2.285,"C":-0.5},'
+                 b'"pacotesDescartados":0}')
+        self.conferir(linha, {"id": 3, "ts": 123457, "current": 4.12, "rmsA": 4.12, "rmsB": 2.285, "rmsC": -0.5})
+
+
+class TesteBroadcast(unittest.TestCase):
+    def test_destino_broadcast(self):
+        """Destino no broadcast da sub-rede (127.255.255.255 no loopback): sem SO_BROADCAST o Linux recusa (EACCES)."""
+        import ponte
+        receptor = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.addCleanup(receptor.close)
+        receptor.bind(("0.0.0.0", 0))
+        receptor.settimeout(2)
+        with tempfile.TemporaryDirectory() as pasta:
+            destino = "127.255.255.255:%d" % receptor.getsockname()[1]
+            p = ponte.Ponte({"serial": "/dev/naoexiste", "destinos": [destino]}, os.path.join(pasta, "ponte.log"))
+            self.assertEqual(ponte.ip_local_para(("127.255.255.255", 5000)), "127.0.0.1")
+            p.linha_da_mu(pacote(1), time.monotonic())
+            self.assertEqual(json.loads(receptor.recv(2000))["sequencia"], 1)
+            self.assertFalse([k for k in p.contagem if k.startswith("erro UDP")])
+            p.arquivo.close()
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--mu-falsa"]:
         mu_falsa()
