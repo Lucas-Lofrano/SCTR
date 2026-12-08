@@ -130,11 +130,11 @@ def ip_local_para(destino):
 def com_campos_modulo2(linha, ident):
     """Acrescenta no fim do pacote os campos que o Módulo 2 lê, sem tirar os do contrato (só para teste).
 
-    Pelo parser publicado do Módulo 2 (felipeft2/sctr, branch feature, 9401092): "id" (inteiro), "ts" em ms (o
-    timestampMonotonicUs // 1000) e "current", a maior das três fases (null em ERRO, e o Módulo 2 recusa). No
+    Pelo parser do Módulo 2 (felipeft2/sctr, branch feature, 9401092, com o tempo em µs): "id" (inteiro), "ts" em µs (o
+    próprio timestampMonotonicUs) e "current", a maior das três fases (null em ERRO, e o Módulo 2 recusa). No
     MED_EVENTO entram também "rmsA".."rmsC", cópia do rmsJanela, que a MED_PERIODICA já tem.
     """
-    extra = b',"id":%d,"ts":%d' % (ident, int(TIMESTAMP.search(linha)[1]) // 1000)
+    extra = b',"id":%d,"ts":%s' % (ident, TIMESTAMP.search(linha)[1])
     rms = RMS_PERIODICA.search(linha)
     if rms is None:
         rms = RMS_JANELA.search(linha)

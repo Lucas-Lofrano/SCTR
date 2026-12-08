@@ -437,7 +437,7 @@ class TesteHotspot(unittest.TestCase):
 
 
 class TesteCamposModulo2(unittest.TestCase):
-    """"campos_modulo2" no ponte.json: id, ts em ms e current (maior fase) no fim do pacote, sem tirar nada."""
+    """"campos_modulo2" no ponte.json: id, ts em µs e current (maior fase) no fim do pacote, sem tirar nada."""
 
     def conferir(self, linha, esperado):
         import ponte
@@ -449,18 +449,18 @@ class TesteCamposModulo2(unittest.TestCase):
     def test_periodica(self):
         linha = (b'{"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":7,"timestampMonotonicUs":123456789,'
                  b'"estado":"NORMAL","janelaRms":64,"rmsA":2.310,"rmsB":2.280,"rmsC":2.350,"iref":{"A":2.305}}')
-        self.conferir(linha, {"id": 3, "ts": 123456, "current": 2.35})
+        self.conferir(linha, {"id": 3, "ts": 123456789, "current": 2.35})
 
     def test_periodica_em_erro(self):
         linha = (b'{"versao":1,"tipo":"MED_PERIODICA","idMU":"MU-01","sequencia":7,"timestampMonotonicUs":999,'
                  b'"estado":"ERRO","janelaRms":64,"rmsA":null,"rmsB":null,"rmsC":null,"iref":{"A":null}}')
-        self.conferir(linha, {"id": 3, "ts": 0, "current": None})
+        self.conferir(linha, {"id": 3, "ts": 999, "current": None})
 
     def test_evento(self):
         linha = (b'{"versao":1,"tipo":"MED_EVENTO","idMU":"MU-01","sequencia":8,"timestampMonotonicUs":123457570,'
                  b'"rmsRapido":{"A":5.870,"B":2.290,"C":2.340},"rmsJanela":{"A":4.120,"B":2.285,"C":-0.5},'
                  b'"pacotesDescartados":0}')
-        self.conferir(linha, {"id": 3, "ts": 123457, "current": 4.12, "rmsA": 4.12, "rmsB": 2.285, "rmsC": -0.5})
+        self.conferir(linha, {"id": 3, "ts": 123457570, "current": 4.12, "rmsA": 4.12, "rmsB": 2.285, "rmsC": -0.5})
 
 
 class TesteBroadcast(unittest.TestCase):
