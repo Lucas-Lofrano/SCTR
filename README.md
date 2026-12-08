@@ -62,7 +62,7 @@ final, se o professor pedir.
 ### 2.2 Ponte: a lista de destinos em `ponte.json`
 
 O arquivo do repositório é o da integração de 07/12/2026 (hotspot `Halo`, broadcast em 10.89.5.255 nas portas 5000,
-5004 e 8080); o `ponte_bancada.json`, ao lado dele, aponta para o próprio notebook (`127.0.0.1:5001`) e serve para
+5004 e 8080, as duas últimas dizimadas 1 a cada 32); o `ponte_bancada.json`, ao lado dele, aponta para o próprio notebook (`127.0.0.1:5001`) e serve para
 ensaio local. **Para integrar noutra rede, troque `destinos` pelos IPs dos PCs que vão receber a telemetria**, o
 Módulo 2 primeiro:
 

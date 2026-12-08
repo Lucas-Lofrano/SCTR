@@ -91,6 +91,7 @@ em fila (`roteiro_atraso_m3.md`). Para um destino que só mostra os dados, o `po
  "hotspot": null, "campos_modulo2": null, "dizimar_evento": {"IP_DO_M3:8080": 32}}
 ```
 
+- No `ponte.json` da integração, o Módulo 3 (8080) e o Módulo 4 (5004) estão dizimados; o Módulo 2 (5000) recebe tudo.
 - O destino listado recebe o **1º `MED_EVENTO` de cada evento** (o início aparece sem espera) e depois 1 a cada N.
   Toda `MED_PERIODICA` vai, então o fim do evento também aparece na hora. Os outros destinos recebem tudo.
 - Com N = 32: 1280 / 32 = 40 pacotes/s, um a cada 32 × 0,78125 = 25 ms; o Módulo 3 desenha a cada 100 ms, então
@@ -106,7 +107,7 @@ em fila (`roteiro_atraso_m3.md`). Para um destino que só mostra os dados, o `po
 
 Em `ponte.json`, ponha em `destinos` o IP e a porta de cada receptor, **o Módulo 2 primeiro**. Só IP numérico. O
 arquivo do repositório é o da integração de 07/12/2026: hotspot `Halo`, broadcast da sub-rede 10.89.5.0/24 nas portas
-5000 (Módulo 2), 5004 (Módulo 4) e 8080 (Módulo 3, dizimado, §1.3), com os campos do Módulo 2. Os ensaios de bancada
+5000 (Módulo 2, completo), 5004 (Módulo 4) e 8080 (Módulo 3), esses dois dizimados 1 a cada 32 (§1.3), com os campos do Módulo 2. Os ensaios de bancada
 usam o `ponte_bancada.json`, que aponta para o próprio notebook (127.0.0.1:5001):
 
 ```bash

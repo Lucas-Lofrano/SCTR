@@ -1,1 +1,1 @@
-{"serial": "/dev/ttyACM0", "destinos": ["10.89.5.255:5000", "10.89.5.255:5004", "10.89.5.255:8080"], "porta_tcp": 5000, "porta_bancada": 5002, "hotspot": {"ssid": "Halo"}, "campos_modulo2": {"id": 1}, "dizimar_evento": {"10.89.5.255:8080": 32}}
+{"serial": "/dev/ttyACM0", "destinos": ["10.89.5.255:5000", "10.89.5.255:5004", "10.89.5.255:8080"], "porta_tcp": 5000, "porta_bancada": 5002, "hotspot": {"ssid": "Halo"}, "campos_modulo2": {"id": 1}, "dizimar_evento": {"10.89.5.255:5004": 32, "10.89.5.255:8080": 32}}
