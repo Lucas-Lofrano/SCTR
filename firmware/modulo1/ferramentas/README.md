@@ -72,12 +72,13 @@ errada.
 
 Para teste com o programa do Módulo 2, troque o `"campos_modulo2": null` do `ponte.json` por `{"id": 1}`. A ponte
 acrescenta no fim de cada pacote, **sem tirar nenhum campo do contrato**, o que o parser publicado do Módulo 2 exige
-(`felipeft2/sctr`, branch `feature`, `9401092`): `"id"` (o número do bloco), `"ts"` em **ms** (`timestampMonotonicUs`
-// 1000) e `"current"`, a maior das três fases (`rmsA`..`rmsC` na `MED_PERIODICA`, `rmsJanela` no `MED_EVENTO`; `null`
+(`felipeft2/sctr`, branch `feature`, `9401092`, com o tempo passado para µs): `"id"` (o número do bloco), `"ts"` em
+**µs** (o próprio `timestampMonotonicUs`) e `"current"`, a maior das três fases (`rmsA`..`rmsC` na `MED_PERIODICA`, `rmsJanela` no `MED_EVENTO`; `null`
 em `ERRO`, e o Módulo 2 recusa o pacote). No `MED_EVENTO` entram também `"rmsA"`, `"rmsB"` e `"rmsC"`.
 
-Limitação: em ms, os 1280 `MED_EVENTO`/s caem em 1000 valores de `ts` por segundo, e o Módulo 2 descarta o pacote com
-`ts` igual ao anterior: cerca de 1280 − 1000 = 280 por segundo (22 %) durante o evento.
+Em µs, cada `MED_EVENTO` tem um `ts` diferente (781 µs um do outro), e o Módulo 2 não descarta pacote por `ts` repetido.
+O Módulo 2 precisa ler o `ts` em µs (`TIMESTAMP_TO_SEC` 1e-6 e `DT_LIM` 2.000.000, os mesmos 2 s): com `DT_LIM` ainda
+em 2000, os 50.000 µs entre `MED_PERIODICA` passariam do limite e zerariam a função 51 a cada pacote.
 
 ## 2. Rodar a ponte
 
