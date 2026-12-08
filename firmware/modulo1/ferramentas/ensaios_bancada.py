@@ -4,11 +4,11 @@
 A porta serial é da ponte: ela precisa estar rodando no mesmo computador, e nenhum outro cliente pode ocupar a porta de
 bancada nem as duas conexões do TCP 5000 ao mesmo tempo que os ensaios.
 
-    python3 firmware/modulo1/ferramentas/ponte.py                      # num terminal
+    python3 firmware/modulo1/ferramentas/ponte.py --config firmware/modulo1/ferramentas/ponte_bancada.json   # num terminal
     python3 firmware/modulo1/ferramentas/ensaios_bancada.py [ensaio ...]   # em outro
 
-Os ensaios falhas, reparo_nvs e nvs também olham a telemetria: o ponte.json precisa de um destino 127.0.0.1 na porta de
---porta-udp (5001, já no arquivo do repositório), livre de outro receptor.
+Os ensaios falhas, reparo_nvs e nvs também olham a telemetria: o ponte.json usado precisa de um destino 127.0.0.1 na
+porta de --porta-udp (5001, já no ponte_bancada.json), livre de outro receptor.
 
 Sem nome de ensaio, roda todos. Os limites não são conferidos aqui: o relatório traz os números para comparar com o
 TR-01. Os ensaios falhas, nvs e nvs_longo alteram a configuração gravada, e cada ensaio parte de um reinício.
@@ -86,7 +86,7 @@ def rodar(porta, passos, duracao):
     if udp:
         udp.close()
     if pacote_pedido:
-        print(f"  !! nenhum pacote em UDP {porta[2]}: o ponte.json tem o destino 127.0.0.1:{porta[2]}?")
+        print(f"  !! nenhum pacote em UDP {porta[2]}: o ponte_bancada.json tem o destino 127.0.0.1:{porta[2]}?")
     time.sleep(0.2)  # a ponte libera as vagas antes da próxima chamada
     LINHAS_RECEBIDAS.append(f"--- rodar: {len(passos)} passos em {duracao} s")
     LINHAS_RECEBIDAS.extend(saida)
@@ -603,17 +603,19 @@ def latencia(porta, degraus=20, sondas=10):
 def ponte_parada(porta, vezes=5, segundos=30):
     """RE-13, RA-02, RA-03 (VT-12): a ponte parada por 30 s e reaberta, 5 vezes em NORMAL e 1 vez (10 s) em EVENTO.
 
-    Este ensaio sobe e para a própria ponte (ponte.py com o ponte.json; parada = processo encerrado, porta fechada): rode-o
+    Este ensaio sobe e para a própria ponte (ponte.py com o ponte_bancada.json; parada = processo encerrado, porta fechada): rode-o
     sozinho, com a sua ponte parada. Os pacotes que estavam no anel do driver chegam primeiro, com o pacotesDescartados
     antigo; o primeiro pacote "novo" é o primeiro com o contador maior.
     """
     with contextlib.suppress(OSError):
         socket.create_connection(("127.0.0.1", porta[1]), timeout=1).close()
         raise SystemExit("há uma ponte rodando: pare-a, porque este ensaio sobe e para a sua")
-    caminho = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ponte.py")
+    pasta = os.path.dirname(os.path.abspath(__file__))
+    caminho = os.path.join(pasta, "ponte.py")
+    config = os.path.join(pasta, "ponte_bancada.json")  # o ponte.json é o da integração (hotspot, broadcast)
 
     def subir():
-        processo = subprocess.Popen([sys.executable, caminho, "--log", os.devnull], stdout=subprocess.DEVNULL,
+        processo = subprocess.Popen([sys.executable, caminho, "--config", config, "--log", os.devnull], stdout=subprocess.DEVNULL,
                                     stderr=subprocess.STDOUT)
         time.sleep(1.5)
         return processo
@@ -651,7 +653,7 @@ def ponte_parada(porta, vezes=5, segundos=30):
         antes = [p for p in pacotes if p[0] < parou]
         depois = [p for p in pacotes if p[0] > subiu]
         if not antes or not depois:
-            raise SystemExit(f"  sem telemetria antes ou depois da falta: o ponte.json manda para 127.0.0.1:{porta[2]}?")
+            raise SystemExit(f"  sem telemetria antes ou depois da falta: o ponte_bancada.json manda para 127.0.0.1:{porta[2]}?")
         antes = antes[-1]
         novo = next((p for p in depois if p[2] > antes[2]), None)
         if novo is None:
@@ -736,9 +738,9 @@ def gravar_registro(pasta, nomes, inicio, versao, relatorio):
 
 def main():
     argumentos = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    argumentos.add_argument("--porta-tcp", type=int, default=5000, help="porta_tcp do ponte.json")
-    argumentos.add_argument("--porta-bancada", type=int, default=5002, help="porta_bancada do ponte.json")
-    argumentos.add_argument("--porta-udp", type=int, default=5001, help="porta do destino 127.0.0.1 do ponte.json")
+    argumentos.add_argument("--porta-tcp", type=int, default=5000, help="porta_tcp do ponte_bancada.json")
+    argumentos.add_argument("--porta-bancada", type=int, default=5002, help="porta_bancada do ponte_bancada.json")
+    argumentos.add_argument("--porta-udp", type=int, default=5001, help="porta do destino 127.0.0.1 do ponte_bancada.json")
     argumentos.add_argument("--longo", action="store_true", help="periodica_lenta com os 10 min do critério de RD-05")
     argumentos.add_argument("--registro", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "registros"),
                             help="pasta do registro de cada execução; vazio para não gravar")

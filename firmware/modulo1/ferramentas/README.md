@@ -9,7 +9,7 @@ Os comandos abaixo partem desta pasta.
 
 | Arquivo | O que é |
 |---|---|
-| `ponte.py`, `ponte.json` | A ponte e a sua configuração |
+| `ponte.py`, `ponte.json`, `ponte_bancada.json` | A ponte, a configuração da integração e a dos ensaios de bancada (127.0.0.1:5001) |
 | `receptor_telemetria.py` | Faz o papel dos outros módulos: receptor UDP e cliente TCP |
 | `ensaios_bancada.py` | Ensaios na WeAct, através da ponte (registros em `registros/`) |
 | `test_ponte.py` | Testes da ponte sem a MU |
@@ -105,7 +105,13 @@ em fila (`roteiro_atraso_m3.md`). Para um destino que só mostra os dados, o `po
 ## 2. Rodar a ponte
 
 Em `ponte.json`, ponha em `destinos` o IP e a porta de cada receptor, **o Módulo 2 primeiro**. Só IP numérico. O
-arquivo do repositório aponta para o próprio notebook (127.0.0.1:5001).
+arquivo do repositório é o da integração de 07/12/2026: hotspot `Halo`, broadcast da sub-rede 10.89.5.0/24 nas portas
+5000 (Módulo 2), 5004 (Módulo 4) e 8080 (Módulo 3, dizimado, §1.3), com os campos do Módulo 2. Os ensaios de bancada
+usam o `ponte_bancada.json`, que aponta para o próprio notebook (127.0.0.1:5001):
+
+```bash
+python3 ponte.py --config ponte_bancada.json
+```
 
 ```json
 {"serial": "/dev/ttyACM0", "destinos": ["192.168.10.2:5001"], "porta_tcp": 5000, "porta_bancada": 5002}
@@ -153,7 +159,8 @@ A ponte aceita 2 conexões TCP ao mesmo tempo; a 3ª é fechada.
 
 ## 4. Ensaios de bancada
 
-Com a ponte rodando, noutro terminal do notebook (sem outro cliente no TCP 5000):
+Com a ponte rodando com `--config ponte_bancada.json` (o `ponte.json` é o da integração), noutro terminal do notebook
+(sem outro cliente no TCP 5000):
 
 ```bash
 python3 ensaios_bancada.py formato eventos
@@ -164,7 +171,7 @@ Os `!` vão pela porta de bancada (5002, só em 127.0.0.1), que devolve o log; C
 `--porta-udp`), sem outro receptor nela. O firmware precisa ser o de bancada (`CONFIG_MU_BANCADA_SERIAL`).
 
 `latencia` mede o RD-09 (do degrau ao primeiro MED_EVENTO no receptor) e também lê a telemetria. `ponte_parada`
-(RE-13, RA-02, RA-03) sobe e para a própria ponte. Por isso só roda pelo nome, sozinho e com a sua ponte parada:
+(RE-13, RA-02, RA-03) sobe e para a própria ponte, sempre com o `ponte_bancada.json`. Por isso só roda pelo nome, sozinho e com a sua ponte parada:
 
 ```bash
 python3 ensaios_bancada.py ponte_parada
