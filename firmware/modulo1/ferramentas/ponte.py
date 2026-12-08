@@ -186,14 +186,12 @@ class Ponte:
             raise ValueError("ponte.json sem destinos: o Módulo 2 é obrigatório")
 
         # "dizimar_evento": {"IP:porta": N}: a esse destino vão o 1º MED_EVENTO de cada evento e depois 1 a cada N.
-        # É para quem só mostra os dados (Módulo 3) num enlace que não aguenta 1280 pacotes/s; a MED_PERIODICA vai inteira.
+        # É para um enlace que não aguenta 1280 pacotes/s (o hotspot do celular); a MED_PERIODICA vai inteira.
+        # Vale também para o 1º destino (Módulo 2, decisão do usuário em 07/12/2026), com um aviso ao subir.
         dizimar = config.get("dizimar_evento") or {}
         for texto, n in dizimar.items():
             if texto not in config["destinos"]:
                 raise ValueError(f"dizimar_evento: {texto!r} não está em destinos")
-            if texto == config["destinos"][0]:
-                raise ValueError(f"dizimar_evento: {texto!r} é o 1º destino, o do Módulo 2, que recebe todos os "
-                                 f"MED_EVENTO (a proteção depende deles)")
             if type(n) is not int or n < 1:
                 raise ValueError(f"dizimar_evento: {texto!r} precisa de um inteiro >= 1, veio {n!r}")
         self.dizimar = [dizimar.get(texto, 1) for texto in config["destinos"]]
@@ -203,6 +201,9 @@ class Ponte:
         self.fila_log = queue.Queue()  # tela e arquivo ficam em outra thread, para não atrasar a telemetria
         self.arquivo = open(caminho_log, "ab")
         threading.Thread(target=self.escrever_log, daemon=True).start()
+        if self.dizimar[0] > 1:
+            self.avisar(f"atenção: o 1º destino (Módulo 2) recebe 1 MED_EVENTO a cada {self.dizimar[0]}; depois do 1º de "
+                        f"cada evento, a proteção vê um ponto a cada {self.dizimar[0] * 0.78125:.2f} ms")
 
         self.sequencia = None
         self.descartados_mu = 0

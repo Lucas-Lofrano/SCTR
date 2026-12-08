@@ -532,11 +532,19 @@ class TesteDizimarEvento(unittest.TestCase):
         for receptor in self.receptores:
             self.assertEqual(self.recebidos(receptor), list(range(5)))
 
+    def test_primeiro_destino_dizimado_com_aviso(self):
+        p = self.criar({self.destinos[0]: 4})
+        p.fila_log.join()
+        for sequencia in range(6):
+            p.linha_da_mu(pacote(sequencia, "MED_EVENTO"), time.monotonic())
+        self.assertEqual(self.recebidos(self.receptores[0]), [0, 4])
+        self.assertEqual(self.recebidos(self.receptores[1]), list(range(6)))
+        with open(os.path.join(self.pasta.name, "ponte.log"), encoding="utf8") as arquivo:
+            self.assertIn("o 1º destino (Módulo 2) recebe 1 MED_EVENTO a cada 4", arquivo.read())
+
     def test_configuracao_invalida(self):
         with self.assertRaisesRegex(ValueError, "não está em destinos"):
             self.criar({"127.0.0.1:1": 4})
-        with self.assertRaisesRegex(ValueError, "1º destino, o do Módulo 2"):
-            self.criar({self.destinos[0]: 4})
         for n in (0, -2, 3.0, "32", True):
             with self.assertRaisesRegex(ValueError, "inteiro >= 1"):
                 self.criar({self.destinos[1]: n})
