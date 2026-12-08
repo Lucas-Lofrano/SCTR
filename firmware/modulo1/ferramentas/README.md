@@ -9,7 +9,7 @@ Os comandos abaixo partem desta pasta.
 
 | Arquivo | O que é |
 |---|---|
-| `ponte.py`, `ponte.json` | A ponte e a sua configuração |
+| `ponte.py`, `ponte.json`, `ponte_bancada.json` | A ponte, a configuração da integração e a dos ensaios de bancada (127.0.0.1:5001) |
 | `receptor_telemetria.py` | Faz o papel dos outros módulos: receptor UDP e cliente TCP |
 | `ensaios_bancada.py` | Ensaios na WeAct, através da ponte (registros em `registros/`) |
 | `test_ponte.py` | Testes da ponte sem a MU |
@@ -81,10 +81,38 @@ Em µs, cada `MED_EVENTO` tem um `ts` diferente (781 µs um do outro), e o Módu
 O Módulo 2 precisa ler o `ts` em µs (`TIMESTAMP_TO_SEC` 1e-6 e `DT_LIM` 2.000.000, os mesmos 2 s): com `DT_LIM` ainda
 em 2000, os 50.000 µs entre `MED_PERIODICA` passariam do limite e zerariam a função 51 a cada pacote.
 
+### 1.3 Opção: menos `MED_EVENTO` para quem só mostra os dados (Módulo 3)
+
+Em `EVENTO`, cada destino recebe 1280 pacotes/s. No hotspot do celular isso enche o ar e os pacotes passam a esperar
+em fila (`roteiro_atraso_m3.md`). Para um destino que só mostra os dados, o `ponte.json` pode pedir menos:
+
+```json
+{"serial": "/dev/ttyACM0", "destinos": ["IP_DO_M2:5000", "IP_DO_M3:8080"], "porta_tcp": 5000, "porta_bancada": 5002,
+ "hotspot": null, "campos_modulo2": null, "dizimar_evento": {"IP_DO_M3:8080": 32}}
+```
+
+- No `ponte.json` da integração, o Módulo 3 (8080) e o Módulo 4 (5004) estão dizimados; o Módulo 2 (5000) recebe tudo.
+- O destino listado recebe o **1º `MED_EVENTO` de cada evento** (o início aparece sem espera) e depois 1 a cada N.
+  Toda `MED_PERIODICA` vai, então o fim do evento também aparece na hora. Os outros destinos recebem tudo.
+- Com N = 32: 1280 / 32 = 40 pacotes/s, um a cada 32 × 0,78125 = 25 ms; o Módulo 3 desenha a cada 100 ms, então
+  são 4 pontos por tique. Depois do 1º pacote, o próximo vem no máximo (32 − 1) × 0,78125 = 24,2 ms depois.
+- A chave precisa ser igual, letra por letra, a um texto de `destinos`, e **o 1º destino (Módulo 2) não pode ser
+  dizimado**: a ponte recusa subir, porque a proteção depende de todos os `MED_EVENTO`.
+- Quem recebe vê buracos na `sequencia` e em `indicePrimeiraAmostra` durante o evento: são os dizimados, não perda
+  (o Módulo 3 precisa saber disso se for contar perdas pela `sequencia`). O relatório da ponte mostra
+  `dizimados para IP:porta`.
+- Sem a chave, ou com N = 1, nada muda.
+
 ## 2. Rodar a ponte
 
 Em `ponte.json`, ponha em `destinos` o IP e a porta de cada receptor, **o Módulo 2 primeiro**. Só IP numérico. O
-arquivo do repositório aponta para o próprio notebook (127.0.0.1:5001).
+arquivo do repositório é o da integração de 07/12/2026: hotspot `Halo`, broadcast da sub-rede 10.89.5.0/24 nas portas
+5000 (Módulo 2, completo), 5004 (Módulo 4) e 8080 (Módulo 3), esses dois dizimados 1 a cada 32 (§1.3), com os campos do Módulo 2. Os ensaios de bancada
+usam o `ponte_bancada.json`, que aponta para o próprio notebook (127.0.0.1:5001):
+
+```bash
+python3 ponte.py --config ponte_bancada.json
+```
 
 ```json
 {"serial": "/dev/ttyACM0", "destinos": ["192.168.10.2:5001"], "porta_tcp": 5000, "porta_bancada": 5002}
@@ -132,7 +160,8 @@ A ponte aceita 2 conexões TCP ao mesmo tempo; a 3ª é fechada.
 
 ## 4. Ensaios de bancada
 
-Com a ponte rodando, noutro terminal do notebook (sem outro cliente no TCP 5000):
+Com a ponte rodando com `--config ponte_bancada.json` (o `ponte.json` é o da integração), noutro terminal do notebook
+(sem outro cliente no TCP 5000):
 
 ```bash
 python3 ensaios_bancada.py formato eventos
@@ -143,7 +172,7 @@ Os `!` vão pela porta de bancada (5002, só em 127.0.0.1), que devolve o log; C
 `--porta-udp`), sem outro receptor nela. O firmware precisa ser o de bancada (`CONFIG_MU_BANCADA_SERIAL`).
 
 `latencia` mede o RD-09 (do degrau ao primeiro MED_EVENTO no receptor) e também lê a telemetria. `ponte_parada`
-(RE-13, RA-02, RA-03) sobe e para a própria ponte. Por isso só roda pelo nome, sozinho e com a sua ponte parada:
+(RE-13, RA-02, RA-03) sobe e para a própria ponte, sempre com o `ponte_bancada.json`. Por isso só roda pelo nome, sozinho e com a sua ponte parada:
 
 ```bash
 python3 ensaios_bancada.py ponte_parada

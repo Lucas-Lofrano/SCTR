@@ -6,6 +6,7 @@
 Telemetria da MU vai por UDP a cada destino do arquivo; o TCP 5000 repassa CMD e CFG_ESCRITA e devolve cada resposta à
 conexão que pediu; as linhas de log vão para a tela, para o arquivo e para a porta de bancada (só em 127.0.0.1).
 Com o bloco "hotspot" no ponte.json, o notebook entra primeiro no hotspot Wi-Fi, pelo NetworkManager; a MU segue na USB.
+Com "dizimar_evento", os destinos listados nele recebem só uma parte dos MED_EVENTO (ver Ponte.__init__).
 """
 import argparse
 import collections
@@ -184,6 +185,20 @@ class Ponte:
         if not self.udp:
             raise ValueError("ponte.json sem destinos: o Módulo 2 é obrigatório")
 
+        # "dizimar_evento": {"IP:porta": N}: a esse destino vão o 1º MED_EVENTO de cada evento e depois 1 a cada N.
+        # É para quem só mostra os dados (Módulo 3) num enlace que não aguenta 1280 pacotes/s; a MED_PERIODICA vai inteira.
+        dizimar = config.get("dizimar_evento") or {}
+        for texto, n in dizimar.items():
+            if texto not in config["destinos"]:
+                raise ValueError(f"dizimar_evento: {texto!r} não está em destinos")
+            if texto == config["destinos"][0]:
+                raise ValueError(f"dizimar_evento: {texto!r} é o 1º destino, o do Módulo 2, que recebe todos os "
+                                 f"MED_EVENTO (a proteção depende deles)")
+            if type(n) is not int or n < 1:
+                raise ValueError(f"dizimar_evento: {texto!r} precisa de um inteiro >= 1, veio {n!r}")
+        self.dizimar = [dizimar.get(texto, 1) for texto in config["destinos"]]
+        self.eventos_seguidos = [0] * len(self.udp)  # MED_EVENTO desde a última MED_PERIODICA, por destino
+
         self.avisado = {}  # hora do último aviso de cada tipo que se repete numa rajada
         self.fila_log = queue.Queue()  # tela e arquivo ficam em outra thread, para não atrasar a telemetria
         self.arquivo = open(caminho_log, "ab")
@@ -240,7 +255,17 @@ class Ponte:
         if b'"tipo":"MED_' in linha[:40] and linha.endswith(b"}"):
             if self.id_modulo2 is not None:
                 linha = com_campos_modulo2(linha, self.id_modulo2)
-            for conexao, destino in self.udp:
+            evento = b'"tipo":"MED_EVENTO"' in linha[:40]
+            for i, (conexao, destino) in enumerate(self.udp):
+                if self.dizimar[i] > 1:
+                    if not evento:
+                        self.eventos_seguidos[i] = 0
+                    else:
+                        pular = self.eventos_seguidos[i] % self.dizimar[i] != 0
+                        self.eventos_seguidos[i] += 1
+                        if pular:
+                            self.contagem["dizimados para %s:%d" % destino] += 1
+                            continue
                 try:
                     conexao.sendto(linha, destino)
                 except OSError:
@@ -466,8 +491,9 @@ def main():
     porta_bancada = config.get("porta_bancada", 5002)
     ponte.escutar("0.0.0.0", porta_tcp, 2, ponte.atender_cliente)
     ponte.escutar("127.0.0.1", porta_bancada, 1, ponte.atender_bancada)
-    ponte.avisar(f"UDP para {', '.join(config['destinos'])}; TCP {porta_tcp}; bancada 127.0.0.1:{porta_bancada}; "
-                 f"log em {opcoes.log}")
+    destinos = ", ".join(texto + (f" (1 MED_EVENTO a cada {n})" if n > 1 else "")
+                         for texto, n in zip(config["destinos"], ponte.dizimar))
+    ponte.avisar(f"UDP para {destinos}; TCP {porta_tcp}; bancada 127.0.0.1:{porta_bancada}; log em {opcoes.log}")
     try:
         ponte.rodar()
     except KeyboardInterrupt:
