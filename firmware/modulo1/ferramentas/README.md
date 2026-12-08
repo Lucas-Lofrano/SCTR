@@ -81,6 +81,27 @@ Em µs, cada `MED_EVENTO` tem um `ts` diferente (781 µs um do outro), e o Módu
 O Módulo 2 precisa ler o `ts` em µs (`TIMESTAMP_TO_SEC` 1e-6 e `DT_LIM` 2.000.000, os mesmos 2 s): com `DT_LIM` ainda
 em 2000, os 50.000 µs entre `MED_PERIODICA` passariam do limite e zerariam a função 51 a cada pacote.
 
+### 1.3 Opção: menos `MED_EVENTO` para quem só mostra os dados (Módulo 3)
+
+Em `EVENTO`, cada destino recebe 1280 pacotes/s. No hotspot do celular isso enche o ar e os pacotes passam a esperar
+em fila (`roteiro_atraso_m3.md`). Para um destino que só mostra os dados, o `ponte.json` pode pedir menos:
+
+```json
+{"serial": "/dev/ttyACM0", "destinos": ["IP_DO_M2:5000", "IP_DO_M3:8080"], "porta_tcp": 5000, "porta_bancada": 5002,
+ "hotspot": null, "campos_modulo2": null, "dizimar_evento": {"IP_DO_M3:8080": 32}}
+```
+
+- O destino listado recebe o **1º `MED_EVENTO` de cada evento** (o início aparece sem espera) e depois 1 a cada N.
+  Toda `MED_PERIODICA` vai, então o fim do evento também aparece na hora. Os outros destinos recebem tudo.
+- Com N = 32: 1280 / 32 = 40 pacotes/s, um a cada 32 × 0,78125 = 25 ms; o Módulo 3 desenha a cada 100 ms, então
+  são 4 pontos por tique. Depois do 1º pacote, o próximo vem no máximo (32 − 1) × 0,78125 = 24,2 ms depois.
+- A chave precisa ser igual, letra por letra, a um texto de `destinos`, e **o 1º destino (Módulo 2) não pode ser
+  dizimado**: a ponte recusa subir, porque a proteção depende de todos os `MED_EVENTO`.
+- Quem recebe vê buracos na `sequencia` e em `indicePrimeiraAmostra` durante o evento: são os dizimados, não perda
+  (o Módulo 3 precisa saber disso se for contar perdas pela `sequencia`). O relatório da ponte mostra
+  `dizimados para IP:porta`.
+- Sem a chave, ou com N = 1, nada muda.
+
 ## 2. Rodar a ponte
 
 Em `ponte.json`, ponha em `destinos` o IP e a porta de cada receptor, **o Módulo 2 primeiro**. Só IP numérico. O

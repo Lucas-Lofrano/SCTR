@@ -481,6 +481,67 @@ class TesteBroadcast(unittest.TestCase):
             p.arquivo.close()
 
 
+class TesteDizimarEvento(unittest.TestCase):
+    """"dizimar_evento": o destino listado recebe o 1º MED_EVENTO de cada evento e 1 a cada N; os outros, tudo."""
+
+    def setUp(self):
+        import ponte
+        self.ponte = ponte
+        self.receptores = []
+        for _ in range(2):
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.bind(("127.0.0.1", 0))
+            s.settimeout(0.2)
+            self.addCleanup(s.close)
+            self.receptores.append(s)
+        self.destinos = ["127.0.0.1:%d" % s.getsockname()[1] for s in self.receptores]
+        self.pasta = tempfile.TemporaryDirectory()
+        self.addCleanup(self.pasta.cleanup)
+
+    def criar(self, dizimar):
+        p = self.ponte.Ponte({"serial": "/dev/naoexiste", "destinos": self.destinos, "dizimar_evento": dizimar},
+                             os.path.join(self.pasta.name, "ponte.log"))
+        self.addCleanup(p.arquivo.close)
+        return p
+
+    def recebidos(self, receptor):
+        sequencias = []
+        while True:
+            try:
+                sequencias.append(json.loads(receptor.recv(2048))["sequencia"])
+            except TimeoutError:
+                return sequencias
+
+    def test_dizima_so_o_destino_listado(self):
+        p = self.criar({self.destinos[1]: 4})
+        # NORMAL, evento de 10 quadros, NORMAL, evento de 3 quadros.
+        tipos = ["MED_PERIODICA"] * 2 + ["MED_EVENTO"] * 10 + ["MED_PERIODICA"] + ["MED_EVENTO"] * 3
+        for sequencia, tipo in enumerate(tipos):
+            p.linha_da_mu(pacote(sequencia, tipo), time.monotonic())
+        self.assertEqual(self.recebidos(self.receptores[0]), list(range(len(tipos))))
+        # 1º evento: sequências 2..11 → 2, 6, 10; a periódica 12 recomeça a contagem; 2º evento: 13..15 → 13.
+        self.assertEqual(self.recebidos(self.receptores[1]), [0, 1, 2, 6, 10, 12, 13])
+        self.assertEqual(p.contagem["dizimados para " + self.destinos[1]], 13 - 4)  # 13 MED_EVENTO, 4 enviados
+        self.assertEqual(p.contagem["telemetria"], len(tipos))
+        self.assertEqual(p.perdidos, 0, "a sequência da ponte conta a USB, não o que ela deixou de mandar")
+
+    def test_sem_dizimar_e_n_1(self):
+        p = self.criar({self.destinos[1]: 1})
+        for sequencia in range(5):
+            p.linha_da_mu(pacote(sequencia, "MED_EVENTO"), time.monotonic())
+        for receptor in self.receptores:
+            self.assertEqual(self.recebidos(receptor), list(range(5)))
+
+    def test_configuracao_invalida(self):
+        with self.assertRaisesRegex(ValueError, "não está em destinos"):
+            self.criar({"127.0.0.1:1": 4})
+        with self.assertRaisesRegex(ValueError, "1º destino, o do Módulo 2"):
+            self.criar({self.destinos[0]: 4})
+        for n in (0, -2, 3.0, "32", True):
+            with self.assertRaisesRegex(ValueError, "inteiro >= 1"):
+                self.criar({self.destinos[1]: n})
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--mu-falsa"]:
         mu_falsa()

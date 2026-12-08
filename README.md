@@ -76,6 +76,7 @@ integrar, troque `destinos` pelos IPs dos PCs que vão receber a telemetria**, o
 | `porta_bancada` | Porta dos comandos `!` | 5002, só em 127.0.0.1 |
 | `hotspot` | `null`, ou `{"ssid": ..., "senha": ...}` para a ponte pôr o notebook no hotspot Wi-Fi ao subir | IPs por DHCP do hotspot; ver [ferramentas/README.md](firmware/modulo1/ferramentas/README.md), §1.1 |
 | `campos_modulo2` | `null`, ou `{"id": 1}` para a ponte acrescentar `id`, `ts` (µs) e `current` (maior fase) em cada pacote | Só para teste com o Módulo 2; ver [ferramentas/README.md](firmware/modulo1/ferramentas/README.md), §1.2 |
+| `dizimar_evento` | Opcional: `{"IP:porta": N}`; esse destino recebe o 1º `MED_EVENTO` de cada evento e depois 1 a cada N (todas as `MED_PERIODICA`) | Para quem só mostra os dados num enlace lento (Módulo 3 no Wi-Fi); nunca o 1º destino (Módulo 2). Os buracos na `sequencia` desse destino são os dizimados, não perda. Ver [ferramentas/README.md](firmware/modulo1/ferramentas/README.md), §1.3 |
 
 Cada módulo pode escolher a própria porta UDP: basta pô-la no destino dele (por exemplo `"192.168.10.6:6000"`).
 Depois de editar, reinicie a ponte (`python3 ponte.py`, na pasta [firmware/modulo1/ferramentas](firmware/modulo1/ferramentas)).

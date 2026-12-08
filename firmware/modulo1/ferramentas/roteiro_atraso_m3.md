@@ -138,5 +138,12 @@ máximo 2,517 ms. É a referência do que a rede prevista entrega.
 | Resultado | Causa | Saídas possíveis |
 |---|---|---|
 | A ruim | o Módulo 3 não acompanha 1280/s | do lado do Módulo 3: redesenhar só a janela visível ou dizimar o `MED_EVENTO` na tela (decisão do Gabriel) |
-| A bom, B ruim, C bom | tempo de ar do Wi-Fi | usar o switch na apresentação (a rede prevista); ou a ponte mandar menos `MED_EVENTO` ao Módulo 3, o que muda o contrato (`docs/interface_serial.md`: repassar "na hora, sem interpretar") e precisa ser apontado no TR-01 antes |
+| A bom, B ruim, C bom | tempo de ar do Wi-Fi | usar o switch na apresentação (a rede prevista); ou a ponte mandar menos `MED_EVENTO` ao Módulo 3: `dizimar_evento` (README desta pasta, §1.3), **escolhido em 07/12/2026** |
 | B2 bem melhor que B1 | idem, com folga para um destino só | idem; tirar destinos do Wi-Fi |
+
+## Conferir a dizimação
+
+Repita o B1 com `"dizimar_evento": {"IP_DO_M3:8080": 32}` no `ponte_b.json` (corrida B3). Na sonda, as linhas
+`EVENTO` devem mostrar cerca de 40 pct/s e atraso extra de poucos ms. O `perdidos` da sonda sobe junto com os
+dizimados, porque ela conta buraco na `sequencia`: compare com a soma dos `dizimados para IP_DO_M3:8080` dos relatórios da ponte (cada relatório conta só os seus 10 s).
+Perda de verdade é a diferença entre os dois. O `MED_EVENTO` completo continua chegando ao Módulo 2.
