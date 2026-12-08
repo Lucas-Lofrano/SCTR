@@ -49,7 +49,7 @@ MU (ESP32-C6) ──USB Serial/JTAG (CDC-ACM, /dev/ttyACM0)── notebook: pont
 
 | A linha começa por | Classificação (nesta ordem) | O que a ponte faz |
 |---|---|---|
-| `{`, com `"tipo":"MED_` nos primeiros 40 bytes | **telemetria** (MED_PERIODICA, MED_EVENTO) | Envia a linha **sem o `\n`** num datagrama UDP para cada destino do `ponte.json`, na hora, sem interpretar o JSON. O datagrama tem até 1472 B (RI-11). Exceção: um destino listado em `dizimar_evento` (nunca o 1º, o do Módulo 2) recebe só o 1º `MED_EVENTO` de cada evento e depois 1 a cada N; a `MED_PERIODICA` vai inteira (README das ferramentas, §1.3). |
+| `{`, com `"tipo":"MED_` nos primeiros 40 bytes | **telemetria** (MED_PERIODICA, MED_EVENTO) | Envia a linha **sem o `\n`** num datagrama UDP para cada destino do `ponte.json`, na hora, sem interpretar o JSON. O datagrama tem até 1472 B (RI-11). Exceção: um destino listado em `dizimar_evento` (inclusive o 1º, o do Módulo 2, com aviso no log) recebe só o 1º `MED_EVENTO` de cada evento e depois 1 a cada N; a `MED_PERIODICA` vai inteira (README das ferramentas, §1.3). |
 | `{`, com `tipo` = `CMD_RESPOSTA` ou `CFG_RESPOSTA` | **resposta** | Interpreta o JSON e devolve a linha (com `\n`) à conexão que pediu (§4). |
 | `{`, outro caso ou JSON inválido | linha inválida | Conta, registra no log da ponte e não repassa. |
 | outro caractere | **log** (RI-05) | Mostra na tela, grava em arquivo com a hora do notebook e copia para a porta de bancada (§4). |
@@ -124,7 +124,7 @@ MU (ESP32-C6) ──USB Serial/JTAG (CDC-ACM, /dev/ttyACM0)── notebook: pont
 | Recusas com a ponte lendo | cerca de 1 em 96.000 linhas (4 em 384.102 em 300 s) | Etapa 0; aceitas (RA-03) |
 | Vazão ponte → MU | ≤ 102 kB/s | PR-07: 100 linhas/s × 1024 B |
 | Conexões TCP | 2 na porta 5000, 1 na 5002 local | RI-08 |
-| Destinos UDP | Fixos no `ponte.json`, Módulo 2 primeiro, porta padrão 5001; `dizimar_evento` opcional, fora do 1º | D2, DEC-40; dizimação decidida pelo usuário em 07/12/2026, ainda fora do TR-01 |
+| Destinos UDP | Fixos no `ponte.json`, Módulo 2 primeiro, porta padrão 5001; `dizimar_evento` opcional, também no 1º | D2, DEC-40; dizimação decidida pelo usuário em 07/12/2026, ainda fora do TR-01 |
 | Resposta pendente | Descartada após 1 s | §4 |
 
 **Vazão: medida (PR-13).** Fonte: `firmware/spike_usb/RESULTADO.md` (Etapa 0, commit `4f2c6a0`). A folga é de só

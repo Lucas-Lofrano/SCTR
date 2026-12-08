@@ -146,4 +146,4 @@ máximo 2,517 ms. É a referência do que a rede prevista entrega.
 Repita o B1 com `"dizimar_evento": {"IP_DO_M3:8080": 32}` no `ponte_b.json` (corrida B3). Na sonda, as linhas
 `EVENTO` devem mostrar cerca de 40 pct/s e atraso extra de poucos ms. O `perdidos` da sonda sobe junto com os
 dizimados, porque ela conta buraco na `sequencia`: compare com a soma dos `dizimados para IP_DO_M3:8080` dos relatórios da ponte (cada relatório conta só os seus 10 s).
-Perda de verdade é a diferença entre os dois. O `MED_EVENTO` completo continua chegando ao Módulo 2.
+Perda de verdade é a diferença entre os dois. No `ponte.json` da integração, o Módulo 2 também é dizimado (1 a cada 32).
