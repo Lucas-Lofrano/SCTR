@@ -14,6 +14,7 @@ Os comandos abaixo partem desta pasta.
 | `ensaios_bancada.py` | Ensaios na WeAct, através da ponte (registros em `registros/`) |
 | `test_ponte.py` | Testes da ponte sem a MU |
 | `simulador_mu.py` | MU e ponte simuladas, para os outros módulos testarem sem a placa (ver o `README.md` da raiz, §7.1) |
+| `sonda_atraso.py`, `roteiro_atraso_m3.md` | Atraso em fila de cada pacote no PC que recebe, e o roteiro que separa rede e Módulo 3 |
 
 ## 1. Ligar no switch
 
